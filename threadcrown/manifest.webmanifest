@@ -1,0 +1,10 @@
+{
+  "name":"Threadcrown for iPad touch screens",
+  "short_name":"Threadcrown",
+  "display":"standalone",
+  "theme_color":"#172e39",
+  "background_color":"#172e39",
+  "start_url":"./",
+  "scope":"./",
+  "icons":[{"src":"./art/icon.png","sizes":"180x180","type":"image/png"}]
+}
