@@ -1,0 +1,2644 @@
+<!doctype html>
+<html lang="fi">
+<head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Assistentti pulassa"><meta name="format-detection" content="telephone=no"><title>Assistentti pulassa | Kemian laboratorio — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script>window.__ipadAR = [];
+(function() {
+  var w = window, d = document;
+  try {
+    if (!w.globalThis) w.globalThis = w;
+  } catch (e) {
+  }
+  var errBox = null;
+  function showErr(msg) {
+    try {
+      if (!d.body) return;
+      if (!errBox) {
+        errBox = d.createElement("div");
+        errBox.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(120,0,0,.92);color:#fff;font:14px/1.3 -apple-system,Helvetica,Arial,sans-serif;padding:8px 12px;white-space:pre-wrap;max-height:30%;overflow:hidden";
+        errBox.addEventListener("touchend", function() {
+          if (errBox.parentNode) errBox.parentNode.removeChild(errBox);
+          errBox = null;
+        });
+        d.body.appendChild(errBox);
+      }
+      errBox.textContent = "Game error (tap to hide): " + String(msg).slice(0, 300);
+    } catch (e) {
+    }
+  }
+  w.addEventListener("error", function(ev) {
+    if (ev && ev.message && !/ResizeObserver/.test(ev.message)) showErr(ev.message + (ev.lineno ? " @" + ev.lineno : ""));
+  });
+  w.addEventListener("unhandledrejection", function(ev) {
+    showErr("Promise: " + (ev && ev.reason && (ev.reason.message || ev.reason)));
+  });
+  function def(o, k, f) {
+    try {
+      if (o && !o[k]) Object.defineProperty(o, k, { value: f, writable: true, configurable: true });
+    } catch (e) {
+    }
+  }
+  def(Array.prototype, "flat", function(n) {
+    n = n === void 0 ? 1 : n;
+    var out = [];
+    (function f(a, k) {
+      for (var i = 0; i < a.length; i++) {
+        if (Array.isArray(a[i]) && k > 0) f(a[i], k - 1);
+        else out.push(a[i]);
+      }
+    })(this, n);
+    return out;
+  });
+  def(Array.prototype, "flatMap", function(fn, t) {
+    return Array.prototype.map.call(this, fn, t).flat(1);
+  });
+  def(Array.prototype, "at", function(i) {
+    i = Math.trunc(i) || 0;
+    if (i < 0) i += this.length;
+    return this[i];
+  });
+  def(Array.prototype, "findLast", function(fn, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (fn.call(t, this[i], i, this)) return this[i];
+  });
+  def(Array.prototype, "findLastIndex", function(fn, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (fn.call(t, this[i], i, this)) return i;
+    return -1;
+  });
+  def(String.prototype, "at", function(i) {
+    i = Math.trunc(i) || 0;
+    if (i < 0) i += this.length;
+    return this.charAt(i) || void 0;
+  });
+  def(String.prototype, "replaceAll", function(a, b) {
+    if (a instanceof RegExp) return this.replace(a, b);
+    return this.split(String(a)).join(b);
+  });
+  def(String.prototype, "matchAll", function(re) {
+    var s = String(this), out = [], m;
+    re = new RegExp(re.source, re.flags.indexOf("g") < 0 ? re.flags + "g" : re.flags);
+    while (m = re.exec(s)) {
+      out.push(m);
+      if (m[0] === "") re.lastIndex++;
+    }
+    return out[Symbol.iterator]();
+  });
+  def(Object, "hasOwn", function(o, k) {
+    return Object.prototype.hasOwnProperty.call(o, k);
+  });
+  def(Object, "fromEntries", function(it) {
+    var o = {};
+    for (var e of it) o[e[0]] = e[1];
+    return o;
+  });
+  def(Promise, "allSettled", function(ps) {
+    return Promise.all(Array.from(ps).map(function(p) {
+      return Promise.resolve(p).then(function(value) {
+        return { status: "fulfilled", value };
+      }, function(reason) {
+        return { status: "rejected", reason };
+      });
+    }));
+  });
+  def(w, "structuredClone", function(v) {
+    return JSON.parse(JSON.stringify(v));
+  });
+  def(w, "requestIdleCallback", function(f) {
+    return setTimeout(function() {
+      f({ didTimeout: false, timeRemaining: function() {
+        return 8;
+      } });
+    }, 1);
+  });
+  def(w, "cancelIdleCallback", function(id) {
+    clearTimeout(id);
+  });
+  if (!w.ResizeObserver) {
+    w.ResizeObserver = function(cb) {
+      this.observe = function() {
+        w.addEventListener("resize", function() {
+          try {
+            cb([]);
+          } catch (e) {
+          }
+        });
+      };
+      this.unobserve = function() {
+      };
+      this.disconnect = function() {
+      };
+    };
+  }
+  if (!w.AbortController) {
+    w.AbortController = function() {
+      this.signal = { aborted: false, addEventListener: function() {
+      }, removeEventListener: function() {
+      } };
+      var s = this.signal;
+      this.abort = function() {
+        s.aborted = true;
+      };
+    };
+  }
+  try {
+    if (!navigator.vibrate) navigator.vibrate = function() {
+      return false;
+    };
+  } catch (e) {
+  }
+  try {
+    if (!navigator.maxTouchPoints && "ontouchstart" in w) Object.defineProperty(navigator, "maxTouchPoints", { value: 5, configurable: true });
+  } catch (e) {
+  }
+  try {
+    var sp = Storage.prototype, si = sp.setItem;
+    sp.setItem = function(k, v) {
+      try {
+        si.call(this, k, v);
+      } catch (e) {
+      }
+    };
+  } catch (e) {
+  }
+  try {
+    if (!w.screen.orientation) Object.defineProperty(w.screen, "orientation", { value: { type: "landscape-primary", angle: 0, lock: function() {
+      return Promise.reject(new Error("unsupported"));
+    }, unlock: function() {
+    } }, configurable: true });
+  } catch (e) {
+  }
+  try {
+    var CP = w.CanvasRenderingContext2D && w.CanvasRenderingContext2D.prototype;
+    if (CP && !CP.roundRect) CP.roundRect = function(x, y, wd, ht, r) {
+      var rad = r === void 0 ? [0] : Array.isArray(r) ? r : [r];
+      rad = rad.map(function(v) {
+        return typeof v === "object" && v ? v.x || 0 : +v || 0;
+      });
+      var tl = rad[0], tr = rad.length > 1 ? rad[1] : tl, br = rad.length > 2 ? rad[2] : tl, bl = rad.length > 3 ? rad[3] : tr;
+      if (wd < 0) {
+        x += wd;
+        wd = -wd;
+      }
+      if (ht < 0) {
+        y += ht;
+        ht = -ht;
+      }
+      var m = Math.min(wd, ht) / 2;
+      tl = Math.min(tl, m);
+      tr = Math.min(tr, m);
+      br = Math.min(br, m);
+      bl = Math.min(bl, m);
+      this.moveTo(x + tl, y);
+      this.arcTo(x + wd, y, x + wd, y + ht, tr);
+      this.arcTo(x + wd, y + ht, x, y + ht, br);
+      this.arcTo(x, y + ht, x, y, bl);
+      this.arcTo(x, y, x + wd, y, tl);
+      this.closePath();
+    };
+  } catch (e) {
+  }
+  if (!w.PointerEvent) {
+    ["touchstart:pointerdown", "touchmove:pointermove", "touchend:pointerup", "touchcancel:pointercancel"].forEach(function(pair) {
+      var p = pair.split(":");
+      w.addEventListener(p[0], function(ev) {
+        var t = ev.changedTouches && ev.changedTouches[0];
+        if (!t) return;
+        var pe;
+        try {
+          pe = new CustomEvent(p[1], { bubbles: true, cancelable: true });
+        } catch (e) {
+          return;
+        }
+        pe.pointerType = "touch";
+        pe.pointerId = t.identifier + 1;
+        pe.isPrimary = true;
+        pe.clientX = t.clientX;
+        pe.clientY = t.clientY;
+        pe.pageX = t.pageX;
+        pe.pageY = t.pageY;
+        pe.button = 0;
+        pe.buttons = p[1] === "pointerup" ? 0 : 1;
+        (ev.target || d).dispatchEvent(pe);
+      }, true);
+    });
+  }
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function(n) {
+    d.addEventListener(n, function(e) {
+      e.preventDefault();
+    }, false);
+  });
+  var AC0 = w.AudioContext || w.webkitAudioContext;
+  if (AC0) {
+    var pr = AC0.prototype;
+    if (!pr.createStereoPanner) pr.createStereoPanner = function() {
+      var g = this.createGain();
+      var noop = function() {
+        return g.gain;
+      };
+      g.pan = { value: 0, setValueAtTime: noop, linearRampToValueAtTime: noop, exponentialRampToValueAtTime: noop, setTargetAtTime: noop, cancelScheduledValues: noop };
+      return g;
+    };
+    var dec = pr.decodeAudioData;
+    if (dec) pr.decodeAudioData = function(buf, ok, bad) {
+      if (ok || bad) return dec.call(this, buf, ok, bad);
+      var s = this;
+      return new Promise(function(res, rej) {
+        dec.call(s, buf, res, rej);
+      });
+    };
+    var list = [];
+    var AC2 = function(o) {
+      var c = new AC0(o);
+      list.push(c);
+      return c;
+    };
+    AC2.prototype = pr;
+    w.AudioContext = AC2;
+    w.webkitAudioContext = AC2;
+    var unlock = function() {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        try {
+          if (c.state !== "running") {
+            var r = c.resume();
+            if (r && r.catch) r.catch(function() {
+            });
+            var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+            s.buffer = b;
+            s.connect(c.destination);
+            s.start(0);
+          }
+        } catch (e) {
+        }
+      }
+    };
+    ["touchstart", "touchend", "mousedown", "click", "keydown"].forEach(function(n) {
+      w.addEventListener(n, unlock, true);
+    });
+    d.addEventListener("visibilitychange", function() {
+      if (!d.hidden) setTimeout(unlock, 50);
+    });
+  }
+  (function() {
+    var native = typeof w.HTMLDialogElement === "function" && w.HTMLDialogElement.prototype.showModal;
+    if (native && !w.__ipadForceDialog) return;
+    var proto = native ? w.HTMLDialogElement.prototype : (w.HTMLUnknownElement || w.HTMLElement).prototype;
+    var css = d.createElement("style");
+    css.textContent = "dialog:not([open]){display:none!important}dialog[open]{display:block;position:fixed!important;top:50%!important;bottom:auto!important;left:0!important;right:0!important;margin:0 auto!important;-webkit-transform:translateY(-50%)!important;transform:translateY(-50%)!important;width:-webkit-fit-content;max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;-webkit-overflow-scrolling:touch;z-index:100001;box-sizing:border-box}.ipad-dialog-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100000;background:rgba(10,25,22,.45)}";
+    (d.head || d.documentElement).appendChild(css);
+    function isDlg(el) {
+      return el && el.tagName === "DIALOG";
+    }
+    var openGet = function() {
+      return this.hasAttribute("open");
+    };
+    try {
+      Object.defineProperty(proto, "open", { configurable: true, get: function() {
+        return isDlg(this) ? openGet.call(this) : void 0;
+      }, set: function(v) {
+        if (!isDlg(this)) return;
+        if (v) this.setAttribute("open", "");
+        else this.removeAttribute("open");
+      } });
+    } catch (e) {
+    }
+    proto.show = function() {
+      if (!isDlg(this)) return;
+      this.setAttribute("open", "");
+    };
+    proto.showModal = function() {
+      if (!isDlg(this)) return;
+      var dlg = this;
+      if (dlg.hasAttribute("open")) return;
+      var bd = d.createElement("div");
+      bd.className = "ipad-dialog-backdrop";
+      bd.addEventListener("click", function(ev) {
+        var e2;
+        try {
+          e2 = new MouseEvent("click", { bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY });
+        } catch (x) {
+          return;
+        }
+        dlg.dispatchEvent(e2);
+      });
+      dlg.parentNode.insertBefore(bd, dlg);
+      dlg.__ipadBd = bd;
+      dlg.setAttribute("open", "");
+      dlg.__ipadModal = true;
+      try {
+        var f = dlg.querySelector("[autofocus]") || null;
+        if (f) f.focus();
+      } catch (e) {
+      }
+    };
+    proto.close = function(rv) {
+      if (!isDlg(this)) return;
+      if (!this.hasAttribute("open")) return;
+      if (rv !== void 0) this.returnValue = String(rv);
+      this.removeAttribute("open");
+      if (this.__ipadBd && this.__ipadBd.parentNode) this.__ipadBd.parentNode.removeChild(this.__ipadBd);
+      this.__ipadBd = null;
+      var ev;
+      try {
+        ev = new Event("close");
+      } catch (e) {
+        ev = d.createEvent("Event");
+        ev.initEvent("close", false, false);
+      }
+      this.dispatchEvent(ev);
+    };
+    if (!("returnValue" in proto)) try {
+      proto.returnValue = "";
+    } catch (e) {
+    }
+    d.addEventListener("submit", function(ev) {
+      var f = ev.target;
+      if (!f || (f.getAttribute("method") || "").toLowerCase() !== "dialog") return;
+      var dlg = f;
+      while (dlg && !isDlg(dlg)) dlg = dlg.parentNode;
+      if (!dlg) return;
+      ev.preventDefault();
+      dlg.close(f.__ipadSubmitter ? f.__ipadSubmitter.value : void 0);
+    }, true);
+    d.addEventListener("click", function(ev) {
+      var b = ev.target && ev.target.closest && ev.target.closest("button,input[type=submit]");
+      if (b && b.form) b.form.__ipadSubmitter = b;
+    }, true);
+  })();
+  (function() {
+    function supported() {
+      try {
+        var f = d.createElement("div");
+        f.style.cssText = "display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden";
+        f.appendChild(d.createElement("div"));
+        f.appendChild(d.createElement("div"));
+        d.body.appendChild(f);
+        var ok = f.scrollHeight === 1;
+        d.body.removeChild(f);
+        return ok;
+      } catch (e) {
+        return true;
+      }
+    }
+    var on = false, force = !!w.__ipadForceFlexGap;
+    function px(v) {
+      var n = parseFloat(v);
+      return isNaN(n) ? 0 : n;
+    }
+    function fix(el) {
+      if (el.nodeType !== 1) return;
+      var cs = w.getComputedStyle(el);
+      if (!cs) return;
+      var disp = cs.display;
+      if (disp !== "flex" && disp !== "inline-flex" && disp !== "-webkit-box" && disp !== "-webkit-flex") return;
+      var rg, cg;
+      if (el.__ipadGap) {
+        rg = el.__ipadGap[0];
+        cg = el.__ipadGap[1];
+      } else {
+        rg = px(cs.rowGap);
+        cg = px(cs.columnGap);
+        if (!rg && !cg) return;
+        el.__ipadGap = [rg, cg];
+        if (force) {
+          el.style.setProperty("row-gap", "0", "important");
+          el.style.setProperty("column-gap", "0", "important");
+        }
+      }
+      var dir = cs.flexDirection, wrap = cs.flexWrap !== "nowrap", col = dir.indexOf("column") === 0, rev = dir.indexOf("reverse") > 0;
+      var kids = [], c;
+      for (c = el.firstElementChild; c; c = c.nextElementSibling) {
+        if (c.__ipadGapSet) {
+          for (var k in c.__ipadGapSet) c.style[k] = c.__ipadGapSet[k];
+          c.__ipadGapSet = null;
+        }
+        var ks = w.getComputedStyle(c);
+        if (ks.display === "none" || ks.position === "absolute" || ks.position === "fixed") continue;
+        kids.push([c, ks]);
+      }
+      for (var i = 0; i < kids.length; i++) {
+        var ch = kids[i][0], s = kids[i][1], set = {};
+        var main = col ? rev ? "marginTop" : "marginBottom" : rev ? "marginLeft" : "marginRight", gapMain = col ? rg : cg;
+        if (i < kids.length - 1 && gapMain && px(s[main]) === 0) {
+          set[main] = ch.style[main];
+          ch.style[main] = gapMain + "px";
+        }
+        if (wrap && !col && rg && px(s.marginBottom) === 0 && i < kids.length) {
+          set.marginBottom = ch.style.marginBottom;
+          ch.style.marginBottom = rg + "px";
+        }
+        if (!col && cg) {
+          var pv = ch.previousSibling, nx = ch.nextSibling;
+          if (pv && pv.nodeType === 3 && /\S/.test(pv.nodeValue) && px(s.marginLeft) === 0) {
+            set.marginLeft = ch.style.marginLeft;
+            ch.style.marginLeft = cg + "px";
+          }
+          if (nx && nx.nodeType === 3 && /\S/.test(nx.nodeValue) && px(s.marginRight) === 0 && !("marginRight" in set)) {
+            set.marginRight = ch.style.marginRight;
+            ch.style.marginRight = cg + "px";
+          }
+        }
+        for (var q in set) {
+          ch.__ipadGapSet = set;
+          break;
+        }
+      }
+    }
+    function pass(root) {
+      try {
+        fix(root);
+        var all = root.querySelectorAll ? root.querySelectorAll("*") : [];
+        for (var i = 0; i < all.length; i++) fix(all[i]);
+      } catch (e) {
+      }
+    }
+    var pending = null, roots = [];
+    function schedule(r) {
+      if (r) roots.push(r);
+      else roots = [d.body];
+      if (pending) return;
+      pending = setTimeout(function() {
+        pending = null;
+        var rs = roots;
+        roots = [];
+        var seen = [];
+        for (var i = 0; i < rs.length; i++) {
+          var r0 = rs[i];
+          if (!r0 || seen.indexOf(r0) >= 0) continue;
+          seen.push(r0);
+          pass(r0);
+          if (r0.parentNode && r0.parentNode.nodeType === 1) fix(r0.parentNode);
+        }
+      }, 30);
+    }
+    function start() {
+      if (!force && supported()) return;
+      on = true;
+      w.__ipadFlexGapShim = true;
+      schedule();
+      try {
+        new MutationObserver(function(recs) {
+          for (var i = 0; i < recs.length; i++) {
+            var t = recs[i].target;
+            if (t.nodeType === 1 && !(t.id === "ipad-badge")) schedule(t);
+          }
+        }).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "open"] });
+      } catch (e) {
+      }
+      w.addEventListener("resize", function() {
+        schedule();
+      });
+      w.addEventListener("orientationchange", function() {
+        setTimeout(function() {
+          schedule();
+        }, 300);
+      });
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start);
+    else start();
+  })();
+  (function() {
+    var list2 = w.__ipadAR || [];
+    if (!list2.length) return;
+    var sup = false;
+    try {
+      sup = w.CSS && CSS.supports && CSS.supports("aspect-ratio", "1 / 1");
+    } catch (e) {
+    }
+    if (sup && !w.__ipadForceAR) return;
+    function run() {
+      for (var i = 0; i < list2.length; i++) {
+        var els;
+        try {
+          els = d.querySelectorAll(list2[i][0]);
+        } catch (e) {
+          continue;
+        }
+        for (var j = 0; j < els.length; j++) {
+          var el = els[j], wd = el.getBoundingClientRect().width;
+          if (wd > 0) el.style.height = wd / list2[i][1] + "px";
+        }
+      }
+    }
+    var t = null;
+    function sch() {
+      if (t) return;
+      t = setTimeout(function() {
+        t = null;
+        run();
+      }, 40);
+    }
+    function start() {
+      sch();
+      try {
+        new MutationObserver(sch).observe(d.body, { childList: true, subtree: true });
+      } catch (e) {
+      }
+      w.addEventListener("resize", sch);
+      w.addEventListener("orientationchange", function() {
+        setTimeout(sch, 300);
+      });
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start);
+    else start();
+  })();
+  (function() {
+    function add() {
+      if (d.getElementById("ipad-badge")) return;
+      var b = d.createElement("div");
+      b.id = "ipad-badge";
+      b.textContent = "IPAD TOUCH EDITION · TOUCH SCREEN";
+      b.style.cssText = 'position:fixed;left:50%;top:6px;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:99990;background:rgba(8,10,20,.78);color:#fff;font:700 13px/1 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;padding:7px 12px;border-radius:14px;pointer-events:none;-webkit-transition:opacity .8s;transition:opacity .8s;white-space:nowrap';
+      d.body.appendChild(b);
+      var hide = function() {
+        setTimeout(function() {
+          b.style.opacity = "0";
+          setTimeout(function() {
+            if (b.parentNode) b.parentNode.removeChild(b);
+          }, 900);
+        }, 3500);
+        w.removeEventListener("touchend", hide, true);
+        w.removeEventListener("click", hide, true);
+      };
+      w.addEventListener("touchend", hide, true);
+      w.addEventListener("click", hide, true);
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", add);
+    else add();
+  })();
+})();
+</script>
+  <meta charset="utf-8">
+  <meta name="theme-color" content="#112d39">
+  
+  <style>:root {
+  color-scheme: light;
+  --ink: #263a38;
+  --muted: #657471;
+  --deep: #173f3c;
+  --deep-2: #205b55;
+  --mint: #dcece5;
+  --cream: #f7f5ed;
+  --paper: #fffefa;
+  --line: #dce2d9;
+  --gold: #ca9654;
+  --shadow: 0 12px 32px rgba(35, 57, 51, .08);
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  min-height: 100%;
+  background: #e9eee7;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: #e9eee7;
+  line-height: 1.5;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button {
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+button:focus,
+a:focus,
+input:focus,
+select:focus,
+textarea:focus,
+summary:focus {
+  outline: 3px solid #b8752f;
+  outline-offset: 3px;
+}
+button,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+img,
+svg {
+  max-width: 100%;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin-top: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.18;
+}
+h1 {
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif;
+  font-size: max(2.2rem, min(4.6vw, 4.25rem));
+  font-weight: 500;
+  letter-spacing: -.045em;
+}
+h2 {
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif;
+  font-size: max(1.65rem, min(2.5vw, 2.3rem));
+  font-weight: 500;
+  letter-spacing: -.025em;
+}
+h3 {
+  font-size: 1.08rem;
+}
+small {
+  color: var(--muted);
+}
+.hidden,
+[hidden] {
+  display: none !important;
+}
+.app-shell {
+  min-height: 100vh;
+}
+.topbar {
+  min-height: 78px;
+  padding: 14px max(18px, min(3vw, 44px));
+  background: var(--deep);
+  color: #f5f6ef;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  box-shadow: 0 2px 12px rgba(19, 45, 40, .15);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.18;
+}
+.brand-mark,
+.brand-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid rgba(222, 237, 223, .34);
+  border-radius: 12px;
+  background: rgba(244, 249, 233, .1);
+  font-size: 1.35rem;
+}
+.brand strong {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 1.18rem;
+  letter-spacing: .01em;
+}
+.brand small {
+  color: #b9d1c9;
+  font-size: .72rem;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.top-actions,
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.topbar button {
+  border: 1px solid rgba(229, 241, 233, .3);
+  background: transparent;
+  color: #f5f6ef;
+  border-radius: 9px;
+  min-height: 40px;
+  padding: 8px 13px;
+}
+.topbar button.ipad-nohover {
+  background: rgba(255, 255, 255, .1);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  min-height: calc(100vh - 78px);
+}
+.sidebar {
+  background: #f6f7f0;
+  border-right: 1px solid #d9e0d6;
+  padding: 26px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sidebar-note {
+  margin-top: auto;
+  padding: 13px;
+  border-top: 1px solid #e2e9df;
+  color: #506d60;
+  font-size: .75rem;
+  line-height: 1.4;
+}
+.sidebar-note small {
+  display: block;
+  margin-top: 5px;
+  color: #82918a;
+}
+.sidebar-note .dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #79aa8d;
+}
+.sidebar h2,
+.sidebar h3,
+.sidebar-label {
+  padding: 0 13px;
+  margin: 0 0 8px;
+  font:
+    700 .7rem/1.2 ui-sans-serif,
+    system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: #82928a;
+}
+.nav-btn {
+  width: 100%;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  text-align: left;
+  min-height: 46px;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 13px;
+  background: transparent;
+  font-weight: 650;
+  color: #566b64;
+}
+.nav-btn.ipad-nohover {
+  background: #e8eee6;
+  color: var(--deep);
+}
+.nav-btn.active,
+.nav-btn[aria-current=page],
+.nav-btn[aria-selected=true] {
+  background: #dcebe2;
+  color: #174e43;
+}
+.nav-btn .icon {
+  width: 21px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 1.05rem;
+}
+.main {
+  min-width: 0;
+  padding: 32px max(20px, min(4vw, 56px)) 64px;
+}
+.main > * {
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.eyebrow {
+  color: #a1723c;
+  font-size: .71rem;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+.page-header h1,
+.page-header h2 {
+  margin-bottom: .2em;
+}
+.page-header p {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: max(30px, min(5vw, 64px));
+  border-radius: 20px;
+  background:
+    linear-gradient(
+      115deg,
+      #dfebe0 0%,
+      #eaf1e7 66%,
+      #f6e6c7 100%);
+  border: 1px solid #d6e2d4;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 290px;
+  height: 290px;
+  right: -55px;
+  bottom: -130px;
+  border: 1px solid rgba(56, 112, 91, .14);
+  border-radius: 50%;
+  box-shadow: 0 0 0 42px rgba(255, 255, 255, .14), 0 0 0 83px rgba(255, 255, 255, .1);
+  pointer-events: none;
+}
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+.hero h1 {
+  max-width: 700px;
+  margin: 13px 0 18px;
+  color: #234d43;
+}
+.hero p {
+  max-width: 670px;
+  color: #4e6960;
+  font-size: 1.04rem;
+}
+.hero .eyebrow {
+  color: #8f663d;
+}
+.intro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.panel,
+.mission-card,
+.result-card,
+.dialogue {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+.panel,
+.mission-card,
+.result-card {
+  padding: 22px;
+}
+.intro-grid .panel {
+  min-height: 155px;
+}
+.intro-grid h3 {
+  margin: 8px 0;
+}
+.intro-grid p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: .93rem;
+}
+.dialogue {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 20px;
+  border-left: 4px solid #d5a868;
+  margin: 18px 0;
+}
+.dialogue p:last-child {
+  margin-bottom: 0;
+}
+.dialogue .avatar,
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  background: #f1e0c5;
+  border-radius: 50%;
+  font-size: 1.3rem;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 99px;
+  padding: 5px 10px;
+  background: #e6f0e8;
+  color: #315e4f;
+  font-size: .72rem;
+  font-weight: 750;
+}
+.status-pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  background: #6ba489;
+  border-radius: 50%;
+}
+.status-pill.warning {
+  background: #fbefd8;
+  color: #795a29;
+}
+.status-pill.warning::before {
+  background: #d09a4d;
+}
+.tab-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+}
+.tab-row button {
+  border: 1px solid #d6e1d7;
+  border-radius: 9px;
+  background: var(--paper);
+  color: #456059;
+  padding: 9px 14px;
+  font-weight: 700;
+}
+.tab-row button[aria-selected=true],
+.tab-row button.active {
+  background: var(--deep-2);
+  border-color: var(--deep-2);
+  color: #fff;
+}
+.lab-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, .8fr) minmax(280px, 1.5fr) minmax(220px, .95fr);
+  align-items: start;
+  gap: 16px;
+}
+.lab-layout > .panel {
+  min-width: 0;
+}
+.lab-layout h2,
+.lab-layout h3 {
+  margin-bottom: 8px;
+}
+.lab-layout .panel > p {
+  color: var(--muted);
+  font-size: .9rem;
+}
+.material-list,
+.evidence-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.material-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #dbe6dc;
+  border-radius: 10px;
+  background: #f9fbf6;
+  color: #34564b;
+  text-align: left;
+  font-weight: 650;
+}
+.material-btn.ipad-nohover {
+  border-color: #85ae9b;
+  background: #eff7ef;
+}
+.material-btn.active,
+.material-btn[aria-pressed=true] {
+  background: #dcece2;
+  border-color: #8db8a1;
+}
+.material-btn .symbol,
+.material-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  border-radius: 8px;
+  background: #e8eee6;
+  color: #356253;
+  font-size: .75rem;
+  font-weight: 800;
+}
+.workbench {
+  position: relative;
+  min-height: 360px;
+  overflow: hidden;
+  border: 1px solid #d9e5d9;
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      #e7f0e9 0,
+      #e7f0e9 70%,
+      #d3b894 70%,
+      #d3b894 73%,
+      #bd9b72 73%,
+      #bd9b72 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 20px 37px;
+}
+.workbench::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 25%;
+  height: 1px;
+  background: rgba(93, 142, 119, .14);
+  box-shadow: 0 -65px 0 rgba(93, 142, 119, .14), 0 65px 0 rgba(93, 142, 119, .14);
+}
+.workbench > * {
+  position: relative;
+  z-index: 1;
+}
+.vessel {
+  position: relative;
+  width: max(125px, min(13vw, 170px));
+  height: 195px;
+  border: 4px solid #648c88;
+  border-top: 0;
+  border-radius: 0 0 25px 25px;
+  background:
+    linear-gradient(
+      110deg,
+      rgba(255, 255, 255, .76),
+      rgba(227, 247, 240, .45) 50%,
+      rgba(255, 255, 255, .7));
+  box-shadow: inset 12px 0 20px rgba(255, 255, 255, .38), 0 12px 16px rgba(50, 70, 55, .1);
+  overflow: hidden;
+}
+.vessel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -5px;
+  right: -5px;
+  height: 6px;
+  border-top: 4px solid #648c88;
+  border-radius: 5px;
+  z-index: 3;
+}
+.vessel::after {
+  content: "";
+  position: absolute;
+  top: 31px;
+  right: 10px;
+  width: 14px;
+  height: 2px;
+  background: #71918e;
+  box-shadow:
+    0 28px #71918e,
+    0 56px #71918e,
+    0 84px #71918e;
+  z-index: 3;
+  opacity: .6;
+}
+.vessel-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--liquid-level, 0%);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(116, 193, 205, .52),
+      rgba(76, 160, 181, .7));
+  border-top: 2px solid rgba(255, 255, 255, .65);
+  transition: height .45s ease;
+}
+.vessel-sand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--sand-level, 0%);
+  background:
+    repeating-linear-gradient(
+      12deg,
+      #c7a970 0,
+      #c7a970 3px,
+      #dac18c 3px,
+      #dac18c 6px,
+      #bfa16b 6px,
+      #bfa16b 8px);
+  border-radius: 10% 12% 16px 16px;
+  z-index: 2;
+  transition: height .45s ease;
+}
+.vessel-label {
+  margin: 13px 0 0;
+  color: #486b61;
+  font-size: .79rem;
+  font-weight: 750;
+  text-align: center;
+}
+.chem-grid {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.particle {
+  width: 11px;
+  height: 11px;
+  background: #5799a0;
+  border-radius: 50%;
+  display: inline-block;
+}
+.action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.action-btn,
+.primary-btn,
+.secondary-btn {
+  border: 1px solid #ceded0;
+  border-radius: 10px;
+  padding: 10px 15px;
+  min-height: 44px;
+  background: #f6faf5;
+  color: #2a5a4b;
+  font-weight: 700;
+}
+.action-btn.ipad-nohover,
+.secondary-btn.ipad-nohover {
+  background: #e6f1e6;
+  border-color: #9bbbaa;
+}
+.primary-btn,
+.action-btn.primary,
+button.primary {
+  border: 1px solid var(--deep-2);
+  background: var(--deep-2);
+  color: #fff;
+}
+.primary-btn.ipad-nohover,
+.action-btn.primary.ipad-nohover,
+button.primary.ipad-nohover {
+  background: #164b45;
+}
+.observation {
+  background: #f6f9f3;
+  border: 1px solid #e1e9dd;
+  border-radius: 11px;
+  padding: 15px;
+  color: #405b51;
+  overflow-wrap: anywhere;
+}
+.observation p:last-child {
+  margin-bottom: 0;
+}
+.result-card {
+  border-left: 4px solid #8fbca6;
+}
+.result-card p:last-child {
+  margin-bottom: 0;
+}
+.mission-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mission-card h3,
+.mission-card p {
+  margin: 0;
+}
+.mission-card p {
+  color: var(--muted);
+}
+.objective-list {
+  padding-left: 1.25em;
+  color: #486156;
+}
+.objective-list li {
+  margin: 6px 0;
+}
+.evidence-list li {
+  border-radius: 8px;
+  background: #f4f7f1;
+  padding: 9px 11px;
+  font-size: .88rem;
+}
+.progress-bar {
+  overflow: hidden;
+  height: 7px;
+  border-radius: 99px;
+  background: #e5ece2;
+}
+.progress-bar > *,
+.progress-bar span {
+  display: block;
+  height: 100%;
+  background: #70a68a;
+  border-radius: inherit;
+}
+.modal {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(17, 39, 35, .54);
+}
+.modal:not([open]) {
+  display: none;
+}
+dialog.modal {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+}
+dialog.modal::backdrop {
+  background: rgba(17, 39, 35, .45);
+}
+.modal > * {
+  width: min(100%, 620px);
+  max-height: 90vh;
+  overflow: auto;
+  background: #fffefa;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, .25);
+}
+.toast {
+  position: fixed;
+  z-index: 30;
+  bottom: 24px;
+  right: 24px;
+  max-width: min(420px, calc(100vw - 48px));
+  background: #244b40;
+  color: white;
+  padding: 13px 17px;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.toast:empty {
+  display: none;
+}
+.mobile-nav {
+  display: none;
+}
+input,
+select,
+textarea {
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #cbd9cd;
+  border-radius: 8px;
+  padding: 9px 11px;
+  max-width: 100%;
+}
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+label {
+  font-weight: 650;
+}
+details {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #fafcf8;
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #345b4e;
+}
+@media (max-width: 1120px) {
+  .layout {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+  .main {
+    padding: 26px 24px 55px;
+  }
+  .lab-layout {
+    grid-template-columns: minmax(185px, .8fr) minmax(260px, 1.3fr);
+  }
+  .lab-layout > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .topbar {
+    align-items: flex-start;
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .brand-mark,
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+  }
+  .brand strong {
+    font-size: 1.05rem;
+  }
+  .brand small {
+    font-size: .65rem;
+  }
+  .top-actions {
+    justify-content: flex-end;
+  }
+  .topbar button {
+    padding: 7px 9px;
+    font-size: .8rem;
+  }
+  .layout {
+    display: block;
+  }
+  .sidebar {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 6px 9px;
+    border-right: 0;
+    border-bottom: 1px solid #d9e0d6;
+    box-shadow: 0 3px 9px rgba(35, 57, 51, .04);
+  }
+  .sidebar nav {
+    flex-direction: row;
+  }
+  .sidebar-note {
+    display: none;
+  }
+  .sidebar h2,
+  .sidebar h3,
+  .sidebar-label {
+    display: none;
+  }
+  .nav-btn {
+    width: auto;
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 8px 11px;
+    font-size: .84rem;
+  }
+  .main {
+    padding: 20px 15px 48px;
+  }
+  .intro-grid {
+    grid-template-columns: 1fr;
+  }
+  .intro-grid .panel {
+    min-height: 0;
+  }
+  .lab-layout {
+    grid-template-columns: 1fr;
+  }
+  .lab-layout > :last-child {
+    grid-column: auto;
+  }
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .hero {
+    padding: 30px 24px;
+  }
+  .workbench {
+    min-height: 320px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+:root {
+  --lab-ink: #183e38;
+  --lab-muted: #425e56;
+  --lab-action: #155b50;
+  --lab-gold: #e8b95d;
+}
+body {
+  color: #203b35;
+}
+.main {
+  padding-top: 25px;
+}
+.main .page-header h1 {
+  font-size: max(2rem, min(3vw, 3rem));
+  line-height: 1.08;
+}
+.eyebrow {
+  color: #795221;
+}
+.page-header p,
+.lab-layout .panel > p,
+small {
+  color: #405e54;
+}
+.nav-btn {
+  color: #334f47;
+  font-size: .95rem;
+}
+.nav-btn.active,
+.nav-btn[aria-current=page] {
+  background: #d3e8d8;
+  color: #0c493e;
+  box-shadow: inset 3px 0 #1e7867;
+}
+.panel,
+.mission-card,
+.result-card {
+  border-color: #cad8cb;
+}
+.primary-btn,
+.action-btn.primary,
+button.primary {
+  background: #145c50;
+  border-color: #145c50;
+  color: #fff;
+}
+.secondary-btn,
+.action-btn {
+  border: 1.5px solid #789a88;
+  color: #194b40;
+  background: #f6fbf6;
+}
+.secondary-btn.ipad-nohover,
+.action-btn.ipad-nohover,
+.material-btn.ipad-nohover {
+  border-color: #216b59;
+  background: #e3f2e4;
+}
+.primary-btn,
+.secondary-btn,
+.action-btn,
+.material-btn {
+  min-height: 48px;
+  font-size: 1rem;
+}
+.instruction-strip {
+  display: grid;
+  grid-template-columns: minmax(230px, .95fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: stretch;
+  margin: 0 0 18px;
+  padding: 18px 20px;
+  border: 2px solid #a1c4a7;
+  border-radius: 16px;
+  background: #eaf5e8;
+  box-shadow: 0 6px 22px rgba(24, 65, 49, .08);
+}
+.instruction-card {
+  min-width: 0;
+  color: #173e32;
+}
+.instruction-card h2,
+.instruction-card h3 {
+  margin: 3px 0 7px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: max(1.13rem, min(1.6vw, 1.38rem));
+  letter-spacing: 0;
+}
+.instruction-card p {
+  margin: 0;
+  color: #264b3d;
+  font-size: 1rem;
+  line-height: 1.42;
+}
+.instruction-strip .eyebrow {
+  color: #376d52;
+}
+.step-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: lab-step;
+}
+.step-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #c0d2bd;
+  border-radius: 10px;
+  background: #fffef9;
+  color: #425c4d;
+  font-size: .9rem;
+  font-weight: 650;
+  line-height: 1.25;
+  counter-increment: lab-step;
+}
+.step-item::before {
+  content: counter(lab-step);
+  display: grid;
+  place-items: center;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  color: #345b47;
+  background: #e0ebe0;
+  font-size: .85rem;
+  font-weight: 800;
+}
+.step-item.is-current {
+  border: 2px solid #176351;
+  background: #fff;
+  color: #153d32;
+  box-shadow: 0 0 0 3px rgba(37, 112, 82, .12);
+}
+.step-item.is-current::before {
+  background: #155d4b;
+  color: #fff;
+}
+.step-item.is-done {
+  border-color: #99c5a1;
+  background: #dff0df;
+  color: #164738;
+}
+.step-item.is-done::before {
+  content: "\2713";
+  background: #276f50;
+  color: #fff;
+}
+.lab-body {
+  display: grid;
+  gap: 16px;
+}
+.lab-body > .panel {
+  padding: max(16px, min(2vw, 24px));
+}
+.bench-scene {
+  overflow: hidden;
+  position: relative;
+  padding: max(16px, min(2.3vw, 28px)) max(12px, min(2vw, 25px)) 18px;
+  border: 1px solid #b4c8b6;
+  border-radius: 13px;
+  background:
+    linear-gradient(
+      180deg,
+      #d5e7df 0,
+      #e8f1e9 67%,
+      #b89165 67%,
+      #a77c51 71%,
+      #cbac83 71%,
+      #d1b18b 100%);
+}
+.bench-scene::before {
+  content: "";
+  position: absolute;
+  top:8%;right:0;bottom:auto;left:0;
+  height: 1px;
+  background: #aec8b7;
+  box-shadow: 0 62px #c4dbce, 0 124px #c4dbce;
+  opacity: .55;
+}
+.bench-stations {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: max(8px, min(1.5vw, 20px));
+  align-items: start;
+}
+.station {
+  margin: 0;
+  min-width: 0;
+  position: relative;
+  text-align: center;
+}
+.station:not(:last-child)::after {
+  content: "\2192";
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: calc(max(8px, min(1.5vw, 20px)) * -.5 - 11px);
+  top: 48px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #f8fcf6;
+  color: #3a6a5a;
+  border: 1px solid #abc9b4;
+  font-size: 15px;
+  font-weight: 800;
+  z-index: 5;
+}
+.station-art {
+  height: 190px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 9px;
+}
+.station-art .vessel {
+  width: 140px;
+  height: 165px;
+  border-width: 4px;
+  border-color: #577f7c;
+  background:
+    linear-gradient(
+      105deg,
+      rgba(255, 255, 255, .84),
+      rgba(228, 245, 240, .48) 54%,
+      rgba(255, 255, 255, .68));
+}
+.vessel-salt {
+  position: absolute;
+  z-index: 3;
+  left: 16%;
+  right: 14%;
+  bottom: 5px;
+  height: 14px;
+  opacity: var(--salt-opacity, 0);
+  border-radius: 40%;
+  background:
+    radial-gradient(
+      circle at 4px 4px,
+      white 0 2px,
+      #d5e2dc 2.5px,
+      transparent 3.6px) 0 0 / 10px 8px;
+}
+.station-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 78px;
+  position: relative;
+  z-index: 4;
+  padding: 10px 8px;
+  border: 1px solid #c3d3c4;
+  border-radius: 10px;
+  background: rgba(255, 255, 251, .96);
+  color: #294d40;
+  font-size: .85rem;
+  line-height: 1.32;
+  box-shadow: 0 4px 12px rgba(44, 66, 48, .12);
+  overflow-wrap: anywhere;
+}
+.station-info strong,
+.station-info b {
+  color: #183f32;
+  font-size: .95rem;
+}
+.funnel {
+  position: relative;
+  align-self: flex-start;
+  width: 145px;
+  height: 153px;
+  margin-top: 5px;
+  background:
+    linear-gradient(
+      110deg,
+      #6b9691,
+      #d7ebe5 30%,
+      #6e9793 85%);
+  -webkit-clip-path: polygon(0 0, 100% 0, 55% 65%, 55% 100%, 45% 100%, 45% 65%);
+  clip-path: polygon(0 0, 100% 0, 55% 65%, 55% 100%, 45% 100%, 45% 65%);
+  filter: drop-shadow(0 4px 3px rgba(49, 89, 74, .15));
+}
+.filter-paper {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  bottom: 36px;
+  left: 8px;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      120deg,
+      #fffef6,
+      #e9e5d3);
+  -webkit-clip-path: polygon(0 0, 100% 0, 50% 88%);
+  clip-path: polygon(0 0, 100% 0, 50% 88%);
+}
+.filter-sand {
+  position: absolute;
+  bottom: 13%;
+  left: 0;
+  width: 100%;
+  height: var(--filter-sand-level, 0%);
+  background:
+    repeating-linear-gradient(
+      15deg,
+      #bd9964 0,
+      #bd9964 3px,
+      #e2c997 3px,
+      #e2c997 6px,
+      #a98759 6px,
+      #a98759 7px);
+}
+.flask {
+  position: relative;
+  width: 145px;
+  height: 160px;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      105deg,
+      rgba(255, 255, 255, .95),
+      rgba(235, 249, 244, .5) 48%,
+      rgba(255, 255, 255, .9));
+  -webkit-clip-path: polygon(36% 0, 64% 0, 64% 33%, 94% 86%, 96% 93%, 91% 98%, 9% 98%, 4% 93%, 6% 86%, 36% 33%);
+  clip-path: polygon(36% 0, 64% 0, 64% 33%, 94% 86%, 96% 93%, 91% 98%, 9% 98%, 4% 93%, 6% 86%, 36% 33%);
+  border-bottom: 4px solid #729793;
+  filter: drop-shadow(0 5px 3px rgba(49, 89, 74, .22));
+}
+.flask::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  z-index: 1;
+  background:
+    linear-gradient(
+      100deg,
+      transparent,
+      rgba(255, 255, 255, .65) 35%,
+      transparent 65%);
+  pointer-events: none;
+}
+.flask-liquid {
+  position: absolute;
+  z-index: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--liquid-level, 0%);
+  background:
+    linear-gradient(
+      180deg,
+      #97d5da,
+      #5ca5b2);
+  border-top: 2px solid #f2ffff;
+  transition: height .35s ease;
+}
+.flask-solid {
+  position: absolute;
+  z-index: 2;
+  left: 15%;
+  right: 15%;
+  bottom: 6px;
+  height: 15px;
+  opacity: var(--salt-opacity, 0);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 4px 4px,
+      #fff 0 2px,
+      #d2ddd8 2.5px,
+      transparent 4px) 0 0 / 10px 8px;
+}
+.bench-notice {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #a6c3ac;
+  border-left: 5px solid #247258;
+  border-radius: 9px;
+  color: #244d3b;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.action-zone,
+.material-zone {
+  min-width: 0;
+}
+.material-zone {
+  padding: 16px;
+  border: 1px solid #cadbc9;
+  border-radius: 11px;
+  background: #f7faf4;
+}
+.material-zone h3,
+.action-zone h3 {
+  margin: 0 0 8px;
+}
+.amount-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.amount-row input {
+  width: 105px;
+  min-height: 48px;
+  font-size: 1.05rem;
+}
+.material-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.material-btn {
+  justify-content: flex-start;
+  border-color: #9cbba3;
+  background: #fff;
+  color: #214d3e;
+}
+.action-zone .action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.action-zone .action-btn {
+  min-width: 0;
+  min-height: 56px;
+  border: 1.5px solid #83a78c;
+  background: #f5faf3;
+  color: #164b3a;
+}
+.action-btn.is-next {
+  background: #145d4d;
+  border-color: #145d4d;
+  color: #fff;
+  box-shadow: 0 0 0 4px #c6e7cd;
+}
+.action-btn.is-next.ipad-nohover {
+  background: #0e4a3d;
+}
+.task-result {
+  margin-top: 18px;
+  border: 2px solid #a5cbae;
+  background: #f5fbf2;
+}
+.status-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.status-summary strong {
+  color: #153e30;
+}
+@media (max-width: 900px) {
+  .instruction-strip {
+    grid-template-columns: 1fr;
+  }
+  .step-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .main {
+    padding: 18px 12px 45px;
+  }
+  .instruction-strip {
+    padding: 14px;
+    gap: 12px;
+  }
+  .step-list {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .step-item {
+    min-height: 42px;
+    padding: 7px 10px;
+  }
+  .bench-scene {
+    padding: 12px 8px 12px;
+  }
+  .bench-stations {
+    gap: 5px;
+  }
+  .station-art {
+    height: 120px;
+    padding-bottom: 6px;
+  }
+  .station-art .vessel {
+    width: 74px;
+    height: 107px;
+    border-width: 3px;
+  }
+  .station-art .vessel::after {
+    top: 16px;
+    box-shadow:
+      0 18px #71918e,
+      0 36px #71918e,
+      0 54px #71918e;
+  }
+  .funnel {
+    width: 80px;
+    height: 100px;
+    margin-top: 3px;
+  }
+  .filter-paper {
+    top: 4px;
+    right: 5px;
+    bottom: 25px;
+    left: 5px;
+  }
+  .flask {
+    width: 82px;
+    height: 105px;
+  }
+  .station:not(:last-child)::after {
+    right: -11px;
+    top: 30px;
+    width: 20px;
+    height: 20px;
+    font-size: 13px;
+  }
+  .station-info {
+    min-height: 95px;
+    padding: 8px 5px;
+    font-size: .72rem;
+  }
+  .station-info strong,
+  .station-info b {
+    font-size: .8rem;
+  }
+  .material-list {
+    grid-template-columns: 1fr;
+  }
+  .action-zone .action-row {
+    grid-template-columns: 1fr;
+  }
+  .action-zone .action-btn {
+    min-height: 50px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flask-liquid {
+    transition: none;
+  }
+}
+.instruction-strip {
+  display: block;
+}
+.instruction-card {
+  width: 100%;
+}
+.instruction-top {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 18px;
+}
+.instruction-top > div {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.inline-hint {
+  flex: 0 1 270px;
+  min-width: min(230px, 100%);
+  background: #fffdf4;
+  border-color: #c8ae78;
+}
+.inline-hint summary {
+  color: #5f451e;
+}
+.inline-hint p {
+  margin-top: 9px;
+}
+.step-list {
+  width: 100%;
+  margin-top: 14px;
+  margin-bottom: 12px;
+  padding: 0;
+  list-style: none;
+}
+.step-list .step-item {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  list-style: none;
+}
+.step-list .step-item::marker {
+  content: "";
+}
+.step-list .step-item > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.next-step {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 11px 14px;
+  color: #113f33;
+  background: #fff;
+  border: 1px solid #aac9ad;
+  border-left: 5px solid #17634d;
+  border-radius: 8px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.next-step strong {
+  color: #165b47;
+}
+.reset-inline {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 7px 12px;
+}
+.lab-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(250px, .78fr);
+  gap: 16px;
+  align-items: start;
+}
+.lab-body > .panel {
+  min-width: 0;
+}
+.material-zone .material-list {
+  grid-template-columns: 1fr;
+}
+.material-btn.is-next {
+  background: #145d4d;
+  border: 2px solid #145d4d;
+  color: #fff;
+  box-shadow: 0 0 0 4px #c6e7cd;
+}
+.material-btn.is-next.ipad-nohover {
+  background: #0e4a3d;
+  color: #fff;
+}
+.material-btn.is-next .symbol {
+  background: #dcf0e1;
+  color: #194d3b;
+}
+.material-btn.is-next small {
+  color: #f1fff2;
+}
+.material-btn small,
+.action-btn small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+  font-size: .78rem;
+  line-height: 1.25;
+  color: #405e54;
+}
+.action-btn.is-next small {
+  color: #f1fff2;
+}
+.material-btn strong {
+  display: block;
+  line-height: 1.2;
+}
+.station-info ul {
+  padding: 0;
+  margin: 4px 0 0;
+  list-style: none;
+}
+.station-info li {
+  margin: 2px 0;
+  line-height: 1.32;
+}
+.action-guidance {
+  margin: 0;
+  padding: 8px 11px;
+  color: #164a39;
+  background: #e7f4e4;
+  border-left: 4px solid #40886b;
+  border-radius: 5px;
+  line-height: 1.4;
+}
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.section-heading h2 {
+  margin-bottom: 5px;
+}
+.section-heading p {
+  margin: 0 0 12px;
+  color: #405e54;
+}
+.mass-badge {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border: 1px solid #bad1bb;
+  border-radius: 8px;
+  background: #f4faf1;
+  font-size: .84rem;
+}
+@media (max-width: 1000px) {
+  .lab-body {
+    grid-template-columns: 1fr;
+  }
+  .material-zone .material-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .instruction-top {
+    display: block;
+  }
+  .inline-hint {
+    margin-top: 10px;
+    min-width: 0;
+  }
+  .step-list {
+    grid-template-columns: 1fr;
+  }
+  .next-step {
+    align-items: flex-start;
+  }
+  .reset-inline {
+    margin-left: 0;
+  }
+  .material-zone .material-list {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar"><a class="brand" href="#alku" data-nav="home"><span class="brand-mark">⚗</span><span><strong>ASSISTENTTI</strong><small>PULASSA · KEMIAN LAITOS</small></span></a><div class="top-actions"><span class="status-pill" id="save-status">Tallennetaan tälle laitteelle</span><button class="text-button" id="help-button" type="button">? Ohje</button></div></header>
+    <div class="layout"><aside class="sidebar" aria-label="Pelin valikko"><div class="sidebar-label">KEMIAN LAITOS</div><nav><button class="nav-btn active" data-page="home">⌂ <span>Etusivu</span></button><button class="nav-btn" data-page="missions">☷ <span>Professorin tehtävät</span></button><button class="nav-btn" data-page="lab">⚗ <span>Vapaa laboratorio</span></button><button class="nav-btn" data-page="journal">▤ <span>Tutkimusvihko</span></button></nav><div class="sidebar-note"><span class="dot"></span> Ensimmäinen pelattava versio<small>Suunnitelman laaja kampanja täydentyy myöhemmin.</small></div></aside>
+      <main class="main" id="main-content" tabindex="-1"><section id="screen-home"></section><section id="screen-missions" hidden></section><section id="screen-lab" hidden></section><section id="screen-journal" hidden></section></main>
+    </div>
+    <footer class="mobile-nav" aria-label="Pelin valikko"><button data-page="home">Etusivu</button><button data-page="missions">Tehtävät</button><button data-page="lab">Laboratorio</button><button data-page="journal">Vihko</button></footer>
+  </div>
+  <dialog id="help-dialog" class="modal"><div class="modal-inner"><div class="eyebrow">LABORANTTI AINO AUTTAA</div><h2>Näin laboratorio toimii</h2><p>Valitse ensin professorin tehtävä tai vapaa laboratorio. Lisää aineita koeastiaan ja valitse toiminto. Kokeen havainnot tallentuvat tutkimusvihkoon.</p><ol><li>Suola voi liueta veteen. Hiekka ei liukene tässä mallissa.</li><li>Suodatus erottaa hiekan liuoksesta.</li><li>Haihdutus siirtää veden ympäristövarantoon ja jättää suolan astiaan.</li></ol><p>Peli kuvaa rajattuja, yksinkertaistettuja malleja. Tuntemattomista yhdistelmistä se ei keksi reaktiotuotetta.</p><button id="close-help" class="action-btn primary">Selvä</button></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>(function(root) {
+  "use strict";
+  const MATERIALS = Object.freeze({
+    water: { name: "Vesi", unit: "g", note: "Liuotin tässä mallissa." },
+    salt: { name: "Ruokasuola", unit: "g", note: "Natriumkloridi. Liuennut suola pysyy mukana suodoksessa." },
+    sand: { name: "Kvartsihiekka", unit: "g", note: "Tässä erotusmallissa hiekka ei liukene veteen." }
+  });
+  const EPS = 1e-8;
+  const copy = (s) => JSON.parse(JSON.stringify(s));
+  const amount = (x) => Math.abs(x) < EPS ? 0 : x;
+  const emptyVessel = () => ({ water: 0, saltSolid: 0, saltDissolved: 0, sand: 0 });
+  function createState(mode) {
+    const mission = mode === "mission";
+    const beaker = emptyVessel();
+    if (mission) {
+      beaker.saltSolid = 3;
+      beaker.sand = 5;
+    }
+    return {
+      mode: mission ? "mission" : "free",
+      beaker,
+      filter: { saltSolid: 0, sand: 0 },
+      collection: emptyVessel(),
+      environment: { water: 0 },
+      totalAdded: mission ? 8 : 0,
+      flags: { dissolved: false, filtered: false, evaporated: false },
+      history: []
+    };
+  }
+  function finish(state, action, message) {
+    state.history.push({ action, message });
+    if (state.history.length > 120) state.history.shift();
+    return { ok: true, code: "modeled", message, state };
+  }
+  function fail(state, message, code) {
+    return { ok: false, code: code || "invalid_action", message, state };
+  }
+  function add(original, material, mass) {
+    if (!Object.hasOwn(MATERIALS, material)) {
+      return fail(original, "Tätä ainetta ei ole vielä liitetty kokeen malliin. Sen reaktiota ei voida päätellä.", "unsupported");
+    }
+    const grams = Number(mass);
+    if (!Number.isFinite(grams) || grams <= 0 || grams > 1e3) {
+      return fail(original, "Anna määrä grammoina väliltä 0,01–1000.", "invalid_amount");
+    }
+    if (grams < 0.01) return fail(original, "Pienin annos on 0,01 g.", "invalid_amount");
+    const state = copy(original);
+    const key = material === "salt" ? "saltSolid" : material;
+    state.beaker[key] += grams;
+    state.totalAdded += grams;
+    return finish(state, "add_" + material, `Lisäsit ${grams.toLocaleString("fi-FI")} g: ${MATERIALS[material].name.toLowerCase()}.`);
+  }
+  function act(original, action) {
+    const state = copy(original);
+    const b = state.beaker;
+    if (action === "stir") {
+      if (b.water <= EPS) return fail(original, "Koeastiassa ei ole vettä. Lisää vettä ennen liukenemisen tutkimista.");
+      if (b.saltSolid > EPS) {
+        if (b.saltSolid + b.saltDissolved > 0.25 * b.water + EPS) {
+          return fail(original, "Tämä liukenemismalli ei kata näin suurta suolamäärää vesimäärään nähden. Lisää vettä tai vähennä suolaa.", "unsupported");
+        }
+        b.saltDissolved += b.saltSolid;
+        b.saltSolid = 0;
+        state.flags.dissolved = true;
+        return finish(state, action, "Suola liukeni veteen. Hiekka jäi kiinteäksi. Suola on edelleen liuoksessa.");
+      }
+      return finish(state, action, "Sekoitit näytteen. Mallissa kiinteä hiekka ei liukene veteen.");
+    }
+    if (action === "filter") {
+      const total = b.water + b.saltSolid + b.saltDissolved + b.sand;
+      if (total <= EPS) return fail(original, "Koeastia on tyhjä. Lisää ensin näyte.");
+      const c = state.collection;
+      c.water += b.water;
+      c.saltDissolved += b.saltDissolved;
+      state.filter.sand += b.sand;
+      state.filter.saltSolid += b.saltSolid;
+      b.water = b.saltDissolved = b.sand = b.saltSolid = 0;
+      state.flags.filtered = true;
+      return finish(state, action, "Suodatin pidätti kiinteän hiekan ja mahdollisen liukenemattoman suolan. Vesi ja liuennut suola kulkivat keräysastiaan.");
+    }
+    if (action === "evaporate") {
+      const target = state.collection.water > EPS ? state.collection : b;
+      if (target.water <= EPS) return fail(original, "Haihdutettavaa vettä ei ole koeastiassa eikä keräysastiassa.");
+      const place = target === b ? "koeastiasta" : "keräysastiasta";
+      state.environment.water += target.water;
+      target.water = 0;
+      target.saltSolid += target.saltDissolved;
+      target.saltDissolved = 0;
+      state.flags.evaporated = true;
+      return finish(state, action, `Vesi siirtyi ${place} ympäristöön vesihöyrynä. Liuennut suola jäi kiinteänä astiaan. Malli kuvaa täydellistä haihdutusta.`);
+    }
+    return fail(original, "Toimintoa ei ole tässä mallissa.", "unsupported");
+  }
+  function totalMass(s) {
+    return Object.values(s.beaker).reduce((a, b) => a + b, 0) + Object.values(s.filter).reduce((a, b) => a + b, 0) + Object.values(s.collection).reduce((a, b) => a + b, 0) + s.environment.water;
+  }
+  function getEvidence(s) {
+    const c = s.collection;
+    return {
+      dissolved: s.flags.dissolved,
+      filtered: s.flags.filtered,
+      evaporated: s.flags.evaporated,
+      recoveredSalt: s.flags.filtered && Math.abs(c.saltSolid - 3) <= 0.01 + EPS && c.water < EPS && c.sand < EPS && c.saltDissolved < EPS && s.beaker.saltSolid < EPS && s.beaker.saltDissolved < EPS && s.filter.saltSolid < EPS,
+      recoveredSand: Math.abs(s.filter.sand - 5) <= 0.01 + EPS && s.filter.saltSolid < EPS && s.beaker.sand < EPS && c.sand < EPS,
+      massBalance: Math.abs(totalMass(s) - s.totalAdded) < 1e-7,
+      totalMass: amount(totalMass(s)),
+      expectedMass: s.totalAdded
+    };
+  }
+  function describe(s) {
+    return {
+      beaker: copy(s.beaker),
+      filter: copy(s.filter),
+      collection: copy(s.collection),
+      environment: copy(s.environment),
+      evidence: getEvidence(s)
+    };
+  }
+  const Chemistry = { MATERIALS, createState, add, act, describe, getEvidence, totalMass };
+  if (typeof module !== "undefined" && module.exports) module.exports = Chemistry;
+  root.Chemistry = Chemistry;
+})(typeof window !== "undefined" ? window : globalThis);
+</script><script>(function() {
+  "use strict";
+  const tasks = [
+    {
+      id: "M05",
+      title: "Professorin seonnut näyte",
+      chapter: "Ensimmäinen työpäivä",
+      professor: "Tarvitsen tuon näytteen osat erilleen. Vettäkin taisi olla jossakin. Katsotko tämän?",
+      aino: "Aloitetaan tutkimalla, mitä suolalle ja hiekalle tapahtuu vedessä. Työastiassa on 3 g suolaa ja 5 g kvartsihiekkaa.",
+      goal: "Lisää työastiaan vettä ja sekoita. Tarkastele suolan ja hiekan sijaintia.",
+      hint: "Lisää 30 g vettä ja valitse Sekoita. Tarkista sitten, mitä astian sisältö kertoo.",
+      steps: ["Lisää 30 g vettä.", "Sekoita näyte.", "Tarkastele liuennutta suolaa ja hiekkaa."],
+      initialMode: "mission",
+      completion: "Suola on liuennut veteen ja hiekka on edelleen näytteessä."
+    },
+    {
+      id: "M06",
+      title: "Suola takaisin",
+      chapter: "Ensimmäinen työpäivä",
+      professor: "Niin, tarvitsenkin siitä nimenomaan suolan talteen. Lapussani on ehkä menetelmäkin, mutta lappu taisi kastua.",
+      aino: "Tehtävä on ottaa kuiva suola talteen hiekan ja suolan seoksesta. Seuraa, minne kumpikin aineosa päätyy.",
+      goal: "Erota alkuperäinen suola hiekasta ja ota kuiva suola keräysastiaan.",
+      hint: "Liuota suola veteen, suodata hiekka ja poista vesi suolaliuoksesta.",
+      steps: ["Lisää vettä ja sekoita.", "Suodata hiekka erilleen.", "Haihduta vesi ja tarkista keräysastia."],
+      initialMode: "mission",
+      completion: "Keräysastiassa on alkuperäinen kuiva suola. Hiekka on erotettu suodattimeen."
+    }
+  ];
+  const close = (a, b) => Math.abs(Number(a || 0) - b) < 5e-3;
+  function checkTask(id, state) {
+    if (!state || !state.beaker || !state.collection || !state.filter || !window.Chemistry) {
+      return { complete: false, progress: [], message: "Valmistele koe aloittaaksesi." };
+    }
+    const e = window.Chemistry.getEvidence(state);
+    const p = [];
+    if (id === "M05") {
+      p.push({ text: "Näytteessä on vähintään 30 g vettä", done: Number(state.beaker.water || 0) >= 30 });
+      p.push({ text: "Suolaa liukeni veteen", done: !!e.dissolved && Number(state.beaker.saltDissolved || 0) >= 2.995 });
+      p.push({ text: "Hiekka jäi näytteeseen", done: Number(state.beaker.sand || 0) > 0 });
+    } else if (id === "M06") {
+      p.push({ text: "Suola liukeni veteen", done: !!e.dissolved });
+      p.push({ text: "Hiekka erotettiin suodattimeen", done: !!e.filtered && close(state.filter.sand, 5) });
+      p.push({ text: "Kuiva suola on keräysastiassa", done: !!e.recoveredSalt });
+    } else {
+      return { complete: false, progress: [], message: "Tuntematon tehtävä." };
+    }
+    const complete = p.every((item) => item.done);
+    return {
+      complete,
+      progress: p,
+      message: complete ? id === "M05" ? "Suola jakautui veteen. Hiekka jäi kiinteänä näytteeseen." : "Suola on talteen otettu. Hiekka jäi suodattimeen ja vesi siirtyi ympäristövarantoon." : "Jatka koetta ja tarkista, minne aineet siirtyvät."
+    };
+  }
+  window.Campaign = { tasks, checkTask };
+})();
+</script><script>(function() {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const C = window.Chemistry, tasks = window.Campaign.tasks;
+  const KEY = "assistentti-pulassa-v1";
+  let data = { version: 1, free: C.createState("free"), missions: {}, completed: [], submitted: {}, notes: [], active: null };
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const old = JSON.parse(raw);
+      if (old.version === 1 && old.free && old.missions && Array.isArray(old.completed)) data = old;
+    }
+  } catch (e) {
+  }
+  if (!data.submitted || typeof data.submitted !== "object" || Array.isArray(data.submitted)) data.submitted = {};
+  let page = "home", experiment = "free", notice = "Valitse aine ja aloita koe.", toastTimer, massValue = "30";
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      $("#save-status").textContent = "Tallennettu tälle laitteelle";
+    } catch (e) {
+      $("#save-status").textContent = "Tallennus ei onnistunut";
+    }
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+  function fmt(n) {
+    return Number(n || 0).toLocaleString("fi-FI", { maximumFractionDigits: 2 }) + " g";
+  }
+  function flash(s) {
+    $("#toast").textContent = s;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("#toast").textContent = "", 3500);
+  }
+  function state() {
+    return experiment === "free" ? data.free : data.missions[experiment];
+  }
+  function setState(s) {
+    if (experiment === "free") data.free = s;
+    else data.missions[experiment] = s;
+  }
+  function nav(p) {
+    if (page !== p) {
+      window.scrollTo(0, 0);
+      $("#main-content").focus({ preventScroll: true });
+    }
+    page = p;
+    for (const id of ["home", "missions", "lab", "journal"]) $("#screen-" + id).hidden = id !== p;
+    document.querySelectorAll("[data-page]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.page === p);
+      if (b.dataset.page === p) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    render();
+  }
+  function home() {
+    $("#screen-home").innerHTML = `<div class="hero"><div class="eyebrow">TERVETULOA KEMIAN LAITOKSELLE</div><h1>Pieni koe.<br>Suuri oivallus.</h1><p>Professori on taas jättänyt ohjeet puoliväliin. Tutki, kokeile ja auta selvittämään, mitä aineille tapahtuu laboratoriossa.</p><div class="action-row"><button class="primary-btn" data-go="missions">Aloita ensimmäinen tehtävä →</button><button class="secondary-btn" data-go="lab">Kokeile vapaasti</button></div></div><div class="intro-grid"><article class="panel"><div class="eyebrow">01 · TUTKI</div><h3>Aineet ja ominaisuudet</h3><p>Valitse aineita ja seuraa, mitä niille tapahtuu vedessä.</p></article><article class="panel"><div class="eyebrow">02 · KOKEILE</div><h3>Oma työpöytä</h3><p>Sekoita, suodata ja haihduta. Vertaile aineiden sijainteja.</p></article><article class="panel"><div class="eyebrow">03 · OIVALLA</div><h3>Tutkimusvihko</h3><p>Kirjaa havainnot ja palaa omiin muistiinpanoihisi.</p></article></div><div class="dialogue"><div class="avatar" aria-hidden="true">👨🏻‍🔬</div><div><strong>Professori</strong><p>“Muistelen, että näyte oli tärkeä. Ja että jätin ohjeet johonkin. Aino osaa varmasti auttaa.”</p></div></div>`;
+  }
+  function missions() {
+    $("#screen-missions").innerHTML = `<div class="page-header"><div><div class="eyebrow">KEMIAN LAITOS · TEHTÄVÄTAULU</div><h1>Professorin tehtävät</h1><p>Valitse tutkimus ja avaa koepöytä. Vihjeen saa pyytää milloin tahansa.</p></div></div><div class="intro-grid">${tasks.map((t, i) => `<article class="mission-card"><div class="eyebrow">TEHTÄVÄ ${i + 1} · ${t.id}</div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p><span class="status-pill">${data.completed.includes(t.id) ? "Suoritettu" : "Odottaa tutkimista"}</span><button class="primary-btn" data-start="${t.id}">${data.missions[t.id] ? "Jatka tutkimusta" : "Avaa tehtävä"} →</button></article>`).join("")}<article class="panel"><div class="eyebrow">TULOSSA MYÖHEMMIN</div><h3>Lisää tutkimuksia</h3><p>Tämä ensimmäinen versio sisältää kaksi tehtävää ja yhden erotusmallin. Laajempi kampanja ja ainevalikoima toteutetaan myöhemmin.</p></article></div>`;
+  }
+  function contentRows(obj) {
+    const labels = { water: "Vesi", saltSolid: "Kiinteä suola", saltDissolved: "Liuennut suola", sand: "Hiekka" };
+    const rows = Object.entries(obj).filter(([k, v]) => labels[k] && v > 1e-8);
+    return rows.length ? rows.map(([k, v]) => `<li>${labels[k]} <strong>${fmt(v)}</strong></li>`).join("") : "<li>Tyhjä</li>";
+  }
+  function lab() {
+    const s = state();
+    if (!s) return;
+    const t = tasks.find((x) => x.id === experiment), ev = C.getEvidence(s);
+    const check = t ? Campaign.checkTask(t.id, s) : null, completed = !!(t && check.complete && data.completed.includes(t.id) && data.submitted[t.id] !== false);
+    const b = s.beaker, f = s.filter, c = s.collection;
+    const liquid = Math.min(70, b.water / 100 * 65), sand = Math.min(28, b.sand * 2), cLiquid = Math.min(70, c.water / 100 * 65);
+    const current = t ? `TEHTÄVÄ ${esc(t.id)} · ${esc(t.title)}` : "VAPAA KOE";
+    let guidance = "Valitse määrä ja aine. Voit sekoittaa, suodattaa tai haihduttaa ja seurata aineita kuvista.";
+    let next = "", needsReset = false;
+    if (t && !check.complete) {
+      if (f.saltSolid > 1e-8 || t.id === "M05" && f.sand > 1e-8) {
+        needsReset = true;
+        guidance = f.saltSolid > 1e-8 ? "Suola jäi suodattimeen, koska sitä ei liuotettu ennen suodatusta. Tässä mallissa ainetta ei voi siirtää pois suodattimesta. Aloita koe uudelleen." : "Hiekka on jo siirtynyt suodattimeen. Tämä tehtävä tarvitsee hiekan koeastiassa, joten aloita koe uudelleen.";
+      } else if (t.id === "M05" && b.water < 30) {
+        guidance = "Vettä tarvitaan tässä tehtävässä 30 g. Lisää koeastiaan vielä vähintään " + fmt(30 - b.water) + " vettä.";
+        next = "water";
+      } else if (t.id === "M06" && b.saltSolid > 0 && b.water < 12) {
+        guidance = "Lisää vettä. Esimerkiksi 30 g riittää tämän näytteen tutkimiseen.";
+        next = "water";
+      } else if (b.saltSolid > 0 && b.water > 0) {
+        guidance = "Valitse Sekoita ja tarkastele, mitä suolalle tapahtuu.";
+        next = "stir";
+      } else if (t.id === "M06" && b.saltDissolved > 0 && b.sand > 0) {
+        guidance = "Valitse Suodata. Katso sen jälkeen, mitä suodattimeen ja keräysastiaan jäi.";
+        next = "filter";
+      } else if (t.id === "M06" && c.water > 0 && c.saltDissolved > 0) {
+        guidance = "Valitse Haihduta. Tarkista sitten keräysastian sisältö.";
+        next = "evaporate";
+      } else guidance = "Katso tehtävän tavoite ja vertaa sitä astioiden sisältöihin. Tarvittaessa voit aloittaa kokeen alusta.";
+    } else if (t && check.complete && !completed) guidance = "Koe on valmis. Vastaa vielä alla olevaan kysymykseen ja palauta tehtävä.";
+    else if (completed) guidance = "Tehtävä on suoritettu. Voit jatkaa kokeilua tai valita toisen tehtävän.";
+    const steps = t ? `<ol class="step-list">${check.progress.map((p, i) => `<li class="step-item ${p.done ? "is-done" : i === check.progress.findIndex((x) => !x.done) ? "is-current" : ""}"><span>${esc(p.text)}</span></li>`).join("")}</ol>` : "";
+    const guide = `<section class="instruction-strip" aria-label="Tehtävän ohje"><div class="instruction-card"><div class="instruction-top"><div><div class="eyebrow">${t ? "TEHTÄVÄN TAVOITE" : "VAPAA KOKEILU"}</div><h2>${t ? esc(t.title) : "Tutki omalla tavallasi"}</h2><p>${t ? esc(t.goal) : "Valitse aineita ja katso, miten ne jakautuvat kokeen eri vaiheissa."}</p></div>${t ? `<details class="inline-hint"><summary>Vihje Ainolta</summary><p>${esc(t.hint)}</p></details>` : ""}</div>${steps}<div class="next-step" role="status"><strong>${t ? "Seuraavaksi" : "Kokeile näin"}</strong><span>${esc(guidance)}</span>${needsReset ? '<button class="secondary-btn reset-inline" data-reset>Aloita koe alusta</button>' : ""}</div></div></section>`;
+    const saltDots = "<i></i><i></i><i></i><i></i><i></i>";
+    const selection = Number.isFinite(Number(massValue)) ? esc(massValue) : "30";
+    $("#screen-lab").innerHTML = `<div class="page-header lab-header"><div><div class="eyebrow">${current}</div><h1>Koepöytä</h1><p>Katso ensin tavoite ja etene omassa tahdissasi.</p></div><div class="toolbar"><button class="secondary-btn" data-reset>↺ Aloita koe alusta</button><button class="secondary-btn" data-free>Vapaa laboratorio</button></div></div>${t ? `<div class="dialogue compact-dialogue"><div class="avatar" aria-hidden="true">👨🏻‍🔬</div><div><strong>Professori</strong><p>“${esc(t.professor)}”</p></div></div>` : ""}${guide}
+ <div class="lab-body"><section class="panel workspace-panel"><div class="section-heading"><div><div class="eyebrow">TYÖPISTE</div><h2>Seuraa koetta</h2><p>Aineet siirtyvät astiasta toiseen valintojesi mukaan.</p></div><div class="mass-badge">Kokonaismassa <strong>${fmt(ev.totalMass)}</strong></div></div>
+ <div class="bench-scene" aria-label="Kokeen välineet ja niiden sisältö"><div class="bench-stations">
+ <figure class="station station-beaker"><div class="station-art"><div class="vessel"><div class="vessel-liquid" style="--liquid-level:${liquid}%"></div><div class="vessel-sand" style="--sand-level:${sand}%"></div><div class="vessel-salt" style="--salt-opacity:${b.saltSolid > 0 ? 1 : 0}">${saltDots}</div></div></div><figcaption class="station-info"><strong>1. Koeastia</strong><ul>${contentRows(b)}</ul></figcaption></figure>
+ <figure class="station station-filter"><div class="station-art"><div class="funnel"><div class="filter-paper"><div class="filter-sand" style="--filter-sand-level:${Math.min(70, (f.sand + f.saltSolid) * 10)}%"></div></div></div></div><figcaption class="station-info"><strong>2. Suodatin</strong><ul>${contentRows(f)}</ul></figcaption></figure>
+ <figure class="station station-collection"><div class="station-art"><div class="flask"><div class="flask-liquid" style="--liquid-level:${cLiquid}%"></div><div class="flask-solid" style="--salt-opacity:${c.saltSolid > 0 ? 1 : 0}">${saltDots}</div></div></div><figcaption class="station-info"><strong>3. Keräysastia</strong><ul>${contentRows(c)}</ul></figcaption></figure>
+ </div><div class="environment-note">Vesi ympäristössä: <strong>${fmt(s.environment.water)}</strong> · ${ev.massBalance ? "Aineen kokonaistasapaino täsmää" : "Tarkista aineiden tase"}</div></div>
+ <div class="bench-notice" role="status" aria-live="polite"><strong>Havainto</strong><span>${esc(notice)}</span></div>
+ <div class="action-zone"><div><div class="eyebrow">TEE KOEVAIHE</div><h3>Valitse toiminto</h3><p class="action-guidance"><strong>${t ? "Seuraavaksi:" : "Kokeile näin:"}</strong> ${esc(guidance)}</p></div><div class="action-row"><button class="action-btn ${next === "stir" ? "is-next" : ""}" data-action="stir"><span aria-hidden="true">⟳</span> Sekoita<small>Liuota suolaa veteen</small></button><button class="action-btn ${next === "filter" ? "is-next" : ""}" data-action="filter"><span aria-hidden="true">▽</span> Suodata<small>Erota kiinteät aineet</small></button><button class="action-btn ${next === "evaporate" ? "is-next" : ""}" data-action="evaporate"><span aria-hidden="true">♨</span> Haihduta<small>Poista vettä</small></button></div></div>
+ </section>
+ <aside class="panel material-zone"><div class="eyebrow">AINEKAAPPI</div><h2>Lisää ainetta</h2><p>Valitse määrä ja paina aineen nappia. Aine menee koeastiaan.</p><div class="amount-row"><label for="mass-input">Määrä grammoina</label><input id="mass-input" type="number" value="${selection}" min="0.01" max="1000" step="0.01" inputmode="decimal" aria-describedby="mass-help"><small id="mass-help">g · sallittu määrä 0,01–1000 g</small></div><div class="material-list"><button class="material-btn ${next === "water" ? "is-next" : ""}" data-add="water"><span class="symbol">H₂O</span><span><strong>Vesi</strong><small>Lisää koeastiaan</small></span></button><button class="material-btn" data-add="salt"><span class="symbol">NaCl</span><span><strong>Ruokasuola</strong><small>Lisää koeastiaan</small></span></button><button class="material-btn" data-add="sand"><span class="symbol">SiO₂</span><span><strong>Kvartsihiekka</strong><small>Lisää koeastiaan</small></span></button></div><p class="model-note">Tässä kokeessa on käytössä veden, suolan ja hiekan yksinkertaistettu malli.</p><details><summary>Mitä hiukkasille tapahtuu?</summary><p>Suola voi liueta veteen. Liuennut suola kulkee liuoksen mukana suodattimen läpi. Haihdutuksessa vesi poistuu höyrynä ja suola jää astiaan.</p></details></aside></div>
+ ${t ? `<section class="panel task-result"><div class="eyebrow">TEHTÄVÄN PALAUTUS</div><h2>Perustele havaintosi</h2><p>${esc(check.message)}</p>${check.complete && !completed ? `<label for="reason">${t.id === "M05" ? "Mitä suolalle tapahtui vedessä?" : "Miksi suodatus ei yksin ota liuennutta suolaa talteen?"}</label><select id="reason"><option value="">Valitse perustelu</option><option value="right">${t.id === "M05" ? "Suola liukeni ja jäi liuokseen." : "Liuennut suola kulkee veden mukana suodattimen läpi."}</option><option value="wrong">Liuennut suola katoaa kokonaan.</option><option value="wrong">Suola muuttuu hiekaksi.</option></select><div class="action-row"><button class="primary-btn" data-finish>Palauta tehtävä</button></div>` : completed ? '<p class="status-pill">Tehtävä suoritettu</p>' : "<p>Vastaus avautuu, kun kokeen vaiheet ovat valmiit.</p>"}</section>` : ""}`;
+  }
+  function journal() {
+    const last = [...data.notes].reverse();
+    $("#screen-journal").innerHTML = `<div class="page-header"><div><div class="eyebrow">OMAT HAVAINNOT</div><h1>Tutkimusvihko</h1><p>Omat muistiinpanosi säilyvät tällä laitteella.</p></div></div><div class="panel"><label for="journal-text">Mitä huomasit?</label><p>Voit kirjoittaa esimerkiksi, mihin suola tai vesi päätyi.</p><textarea id="journal-text" maxlength="2000" placeholder="Kirjoita havaintosi tähän…"></textarea><div class="action-row"><button class="primary-btn" data-note>Tallenna merkintä</button></div></div><h2 style="margin-top:30px">Tallennetut merkinnät</h2>${last.length ? last.map((n) => `<div class="result-card" style="margin-bottom:10px"><small>${esc(n.when)} · ${esc(n.context)}</small><p>${esc(n.text)}</p></div>`).join("") : "<p>Et ole vielä tallentanut merkintöjä.</p>"}`;
+  }
+  function render() {
+    if (page === "home") home();
+    if (page === "missions") missions();
+    if (page === "lab") lab();
+    if (page === "journal") journal();
+  }
+  function openTask(id) {
+    const t = tasks.find((x) => x.id === id);
+    if (!t) return;
+    experiment = id;
+    if (!data.missions[id]) data.missions[id] = C.createState("mission");
+    data.active = id;
+    notice = t.aino;
+    save();
+    nav("lab");
+  }
+  function free() {
+    experiment = "free";
+    data.active = null;
+    notice = "Vapaa laboratorio on valmis. Valitse aine ja lisää se koeastiaan.";
+    save();
+    nav("lab");
+  }
+  document.addEventListener("click", (e) => {
+    var _a, _b;
+    const b = e.target.closest("button,[data-nav]");
+    if (!b) return;
+    if (b.id === "help-button") {
+      $("#help-dialog").showModal();
+      return;
+    }
+    if (b.id === "close-help") {
+      $("#help-dialog").close();
+      return;
+    }
+    if (b.dataset.page) {
+      if (b.dataset.page === "lab") free();
+      else nav(b.dataset.page);
+      return;
+    }
+    if (b.dataset.nav) {
+      e.preventDefault();
+      nav("home");
+      return;
+    }
+    if (b.dataset.go) {
+      if (b.dataset.go === "lab") free();
+      else nav(b.dataset.go);
+      return;
+    }
+    if (b.dataset.start) {
+      openTask(b.dataset.start);
+      return;
+    }
+    if (b.hasAttribute("data-free")) {
+      free();
+      return;
+    }
+    if (b.dataset.add) {
+      const input = $("#mass-input");
+      massValue = input.value;
+      const key = b.dataset.add;
+      const r = C.add(state(), key, input.value);
+      notice = r.message;
+      if (r.ok) {
+        setState(r.state);
+        if (experiment !== "free") data.submitted[experiment] = false;
+        save();
+      }
+      lab();
+      (_a = document.querySelector('[data-add="' + key + '"]')) == null ? void 0 : _a.focus({ preventScroll: true });
+      return;
+    }
+    if (b.dataset.action) {
+      const key = b.dataset.action;
+      const r = C.act(state(), key);
+      notice = r.message;
+      if (r.ok) {
+        setState(r.state);
+        if (experiment !== "free") data.submitted[experiment] = false;
+        save();
+      }
+      lab();
+      (_b = document.querySelector('[data-action="' + key + '"]')) == null ? void 0 : _b.focus({ preventScroll: true });
+      return;
+    }
+    if (b.hasAttribute("data-reset")) {
+      if (!window.confirm("Aloitetaanko tämä koe alusta? Tallennettuja vihkomerkintöjä ei poisteta.")) return;
+      setState(C.createState(experiment === "free" ? "free" : "mission"));
+      if (experiment !== "free") data.submitted[experiment] = false;
+      notice = "Koe palautettiin alkuun.";
+      save();
+      lab();
+      return;
+    }
+    if (b.hasAttribute("data-finish")) {
+      if ($("#reason").value !== "right") {
+        flash("Valitse ensin havaintoon sopiva perustelu.");
+        return;
+      }
+      const check = Campaign.checkTask(experiment, state());
+      if (!check.complete) {
+        flash("Tarkista tehtävän edistyminen.");
+        return;
+      }
+      if (!data.completed.includes(experiment)) data.completed.push(experiment);
+      data.submitted[experiment] = true;
+      save();
+      flash("Tehtävä suoritettu! Professori kiittää.");
+      lab();
+      return;
+    }
+    if (b.hasAttribute("data-note")) {
+      const input = $("#journal-text");
+      const value = input.value.trim();
+      if (!value) {
+        flash("Kirjoita ensin havainto.");
+        return;
+      }
+      data.notes.push({ text: value, when: (/* @__PURE__ */ new Date()).toLocaleString("fi-FI"), context: experiment === "free" ? "Vapaa laboratorio" : experiment });
+      save();
+      journal();
+      flash("Merkintä tallennettu.");
+    }
+  });
+  nav("home");
+})();
+</script>
+</body></html>

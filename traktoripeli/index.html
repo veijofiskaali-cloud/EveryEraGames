@@ -1,0 +1,3792 @@
+<!doctype html><html lang="fi"><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pikku Traktorikuski"><meta name="format-detection" content="telephone=no"><title>Pikku Traktorikuski — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script>window.__ipadAR = [];
+(function() {
+  var w = window, d = document;
+  try {
+    if (!w.globalThis) w.globalThis = w;
+  } catch (e) {
+  }
+  var errBox = null;
+  function showErr(msg) {
+    try {
+      if (!d.body) return;
+      if (!errBox) {
+        errBox = d.createElement("div");
+        errBox.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(120,0,0,.92);color:#fff;font:14px/1.3 -apple-system,Helvetica,Arial,sans-serif;padding:8px 12px;white-space:pre-wrap;max-height:30%;overflow:hidden";
+        errBox.addEventListener("touchend", function() {
+          if (errBox.parentNode) errBox.parentNode.removeChild(errBox);
+          errBox = null;
+        });
+        d.body.appendChild(errBox);
+      }
+      errBox.textContent = "Game error (tap to hide): " + String(msg).slice(0, 300);
+    } catch (e) {
+    }
+  }
+  w.addEventListener("error", function(ev) {
+    if (ev && ev.message && !/ResizeObserver/.test(ev.message)) showErr(ev.message + (ev.lineno ? " @" + ev.lineno : ""));
+  });
+  w.addEventListener("unhandledrejection", function(ev) {
+    showErr("Promise: " + (ev && ev.reason && (ev.reason.message || ev.reason)));
+  });
+  function def(o, k, f) {
+    try {
+      if (o && !o[k]) Object.defineProperty(o, k, { value: f, writable: true, configurable: true });
+    } catch (e) {
+    }
+  }
+  def(Array.prototype, "flat", function(n) {
+    n = n === void 0 ? 1 : n;
+    var out = [];
+    (function f(a, k) {
+      for (var i = 0; i < a.length; i++) {
+        if (Array.isArray(a[i]) && k > 0) f(a[i], k - 1);
+        else out.push(a[i]);
+      }
+    })(this, n);
+    return out;
+  });
+  def(Array.prototype, "flatMap", function(fn, t) {
+    return Array.prototype.map.call(this, fn, t).flat(1);
+  });
+  def(Array.prototype, "at", function(i) {
+    i = Math.trunc(i) || 0;
+    if (i < 0) i += this.length;
+    return this[i];
+  });
+  def(Array.prototype, "findLast", function(fn, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (fn.call(t, this[i], i, this)) return this[i];
+  });
+  def(Array.prototype, "findLastIndex", function(fn, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (fn.call(t, this[i], i, this)) return i;
+    return -1;
+  });
+  def(String.prototype, "at", function(i) {
+    i = Math.trunc(i) || 0;
+    if (i < 0) i += this.length;
+    return this.charAt(i) || void 0;
+  });
+  def(String.prototype, "replaceAll", function(a, b) {
+    if (a instanceof RegExp) return this.replace(a, b);
+    return this.split(String(a)).join(b);
+  });
+  def(String.prototype, "matchAll", function(re) {
+    var s = String(this), out = [], m;
+    re = new RegExp(re.source, re.flags.indexOf("g") < 0 ? re.flags + "g" : re.flags);
+    while (m = re.exec(s)) {
+      out.push(m);
+      if (m[0] === "") re.lastIndex++;
+    }
+    return out[Symbol.iterator]();
+  });
+  def(Object, "hasOwn", function(o, k) {
+    return Object.prototype.hasOwnProperty.call(o, k);
+  });
+  def(Object, "fromEntries", function(it) {
+    var o = {};
+    for (var e of it) o[e[0]] = e[1];
+    return o;
+  });
+  def(Promise, "allSettled", function(ps) {
+    return Promise.all(Array.from(ps).map(function(p) {
+      return Promise.resolve(p).then(function(value) {
+        return { status: "fulfilled", value };
+      }, function(reason) {
+        return { status: "rejected", reason };
+      });
+    }));
+  });
+  def(w, "structuredClone", function(v) {
+    return JSON.parse(JSON.stringify(v));
+  });
+  def(w, "requestIdleCallback", function(f) {
+    return setTimeout(function() {
+      f({ didTimeout: false, timeRemaining: function() {
+        return 8;
+      } });
+    }, 1);
+  });
+  def(w, "cancelIdleCallback", function(id) {
+    clearTimeout(id);
+  });
+  if (!w.ResizeObserver) {
+    w.ResizeObserver = function(cb) {
+      this.observe = function() {
+        w.addEventListener("resize", function() {
+          try {
+            cb([]);
+          } catch (e) {
+          }
+        });
+      };
+      this.unobserve = function() {
+      };
+      this.disconnect = function() {
+      };
+    };
+  }
+  if (!w.AbortController) {
+    w.AbortController = function() {
+      this.signal = { aborted: false, addEventListener: function() {
+      }, removeEventListener: function() {
+      } };
+      var s = this.signal;
+      this.abort = function() {
+        s.aborted = true;
+      };
+    };
+  }
+  try {
+    if (!navigator.vibrate) navigator.vibrate = function() {
+      return false;
+    };
+  } catch (e) {
+  }
+  try {
+    if (!navigator.maxTouchPoints && "ontouchstart" in w) Object.defineProperty(navigator, "maxTouchPoints", { value: 5, configurable: true });
+  } catch (e) {
+  }
+  try {
+    var sp = Storage.prototype, si = sp.setItem;
+    sp.setItem = function(k, v) {
+      try {
+        si.call(this, k, v);
+      } catch (e) {
+      }
+    };
+  } catch (e) {
+  }
+  try {
+    if (!w.screen.orientation) Object.defineProperty(w.screen, "orientation", { value: { type: "landscape-primary", angle: 0, lock: function() {
+      return Promise.reject(new Error("unsupported"));
+    }, unlock: function() {
+    } }, configurable: true });
+  } catch (e) {
+  }
+  try {
+    var CP = w.CanvasRenderingContext2D && w.CanvasRenderingContext2D.prototype;
+    if (CP && !CP.roundRect) CP.roundRect = function(x, y, wd, ht, r) {
+      var rad = r === void 0 ? [0] : Array.isArray(r) ? r : [r];
+      rad = rad.map(function(v) {
+        return typeof v === "object" && v ? v.x || 0 : +v || 0;
+      });
+      var tl = rad[0], tr = rad.length > 1 ? rad[1] : tl, br = rad.length > 2 ? rad[2] : tl, bl = rad.length > 3 ? rad[3] : tr;
+      if (wd < 0) {
+        x += wd;
+        wd = -wd;
+      }
+      if (ht < 0) {
+        y += ht;
+        ht = -ht;
+      }
+      var m = Math.min(wd, ht) / 2;
+      tl = Math.min(tl, m);
+      tr = Math.min(tr, m);
+      br = Math.min(br, m);
+      bl = Math.min(bl, m);
+      this.moveTo(x + tl, y);
+      this.arcTo(x + wd, y, x + wd, y + ht, tr);
+      this.arcTo(x + wd, y + ht, x, y + ht, br);
+      this.arcTo(x, y + ht, x, y, bl);
+      this.arcTo(x, y, x + wd, y, tl);
+      this.closePath();
+    };
+  } catch (e) {
+  }
+  if (!w.PointerEvent) {
+    ["touchstart:pointerdown", "touchmove:pointermove", "touchend:pointerup", "touchcancel:pointercancel"].forEach(function(pair) {
+      var p = pair.split(":");
+      w.addEventListener(p[0], function(ev) {
+        var t = ev.changedTouches && ev.changedTouches[0];
+        if (!t) return;
+        var pe;
+        try {
+          pe = new CustomEvent(p[1], { bubbles: true, cancelable: true });
+        } catch (e) {
+          return;
+        }
+        pe.pointerType = "touch";
+        pe.pointerId = t.identifier + 1;
+        pe.isPrimary = true;
+        pe.clientX = t.clientX;
+        pe.clientY = t.clientY;
+        pe.pageX = t.pageX;
+        pe.pageY = t.pageY;
+        pe.button = 0;
+        pe.buttons = p[1] === "pointerup" ? 0 : 1;
+        (ev.target || d).dispatchEvent(pe);
+      }, true);
+    });
+  }
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function(n) {
+    d.addEventListener(n, function(e) {
+      e.preventDefault();
+    }, false);
+  });
+  var AC0 = w.AudioContext || w.webkitAudioContext;
+  if (AC0) {
+    var pr = AC0.prototype;
+    if (!pr.createStereoPanner) pr.createStereoPanner = function() {
+      var g = this.createGain();
+      var noop = function() {
+        return g.gain;
+      };
+      g.pan = { value: 0, setValueAtTime: noop, linearRampToValueAtTime: noop, exponentialRampToValueAtTime: noop, setTargetAtTime: noop, cancelScheduledValues: noop };
+      return g;
+    };
+    var dec = pr.decodeAudioData;
+    if (dec) pr.decodeAudioData = function(buf, ok, bad) {
+      if (ok || bad) return dec.call(this, buf, ok, bad);
+      var s = this;
+      return new Promise(function(res, rej) {
+        dec.call(s, buf, res, rej);
+      });
+    };
+    var list = [];
+    var AC2 = function(o) {
+      var c = new AC0(o);
+      list.push(c);
+      return c;
+    };
+    AC2.prototype = pr;
+    w.AudioContext = AC2;
+    w.webkitAudioContext = AC2;
+    var unlock = function() {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        try {
+          if (c.state !== "running") {
+            var r = c.resume();
+            if (r && r.catch) r.catch(function() {
+            });
+            var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+            s.buffer = b;
+            s.connect(c.destination);
+            s.start(0);
+          }
+        } catch (e) {
+        }
+      }
+    };
+    ["touchstart", "touchend", "mousedown", "click", "keydown"].forEach(function(n) {
+      w.addEventListener(n, unlock, true);
+    });
+    d.addEventListener("visibilitychange", function() {
+      if (!d.hidden) setTimeout(unlock, 50);
+    });
+  }
+  (function() {
+    var native = typeof w.HTMLDialogElement === "function" && w.HTMLDialogElement.prototype.showModal;
+    if (native && !w.__ipadForceDialog) return;
+    var proto = native ? w.HTMLDialogElement.prototype : (w.HTMLUnknownElement || w.HTMLElement).prototype;
+    var css = d.createElement("style");
+    css.textContent = "dialog:not([open]){display:none!important}dialog[open]{display:block;position:fixed!important;top:50%!important;bottom:auto!important;left:0!important;right:0!important;margin:0 auto!important;-webkit-transform:translateY(-50%)!important;transform:translateY(-50%)!important;width:-webkit-fit-content;max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;-webkit-overflow-scrolling:touch;z-index:100001;box-sizing:border-box}.ipad-dialog-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100000;background:rgba(10,25,22,.45)}";
+    (d.head || d.documentElement).appendChild(css);
+    function isDlg(el) {
+      return el && el.tagName === "DIALOG";
+    }
+    var openGet = function() {
+      return this.hasAttribute("open");
+    };
+    try {
+      Object.defineProperty(proto, "open", { configurable: true, get: function() {
+        return isDlg(this) ? openGet.call(this) : void 0;
+      }, set: function(v) {
+        if (!isDlg(this)) return;
+        if (v) this.setAttribute("open", "");
+        else this.removeAttribute("open");
+      } });
+    } catch (e) {
+    }
+    proto.show = function() {
+      if (!isDlg(this)) return;
+      this.setAttribute("open", "");
+    };
+    proto.showModal = function() {
+      if (!isDlg(this)) return;
+      var dlg = this;
+      if (dlg.hasAttribute("open")) return;
+      var bd = d.createElement("div");
+      bd.className = "ipad-dialog-backdrop";
+      bd.addEventListener("click", function(ev) {
+        var e2;
+        try {
+          e2 = new MouseEvent("click", { bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY });
+        } catch (x) {
+          return;
+        }
+        dlg.dispatchEvent(e2);
+      });
+      dlg.parentNode.insertBefore(bd, dlg);
+      dlg.__ipadBd = bd;
+      dlg.setAttribute("open", "");
+      dlg.__ipadModal = true;
+      try {
+        var f = dlg.querySelector("[autofocus]") || null;
+        if (f) f.focus();
+      } catch (e) {
+      }
+    };
+    proto.close = function(rv) {
+      if (!isDlg(this)) return;
+      if (!this.hasAttribute("open")) return;
+      if (rv !== void 0) this.returnValue = String(rv);
+      this.removeAttribute("open");
+      if (this.__ipadBd && this.__ipadBd.parentNode) this.__ipadBd.parentNode.removeChild(this.__ipadBd);
+      this.__ipadBd = null;
+      var ev;
+      try {
+        ev = new Event("close");
+      } catch (e) {
+        ev = d.createEvent("Event");
+        ev.initEvent("close", false, false);
+      }
+      this.dispatchEvent(ev);
+    };
+    if (!("returnValue" in proto)) try {
+      proto.returnValue = "";
+    } catch (e) {
+    }
+    d.addEventListener("submit", function(ev) {
+      var f = ev.target;
+      if (!f || (f.getAttribute("method") || "").toLowerCase() !== "dialog") return;
+      var dlg = f;
+      while (dlg && !isDlg(dlg)) dlg = dlg.parentNode;
+      if (!dlg) return;
+      ev.preventDefault();
+      dlg.close(f.__ipadSubmitter ? f.__ipadSubmitter.value : void 0);
+    }, true);
+    d.addEventListener("click", function(ev) {
+      var b = ev.target && ev.target.closest && ev.target.closest("button,input[type=submit]");
+      if (b && b.form) b.form.__ipadSubmitter = b;
+    }, true);
+  })();
+  (function() {
+    function supported() {
+      try {
+        var f = d.createElement("div");
+        f.style.cssText = "display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden";
+        f.appendChild(d.createElement("div"));
+        f.appendChild(d.createElement("div"));
+        d.body.appendChild(f);
+        var ok = f.scrollHeight === 1;
+        d.body.removeChild(f);
+        return ok;
+      } catch (e) {
+        return true;
+      }
+    }
+    var on = false, force = !!w.__ipadForceFlexGap;
+    function px(v) {
+      var n = parseFloat(v);
+      return isNaN(n) ? 0 : n;
+    }
+    function fix(el) {
+      if (el.nodeType !== 1) return;
+      var cs = w.getComputedStyle(el);
+      if (!cs) return;
+      var disp = cs.display;
+      if (disp !== "flex" && disp !== "inline-flex" && disp !== "-webkit-box" && disp !== "-webkit-flex") return;
+      var rg, cg;
+      if (el.__ipadGap) {
+        rg = el.__ipadGap[0];
+        cg = el.__ipadGap[1];
+      } else {
+        rg = px(cs.rowGap);
+        cg = px(cs.columnGap);
+        if (!rg && !cg) return;
+        el.__ipadGap = [rg, cg];
+        if (force) {
+          el.style.setProperty("row-gap", "0", "important");
+          el.style.setProperty("column-gap", "0", "important");
+        }
+      }
+      var dir = cs.flexDirection, wrap = cs.flexWrap !== "nowrap", col = dir.indexOf("column") === 0, rev = dir.indexOf("reverse") > 0;
+      var kids = [], c;
+      for (c = el.firstElementChild; c; c = c.nextElementSibling) {
+        if (c.__ipadGapSet) {
+          for (var k in c.__ipadGapSet) c.style[k] = c.__ipadGapSet[k];
+          c.__ipadGapSet = null;
+        }
+        var ks = w.getComputedStyle(c);
+        if (ks.display === "none" || ks.position === "absolute" || ks.position === "fixed") continue;
+        kids.push([c, ks]);
+      }
+      for (var i = 0; i < kids.length; i++) {
+        var ch = kids[i][0], s = kids[i][1], set = {};
+        var main = col ? rev ? "marginTop" : "marginBottom" : rev ? "marginLeft" : "marginRight", gapMain = col ? rg : cg;
+        if (i < kids.length - 1 && gapMain && px(s[main]) === 0) {
+          set[main] = ch.style[main];
+          ch.style[main] = gapMain + "px";
+        }
+        if (wrap && !col && rg && px(s.marginBottom) === 0 && i < kids.length) {
+          set.marginBottom = ch.style.marginBottom;
+          ch.style.marginBottom = rg + "px";
+        }
+        if (!col && cg) {
+          var pv = ch.previousSibling, nx = ch.nextSibling;
+          if (pv && pv.nodeType === 3 && /\S/.test(pv.nodeValue) && px(s.marginLeft) === 0) {
+            set.marginLeft = ch.style.marginLeft;
+            ch.style.marginLeft = cg + "px";
+          }
+          if (nx && nx.nodeType === 3 && /\S/.test(nx.nodeValue) && px(s.marginRight) === 0 && !("marginRight" in set)) {
+            set.marginRight = ch.style.marginRight;
+            ch.style.marginRight = cg + "px";
+          }
+        }
+        for (var q in set) {
+          ch.__ipadGapSet = set;
+          break;
+        }
+      }
+    }
+    function pass(root) {
+      try {
+        fix(root);
+        var all = root.querySelectorAll ? root.querySelectorAll("*") : [];
+        for (var i = 0; i < all.length; i++) fix(all[i]);
+      } catch (e) {
+      }
+    }
+    var pending = null, roots = [];
+    function schedule(r) {
+      if (r) roots.push(r);
+      else roots = [d.body];
+      if (pending) return;
+      pending = setTimeout(function() {
+        pending = null;
+        var rs = roots;
+        roots = [];
+        var seen = [];
+        for (var i = 0; i < rs.length; i++) {
+          var r0 = rs[i];
+          if (!r0 || seen.indexOf(r0) >= 0) continue;
+          seen.push(r0);
+          pass(r0);
+          if (r0.parentNode && r0.parentNode.nodeType === 1) fix(r0.parentNode);
+        }
+      }, 30);
+    }
+    function start() {
+      if (!force && supported()) return;
+      on = true;
+      w.__ipadFlexGapShim = true;
+      schedule();
+      try {
+        new MutationObserver(function(recs) {
+          for (var i = 0; i < recs.length; i++) {
+            var t = recs[i].target;
+            if (t.nodeType === 1 && !(t.id === "ipad-badge")) schedule(t);
+          }
+        }).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "open"] });
+      } catch (e) {
+      }
+      w.addEventListener("resize", function() {
+        schedule();
+      });
+      w.addEventListener("orientationchange", function() {
+        setTimeout(function() {
+          schedule();
+        }, 300);
+      });
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start);
+    else start();
+  })();
+  (function() {
+    var list2 = w.__ipadAR || [];
+    if (!list2.length) return;
+    var sup = false;
+    try {
+      sup = w.CSS && CSS.supports && CSS.supports("aspect-ratio", "1 / 1");
+    } catch (e) {
+    }
+    if (sup && !w.__ipadForceAR) return;
+    function run() {
+      for (var i = 0; i < list2.length; i++) {
+        var els;
+        try {
+          els = d.querySelectorAll(list2[i][0]);
+        } catch (e) {
+          continue;
+        }
+        for (var j = 0; j < els.length; j++) {
+          var el = els[j], wd = el.getBoundingClientRect().width;
+          if (wd > 0) el.style.height = wd / list2[i][1] + "px";
+        }
+      }
+    }
+    var t = null;
+    function sch() {
+      if (t) return;
+      t = setTimeout(function() {
+        t = null;
+        run();
+      }, 40);
+    }
+    function start() {
+      sch();
+      try {
+        new MutationObserver(sch).observe(d.body, { childList: true, subtree: true });
+      } catch (e) {
+      }
+      w.addEventListener("resize", sch);
+      w.addEventListener("orientationchange", function() {
+        setTimeout(sch, 300);
+      });
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start);
+    else start();
+  })();
+  (function() {
+    function add() {
+      if (d.getElementById("ipad-badge")) return;
+      var b = d.createElement("div");
+      b.id = "ipad-badge";
+      b.textContent = "IPAD TOUCH EDITION · TOUCH SCREEN";
+      b.style.cssText = 'position:fixed;left:50%;top:6px;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:99990;background:rgba(8,10,20,.78);color:#fff;font:700 13px/1 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;padding:7px 12px;border-radius:14px;pointer-events:none;-webkit-transition:opacity .8s;transition:opacity .8s;white-space:nowrap';
+      d.body.appendChild(b);
+      var hide = function() {
+        setTimeout(function() {
+          b.style.opacity = "0";
+          setTimeout(function() {
+            if (b.parentNode) b.parentNode.removeChild(b);
+          }, 900);
+        }, 3500);
+        w.removeEventListener("touchend", hide, true);
+        w.removeEventListener("click", hide, true);
+      };
+      w.addEventListener("touchend", hide, true);
+      w.addEventListener("click", hide, true);
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", add);
+    else add();
+  })();
+})();
+</script><meta charset="utf-8"><meta name="theme-color" content="#315a43"><meta name="description" content="Aja traktorilla, tee maatilan töitä ja avaa lumiset tiet. Rauhallinen WASD-ohjattu peli."><style>:root {
+  color-scheme: light;
+  --ink:#2c4f3b;
+  --green:#3e654c;
+  --paper:#fbf7e9;
+  --gold:#e7b75d;
+  --line:#c7ccb6;
+  --muted:#718071;
+  font-family:
+    "Trebuchet MS",
+    "Arial Rounded MT Bold",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: #d0d8b1;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+}
+button:focus {
+  outline: 4px solid #e2ae4f;
+  outline-offset: 4px;
+}
+.icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.shell {
+  height: 100vh;
+  min-height: 530px;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  height: 78px;
+  flex-shrink: 0;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4%;
+  border-bottom: 1px solid #dfe1ce;
+  z-index: 10;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: bold;
+  font-size: 19px;
+  letter-spacing: -.5px;
+}
+.brand .logo {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d1d9c2;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #edf0df;
+}
+.brand small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: normal;
+  margin-top: 3px;
+  color: #7a856e;
+}
+.header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.roundbtn {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  border: 1px solid #d6dcc8;
+  border-radius: 14px;
+  background: #f3f3e5;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: bold;
+}
+.roundbtn .icon {
+  width: 25px;
+  height: 25px;
+}
+.world-wrap {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: #c8d5a3;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+#overlay > * {
+  pointer-events: auto;
+}
+.home {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-left: 4.5%;
+}
+.home-panel {
+  width: 435px;
+  max-width: 45%;
+  padding: 32px 36px;
+  background: #fbf7e9f5;
+  box-shadow: 0 18px 60px #53664c18;
+  border: 1px solid #ffffffa0;
+  border-radius: 28px;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2.3px;
+  color: #849066;
+  margin: 0 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.eyebrow:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #cba15d;
+}
+h1 {
+  font-size: 55px;
+  line-height: 1.02;
+  letter-spacing: -2.8px;
+  margin: 0 0 18px;
+  font-weight: 800;
+}
+h1 span {
+  color: #a46d43;
+}
+p {
+  line-height: 1.5;
+}
+h2 {
+  margin: 0;
+  font-size: 33px;
+  letter-spacing: -1px;
+}
+h3 {
+  margin: 0;
+  font-size: 20px;
+}
+p.intro {
+  font-size: 16px;
+  line-height: 1.55;
+  color: #72816f;
+  margin: 0 0 25px;
+}
+.season-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+.season-card {
+  min-height: 118px;
+  border-radius: 18px;
+  background: #e8edda;
+  padding: 17px 10px 14px;
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: bold;
+  font-size: 18px;
+  position: relative;
+  transition: transform .13s, border-color .13s;
+}
+.season-card.winter {
+  background: #e6eff0;
+}
+.season-card .icon {
+  width: 43px;
+  height: 43px;
+}
+.selected {
+  outline: 3px solid #e7b657 !important;
+  outline-offset: 4px;
+  box-shadow: 0 6px 15px #6c775025;
+  transform: translateY(-2px);
+}
+.season-card.selected:after {
+  content: "\25cf";
+  position: absolute;
+  right: 9px;
+  top: 8px;
+  color: #9b743b;
+  font-size: 10px;
+}
+.keyhelp {
+  font-size: 12px;
+  color: #819079;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+kbd {
+  font-family: inherit;
+  font-weight: bold;
+  display: inline-grid;
+  place-items: center;
+  background: #fffcf1;
+  color: #536b54;
+  border: 1px solid #c7cfb7;
+  box-shadow: 0 2px 0 #c7cfb7;
+  border-radius: 6px;
+  min-width: 25px;
+  height: 27px;
+  padding: 2px 7px;
+  font-size: 12px;
+}
+.home-footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.textbtn {
+  font-size: 13px;
+  background: transparent;
+  color: #72836a;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.continue {
+  margin-top: 18px;
+  width: 100%;
+  background: var(--green);
+  color: #fff9e7;
+  border-radius: 14px;
+  padding: 13px;
+  font-weight: bold;
+}
+.scenebadge {
+  position: absolute;
+  right: 6%;
+  bottom: 9%;
+  padding: 15px 24px;
+  border-radius: 18px;
+  background: #fbf7e9e8;
+  font-size: 13px;
+  box-shadow: 0 5px 30px #35503816;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scenebadge strong {
+  display: block;
+  margin-bottom: 3px;
+}
+.scenebadge span {
+  color: #7b8873;
+}
+.menu {
+  background: #fbf7e9fa;
+  border: 1px solid #fff;
+  border-radius: 28px;
+  padding: 30px 34px;
+  box-shadow: 0 24px 90px #2a48303b;
+  max-height: calc(100% - 20px);
+  overflow: auto;
+  width: 100%;
+  max-width: 920px;
+}
+.menu.small {
+  max-width: 495px;
+}
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 15px;
+}
+.menu-head .icon {
+  width: 50px;
+  height: 50px;
+}
+.muted {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  padding: 7px;
+}
+.mission-card {
+  position: relative;
+  padding: 0;
+  text-align: left;
+  border-radius: 20px;
+  background: #fffdf5;
+  border: 1px solid #e0e4d0;
+  overflow: visible;
+  min-width: 0;
+}
+.card-art {
+  height: 140px;
+  border-radius: 19px 19px 0 0;
+  background: #e8edda;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.card-art:after {
+  content: "";
+  position: absolute;
+  left: -10%;
+  bottom: -35px;
+  width: 130%;
+  height: 80px;
+  border-radius: 50%;
+  background: #afc78d66;
+}
+.winter .card-art {
+  background: #dfecee;
+}
+.winter .card-art:after {
+  background: #b8d3d266;
+}
+.card-art > .icon {
+  width: 80px;
+  height: 80px;
+  z-index: 1;
+}
+.card-copy {
+  padding: 19px 16px 20px;
+}
+.card-copy small {
+  color: #82916e;
+  letter-spacing: 1.2px;
+  font-size: 10px;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 8px;
+}
+.card-copy h3 {
+  font-size: 19px;
+}
+.card-copy p {
+  margin: 7px 0 0;
+  font-size: 13px;
+  color: #7b8476;
+  min-height: 37px;
+}
+.done-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #fcfae8;
+  border-radius: 50%;
+  width: 27px;
+  height: 27px;
+  padding: 3px;
+  z-index: 3;
+}
+.done-badge .icon {
+  width: 21px;
+  height: 21px;
+}
+.menu-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 26px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pill {
+  background: #e9eddd;
+  border: 1px solid #d1d8c3;
+  padding: 11px 17px;
+  border-radius: 12px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.pill .icon {
+  width: 24px;
+  height: 24px;
+}
+.primary {
+  background: var(--green);
+  color: #fff9e7;
+  border-radius: 14px;
+  padding: 15px 22px;
+  font-size: 17px;
+  font-weight: bold;
+}
+.page-dots {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.page-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 5px;
+  background: #c7cfb7;
+}
+.page-dots i.on {
+  background: #69845b;
+  width: 20px;
+}
+.row-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 25px;
+}
+.row-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  background: #eaf0df;
+  padding: 14px 17px;
+  border-radius: 13px;
+  font-weight: bold;
+  min-height: 49px;
+}
+.row-list button.primary {
+  background: var(--green);
+  color: #fff8df;
+}
+.row-list small {
+  color: #7a8d72;
+  font-size: 12px;
+}
+.celebrate {
+  text-align: center;
+  padding: 14px 0;
+}
+.celebrate > .icon {
+  height: 87px;
+  width: 87px;
+  background: #edf0d7;
+  border-radius: 50%;
+  padding: 10px;
+  margin-bottom: 13px;
+}
+.celebrate p {
+  color: #76866a;
+  font-size: 15px;
+}
+.celebrate .row-list {
+  text-align: left;
+}
+.setting span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.setting .icon {
+  width: 28px;
+  height: 28px;
+}
+.setting b {
+  font-size: 13px;
+  background: #fbf7e9;
+  border-radius: 9px;
+  padding: 5px 9px;
+}
+.smallprint {
+  font-size: 12px;
+  color: #839077;
+  margin: 15px 0 0;
+  line-height: 1.5;
+}
+.hud {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+.job-panel {
+  position: absolute;
+  left: 25px;
+  top: 22px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: #fbf7e9f5;
+  border: 1px solid #fff;
+  border-radius: 18px;
+  padding: 13px 18px;
+  box-shadow: 0 7px 22px #47604115;
+  max-width: 60%;
+}
+.job-panel .icon {
+  width: 46px;
+  height: 46px;
+}
+.job-title {
+  font-weight: bold;
+  font-size: 19px;
+}
+.job-instruction {
+  font-size: 13px;
+  color: #74856d;
+  margin-top: 5px;
+}
+.stage-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.stage-dots i {
+  width: 26px;
+  height: 5px;
+  border-radius: 3px;
+  background: #d5dbc2;
+}
+.stage-dots i.current {
+  background: #d7ac5c;
+}
+.stage-dots i.finished {
+  background: #7ca46a;
+}
+.tool-panel {
+  position: absolute;
+  right: 25px;
+  top: 22px;
+  background: #fbf7e9ef;
+  border-radius: 18px;
+  padding: 12px 16px;
+  text-align: center;
+  min-width: 100px;
+}
+.tool-panel .icon {
+  width: 40px;
+  height: 40px;
+}
+.tool-panel small {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 3px;
+}
+.controls {
+  position: absolute;
+  bottom: 20px;
+  left: 25px;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  background: #fbf7e9e8;
+  border: 1px solid #ffffffa0;
+  border-radius: 17px;
+  padding: 13px 18px;
+  box-shadow: 0 5px 16px #304b3115;
+}
+.wasd {
+  display: grid;
+  grid-template-columns: repeat(3, 27px);
+  gap: 4px;
+}
+.wasd kbd:first-child {
+  grid-column: 2;
+}
+.wasd kbd:nth-child(2) {
+  grid-column: 1;
+}
+.wasd kbd {
+  width: 27px;
+  padding: 0;
+}
+.wasd kbd.pressed {
+  background: #e8ba66;
+  border-color: #b58a42;
+  box-shadow: 0 1px 0 #b58a42;
+}
+.controls strong {
+  font-size: 14px;
+}
+.controls small {
+  display: block;
+  color: #7f8d73;
+  font-size: 11px;
+  max-width: 130px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.action-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff8dd;
+  border: 2px solid #d5ad60;
+  padding: 12px 19px;
+  border-radius: 17px;
+  box-shadow: 0 6px 18px #5261451f;
+  font-weight: bold;
+  min-height: 61px;
+}
+.action-hint .icon {
+  width: 29px;
+  height: 29px;
+}
+.action-hint kbd {
+  min-width: 73px;
+}
+.cargo {
+  position: absolute;
+  bottom: 24px;
+  right: 25px;
+  display: flex;
+  gap: 6px;
+  padding: 10px 13px;
+  border-radius: 17px;
+  background: #faf6e8ed;
+  align-items: center;
+}
+.cargo .slot {
+  height: 43px;
+  width: 43px;
+  border: 1px dashed #bdcbb0;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+}
+.cargo .slot .icon {
+  width: 36px;
+  height: 36px;
+}
+.cargo > small {
+  font-size: 11px;
+  color: #7d8e73;
+  margin-right: 5px;
+}
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 120px;
+  transform: translateX(-50%);
+  padding: 13px 22px;
+  border-radius: 14px;
+  background: #fbf7e9f2;
+  color: #426048;
+  font-weight: bold;
+  box-shadow: 0 5px 20px #32543622;
+  max-width: 65%;
+  text-align: center;
+}
+.progress {
+  position: absolute;
+  right: 28px;
+  top: 119px;
+  width: 110px;
+  height: 8px;
+  background: #f9f6e3aa;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  background: #8caa6b;
+  border-radius: 5px;
+}
+.subfooter {
+  background: var(--paper);
+  min-height: 31px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4%;
+  font-size: 10px;
+  letter-spacing: .5px;
+  color: #879177;
+  z-index: 8;
+}
+.hide {
+  display: none !important;
+}
+.kbd-guide {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: #819073;
+}
+.danger {
+  color: #a46445 !important;
+}
+.error {
+  background: #fbf7e9;
+  margin: 50px;
+  padding: 30px;
+  border-radius: 20px;
+}
+.motionless * {
+  scroll-behavior: auto !important;
+  transition: none !important;
+}
+@media (max-width: 850px) {
+  header {
+    height: 65px;
+    padding: 0 20px;
+  }
+  .brand {
+    font-size: 15px;
+  }
+  .brand small {
+    font-size: 8px;
+  }
+  .home-panel {
+    padding: 25px;
+    max-width: 49%;
+  }
+  h1 {
+    font-size: 41px;
+  }
+  .home {
+    padding-left: 1%;
+  }
+  .menu {
+    padding: 24px;
+  }
+  .scenebadge {
+    right: 3%;
+    bottom: 6%;
+  }
+  .mission-grid {
+    gap: 12px;
+  }
+  .card-copy {
+    padding: 15px 12px;
+  }
+  .card-art {
+    height: 95px;
+  }
+  .card-copy h3 {
+    font-size: 17px;
+  }
+  .job-panel {
+    left: 15px;
+    top: 15px;
+    padding: 10px;
+    gap: 8px;
+  }
+  .job-title {
+    font-size: 16px;
+  }
+  .tool-panel {
+    top: 15px;
+    right: 15px;
+  }
+  .controls {
+    left: 15px;
+    bottom: 15px;
+    padding: 10px;
+  }
+  .action-hint {
+    bottom: 17px;
+    font-size: 13px;
+    padding: 9px;
+  }
+  .cargo {
+    right: 15px;
+    bottom: 15px;
+  }
+  .cargo > small {
+    display: none;
+  }
+}
+@media (max-height: 650px) {
+  header {
+    height: 59px;
+  }
+  .home-panel {
+    padding: 24px 28px;
+  }
+  h1 {
+    font-size: 43px;
+  }
+  .eyebrow {
+    margin-bottom: 12px;
+  }
+  .home-panel p.intro {
+    margin-bottom: 16px;
+  }
+  .season-card {
+    min-height: 90px;
+    padding: 10px;
+  }
+  .season-card .icon {
+    width: 32px;
+    height: 32px;
+  }
+  .keyhelp {
+    margin-top: 18px;
+  }
+  .menu {
+    padding: 23px 28px;
+  }
+  .menu-head {
+    margin-bottom: 13px;
+  }
+  .card-art {
+    height: 95px;
+  }
+  .menu-footer {
+    margin-top: 17px;
+  }
+  .row-list {
+    gap: 9px;
+    margin-top: 18px;
+  }
+  .row-list button {
+    padding: 11px 15px;
+    min-height: 42px;
+  }
+  .celebrate > .icon {
+    width: 65px;
+    height: 65px;
+  }
+  .scenebadge {
+    bottom: 5%;
+  }
+  .subfooter {
+    min-height: 25px;
+  }
+}
+@media (max-width: 620px) {
+  .home-panel {
+    max-width: none;
+    width: 94%;
+    margin: auto;
+    background: #fbf7e9ed;
+  }
+  .home {
+    padding: 0;
+  }
+  .scenebadge {
+    display: none;
+  }
+  .mission-grid {
+    grid-template-columns: 1fr;
+  }
+  .mission-card:not(.selected) {
+    display: none;
+  }
+  .mission-card {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+  }
+  .card-art {
+    height: 100%;
+    min-height: 125px;
+    border-radius: 18px 0 0 18px;
+  }
+  .menu {
+    width: 96%;
+  }
+  .header-actions .label {
+    display: none;
+  }
+  .tool-panel {
+    display: none;
+  }
+  .job-panel {
+    max-width: 90%;
+  }
+  .controls small {
+    display: none;
+  }
+  .cargo {
+    bottom: 100px;
+  }
+  .action-hint {
+    left: auto;
+    right: 12px;
+    transform: none;
+    max-width: 50%;
+  }
+  .brand small {
+    display: none;
+  }
+  h2 {
+    font-size: 26px;
+  }
+  .subfooter span:last-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-menu] {
+  position: relative;
+}
+.number-key {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  margin-right: 8px;
+  border: 2px solid #fff;
+  border-radius: 11px;
+  background: #315c49;
+  color: white;
+  font-size: 23px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 3px 0 #1e4031;
+}
+.season-card .number-key,
+.mission-card .number-key {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 4;
+  width: 48px;
+  height: 48px;
+  font-size: 30px;
+  margin: 0;
+}
+.season-card .icon {
+  width: 55px;
+  height: 55px;
+}
+.mission-card .card-art > .icon {
+  width: 90px;
+  height: 90px;
+}
+.keyhelp {
+  font-size: 15px;
+  font-weight: bold;
+  color: #3c5d48;
+}
+.keyhelp kbd {
+  font-size: 18px;
+  min-width: 35px;
+  height: 35px;
+}
+.roundbtn kbd {
+  background: #315c49;
+  color: #fff;
+  border: 0;
+  font-size: 17px;
+  width: 34px;
+  height: 34px;
+}
+.row-list button {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.row-list button.setting {
+  justify-content: space-between;
+}
+@media (max-width: 620px) {
+  .mission-card:not(.selected) {
+    display: grid;
+  }
+  .mission-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .mission-card {
+    display: block;
+  }
+  .card-art {
+    height: 88px;
+    min-height: 0;
+    border-radius: 18px 18px 0 0;
+  }
+  .mission-card .card-art > .icon {
+    width: 58px;
+    height: 58px;
+  }
+  .card-copy {
+    padding: 8px;
+  }
+  .card-copy h3 {
+    font-size: 13px;
+  }
+  .card-copy p,
+  .card-copy small {
+    display: none;
+  }
+  .mission-card .number-key {
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+    top: 4px;
+    left: 4px;
+  }
+}
+.home-control {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 58px;
+  padding: 2px 15px 4px 5px;
+  background: #f1c563;
+  border: 3px solid #a97729;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 #a77932;
+  flex: none;
+}
+.home-control .icon {
+  width: 45px;
+  height: 45px;
+  filter: drop-shadow(0 1px 0 #fff8);
+}
+.home-key {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  display: grid;
+  place-items: center;
+  background: #365f4a;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  width: 30px;
+  height: 23px;
+}
+.adult-button {
+  font-size: 22px;
+  line-height: 1;
+  padding: 8px 12px;
+  color: #5f7463;
+}
+.jobs-menu {
+  align-self: stretch;
+  width: min(100%, 1450px);
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 2px solid #fff9e8;
+  border-radius: 24px;
+  padding: 18px 24px 28px;
+  background: #f8f5e8f7;
+  box-shadow: 0 16px 50px #35503e38;
+}
+.jobs-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 6px;
+}
+.jobs-heading .eyebrow {
+  margin: 0 0 4px;
+}
+.jobs-heading h1 {
+  font-size: 31px;
+  letter-spacing: -.8px;
+  line-height: 1;
+  margin: 0;
+}
+.jobs-instruction {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #e4edd8;
+  font-size: 15px;
+  color: #446449;
+  font-weight: bold;
+}
+.jobs-instruction span:first-child {
+  font-size: 28px;
+}
+.section-label {
+  display: flex;
+  align-items: center;
+  margin: 11px 4px 9px;
+  color: #315f42;
+  font-size: 18px;
+  font-weight: bold;
+}
+.section-label span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.section-label .icon {
+  width: 26px;
+  height: 26px;
+}
+.winter-label {
+  color: #416e85;
+  margin-top: 21px;
+}
+.picture-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  padding: 4px;
+}
+.picture-card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  overflow: visible;
+  border: 3px solid #b4ca99;
+  border-radius: 17px;
+  background: #fffef6;
+  text-align: left;
+  box-shadow: 0 4px 0 #9eae8a;
+}
+.picture-card.winter-card {
+  border-color: #96bdc8;
+  box-shadow: 0 4px 0 #8aafb7;
+}
+.picture-card.ipad-nohover {
+  filter: brightness(1.03);
+}
+.picture-card .number-key {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  left: 6px;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  border: 3px solid #fff;
+  background: #345d46;
+  color: #fff;
+  border-radius: 12px;
+  font-size: 25px;
+  box-shadow: 0 3px 0 #244331;
+}
+.picture-card.winter-card .number-key {
+  background: #376c86;
+  box-shadow: 0 3px 0 #275064;
+}
+.picture-art {
+  display: block;
+  width: 100%;
+  line-height: 0;
+  border-radius: 13px 13px 0 0;
+  overflow: hidden;
+  background: #dbeed3;
+}
+.mission-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 220/130;
+}
+.picture-caption {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.15;
+  padding: 7px 8px 9px;
+  color: #34523e;
+}
+.ongoing-badge,
+.picture-card .done-badge {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 30px;
+  height: 30px;
+  z-index: 3;
+  border-radius: 50%;
+  background: #fff7d6;
+  border: 2px solid #fff;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  color: #477a52;
+  box-shadow: 0 2px 5px #5673;
+}
+.picture-card .done-badge .icon {
+  width: 23px;
+  height: 23px;
+}
+.picture-card .ongoing-badge {
+  right: 43px;
+  color: #426e91;
+}
+.number-input {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 4px;
+  z-index: 9;
+  width: max-content;
+  margin: 0 auto -47px;
+  padding: 8px 25px;
+  border: 3px solid white;
+  border-radius: 14px;
+  background: #315d48;
+  color: white;
+  font-size: 28px;
+  font-weight: bold;
+  box-shadow: 0 3px 12px #3456;
+}
+.jobs-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding-top: 24px;
+  color: #68836a;
+  font-weight: bold;
+  font-size: 14px;
+}
+.jobs-bottom .icon {
+  width: 30px;
+  height: 30px;
+}
+.big-play {
+  font-size: 29px;
+  color: #fff4cd;
+}
+.next-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 48px;
+  color: #d29643;
+}
+.next-picture .icon {
+  width: 78px;
+  height: 78px;
+}
+.home-control-large {
+  margin: 28px auto 4px;
+  width: 108px;
+  height: 91px;
+  border-radius: 22px;
+}
+.home-control-large .icon {
+  width: 72px;
+  height: 72px;
+}
+.home-control-large .home-key {
+  width: 42px;
+  height: 32px;
+  font-size: 16px;
+}
+@media (max-width: 1050px) {
+  .picture-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .jobs-menu {
+    padding: 15px 16px 25px;
+  }
+}
+@media (max-width: 620px) {
+  .picture-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .picture-card .number-key {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+    top: 4px;
+    left: 4px;
+  }
+  .picture-caption {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .jobs-instruction {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .jobs-heading h1 {
+    font-size: 25px;
+  }
+  .jobs-heading .eyebrow {
+    display: none;
+  }
+  .home-control {
+    width: 58px;
+    height: 50px;
+  }
+  .home-control .icon {
+    width: 38px;
+    height: 38px;
+  }
+  .adult-button {
+    font-size: 18px;
+    padding: 6px;
+  }
+  .header-actions {
+    gap: 5px;
+  }
+  #overlay {
+    padding: 8px;
+  }
+  .jobs-menu {
+    border-radius: 17px;
+    padding: 10px;
+  }
+}
+.autumn-label {
+  color: #9a542c;
+  margin-top: 21px;
+}
+.spring-label {
+  color: #4c8b55;
+  margin-top: 21px;
+}
+.picture-card.autumn-card {
+  border-color: #d5a36c;
+  box-shadow: 0 4px 0 #b48250;
+}
+.picture-card.autumn-card .number-key {
+  background: #a85e33;
+  box-shadow: 0 3px 0 #754021;
+}
+.picture-card.spring-card {
+  border-color: #99c697;
+  box-shadow: 0 4px 0 #7fae7d;
+}
+.picture-card.spring-card .number-key {
+  background: #4e8155;
+  box-shadow: 0 3px 0 #355d3c;
+}
+</style></head><body><div id="app"></div><script>(() => {
+  var __defProp = Object.defineProperty;
+  var __defProps = Object.defineProperties;
+  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues = (a2, b2) => {
+    for (var prop in b2 || (b2 = {}))
+      if (__hasOwnProp.call(b2, prop))
+        __defNormalProp(a2, prop, b2[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b2)) {
+        if (__propIsEnum.call(b2, prop))
+          __defNormalProp(a2, prop, b2[prop]);
+      }
+    return a2;
+  };
+  var __spreadProps = (a2, b2) => __defProps(a2, __getOwnPropDescs(b2));
+  var rect = (x, y, w, h) => ({ type: "rect", x, y, w, h });
+  var union = (...areas) => ({ type: "union", areas });
+  var source = (x, y, kind, quantity = 1, destination = "drop") => ({ x, y, kind, quantity, destination });
+  var target = (x, y, label2, needed, id = "drop") => ({ x, y, label: label2, needed, id, received: 0 });
+  var delivery = (tool, sources, targets) => ({ tool, sources, targets });
+  var work = (tool, area2, extra = {}) => __spreadValues({ tool, area: area2 }, extra);
+  var leftBarn = { x: 55, y: 60, w: 195, h: 120, type: "barn", label: "LATO" };
+  var leftHouse = { x: 50, y: 65, w: 185, h: 115, type: "house", label: "KOTI" };
+  var rightBarn = { x: 1015, y: 55, w: 175, h: 115, type: "barn", label: "VARASTO" };
+  var rightHouse = { x: 1020, y: 65, w: 175, h: 120, type: "house", label: "KOTI" };
+  var rightGarage = { x: 1020, y: 60, w: 170, h: 115, type: "garage", label: "VARASTO" };
+  var animalPen = { x: 1040, y: 635, w: 155, h: 105, type: "pen", label: "" };
+  var layouts = [
+    { ground: "#dcc99a", buildings: [leftHouse, rightHouse], roads: [[[0, 540], [1280, 540]], [[300, 185], [300, 540]]], trees: [[340, 85], [420, 105], [510, 80], [800, 90], [900, 120], [1210, 290], [80, 330], [1200, 700]], props: [["fence", 995, 610], ["bench", 570, 155]] },
+    { ground: "#ddca93", buildings: [leftBarn, rightHouse], roads: [[[0, 555], [1280, 555]], [[260, 190], [260, 555]]], trees: [[340, 135], [460, 90], [560, 125], [680, 90], [805, 125], [890, 90], [1200, 300], [90, 340]], props: [["fence", 890, 640], ["post", 955, 565]] },
+    { ground: "#d4c891", buildings: [leftBarn, rightBarn, animalPen], roads: [[[0, 560], [1280, 560]], [[275, 190], [275, 560]]], trees: [[355, 90], [540, 90], [760, 100], [900, 90], [60, 320], [1205, 330]], props: [["fence", 780, 190], ["fence", 1e3, 570]] },
+    { ground: "#e2ca9a", buildings: [leftBarn, rightHouse, { x: 570, y: 55, w: 150, h: 100, type: "house", label: "TORI" }], roads: [[[0, 560], [1280, 560]], [[970, 190], [970, 560]]], trees: [[365, 100], [460, 115], [840, 105], [1200, 315], [65, 350]], props: [["post", 810, 570], ["bench", 965, 235]] },
+    { ground: "#d9c697", buildings: [leftBarn, rightHouse], roads: [[[0, 565], [1280, 565]], [[300, 180], [300, 565]]], trees: [[370, 85], [485, 100], [805, 80], [925, 110], [80, 290], [1210, 350]], props: [["fence", 750, 150], ["post", 990, 620]] },
+    { ground: "#ddc99d", buildings: [leftBarn, rightGarage], roads: [[[0, 570], [1280, 570]], [[980, 190], [980, 570]]], trees: [[365, 95], [470, 105], [785, 90], [910, 105], [65, 350], [1210, 365]], props: [["fence", 800, 150], ["fence", 980, 625]] },
+    { ground: "#dcccaa", buildings: [leftHouse, rightGarage], roads: [[[0, 550], [1280, 550]], [[950, 190], [950, 550]]], trees: [[360, 90], [500, 110], [770, 90], [900, 110], [60, 330], [1215, 340], [830, 735]], props: [["post", 980, 600], ["bench", 490, 175]] },
+    { ground: "#e1c594", buildings: [leftBarn, rightHouse], roads: [[[0, 555], [1280, 555]], [[290, 190], [290, 555]]], trees: [[350, 95], [430, 115], [520, 90], [770, 100], [870, 125], [1205, 300], [60, 350]], props: [["fence", 800, 180], ["post", 990, 605]] }
+  ];
+  var base = [
+    { id: "A01", title: "Lehtien harjaus", subtitle: "Harjaa syksyn lehdet pihalta", icon: "leaf", steps: [work("sweeper", union(rect(350, 260, 390, 105), rect(560, 365, 180, 120)))] },
+    { id: "A02", title: "Omenat talteen", subtitle: "Kuljeta omenat varastoon", icon: "apple", steps: [delivery("trailer", [source(390, 330, "apple", 2), source(725, 315, "apple", 1)], [target(920, 520, "Omenavarasto", 3)])] },
+    { id: "A03", title: "Heinä suojaan", subtitle: "Nosta paalit pois sateesta", icon: "bale", steps: [delivery("fork", [source(540, 280, "bale"), source(625, 345, "bale"), source(840, 400, "bale")], [target(290, 225, "Lato", 3)])] },
+    { id: "A04", title: "Satoa kylään", subtitle: "Omenoille ja laatikoille omat paikat", icon: "box", steps: [delivery("trailer", [source(360, 330, "apple", 2, "market"), source(465, 430, "box", 1, "cellar")], [target(875, 265, "Tori", 2, "market"), target(930, 525, "Kellari", 1, "cellar")])] },
+    { id: "A05", title: "Syksyn kulmapelto", subtitle: "Muokkaa pellon koko pinta", icon: "harrow", steps: [work("harrow", union(rect(350, 225, 215, 280), rect(565, 375, 280, 130)))] },
+    { id: "A06", title: "Syyskylvö", subtitle: "Muokkaa pelto ja kylvä syysvilja", icon: "seed", steps: [work("harrow", rect(355, 250, 470, 220)), work("seeder", rect(355, 250, 470, 220))] },
+    { id: "A07", title: "Pihatie kuntoon", subtitle: "Vie hiekkaa syksyn kuoppaan", icon: "sand", steps: [delivery("bucket", [source(390, 310, "sand", 2)], [target(890, 490, "Pihatien kuoppa", 2)])] },
+    { id: "A08", title: "Syksyn puuhapäivä", subtitle: "Siivoa lehdet ja vie omenat", icon: "leaf", steps: [delivery("bucket", [source(400, 330, "leaf"), source(730, 330, "leaf")], [target(940, 530, "Komposti", 2)]), delivery("trailer", [source(520, 365, "apple", 2)], [target(290, 225, "Lato", 2)])] }
+  ];
+  var autumnMissions = base.map((m, i) => __spreadProps(__spreadValues({}, m), { season: "autumn", layout: layouts[i] }));
+  var tractor = (tool = "bucket") => `<g transform="translate(22 71)"><ellipse cx="26" cy="37" rx="29" ry="6" fill="#5d503a" opacity=".2"/><rect x="9" y="14" width="40" height="19" rx="6" fill="#4d9957" stroke="#315d42" stroke-width="2"/><path d="M13 15V2H32L37 15Z" fill="#4d9957" stroke="#315d42" stroke-width="2"/><path d="M17 5h13l3 9H17Z" fill="#b7e9e7"/><circle cx="14" cy="32" r="9" fill="#334a40"/><circle cx="14" cy="32" r="4" fill="#e9d18e"/><circle cx="43" cy="32" r="7" fill="#334a40"/><circle cx="43" cy="32" r="3" fill="#e9d18e"/>${tool === "bucket" ? '<path d="M45 17l13-6v16l-13 5" fill="#dfa456" stroke="#97683c" stroke-width="2"/>' : tool === "fork" ? '<path d="M48 24h17m-17 5h17" stroke="#61766a" stroke-width="3"/>' : tool === "sweeper" ? '<rect x="-13" y="19" width="18" height="11" rx="3" fill="#e9b45c" stroke="#8b693d" stroke-width="2"/><path d="M-12 30v7m5-7v7m5-7v7m5-7v7" stroke="#8b693d" stroke-width="2"/>' : tool === "harrow" ? '<path d="M5 23h-9m0-5v14m-5-11v14" stroke="#886944" stroke-width="3"/>' : tool === "seeder" ? '<rect x="-10" y="16" width="13" height="16" rx="3" fill="#dcb85b" stroke="#90733a" stroke-width="2"/>' : '<path d="M4 26H-3" stroke="#7a6650" stroke-width="3"/><path d="M-22 14h18v16h-18z" fill="#d6a96a" stroke="#94734e" stroke-width="2"/><circle cx="-17" cy="31" r="5" fill="#344b40"/>'}</g>`;
+  var tree = (x, y, apples = false) => `<g transform="translate(${x} ${y})"><rect x="12" y="22" width="7" height="25" fill="#99704d"/><circle cx="16" cy="18" r="18" fill="#d78b49"/><circle cx="7" cy="22" r="11" fill="#e9ad51"/><circle cx="25" cy="20" r="12" fill="#c76e42"/>${apples ? '<circle cx="8" cy="19" r="3" fill="#b94c37"/><circle cx="22" cy="17" r="3" fill="#b94c37"/><circle cx="15" cy="27" r="3" fill="#b94c37"/>' : ""}</g>`;
+  var leaves = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 13q8-23 22-6 11-18 25 7Z" fill="#d8893e" stroke="#a96735" stroke-width="2"/><path d="M9 6l6 8m14-8 3 8m7-5-3 5" stroke="#f2bf65" stroke-width="2"/></g>`;
+  var apple = (x, y) => `<g transform="translate(${x} ${y})"><circle cx="7" cy="8" r="7" fill="#ce5d42"/><path d="M7 2q0-8 6-7" fill="none" stroke="#56844d" stroke-width="2"/></g>`;
+  var box = (x, y, fruit = false) => `<g transform="translate(${x} ${y})"><rect x="0" y="7" width="30" height="22" rx="2" fill="#d8a368" stroke="#93673f" stroke-width="2"/><path d="M2 13h26M2 21h26M9 8v20M21 8v20" stroke="#a87945" stroke-width="1.5"/>${fruit ? '<circle cx="7" cy="6" r="5" fill="#d66648"/><circle cx="16" cy="6" r="5" fill="#e1854d"/><circle cx="25" cy="6" r="5" fill="#bd5d3d"/>' : ""}</g>`;
+  var barn = (x, y) => `<g transform="translate(${x} ${y})"><rect x="3" y="16" width="43" height="34" rx="2" fill="#c96e53" stroke="#8c5842" stroke-width="2"/><path d="M0 17 25 0 50 17Z" fill="#9d5845"/><rect x="18" y="28" width="15" height="22" fill="#536d50"/><path d="M19 29l13 20m0-20L19 49" stroke="#e8c29e" stroke-width="2"/></g>`;
+  var house = (x, y, color = "#eed0a3") => `<g transform="translate(${x} ${y})"><rect x="4" y="16" width="42" height="32" fill="${color}" stroke="#a38468" stroke-width="2"/><path d="M0 17 25 0 50 17Z" fill="#bd7058"/><rect x="19" y="28" width="12" height="20" fill="#658572"/><rect x="8" y="23" width="8" height="8" fill="#d6eeee"/><rect x="34" y="23" width="8" height="8" fill="#d6eeee"/></g>`;
+  var bale = (x, y) => `<g transform="translate(${x} ${y})"><rect y="2" width="25" height="19" rx="8" fill="#d3a44b"/><ellipse cx="8" cy="12" rx="8" ry="9" fill="#f4d581" stroke="#ab8640"/><circle cx="8" cy="12" r="3" fill="none" stroke="#bb9448"/></g>`;
+  var arrow = (x, y) => `<path d="M${x} ${y}h24m-7-7 7 7-7 7" fill="none" stroke="#df8336" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  var field = (x, y, w, h) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#a87850" stroke="#805f42" stroke-width="2"/><path d="M${x + 6} ${y + 8}h${w - 12}m-${w - 12} 9h${w - 12}m-${w - 12} 9h${w - 12}" stroke="#e4c197" stroke-width="3"/></g>`;
+  var scenes = {
+    A01: () => `${tree(110, 27)}<path d="M75 102h133" stroke="#eee0bc" stroke-width="17" stroke-linecap="round"/>${leaves(132, 82)}${arrow(86, 81)}${tractor("sweeper")}`,
+    A02: () => `${tree(100, 30, true)}${box(119, 74, true)}${barn(167, 47)}${arrow(148, 85)}${tractor("trailer")}`,
+    A03: () => `${bale(99, 81)}${bale(127, 78)}${barn(165, 46)}${arrow(150, 89)}${tractor("fork")}`,
+    A04: () => `${box(91, 78, true)}${house(124, 39)}${house(170, 43, "#d5dd9d")}${arrow(124, 101)}${tractor("trailer")}`,
+    A05: () => `<path d="M103 64h43v19h49v24h-92Z" fill="#a87850" stroke="#805f42" stroke-width="2"/><path d="M109 72h31m-31 9h31m-31 9h79m-79 9h79" stroke="#e4c197" stroke-width="3"/>${tree(175, 18)}${arrow(75, 91)}${tractor("harrow")}`,
+    A06: () => `${field(105, 69, 92, 36)}<path d="M151 65v-15m0 10q-9 0-9-7 9 0 9 7m0-3q9 0 9-7-9 0-9 7" fill="#7fad58" stroke="#608d4d" stroke-width="2"/>${arrow(76, 90)}${tractor("seeder")}`,
+    A07: () => `<path d="M114 104q5-24 22-24t24 24" fill="#d5b777"/><ellipse cx="183" cy="103" rx="24" ry="8" fill="#8b704f"/>${house(168, 28)}${arrow(143, 92)}${tractor("bucket")}`,
+    A08: () => `${tree(108, 30, true)}${leaves(95, 81)}${box(161, 76, true)}${apple(147, 89)}${arrow(139, 74)}${tractor("bucket")}`
+  };
+  function autumnArt(m) {
+    const scene = scenes[m == null ? void 0 : m.id];
+    return `<svg class="mission-art" viewBox="0 0 220 130" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect width="220" height="130" rx="16" fill="#c9e3e8"/><circle cx="188" cy="22" r="13" fill="#ffd778"/><path d="M0 68Q56 52 114 68T220 64V130H0Z" fill="#d9bc6b"/><path d="M0 109Q55 102 110 110T220 105V130H0Z" fill="#c9ad66"/>${scene ? scene() : tractor()}</svg>`;
+  }
+  var rect2 = (x, y, w, h) => ({ type: "rect", x, y, w, h });
+  var area = (tool, shape2, extra = {}) => __spreadValues({ tool, area: shape2 }, extra);
+  var source2 = (x, y, kind, quantity = 1, destination = "drop") => ({ x, y, kind, quantity, destination });
+  var target2 = (x, y, label2, needed, id = "drop") => ({ x, y, label: label2, needed, id, received: 0 });
+  var transport = (tool, sources, targets) => ({ tool, sources, targets });
+  var barn2 = { x: 60, y: 60, w: 190, h: 125, type: "barn", label: "LATO" };
+  var home = { x: 1025, y: 65, w: 165, h: 115, type: "house", label: "KOTI" };
+  var garden = { x: 1010, y: 55, w: 180, h: 120, type: "house", label: "PUUTARHA" };
+  var greenhouse = { x: 1025, y: 60, w: 165, h: 115, type: "garage", label: "KASVIHUONE" };
+  var sheep = { x: 1040, y: 635, w: 150, h: 110, type: "pen", label: "" };
+  var hall = { x: 60, y: 60, w: 185, h: 120, type: "garage", label: "VARASTO" };
+  var trees = [[45, 300], [100, 420], [400, 90], [800, 90], [1205, 300], [1210, 475], [480, 720], [900, 730]];
+  var makeLayout = (ground, buildings, roads, props = [], extraTrees = []) => ({ ground, buildings, roads, props, trees: [...trees, ...extraTrees] });
+  var layouts2 = [
+    makeLayout("#c7dba9", [barn2, home], [[[0, 555], [1280, 555]], [[300, 190], [300, 680]]], [["fence", 1010, 600]]),
+    makeLayout("#c6dfa9", [barn2, garden], [[[0, 560], [1280, 560]], [[960, 180], [960, 600]]], [["fence", 380, 620], ["bench", 980, 240]], [[600, 80]]),
+    makeLayout("#c6dfb1", [hall, greenhouse], [[[0, 555], [1280, 555]], [[970, 180], [970, 555]]], [["fence", 980, 610], ["post", 320, 230]]),
+    makeLayout("#d5e2ad", [home, hall], [[[0, 550], [370, 550], [590, 460], [900, 460], [1280, 520]]], [["bench", 950, 620], ["post", 700, 220]]),
+    makeLayout("#c2d9a3", [barn2, home, sheep], [[[0, 560], [1280, 560]], [[1040, 510], [1040, 670]]], [["fence", 900, 610], ["fence", 1080, 590]], [[660, 85]]),
+    makeLayout("#d1e2ad", [hall, garden], [[[0, 555], [1280, 555]], [[300, 200], [300, 610]]], [["fence", 955, 605], ["bench", 940, 230]]),
+    makeLayout("#cfe3b4", [home, { x: 1040, y: 635, w: 160, h: 110, type: "house", label: "NAAPURI" }], [[[0, 555], [1280, 555]], [[930, 170], [930, 555]]], [["post", 990, 410], ["bench", 350, 650]], [[600, 90]]),
+    makeLayout("#d5e3b5", [hall, garden], [[[0, 555], [1280, 555]], [[320, 180], [320, 555]]], [["fence", 1e3, 620], ["bench", 1e3, 270]], [[590, 95]])
+  ];
+  var a = rect2(370, 235, 360, 230);
+  var b = rect2(350, 215, 430, 250);
+  var springMissions = [
+    { id: "K01", title: "Kevätpellon äestys", subtitle: "Pehmennä maa kevään kylvöä varten", icon: "harrow", season: "spring", layout: layouts2[0], steps: [area("harrow", a)] },
+    { id: "K02", title: "Kastele kasvimaa", subtitle: "Anna vettä kaikille taimille", icon: "sprout", season: "spring", layout: layouts2[1], steps: [area("water", b, { prepared: true })], growth: true },
+    { id: "K03", title: "Siemenet kasvihuoneelle", subtitle: "Vie kolme siemenlaatikkoa kasvihuoneelle", icon: "box", season: "spring", layout: layouts2[2], steps: [transport("trailer", [source2(390, 330, "box", 3)], [target2(940, 295, "Kasvihuone", 3)])] },
+    { id: "K04", title: "Hiekkaa pihapolulle", subtitle: "Täytä kaksi pihan painannetta hiekalla", icon: "bucket", season: "spring", layout: layouts2[3], steps: [transport("bucket", [source2(380, 330, "sand", 1, "yard"), source2(470, 440, "sand", 1, "path")], [target2(900, 285, "Pihan painanne", 1, "yard"), target2(960, 520, "Polun painanne", 1, "path")])] },
+    { id: "K05", title: "Heinää lampaille", subtitle: "Vie kaksi paalia eläinten aitaukselle", icon: "bale", season: "spring", layout: layouts2[4], steps: [transport("fork", [source2(420, 295, "bale"), source2(710, 350, "bale")], [target2(990, 610, "Lampaat", 2)])] },
+    { id: "K06", title: "Kaksi kevätkasvimaata", subtitle: "Kylvä siemenet kahteen pieneen peltoon", icon: "seed", season: "spring", layout: layouts2[5], steps: [area("seeder", rect2(340, 240, 245, 220), { prepared: true }), area("seeder", rect2(680, 245, 245, 220), { prepared: true })] },
+    { id: "K07", title: "Siemenet kahteen pihaan", subtitle: "Kuljeta laatikot naapurille ja puutarhaan", icon: "box", season: "spring", layout: layouts2[6], steps: [transport("trailer", [source2(390, 280, "box", 1, "garden"), source2(580, 460, "box", 1, "neighbour")], [target2(955, 270, "Puutarha", 1, "garden"), target2(970, 550, "Naapuri", 1, "neighbour")])] },
+    { id: "K08", title: "Kevätpihan siivous", subtitle: "Vie kolme lehtikasaa kompostiin", icon: "leaf", season: "spring", layout: layouts2[7], steps: [transport("bucket", [source2(380, 280, "leaf"), source2(600, 360, "leaf"), source2(800, 455, "leaf")], [target2(1015, 570, "Komposti", 3)])] }
+  ];
+  var bg = `<rect width="220" height="130" rx="16" fill="#c7edf2"/><circle cx="190" cy="22" r="12" fill="#ffdd75"/><path d="M0 72Q45 50 95 68T220 62V130H0Z" fill="#b5dc98"/><path d="M0 109Q55 101 110 109T220 104V130H0Z" fill="#8fc87c"/><g fill="#fff9e5"><circle cx="110" cy="33" r="3"/><circle cx="116" cy="37" r="3"/><circle cx="108" cy="41" r="3"/><circle cx="103" cy="36" r="3"/></g><circle cx="110" cy="37" r="2" fill="#e9bd58"/>`;
+  var tractor2 = (tool) => `<g transform="translate(19 70)"><ellipse cx="25" cy="37" rx="27" ry="6" fill="#445a4d" opacity=".2"/><rect x="9" y="14" width="40" height="19" rx="6" fill="#4d9957" stroke="#315d42" stroke-width="2"/><path d="M13 15V2H32l5 13Z" fill="#4d9957" stroke="#315d42" stroke-width="2"/><path d="M17 5h13l3 9H17Z" fill="#b7e9e7"/><circle cx="14" cy="32" r="9" fill="#334a40"/><circle cx="14" cy="32" r="4" fill="#e9d18e"/><circle cx="43" cy="32" r="7" fill="#334a40"/><circle cx="43" cy="32" r="3" fill="#e9d18e"/>${tool === "water" ? '<rect x="-12" y="15" width="17" height="16" rx="4" fill="#73c4dc" stroke="#438aa5" stroke-width="2"/><path d="M-10 36l-2 4m8-4-2 4" stroke="#53a8d3" stroke-width="3"/>' : ""}${tool === "harrow" ? '<path d="M6 22h-9m0-5v15m-5-12v13" stroke="#886944" stroke-width="3"/>' : ""}${tool === "seeder" ? '<rect x="-10" y="16" width="13" height="16" rx="3" fill="#dcb85b" stroke="#90733a" stroke-width="2"/>' : ""}${tool === "bucket" ? '<path d="M45 17l13-6v16l-13 5" fill="#dfa456" stroke="#97683c" stroke-width="2"/>' : ""}${tool === "fork" ? '<path d="M48 24h17m-17 5h17" stroke="#61766a" stroke-width="3"/>' : ""}${tool === "trailer" ? '<path d="M4 26H-3" stroke="#7a6650" stroke-width="3"/><path d="M-17 14h13v16h-13Z" fill="#d6a96a" stroke="#94734e" stroke-width="2"/><circle cx="-12" cy="31" r="5" fill="#344b40"/>' : ""}</g>`;
+  var field2 = (x, y, w, h, seed = false) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#a7754c" stroke="#845d3f" stroke-width="2"/>${[8, 17, 26].map((z) => `<path d="M${x + 6} ${y + z}h${w - 12}" stroke="${seed ? "#b3dd7a" : "#d6b387"}" stroke-width="3" stroke-linecap="round"/>`).join("")}</g>`;
+  var arrow2 = (x = 86, y = 92) => `<path d="M${x} ${y}h23m-8-7 8 7-8 7" fill="none" stroke="#e0923f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  var crate = (x, y) => `<g transform="translate(${x} ${y})"><rect width="21" height="17" rx="2" fill="#d5a064" stroke="#98703f" stroke-width="2"/><path d="M2 6h17M2 12h17M7 1v15M15 1v15" stroke="#a87945" stroke-width="1.2"/></g>`;
+  var sprout = (x, y) => `<path d="M${x} ${y + 13}v-13m0 8q-11 0-10-9 10 0 10 9m0-5q10 0 10-9-10 0-10 9" fill="#76b65b" stroke="#578b49" stroke-width="1.5"/>`;
+  var greenhouseArt = `<g transform="translate(151 37)"><path d="M0 17L29 0l29 17v40H0Z" fill="#a9ddd2" stroke="#5c978a" stroke-width="3"/><path d="M4 18h50M16 11v42M42 11v42M4 31h50M4 43h50" fill="none" stroke="#e8faf0" stroke-width="2"/><rect x="24" y="35" width="10" height="20" fill="#709f8b"/></g>`;
+  var bale2 = (x, y) => `<g transform="translate(${x} ${y})"><rect width="24" height="18" rx="8" fill="#dbb65d"/><ellipse cx="8" cy="9" rx="8" ry="9" fill="#f5d985" stroke="#bb984f"/><path d="M8 5c-5 0-5 8 0 8s5-7 0-6" fill="none" stroke="#c19c50" stroke-width="1.3"/></g>`;
+  var house2 = (x, y) => `<g transform="translate(${x} ${y})"><rect x="4" y="15" width="39" height="30" rx="3" fill="#f0c490" stroke="#ba9874" stroke-width="2"/><path d="M0 16L24 0l24 16Z" fill="#c97e66"/><rect x="19" y="27" width="10" height="18" fill="#6f8d7b"/><rect x="7" y="22" width="8" height="8" fill="#d3f2ee"/></g>`;
+  var leaves2 = (x, y) => `<path d="M${x} ${y + 13}q-10-12 2-16 15-4 14-2 1 13-12 19m-4 2 11-13" fill="#c78c4c" stroke="#976640" stroke-width="2"/>`;
+  var scenes2 = {
+    K01: () => `${tractor2("harrow")}${arrow2()}${field2(120, 68, 84, 38)}`,
+    K02: () => `${tractor2("water")}${arrow2()}${field2(120, 68, 84, 38, true)}${sprout(160, 57)}<path d="M142 57q-6-8 0-15 6 7 0 15m32 0q-6-8 0-15 6 7 0 15" fill="#5bbce5"/>`,
+    K03: () => `${tractor2("trailer")}${crate(74, 74)}${crate(98, 74)}${arrow2(117, 98)}${greenhouseArt}`,
+    K04: () => `${tractor2("bucket")}<path d="M103 106q7-21 19-21t20 21Z" fill="#d8ba78"/><ellipse cx="168" cy="99" rx="19" ry="7" fill="#a99171"/><ellipse cx="200" cy="104" rx="14" ry="6" fill="#a99171"/>${arrow2(131, 88)}`,
+    K05: () => `${tractor2("fork")}${bale2(90, 86)}${bale2(116, 83)}${arrow2(144, 94)}<path d="M169 82h42m-38-7v34m16-34v34m17-34v34" stroke="#af8f67" stroke-width="3"/><ellipse cx="191" cy="73" rx="13" ry="9" fill="#fff8e6"/><circle cx="204" cy="72" r="5" fill="#697e6a"/>`,
+    K06: () => `${tractor2("seeder")}${field2(91, 72, 51, 34, true)}${field2(158, 72, 51, 34, true)}${sprout(119, 61)}${sprout(185, 61)}`,
+    K07: () => `${tractor2("trailer")}${crate(76, 79)}${arrow2(103, 91)}${house2(125, 43)}${house2(171, 43)}`,
+    K08: () => `${tractor2("bucket")}${leaves2(92, 77)}${leaves2(116, 84)}${arrow2(139, 95)}<rect x="173" y="78" width="36" height="27" rx="3" fill="#a87550"/><path d="M173 84h36m-36 8h36" stroke="#d7b281" stroke-width="3"/>`
+  };
+  function springArt(m) {
+    var _a;
+    return `<svg class="mission-art" viewBox="0 0 220 130" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${bg}${((_a = scenes2[m == null ? void 0 : m.id]) == null ? void 0 : _a.call(scenes2)) || tractor2("")}<path d="M0 117h220" stroke="#eef8db" stroke-width="2" opacity=".65"/></svg>`;
+  }
+  var TOOLS = { water: { name: "Kastelulaite", icon: "water" }, sweeper: { name: "Lehtiharja", icon: "leaf" }, harrow: { name: "Äes", icon: "harrow" }, seeder: { name: "Kylvökone", icon: "seed" }, trailer: { name: "Peräkärry", icon: "box" }, fork: { name: "Paalipiikki", icon: "bale" }, bucket: { name: "Kauha", icon: "bucket" }, plow: { name: "Lumiaura", icon: "snow" }, sander: { name: "Hiekoitin", icon: "sand" } };
+  var rect3 = (x, y, w, h) => ({ type: "rect", x, y, w, h });
+  var road = (points, width = 144) => ({ type: "road", points, width });
+  var field3 = rect3(350, 225, 500, 250);
+  var step = (tool, area2, extra = {}) => __spreadValues({ tool, area: area2 }, extra);
+  var source3 = (x, y, kind, quantity = 1, destination = "drop") => ({ x, y, kind, quantity, destination });
+  var target3 = (x, y, label2, needed, id = "drop") => ({ x, y, label: label2, needed, id, received: 0 });
+  var delivery2 = (tool, sources, targets) => ({ tool, sources, targets });
+  var route = (points, width = 144, extra = {}) => step("plow", road(points, width), __spreadValues({ nodes: points }, extra));
+  var MISSIONS = [
+    { id: "M01", title: "Pieni pelto", subtitle: "Tee multaan pehmeät urat", icon: "harrow", season: "farm", steps: [step("harrow", field3)] },
+    { id: "M02", title: "Siemenet maahan", subtitle: "Kylvä pellolle kasvurivejä", icon: "seed", season: "farm", steps: [step("seeder", field3, { prepared: true })] },
+    { id: "M03", title: "Laatikot latoon", subtitle: "Vie kolme laatikkoa perille", icon: "box", season: "farm", steps: [delivery2("trailer", [source3(430, 500, "box", 3)], [target3(290, 225, "Lato", 3)])] },
+    { id: "M04", title: "Yksi heinäpaali", subtitle: "Nosta paali ja vie se suojaan", icon: "bale", season: "farm", steps: [delivery2("fork", [source3(430, 330, "bale")], [target3(290, 215, "Lato", 1)])] },
+    { id: "M05", title: "Hiekkaa kuoppaan", subtitle: "Tasoita piha kahdella kuormalla", icon: "bucket", season: "farm", steps: [delivery2("bucket", [source3(370, 310, "sand", 2)], [target3(875, 480, "Pihan painanne", 2)])] },
+    { id: "M06", title: "Kolme paalia", subtitle: "Kerää heinäpaalit latoon", icon: "bale", season: "farm", steps: [delivery2("fork", [source3(410, 280, "bale"), source3(650, 300, "bale"), source3(830, 410, "bale")], [target3(290, 225, "Lato", 3)])] },
+    { id: "M07", title: "Rehut aitaukselle", subtitle: "Eläinten ruoka odottaa kärryä", icon: "feed", season: "farm", steps: [delivery2("trailer", [source3(310, 300, "feed", 3)], [target3(985, 580, "Rehuvarasto", 3)])] },
+    { id: "M08", title: "Lehdet kompostiin", subtitle: "Kerää kolme lehtikasaa", icon: "leaf", season: "farm", steps: [delivery2("bucket", [source3(390, 280, "leaf"), source3(600, 370, "leaf"), source3(840, 300, "leaf")], [target3(930, 570, "Komposti", 3)])] },
+    { id: "M09", title: "Kulmapelto", subtitle: "Seuraa pellon uutta muotoa", icon: "harrow", season: "farm", steps: [step("harrow", { type: "union", areas: [rect3(350, 210, 235, 310), rect3(585, 385, 280, 135)] })] },
+    { id: "M10", title: "Kaksi kylvöalaa", subtitle: "Kylvä ensin yksi, sitten toinen", icon: "seed", season: "farm", steps: [step("seeder", rect3(330, 230, 250, 260), { prepared: true }), step("seeder", rect3(680, 230, 250, 260), { prepared: true })] },
+    { id: "M11", title: "Kylän toimitukset", subtitle: "Laatikoille on kaksi kotia", icon: "box", season: "farm", steps: [delivery2("trailer", [source3(320, 340, "box", 2, "market"), source3(330, 440, "apple", 1, "cellar")], [target3(940, 310, "Tori", 2, "market"), target3(940, 555, "Kellari", 1, "cellar")])] },
+    { id: "M12", title: "Pellosta kasvustoksi", subtitle: "Muokkaa, kylvä ja katso kasvua", icon: "sprout", season: "farm", steps: [step("harrow", field3), step("seeder", field3)], growth: true },
+    { id: "L01", title: "Kodin pihatie", subtitle: "Avaa tie autotallille", icon: "snow", season: "snow", steps: [step("plow", { type: "union", areas: [road([[320, 390], [740, 390]], 135), rect3(720, 300, 220, 180)] }, { nodes: [[320, 390], [820, 390]], extraAreas: [rect3(745, 325, 160, 130)] })] },
+    { id: "L02", title: "Kylätie", subtitle: "Auraa tie kylän läpi", icon: "road", season: "snow", steps: [route([[180, 510], [380, 510], [560, 420], [760, 420], [910, 310], [1100, 310]], 150)] },
+    { id: "L03", title: "Kääntöpiha", subtitle: "Avaa piha ja kääntöpaikka", icon: "snow", season: "snow", steps: [step("plow", { type: "union", areas: [road([[240, 410], [420, 410]], 145), rect3(380, 245, 550, 310)] }, { nodes: [[240, 410], [620, 410], [870, 410]], extraAreas: [rect3(440, 290, 430, 220)] })] },
+    { id: "L04", title: "Tienmutka", subtitle: "Jatka auraamista mutkan taakse", icon: "road", season: "snow", steps: [route([[210, 515], [390, 515], [490, 425], [620, 425], [735, 285], [1010, 285]], 145)] },
+    { id: "L05", title: "Maitoreitti", subtitle: "Avaa reitti maitoautolle", icon: "truck", season: "snow", steps: [route([[300, 260], [300, 430], [490, 530], [970, 530]], 150)] },
+    { id: "L06", title: "Auton vierusta", subtitle: "Auraa pysäköidyn auton ohi", icon: "car", season: "snow", car: { x: 660, y: 270, w: 90, h: 48 }, steps: [step("plow", { type: "union", areas: [road([[270, 480], [1040, 480]], 150), rect3(475, 300, 485, 150)] }, { nodes: [[270, 480], [610, 400], [930, 400]], extraAreas: [rect3(500, 315, 135, 110), rect3(790, 315, 135, 110)] })] },
+    { id: "L07", title: "Lumikasa sivuun", subtitle: "Vie kaksi kauhallista lumipaikalle", icon: "bucket", season: "snow", steps: [delivery2("bucket", [source3(395, 350, "snow", 2)], [target3(915, 470, "Lumipaikka", 2)])] },
+    { id: "L08", title: "Hiekkaa polulle", subtitle: "Tee liukkaasta reitistä pitävä", icon: "sand", season: "snow", steps: [step("sander", road([[310, 300], [310, 510], [950, 510]], 130), { nodes: [[310, 300], [310, 510], [950, 510]], prepared: true })] },
+    { id: "L09", title: "Päiväkodin piha", subtitle: "Avaa portti ja leikkialue", icon: "home", season: "snow", steps: [step("plow", { type: "union", areas: [road([[280, 470], [890, 470]], 145), rect3(710, 240, 240, 230)] }, { nodes: [[280, 470], [830, 300]], extraAreas: [rect3(730, 270, 190, 150)] })] },
+    { id: "L10", title: "Kylän risteys", subtitle: "Avaa risteyksen molemmat haarat", icon: "road", season: "snow", steps: [step("plow", { type: "union", areas: [road([[230, 420], [1030, 420]], 140), road([[630, 420], [630, 220]], 140)] }, { nodes: [[230, 420], [1030, 420], [630, 220]] })] },
+    { id: "L11", title: "Kaksi parkkiruutua", subtitle: "Avaa tie molempiin ruutuihin", icon: "car", season: "snow", steps: [step("plow", { type: "union", areas: [road([[250, 490], [1030, 490]], 145), rect3(540, 270, 155, 220), rect3(840, 270, 155, 220)] }, { nodes: [[250, 490], [620, 315], [920, 315]], extraAreas: [rect3(555, 285, 125, 130), rect3(855, 285, 125, 130)] })] },
+    { id: "L12", title: "Auraa ja hiekoita", subtitle: "Tee talvitiestä valmis", icon: "sand", season: "snow", steps: [route([[290, 290], [290, 490], [970, 490]], 150), step("sander", road([[290, 290], [290, 490], [970, 490]], 150), { nodes: [[290, 290], [290, 490], [970, 490]] })] }
+  ];
+  var BUILDINGS = [{ x: 65, y: 65, w: 195, h: 125, type: "barn", label: "LATO" }, { x: 1010, y: 70, w: 175, h: 120, type: "house", label: "KOTI" }, { x: 80, y: 640, w: 195, h: 110, type: "garage", label: "KONEVAJA" }, { x: 1050, y: 635, w: 145, h: 110, type: "pen", label: "" }];
+  var winterBuildings = (left, right, extra = []) => [left, right, ...extra];
+  var snowBarn = { x: 65, y: 65, w: 195, h: 125, type: "barn", label: "LATO" };
+  var snowHome = { x: 1010, y: 70, w: 175, h: 120, type: "house", label: "KOTI" };
+  var snowGarage = { x: 75, y: 55, w: 185, h: 115, type: "garage", label: "HALLI" };
+  var snowSchool = { x: 55, y: 50, w: 220, h: 130, type: "school", label: "PÄIVÄKOTI" };
+  var westHouse = { x: 55, y: 60, w: 185, h: 120, type: "house", label: "KOTI" };
+  var eastGarage = { x: 1020, y: 60, w: 170, h: 115, type: "garage", label: "HALLI" };
+  var northHouse = { x: 560, y: 45, w: 160, h: 105, type: "house", label: "KAUPPA" };
+  var WINTER_LAYOUTS = {
+    home: { ground: "#dcece8", buildings: winterBuildings(snowGarage, snowHome), roads: [[[0, 545], [1280, 545]], [[965, 190], [965, 555]]], trees: [[390, 90], [465, 105], [850, 100], [1200, 310], [65, 300], [70, 770]], props: [["post", 925, 280], ["snowman", 1040, 265], ["fence", 1050, 590]] },
+    village: { ground: "#dce7ef", buildings: winterBuildings(westHouse, snowHome, [northHouse]), roads: [[[0, 535], [390, 535], [590, 430], [760, 430], [935, 310], [1280, 310]]], trees: [[340, 100], [830, 90], [1195, 560], [70, 770]], props: [["lamp", 400, 590], ["lamp", 800, 360], ["post", 1050, 550], ["fence", 1100, 690]] },
+    square: { ground: "#e3eded", buildings: winterBuildings(snowGarage, snowHome), roads: [[[0, 430], [1280, 430]], [[550, 170], [550, 640]]], trees: [[360, 95], [800, 85], [55, 295], [1205, 300], [1160, 705]], props: [["snowman", 1050, 580], ["bench", 320, 205], ["lamp", 1030, 220], ["fence", 160, 680]] },
+    forest: { ground: "#d3e4df", buildings: [{ x: 1010, y: 60, w: 175, h: 120, type: "house", label: "MÖKKI" }], roads: [[[0, 535], [400, 535], [610, 435], [760, 300], [1280, 300]]], trees: [[55, 175], [110, 260], [40, 370], [120, 680], [360, 90], [450, 115], [600, 90], [810, 95], [1195, 250], [1210, 440], [1195, 650], [930, 720], [500, 720]], props: [["post", 335, 610], ["snowman", 1020, 575]] },
+    farm: { ground: "#e4eae0", buildings: winterBuildings(snowBarn, snowHome, [{ x: 1050, y: 635, w: 145, h: 110, type: "pen", label: "" }]), roads: [[[0, 555], [1280, 555]], [[290, 195], [290, 555]]], trees: [[380, 90], [490, 95], [790, 85], [1210, 270], [40, 350], [900, 720]], props: [["fence", 800, 210], ["fence", 1080, 570], ["snowman", 500, 650]] },
+    parking: { ground: "#e5e9eb", buildings: winterBuildings(westHouse, eastGarage), roads: [[[0, 550], [1280, 550]], [[1020, 190], [1020, 550]]], trees: [[360, 90], [800, 85], [60, 350], [1210, 390], [430, 715]], props: [["lamp", 450, 235], ["lamp", 1010, 250], ["post", 1090, 580], ["bench", 700, 205]] },
+    depot: { ground: "#dce8e5", buildings: winterBuildings(snowGarage, snowHome), roads: [[[0, 545], [1280, 545]], [[350, 180], [350, 545]]], trees: [[400, 100], [850, 90], [65, 340], [1205, 370], [910, 730]], props: [["snowman", 650, 225], ["fence", 940, 620], ["post", 340, 610]] },
+    park: { ground: "#d6e8e2", buildings: [westHouse], roads: [[[0, 550], [1280, 550]]], trees: [[70, 250], [120, 370], [45, 550], [370, 85], [780, 90], [1e3, 90], [1200, 260], [1220, 430], [1170, 650]], props: [["bench", 520, 225], ["snowman", 720, 260], ["lamp", 1010, 315]] },
+    school: { ground: "#e5edec", buildings: winterBuildings(snowSchool, snowHome), roads: [[[0, 550], [1280, 550]], [[290, 180], [290, 550]]], trees: [[420, 90], [800, 85], [1210, 300], [80, 320], [1150, 720]], props: [["play", 1010, 250], ["snowman", 1040, 580], ["fence", 500, 195], ["lamp", 260, 580]] },
+    crossing: { ground: "#d9e8ef", buildings: winterBuildings(westHouse, eastGarage, [northHouse]), roads: [[[0, 420], [1280, 420]], [[630, 150], [630, 800]]], trees: [[360, 90], [870, 95], [60, 250], [1200, 250], [80, 690], [1200, 710]], props: [["lamp", 500, 260], ["lamp", 760, 560], ["post", 350, 580], ["fence", 950, 620]] },
+    lots: { ground: "#e1e8ec", buildings: winterBuildings(snowGarage, snowHome), roads: [[[0, 540], [1280, 540]], [[900, 190], [900, 540]]], trees: [[350, 90], [800, 80], [70, 330], [1215, 340], [80, 700]], props: [["lamp", 480, 205], ["lamp", 1025, 220], ["post", 1040, 610], ["bench", 400, 640]] },
+    residential: { ground: "#d9ebe7", buildings: winterBuildings(westHouse, snowHome, [{ x: 570, y: 50, w: 150, h: 100, type: "house", label: "NAAPURI" }]), roads: [[[0, 550], [1280, 550]], [[300, 180], [300, 550]]], trees: [[390, 90], [860, 90], [60, 320], [1210, 290], [80, 740]], props: [["snowman", 490, 610], ["fence", 870, 625], ["lamp", 1010, 350]] }
+  };
+  var layouts3 = ["home", "village", "square", "forest", "farm", "parking", "depot", "park", "school", "crossing", "lots", "residential"];
+  MISSIONS.filter((m) => m.season === "snow").forEach((m, i) => {
+    m.layout = WINTER_LAYOUTS[layouts3[i]];
+  });
+  MISSIONS.push(...autumnMissions, ...springMissions);
+  var LEGACY_SNOW_AREAS = {
+    L01: [road([[320, 390], [950, 390]], 150)],
+    L02: [road([[180, 390], [1100, 390]], 150)],
+    L03: [road([[330, 270], [330, 510], [900, 510], [900, 270]], 150)],
+    L04: [road([[210, 510], [400, 510], [600, 400], [690, 280], [1010, 280]], 150)],
+    L05: [road([[290, 255], [290, 485], [980, 485]], 150)],
+    L06: [road([[270, 410], [1030, 410]], 160)]
+  };
+  var FREE = { farm: { id: "FARM", title: "Oma maatila", subtitle: "Aja ja kokeile rauhassa", season: "farm", free: true, steps: [step("harrow", field3)] }, snow: { id: "SNOW", title: "Omat lumityöt", subtitle: "Auraa, kuormaa ja hiekoita", season: "snow", free: true, steps: [route([[270, 300], [270, 505], [1010, 505]], 155)] } };
+  function getMission(id) {
+    return MISSIONS.find((m) => m.id === id) || Object.values(FREE).find((m) => m.id === id);
+  }
+  var WIDTH = 1280;
+  var HEIGHT = 800;
+  var CELL = 16;
+  var COLS = 80;
+  var ROWS = 50;
+  var N = COLS * ROWS;
+  var clamp = (v, a2, b2) => Math.max(a2, Math.min(b2, v));
+  var dist = (a2, b2) => Math.hypot(a2.x - b2.x, a2.y - b2.y);
+  function segmentDistance(x, y, a2, b2) {
+    const dx = b2[0] - a2[0], dy = b2[1] - a2[1], t = clamp(((x - a2[0]) * dx + (y - a2[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    return Math.hypot(x - a2[0] - t * dx, y - a2[1] - t * dy);
+  }
+  function contains(a2, x, y) {
+    if (!a2) return false;
+    if (a2.type === "rect") return x >= a2.x && x <= a2.x + a2.w && y >= a2.y && y <= a2.y + a2.h;
+    if (a2.type === "union") return a2.areas.some((z) => contains(z, x, y));
+    return a2.points.slice(1).some((p, i) => segmentDistance(x, y, a2.points[i], p) <= a2.width / 2);
+  }
+  var point = (i) => ({ x: (i % COLS + 0.5) * CELL, y: (Math.floor(i / COLS) + 0.5) * CELL });
+  var index = (x, y) => Math.floor(y / CELL) * COLS + Math.floor(x / CELL);
+  var solid = (x, y, extra, buildings = BUILDINGS) => buildings.filter((b2) => b2.type !== "pen").concat(extra ? [extra] : []).some((b2) => x > b2.x - 23 && x < b2.x + b2.w + 23 && y > b2.y - 23 && y < b2.y + b2.h + 23);
+  function maskFor(area2, extra, buildings = BUILDINGS) {
+    return Uint8Array.from({ length: N }, (_, i) => {
+      const p = point(i);
+      return contains(area2, p.x, p.y) && !solid(p.x, p.y, extra, buildings) ? 1 : 0;
+    });
+  }
+  function neighbors(i) {
+    const a2 = [];
+    if (i % COLS) a2.push(i - 1);
+    if (i % COLS < COLS - 1) a2.push(i + 1);
+    if (i >= COLS) a2.push(i - COLS);
+    if (i < N - COLS) a2.push(i + COLS);
+    return a2;
+  }
+  function routeOpen(mask, done, nodes) {
+    if (!(nodes == null ? void 0 : nodes.length)) return true;
+    const clear = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      if (!mask[i] || !done[i]) continue;
+      const x = i % COLS, y = Math.floor(i / COLS);
+      let ok = true;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= COLS || yy >= ROWS || !mask[yy * COLS + xx] || !done[yy * COLS + xx]) ok = false;
+      }
+      clear[i] = ok ? 1 : 0;
+    }
+    const ends = nodes.map(([x, y]) => index(x, y));
+    if (ends.some((i) => !clear[i])) return false;
+    const seen = new Uint8Array(N), q = [ends[0]];
+    seen[ends[0]] = 1;
+    for (let n = 0; n < q.length; n++) for (const k of neighbors(q[n])) if (clear[k] && !seen[k]) {
+      seen[k] = 1;
+      q.push(k);
+    }
+    return ends.every((i) => seen[i]);
+  }
+  var Game = class _Game {
+    constructor(id, settings2 = {}) {
+      this.mission = getMission(id);
+      if (!this.mission) throw Error("Unknown mission");
+      this.phase = 0;
+      this.tool = this.mission.steps[0].tool;
+      this.settings = settings2;
+      this.x = 285;
+      this.y = 555;
+      this.angle = -Math.PI / 2;
+      this.speed = 0;
+      this.surface = new Uint8Array(N);
+      this.coverage = new Uint8Array(N);
+      this.snow = new Float32Array(N);
+      this.sand = new Uint8Array(N);
+      this.piles = [];
+      this.cargo = [];
+      this.sources = [];
+      this.targets = [];
+      this.phaseReady = false;
+      this.complete = false;
+      this.time = 0;
+      this.lastWork = 0;
+      this.changed = 0;
+      this.events = [];
+      this.trail = [];
+      this.initPhase();
+    }
+    get step() {
+      return this.mission.steps[this.phase];
+    }
+    get capacity() {
+      return this.tool === "trailer" ? 3 : 1;
+    }
+    get winter() {
+      return this.mission.season === "snow";
+    }
+    get buildings() {
+      var _a;
+      return ((_a = this.mission.layout) == null ? void 0 : _a.buildings) || BUILDINGS;
+    }
+    get reach() {
+      return this.settings.help === false ? 88 : 110;
+    }
+    initPhase() {
+      const s = this.step;
+      this.tool = s.tool;
+      this.mask = maskFor(s.area, this.mission.car, this.buildings);
+      this.sources = structuredClone(s.sources || []);
+      this.targets = structuredClone(s.targets || []);
+      this.cargo = [];
+      this.phaseReady = false;
+      this.changed = 0;
+      this.coverage.fill(0);
+      if (s.tool === "plow") {
+        for (let i = 0; i < N; i++) if (this.mask[i]) this.snow[i] = 2;
+      }
+      if (s.prepared) {
+        for (let i = 0; i < N; i++) if (this.mask[i]) {
+          if (s.tool === "seeder") this.surface[i] = 1;
+          if (s.tool === "water") this.surface[i] = 2;
+          if (s.tool === "sander") this.snow[i] = 0;
+        }
+      }
+      if (this.mission.free) this.freeSupplies();
+    }
+    freeSupplies() {
+      if (["harrow", "seeder", "plow", "sander"].includes(this.tool)) {
+        this.sources = [];
+        this.targets = [];
+        return;
+      }
+      const kind = this.tool === "fork" ? "bale" : this.tool === "bucket" ? this.winter ? "snow" : "sand" : "box";
+      this.sources = [{ x: 420, y: 320, kind, quantity: 3, destination: "drop" }];
+      const destination = this.winter ? { x: 940, y: 570, label: "Lumipaikka" } : this.tool === "trailer" ? { x: 290, y: 225, label: "Lato" } : this.tool === "fork" ? { x: 1e3, y: 625, label: "Eläimet" } : { x: 940, y: 570, label: "Hiekkapaikka" };
+      this.targets = [__spreadProps(__spreadValues({}, destination), { needed: 3, received: 0, id: "drop" })];
+    }
+    setTool(tool) {
+      if (!this.mission.free || this.cargo.length) return false;
+      this.tool = tool;
+      this.freeSupplies();
+      return true;
+    }
+    update(dt, dx, dy) {
+      var _a;
+      dt = clamp(dt, 0, 0.05);
+      this.time += dt;
+      if (this.phaseReady || this.complete && !this.allowAfterComplete) {
+        this.speed = 0;
+        return;
+      }
+      let moving = dx || dy;
+      if (moving) {
+        const n = Math.hypot(dx, dy);
+        dx /= n;
+        dy /= n;
+        const target4 = Math.atan2(dy, dx);
+        let delta = Math.atan2(Math.sin(target4 - this.angle), Math.cos(target4 - this.angle));
+        this.angle += clamp(delta, -dt * 7, dt * 7);
+        const v = this.settings.slow ? 85 : 120;
+        this.speed = Math.min(v, this.speed + dt * 750);
+        let nx = clamp(this.x + dx * this.speed * dt, 35, WIDTH - 35), ny = clamp(this.y + dy * this.speed * dt, 40, HEIGHT - 35);
+        if (!solid(nx, this.y, this.mission.car, this.buildings)) this.x = nx;
+        if (!solid(this.x, ny, this.mission.car, this.buildings)) this.y = ny;
+        if (this.time - (((_a = this.trail.at(-1)) == null ? void 0 : _a.t) || 0) > 0.16) {
+          this.trail.push({ x: this.x, y: this.y, a: this.angle, t: this.time });
+          if (this.trail.length > 90) this.trail.shift();
+        }
+        const offset = ["harrow", "seeder", "sander", "water", "sweeper"].includes(this.tool) ? -60 : 54;
+        this.workAt(this.x + Math.cos(this.angle) * offset, this.y + Math.sin(this.angle) * offset, 42);
+      } else this.speed = Math.max(0, this.speed - dt * 1400);
+      if (this.time - (this.lastCheck || 0) > 0.35) {
+        this.check();
+        this.lastCheck = this.time;
+      }
+    }
+    workAt(x, y, r = 42) {
+      if (!["harrow", "seeder", "plow", "sander", "water", "sweeper"].includes(this.tool) || this.phaseReady || this.complete) return 0;
+      let changed = 0;
+      const minx = clamp(Math.floor((x - r) / CELL), 0, COLS - 1), maxx = clamp(Math.floor((x + r) / CELL), 0, COLS - 1), miny = clamp(Math.floor((y - r) / CELL), 0, ROWS - 1), maxy = clamp(Math.floor((y + r) / CELL), 0, ROWS - 1);
+      for (let yy = miny; yy <= maxy; yy++) for (let xx = minx; xx <= maxx; xx++) {
+        const i = yy * COLS + xx, p = point(i);
+        if (!this.mask[i] || Math.hypot(p.x - x, p.y - y) > r) continue;
+        let did = false;
+        if ((this.tool === "water" || this.tool === "sweeper") && !this.coverage[i]) {
+          this.coverage[i] = 1;
+          did = true;
+        }
+        if (this.tool === "harrow" && this.surface[i] === 0) {
+          this.surface[i] = 1;
+          did = true;
+        }
+        if (this.tool === "seeder" && this.surface[i] === 1) {
+          this.surface[i] = 2;
+          did = true;
+        }
+        if (this.tool === "sander" && this.snow[i] < 0.1 && !this.sand[i]) {
+          this.sand[i] = 1;
+          did = true;
+        }
+        if (this.tool === "plow" && this.snow[i] > 0) {
+          this.moveSnow(p, this.snow[i]);
+          this.snow[i] = 0;
+          did = true;
+        }
+        if (did) changed++;
+      }
+      if (changed) {
+        this.changed += changed;
+        this.lastWork = this.time;
+        this.events.push({ type: "work", x, y, tool: this.tool });
+      }
+      return changed;
+    }
+    moveSnow(p, mass) {
+      let best = null;
+      for (let r = 32; r < 400 && !best; r += 24) {
+        for (let a2 = 0; a2 < 16; a2++) {
+          const x = p.x + Math.cos(a2 * Math.PI / 8) * r, y = p.y + Math.sin(a2 * Math.PI / 8) * r;
+          const i = index(x, y);
+          if (x < 40 || x > WIDTH - 40 || y < 40 || y > HEIGHT - 40 || this.mask[i] || solid(x, y, this.mission.car, this.buildings)) continue;
+          best = { x: Math.round(x / 32) * 32, y: Math.round(y / 32) * 32 };
+          break;
+        }
+      }
+      if (!best) best = { x: 120, y: 440 };
+      let pile = this.piles.find((q) => dist(q, best) < 34);
+      if (!pile) {
+        pile = __spreadProps(__spreadValues({}, best), { mass: 0 });
+        this.piles.push(pile);
+      }
+      pile.mass += mass;
+    }
+    status() {
+      if (this.sources.length && !["harrow", "seeder", "plow", "sander"].includes(this.tool)) {
+        const total2 = this.targets.reduce((a2, t) => a2 + t.needed, 0), done2 = this.targets.reduce((a2, t) => a2 + t.received, 0);
+        return { fraction: done2 / total2, done: done2, total: total2 };
+      }
+      let total = 0, count = 0;
+      const done = this.doneMask();
+      for (let i = 0; i < N; i++) if (this.mask[i]) {
+        total++;
+        if (done[i]) count++;
+      }
+      return { fraction: total ? count / total : 0, done: count, total };
+    }
+    doneMask() {
+      return Uint8Array.from({ length: N }, (_, i) => ["water", "sweeper"].includes(this.tool) ? this.coverage[i] : this.tool === "harrow" ? this.surface[i] >= 1 ? 1 : 0 : this.tool === "seeder" ? this.surface[i] >= 2 ? 1 : 0 : this.tool === "sander" ? this.sand[i] : this.snow[i] === 0 ? 1 : 0);
+    }
+    check() {
+      if (this.mission.free || this.complete || this.phaseReady) return false;
+      const st = this.status();
+      if (!st.total) return false;
+      let finished2 = false;
+      if (this.sources.length) finished2 = st.done === st.total;
+      else {
+        const done = this.doneMask();
+        if (this.winter) {
+          finished2 = st.fraction >= 0.78 && routeOpen(this.mask, done, this.step.nodes);
+          if (finished2 && this.step.extraAreas) for (const a2 of this.step.extraAreas) {
+            let t = 0, n = 0;
+            for (let i = 0; i < N; i++) {
+              const p = point(i);
+              if (this.mask[i] && contains(a2, p.x, p.y)) {
+                t++;
+                if (done[i]) n++;
+              }
+            }
+            if (t && n / t < 0.85) finished2 = false;
+          }
+        } else finished2 = st.done === st.total;
+      }
+      if (finished2) {
+        this.speed = 0;
+        this.lastWork = this.time;
+        if (this.phase < this.mission.steps.length - 1) this.phaseReady = true;
+        else this.complete = true;
+        this.events.push({ type: this.complete ? "complete" : "phase" });
+      }
+      return finished2;
+    }
+    advance() {
+      if (!this.phaseReady) return false;
+      this.phase++;
+      this.initPhase();
+      return true;
+    }
+    action() {
+      if (this.phaseReady) {
+        this.advance();
+        return "next";
+      }
+      if (this.complete) return "complete";
+      if (this.speed > 4) return "stop";
+      if (this.mission.free && dist(this, { x: 350, y: 665 }) < 95) return "tools";
+      const target4 = this.targets.find((t) => dist(this, t) < this.reach && this.cargo.some((c) => c.destination === t.id) && t.received < t.needed);
+      if (target4) {
+        const i = this.cargo.findIndex((c2) => c2.destination === target4.id);
+        const c = this.cargo.splice(i, 1)[0];
+        target4.received++;
+        this.lastWork = this.time;
+        this.events.push({ type: "drop", kind: c.kind, x: target4.x, y: target4.y });
+        this.check();
+        return "drop";
+      }
+      const source4 = this.sources.filter((s) => s.quantity > 0 && dist(this, s) < this.reach).sort((a2, b2) => dist(this, a2) - dist(this, b2))[0];
+      if (source4 && this.cargo.length < this.capacity) {
+        source4.quantity--;
+        this.cargo.push({ kind: source4.kind, destination: source4.destination });
+        this.lastWork = this.time;
+        this.events.push({ type: "load", x: source4.x, y: source4.y });
+        return "load";
+      }
+      return this.cargo.length ? "destination" : "source";
+    }
+    destination() {
+      if (this.mission.free && ["harrow", "seeder", "plow", "sander"].includes(this.tool)) return null;
+      if (this.cargo.length) {
+        return this.targets.find((t) => t.id === this.cargo[0].destination && t.received < t.needed);
+      }
+      const sources = this.sources.filter((s) => s.quantity > 0);
+      if (sources.length) return sources.reduce((a2, b2) => dist(this, a2) < dist(this, b2) ? a2 : b2);
+      const done = this.doneMask();
+      let best = null, bestD = Infinity;
+      for (let i = 0; i < N; i++) if (this.mask[i] && !done[i]) {
+        const p = point(i), dd = dist(this, p);
+        if (dd < bestD) {
+          best = p;
+          bestD = dd;
+        }
+      }
+      return best;
+    }
+    prompt() {
+      if (this.mission.free && dist(this, { x: 350, y: 665 }) < 95) return { text: "Vaihda työväline", icon: "garage" };
+      if (this.targets.some((t) => dist(this, t) < this.reach && this.cargo.some((c) => c.destination === t.id) && t.received < t.needed)) return { text: "Pura kuorma", icon: "drop" };
+      if (this.sources.some((s) => s.quantity > 0 && dist(this, s) < this.reach) && this.cargo.length < this.capacity && !["harrow", "seeder", "plow", "sander"].includes(this.tool)) return { text: "Ota kuorma", icon: "load" };
+      return null;
+    }
+    snapshot() {
+      return { schema: 1, layoutVersion: 2, id: this.mission.id, phase: this.phase, tool: this.tool, x: this.x, y: this.y, angle: this.angle, surface: Array.from(this.surface), coverage: Array.from(this.coverage), snow: Array.from(this.snow), sand: Array.from(this.sand), piles: this.piles, cargo: this.cargo, sources: this.sources, targets: this.targets, phaseReady: this.phaseReady, complete: this.complete };
+    }
+    static restore(data, settings2 = {}) {
+      var _a;
+      if (!data || data.schema !== 1 || !getMission(data.id)) return null;
+      try {
+        const g = new _Game(data.id, settings2);
+        if (!Number.isInteger(data.phase) || data.phase < 0 || data.phase >= g.mission.steps.length) return null;
+        if (![data.x, data.y, data.angle].every(Number.isFinite)) return null;
+        for (const key of ["surface", "snow", "sand"]) if (!Array.isArray(data[key]) || data[key].length !== N || data[key].some((v) => !Number.isFinite(v) || v < 0 || v > 3)) return null;
+        if (data.coverage !== void 0 && (!Array.isArray(data.coverage) || data.coverage.length !== N || data.coverage.some((v) => v !== 0 && v !== 1))) return null;
+        for (const key of ["piles", "cargo", "sources", "targets"]) if (!Array.isArray(data[key]) || data[key].length > 500) return null;
+        const finitePoint = (p) => p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.x <= WIDTH && p.y >= 0 && p.y <= HEIGHT;
+        const kinds = ["bale", "box", "apple", "feed", "sand", "snow", "leaf"];
+        if (typeof data.complete !== "boolean" || typeof data.phaseReady !== "boolean" || !["harrow", "seeder", "trailer", "fork", "bucket", "plow", "sander", "water", "sweeper"].includes(data.tool)) return null;
+        if (data.piles.some((p) => !finitePoint(p) || !Number.isFinite(p.mass) || p.mass < 0)) return null;
+        if (data.sources.some((p) => !finitePoint(p) || !kinds.includes(p.kind) || !Number.isInteger(p.quantity) || p.quantity < 0 || p.quantity > 3 || typeof p.destination !== "string")) return null;
+        if (data.targets.some((p) => !finitePoint(p) || typeof p.id !== "string" || typeof p.label !== "string" || !Number.isInteger(p.needed) || p.needed < 1 || p.needed > 3 || !Number.isInteger(p.received) || p.received < 0 || p.received > p.needed)) return null;
+        if (data.cargo.length > (data.tool === "trailer" ? 3 : 1) || data.cargo.some((c) => !c || !kinds.includes(c.kind) || !data.targets.some((t) => t.id === c.destination))) return null;
+        g.phase = data.phase;
+        g.mask = maskFor(g.step.area, g.mission.car, g.buildings);
+        g.tool = g.mission.free ? data.tool : g.step.tool;
+        g.x = clamp(data.x, 35, WIDTH - 35);
+        g.y = clamp(data.y, 40, HEIGHT - 35);
+        g.angle = data.angle;
+        g.surface = Uint8Array.from(data.surface);
+        g.coverage = data.coverage ? Uint8Array.from(data.coverage) : new Uint8Array(N);
+        g.snow = Float32Array.from(data.snow);
+        g.sand = Uint8Array.from(data.sand);
+        for (const key of ["piles", "cargo", "sources", "targets", "phaseReady", "complete"]) g[key] = structuredClone(data[key]);
+        if (g.winter && data.layoutVersion !== 2 && solid(g.x, g.y, g.mission.car, g.buildings)) {
+          let best = null, bestDistance = Infinity;
+          for (let i = 0; i < N; i++) {
+            const p = point(i);
+            if (p.x < 35 || p.x > WIDTH - 35 || p.y < 40 || p.y > HEIGHT - 35 || solid(p.x, p.y, g.mission.car, g.buildings)) continue;
+            const d = dist(g, p);
+            if (d < bestDistance) {
+              best = p;
+              bestDistance = d;
+            }
+          }
+          if (best) {
+            g.x = best.x;
+            g.y = best.y;
+          }
+        }
+        if (g.winter && data.layoutVersion !== 2 && g.tool === "plow" && !g.complete) {
+          const oldArea = ((_a = LEGACY_SNOW_AREAS[g.mission.id]) == null ? void 0 : _a[g.phase]) || g.step.area;
+          const oldMask = maskFor(oldArea, g.mission.car, BUILDINGS);
+          for (let i = 0; i < N; i++) {
+            if (g.mask[i] && !oldMask[i]) g.snow[i] = 2;
+            else if (!g.mask[i]) g.snow[i] = 0;
+          }
+        }
+        return g;
+      } catch (e) {
+        return null;
+      }
+    }
+  };
+  var bg2 = (winter) => winter ? `<rect width="220" height="130" rx="16" fill="#cce7ed"/><circle cx="187" cy="22" r="12" fill="#f9e5a5"/><path d="M0 69Q52 55 104 67T220 62V130H0Z" fill="#e9f7f7"/><path d="M0 109Q55 102 110 110T220 105V130H0Z" fill="#d5e9e8"/>` : `<rect width="220" height="130" rx="16" fill="#c7e9ed"/><circle cx="188" cy="22" r="13" fill="#ffdb73"/><path d="M0 68Q56 52 114 68T220 64V130H0Z" fill="#a8d181"/><path d="M0 109Q55 102 110 110T220 105V130H0Z" fill="#91c16e"/>`;
+  var tractor3 = (x = 17, y = 68, tool = "") => `<g transform="translate(${x} ${y})"><ellipse cx="28" cy="37" rx="28" ry="6" fill="#415c4e" opacity=".2"/><rect x="9" y="14" width="40" height="19" rx="6" fill="#4d9957" stroke="#315d42" stroke-width="2"/><path d="M13 15V2H32L37 15Z" fill="#4d9957" stroke="#315d42" stroke-width="2"/><path d="M17 5h13l3 9H17Z" fill="#b7e9e7"/><rect x="39" y="16" width="11" height="7" rx="2" fill="#88c46e"/><circle cx="14" cy="32" r="9" fill="#334a40"/><circle cx="14" cy="32" r="4" fill="#e9d18e"/><circle cx="43" cy="32" r="7" fill="#334a40"/><circle cx="43" cy="32" r="3" fill="#e9d18e"/>${tool === "plow" ? '<path d="M49 18l10-4 2 21-12-4" fill="#eab868" stroke="#9e7743" stroke-width="2"/>' : ""}${tool === "bucket" ? '<path d="M45 17l13-6v16l-13 5" fill="#dfa456" stroke="#97683c" stroke-width="2"/>' : ""}${tool === "fork" ? '<path d="M48 24h17m-17 5h17" stroke="#61766a" stroke-width="3"/>' : ""}${tool === "harrow" ? '<path d="M5 23h-9m0-5v14m-5-11v14" stroke="#886944" stroke-width="3"/>' : ""}${tool === "seeder" ? '<rect x="-10" y="16" width="13" height="16" rx="3" fill="#dcb85b" stroke="#90733a" stroke-width="2"/>' : ""}${tool === "trailer" ? '<path d="M4 26H-3" stroke="#7a6650" stroke-width="3"/><path d="M-29 14h25v16h-25z" fill="#d6a96a" stroke="#94734e" stroke-width="2"/><circle cx="-23" cy="31" r="5" fill="#344b40"/><circle cx="-8" cy="31" r="5" fill="#344b40"/>' : ""}</g>`;
+  var barn3 = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="3" y="13" width="45" height="35" rx="3" fill="#d77b60" stroke="#a25240" stroke-width="2"/><path d="M0 14L25 -1 51 14Z" fill="#a45646"/><rect x="17" y="24" width="17" height="24" fill="#5b755b"/><path d="M18 26l15 20m0-20L18 46" stroke="#edc4a2" stroke-width="2"/></g>`;
+  var house3 = (x, y, s = 1, color = "#efc18d") => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="4" y="16" width="42" height="32" rx="3" fill="${color}" stroke="#ba9874" stroke-width="2"/><path d="M0 17L25 0l25 17Z" fill="#c97e66"/><rect x="20" y="29" width="11" height="19" fill="#6f8d7b"/><rect x="8" y="23" width="8" height="8" fill="#cbebea"/><rect x="35" y="23" width="8" height="8" fill="#cbebea"/></g>`;
+  var bale3 = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="0" y="2" width="24" height="18" rx="8" fill="#dbb65d"/><ellipse cx="8" cy="11" rx="8" ry="9" fill="#f5d985" stroke="#bb984f"/><path d="M8 7c-5 0-5 8 0 8s5-7 0-6" fill="none" stroke="#c19c50" stroke-width="1.3"/></g>`;
+  var box2 = (x, y, s = 1, color = "#ce9b61") => `<g transform="translate(${x} ${y}) scale(${s})"><rect width="21" height="17" rx="2" fill="${color}" stroke="#98703f" stroke-width="2"/><path d="M2 6h17M2 12h17M7 1v15M15 1v15" stroke="#a87945" stroke-width="1.2"/></g>`;
+  var field4 = (x, y, w, h, kind = "soil") => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#a7754c" stroke="#845d3f" stroke-width="2"/>${Array.from({ length: 4 }, (_, i) => `<path d="M${x + 8} ${y + 8 + i * (h - 16) / 3}h${w - 16}" stroke="${kind === "seed" ? "#a5ca6b" : "#d6b387"}" stroke-width="${kind === "seed" ? 4 : 3}" stroke-linecap="round"/>`).join("")}</g>`;
+  var arrow3 = (x, y) => `<path d="M${x} ${y}h25m-8-7 8 7-8 7" fill="none" stroke="#e0923f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  var snowRoad = (path2, width = 24) => `<path d="${path2}" fill="none" stroke="#98b8c1" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/><path d="${path2}" fill="none" stroke="#f9ffff" stroke-width="${Math.max(7, width - 10)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  var car = (x, y, color = "#df765b") => `<g transform="translate(${x} ${y})"><path d="M3 12l7-9h20l7 9v10H3Z" fill="${color}" stroke="#985a4c" stroke-width="2"/><path d="M12 5h16l4 7H8Z" fill="#cfebed"/><circle cx="10" cy="22" r="4" fill="#425950"/><circle cx="30" cy="22" r="4" fill="#425950"/></g>`;
+  var tree2 = (x, y) => `<g transform="translate(${x} ${y})"><rect x="8" y="17" width="5" height="15" fill="#987351"/><path d="M10 0L0 15h6L-1 24h22l-7-9h6Z" fill="#79a18c"/><path d="M10 0L3 11h14Z" fill="#effafa"/></g>`;
+  var snowman = (x, y) => `<g transform="translate(${x} ${y})"><circle cx="10" cy="21" r="10" fill="#fff" stroke="#bed9d9"/><circle cx="10" cy="7" r="7" fill="#fff" stroke="#bed9d9"/><path d="M2 1h16M5 0v-6h10v6" stroke="#476a5b" stroke-width="3"/><circle cx="8" cy="7" r="1" fill="#38584c"/><circle cx="12" cy="7" r="1" fill="#38584c"/></g>`;
+  var snowPile = (x, y) => `<path d="M${x} ${y + 17}q0-9 9-9 4-11 13-5 9-3 12 7 10 0 10 7Z" fill="#fff" stroke="#bfdcdc" stroke-width="2"/>`;
+  var sprout2 = (x, y) => `<path d="M${x} ${y + 13}v-13m0 8q-11 0-10-9 10 0 10 9m0-5q10 0 10-9-10 0-10 9" fill="#76b65b" stroke="#578b49" stroke-width="1.5"/>`;
+  var leaf = (x, y) => `<path d="M${x} ${y + 13}q-10-12 2-16 15-4 14-2 1 13-12 19m-4 2 11-13" fill="#d78c47" stroke="#a66b3c" stroke-width="2"/>`;
+  var roadSigns = `<path d="M0 116h220" stroke="#e6f6f3" stroke-width="2" opacity=".65"/>`;
+  var scenes3 = {
+    M01: () => `${field4(105, 64, 102, 42)}${tractor3(24, 68, "harrow")}${arrow3(77, 87)}`,
+    M02: () => `${field4(105, 64, 102, 42, "seed")}${tractor3(24, 68, "seeder")}${sprout2(155, 55)}${arrow3(77, 87)}`,
+    M03: () => `${barn3(157, 42, 0.95)}${box2(70, 67, 0.72)}${box2(85, 67, 0.72)}${box2(100, 67, 0.72)}${tractor3(37, 75, "trailer")}${arrow3(115, 83)}`,
+    M04: () => `${barn3(158, 41, 0.95)}${bale3(100, 81, 1.2)}${tractor3(25, 72, "fork")}${arrow3(129, 87)}`,
+    M05: () => `<ellipse cx="171" cy="99" rx="32" ry="10" fill="#8b704f"/><path d="M120 104q5-22 18-22t20 22Z" fill="#dfc07d"/>${tractor3(23, 72, "bucket")}${arrow3(83, 90)}`,
+    M06: () => `${barn3(165, 42, 0.9)}${bale3(78, 72, 0.8)}${bale3(101, 76, 0.8)}${bale3(124, 72, 0.8)}${tractor3(18, 78, "fork")}${arrow3(141, 89)}`,
+    M07: () => `<path d="M150 80h57m-51-8v32m18-32v32m18-32v32m15-32v32" stroke="#ae8e64" stroke-width="4"/><ellipse cx="186" cy="68" rx="17" ry="11" fill="#f9f4df"/><circle cx="202" cy="65" r="6" fill="#777f69"/><path d="M75 75l7-15h13l7 15-4 12H79Z" fill="#dfc586" stroke="#af915c" stroke-width="2"/>${tractor3(34, 77, "trailer")}${arrow3(111, 84)}`,
+    M08: () => `<rect x="162" y="78" width="39" height="26" rx="3" fill="#a87550"/><path d="M162 84h39m-39 8h39" stroke="#d7b281" stroke-width="3"/>${leaf(93, 69)}${leaf(114, 81)}${leaf(133, 71)}${tractor3(20, 77, "bucket")}${arrow3(112, 104)}`,
+    M09: () => `<path d="M108 56h48v22h43v31h-91Z" fill="#a7754c" stroke="#845d3f" stroke-width="3"/><path d="M118 66h28m-28 9h28m-28 9h69m-69 9h69" stroke="#d6b387" stroke-width="3"/>${tractor3(22, 72, "harrow")}${arrow3(76, 89)}`,
+    M10: () => `${field4(94, 67, 49, 36, "seed")}${field4(158, 67, 49, 36, "seed")}${tractor3(15, 75, "seeder")}${sprout2(122, 58)}${sprout2(184, 58)}`,
+    M11: () => `${house3(164, 45, 0.9)}${house3(106, 45, 0.75, "#e9dc9b")}${box2(86, 83, 0.75)}${box2(101, 83, 0.75, "#e7bc77")}${tractor3(26, 78, "trailer")}${arrow3(130, 88)}`,
+    M12: () => `${field4(107, 71, 93, 35, "seed")}${sprout2(130, 60)}${sprout2(155, 53)}${sprout2(180, 60)}${tractor3(20, 74, "harrow")}${arrow3(78, 89)}`,
+    L01: () => `${snowRoad("M60 101 H177 V75", 25)}${house3(162, 33, 0.9)}${snowman(112, 46)}${tractor3(20, 75, "plow")}`,
+    L02: () => `${snowRoad("M55 100 H98 L125 76 H183", 25)}${house3(107, 32, 0.65)}${house3(170, 36, 0.7, "#e7d6a7")}${tractor3(17, 76, "plow")}`,
+    L03: () => `${snowRoad("M50 101 H113", 24)}<rect x="106" y="60" width="90" height="47" rx="10" fill="#a8c3c9"/><rect x="112" y="66" width="78" height="35" rx="7" fill="#fff"/>${snowman(183, 32)}${tractor3(18, 76, "plow")}`,
+    L04: () => `${snowRoad("M55 101 H100 L120 83 H145 L165 61 H202", 24)}${tree2(108, 32)}${tree2(176, 28)}${tractor3(16, 77, "plow")}`,
+    L05: () => `${snowRoad("M52 101 H105 V76 H180", 24)}${barn3(158, 30, 0.86)}<g transform="translate(128 72)"><rect width="31" height="19" rx="3" fill="#f5e9cc" stroke="#987b59"/><path d="M24 6h12l7 8v5H24Z" fill="#dbb56e"/><circle cx="8" cy="20" r="4" fill="#40584d"/><circle cx="34" cy="20" r="4" fill="#40584d"/></g>${tractor3(14, 78, "plow")}`,
+    L06: () => `${snowRoad("M55 103 H198", 30)}${car(142, 54)}${snowPile(166, 75)}${tractor3(18, 79, "plow")}`,
+    L07: () => `${snowPile(94, 68)}${snowPile(166, 79)}${tractor3(20, 78, "bucket")}${arrow3(134, 92)}`,
+    L08: () => `${snowRoad("M52 101 H115 L135 79 H192", 24)}<g fill="#c79758"><circle cx="84" cy="102" r="3"/><circle cx="94" cy="95" r="3"/><circle cx="106" cy="101" r="3"/><circle cx="116" cy="92" r="3"/><circle cx="130" cy="87" r="3"/></g>${tractor3(17, 77, "seeder")}`,
+    L09: () => `${snowRoad("M52 103 H138 V83 H192", 25)}${house3(152, 28, 0.92, "#b6d4dc")}<path d="M107 37h26m-23 0v28m20-28v28m-16-3h12" stroke="#d19a60" stroke-width="4" fill="none"/>${tractor3(17, 78, "plow")}`,
+    L10: () => `${snowRoad("M55 93 H197 M134 94 V55", 26)}${house3(167, 25, 0.66)}<path d="M133 60v-21" stroke="#8b6b4b" stroke-width="3"/><rect x="120" y="32" width="27" height="11" rx="3" fill="#e8bc78"/>${tractor3(17, 69, "plow")}`,
+    L11: () => `${snowRoad("M55 103 H199", 25)}<path d="M115 92V52h37v40m4 0V52h37v40" fill="#d6e7e9" stroke="#91aeb5" stroke-width="3"/>${car(115, 57, "#d77f65")}${car(157, 57, "#7fa6c3")}${tractor3(17, 77, "plow")}`,
+    L12: () => `${snowRoad("M55 102 H192", 25)}<g fill="#c79758"><circle cx="132" cy="104" r="3"/><circle cx="146" cy="99" r="3"/><circle cx="160" cy="104" r="3"/><circle cx="174" cy="99" r="3"/></g>${snowPile(154, 48)}${tractor3(17, 77, "plow")}${arrow3(103, 69)}`
+  };
+  function missionArt(mission) {
+    if ((mission == null ? void 0 : mission.season) === "autumn") return autumnArt(mission);
+    if ((mission == null ? void 0 : mission.season) === "spring") return springArt(mission);
+    const id = (mission == null ? void 0 : mission.id) || "", winter = id.startsWith("L"), art = scenes3[id];
+    return `<svg class="mission-art" viewBox="0 0 220 130" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${bg2(winter)}${art ? art() : tractor3()}${roadSigns}</svg>`;
+  }
+  var colors = ["#48754d", "#d77a4c", "#538aa0"];
+  function icon(name, cls = "") {
+    const shapes = {
+      water: '<path d="M32 5C26 18 17 27 17 38a15 15 0 0 0 30 0C47 27 38 18 32 5Z" fill="#6ab8d2" stroke="#3c819d" stroke-width="3"/><path d="M23 40q0 6 6 8" stroke="#d9f5fa" stroke-width="3" fill="none"/>',
+      tractor: '<rect x="16" y="20" width="28" height="17" rx="5" fill="#578158"/><path d="M18 22V10h14v15" fill="#b7d6cb" stroke="#315443" stroke-width="3"/><circle cx="20" cy="39" r="10" fill="#32453e"/><circle cx="44" cy="40" r="7" fill="#32453e"/><circle cx="20" cy="39" r="4" fill="#f6cd80"/><circle cx="44" cy="40" r="3" fill="#f6cd80"/>',
+      snow: '<path d="M32 8v48M11 20l42 24M11 44l42-24M25 14l7 7 7-7M25 50l7-7 7 7M14 29l10-2-2-10M50 35l-10 2 2 10" fill="none" stroke="#6397ae" stroke-width="5" stroke-linecap="round"/>',
+      seed: '<path d="M32 52V30" stroke="#487549" stroke-width="5"/><path d="M32 34C8 33 12 13 12 13c21 0 21 17 20 21M32 28C55 27 53 8 53 8 33 9 31 20 32 28" fill="#679657"/><path d="M15 54h35" stroke="#9a7250" stroke-width="5" stroke-linecap="round"/>',
+      harrow: '<path d="M13 18h38v18H13z" fill="#c88e53"/><path d="M19 20v31M32 20v31M45 20v31" stroke="#5a6558" stroke-width="5"/><path d="M32 7v12" stroke="#5a6558" stroke-width="6"/>',
+      box: '<path d="M10 20l22-10 22 10v31H10z" fill="#c79255"/><path d="M10 20h44M12 32h40M12 43h40M23 22v27M42 22v27" stroke="#95663d" stroke-width="3"/><circle cx="24" cy="16" r="7" fill="#d97750"/><circle cx="39" cy="17" r="7" fill="#a5b867"/>',
+      bale: '<rect x="11" y="17" width="42" height="34" rx="13" fill="#d6b45c"/><ellipse cx="25" cy="34" rx="13" ry="17" fill="#efd28a"/><path d="M25 24c-12 0-12 21 0 20 11 0 10-17 2-15-6 1-4 10 1 8M43 17v34" fill="none" stroke="#b4954f" stroke-width="3"/>',
+      bucket: '<path d="M12 15l10 23h25l8-13v24H21L7 20z" fill="#dfa65d" stroke="#996d39" stroke-width="3"/><path d="M22 39h26" stroke="#f4d7a6" stroke-width="4"/>',
+      sand: '<path d="M8 50l18-30 9 12 8-10 13 28z" fill="#cda05e"/><circle cx="26" cy="39" r="2" fill="#947047"/><circle cx="42" cy="42" r="2" fill="#947047"/><circle cx="32" cy="46" r="2" fill="#947047"/>',
+      leaf: '<path d="M12 45C6 15 39 7 53 12c3 22-13 47-36 36" fill="#c78c4c"/><path d="M9 56l35-35M23 42l-1-14M32 34l13 1" stroke="#7f653e" stroke-width="3"/>',
+      road: '<path d="M7 57l15-50h20l15 50" fill="#a0b5bd"/><path d="M32 10v8m0 9v8m0 9v10" stroke="#fff9df" stroke-width="4"/>',
+      home: '<path d="M8 29L32 8l24 21" fill="#d77d56"/><path d="M14 28h36v28H14z" fill="#edc29a"/><path d="M28 38h10v18" fill="#537963"/><path d="M18 34h8v9" fill="#d6edf0"/>',
+      garage: '<path d="M7 25L32 8l25 17v32H7z" fill="#8ea794"/><path d="M18 29h28v28H18z" fill="#416457"/><path d="M20 35h24m-24 8h24" stroke="#88aa99" stroke-width="3"/>',
+      truck: '<path d="M6 18h34v27H6zM40 28h11l8 10v7H40z" fill="#d5b568"/><circle cx="18" cy="46" r="8" fill="#435953"/><circle cx="48" cy="46" r="7" fill="#435953"/>',
+      car: '<path d="M10 31l10-15h25l9 15v17H10z" fill="#cb7c59"/><path d="M23 20h18l6 12H17z" fill="#cee1de"/><circle cx="19" cy="48" r="7" fill="#3e5550"/><circle cx="46" cy="48" r="7" fill="#3e5550"/>',
+      feed: '<path d="M21 10h22l-3 10c20 31 14 36-8 36S3 51 24 20z" fill="#d9c18d"/><path d="M23 20h18M32 29v17m0-6-7-6m7 2 7-6" stroke="#7c965c" stroke-width="3"/>',
+      apple: '<path d="M32 19c-20-9-28 9-15 30 9 12 29 6 34-12 4-18-8-23-19-18" fill="#cf7055"/><path d="M32 20V8m0 6c14-13 17-4 17-4" stroke="#537b4e" stroke-width="4"/>',
+      load: '<path d="M32 51V12m-14 15 14-15 14 15" stroke="#47795b" stroke-width="6" fill="none" stroke-linecap="round"/>',
+      drop: '<path d="M32 12v39m-14-15 14 15 14-15" stroke="#47795b" stroke-width="6" fill="none" stroke-linecap="round"/>',
+      check: '<path d="M13 32l13 13 26-29" stroke="#57835a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+      sound: '<path d="M10 25h10l13-12v38L20 39H10z" fill="#537261"/><path d="M41 21q15 11 0 22m7-29q23 18 0 36" fill="none" stroke="#537261" stroke-width="4" stroke-linecap="round"/>',
+      pause: '<rect x="17" y="12" width="10" height="40" rx="4" fill="#537261"/><rect x="37" y="12" width="10" height="40" rx="4" fill="#537261"/>',
+      play: '<path d="M20 10l34 22-34 22z" fill="#f7f4de"/>',
+      sun: '<circle cx="32" cy="32" r="13" fill="#deb55b"/><path d="M32 4v7m0 42v7M4 32h7m42 0h7M12 12l5 5m30 30 5 5M12 52l5-5m30-30 5-5" stroke="#deb55b" stroke-width="4" stroke-linecap="round"/>'
+    };
+    return `<svg class="icon ${cls}" viewBox="0 0 64 64" aria-hidden="true">${shapes[name] || shapes[name === "sprout" ? "seed" : "tractor"]}</svg>`;
+  }
+  function rr(c, x, y, w, h, r = 8, fill, stroke) {
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = 2;
+      c.stroke();
+    }
+  }
+  function ellipse(c, x, y, rx, ry, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  function path(c, pts, fill, stroke) {
+    c.beginPath();
+    pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p));
+    c.closePath();
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.stroke();
+    }
+  }
+  function label(c, text, x, y) {
+    c.font = "bold 13px Trebuchet MS,sans-serif";
+    c.textAlign = "center";
+    c.fillStyle = "#4b6152";
+    c.fillText(text, x, y);
+  }
+  function shape(c, a2, fill, stroke) {
+    if (!a2) return;
+    if (a2.type === "union") {
+      a2.areas.forEach((z) => shape(c, z, fill, stroke));
+      return;
+    }
+    if (a2.type === "rect") {
+      rr(c, a2.x, a2.y, a2.w, a2.h, 5, fill, stroke);
+      return;
+    }
+    c.beginPath();
+    a2.points.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p));
+    c.lineWidth = a2.width;
+    c.strokeStyle = fill;
+    c.lineJoin = "round";
+    c.lineCap = "round";
+    c.stroke();
+  }
+  function tree3(c, x, y, s, winter, season2) {
+    ellipse(c, x + 8, y + 12, 23 * s, 10 * s, "#42674521");
+    rr(c, x - 4 * s, y, 8 * s, 20 * s, 3, "#8b7157");
+    const colors2 = winter ? ["#9dbbb0", "#dbeae3", "#f4f8ec"] : season2 === "autumn" ? ["#a15e35", "#d18b42", "#e7b95e"] : season2 === "spring" ? ["#77a96d", "#a9ce8a", "#f2dfdf"] : ["#719462", "#8caa72", "#a1b983"];
+    ellipse(c, x, y - 14 * s, 25 * s, 29 * s, colors2[0]);
+    ellipse(c, x - 9 * s, y - 25 * s, 18 * s, 20 * s, colors2[1]);
+    ellipse(c, x + 9 * s, y - 28 * s, 15 * s, 14 * s, colors2[2]);
+  }
+  function building(c, b2, winter) {
+    const { x, y, w, h } = b2;
+    ellipse(c, x + w * 0.55, y + h + 7, w * 0.65, 20, "#3b584626");
+    if (b2.type === "pen") {
+      rr(c, x, y, w, h, 12, winter ? "#e6e9d7" : "#b6c68c", "#a78b64");
+      for (let k = 0; k < 5; k++) {
+        rr(c, x + k * w / 4 - 3, y - 8, 6, h + 16, 2, "#cbb18a");
+      }
+      for (let k = 0; k < 3; k++) {
+        const xx = x + 32 + k * 36, yy = y + 45 + k % 2 * 30;
+        ellipse(c, xx, yy, 17, 12, "#faf5df");
+        ellipse(c, xx + 14, yy - 3, 7, 7, "#737b65");
+      }
+      return;
+    }
+    rr(c, x, y + 22, w, h - 15, 5, b2.type === "barn" ? "#bd735c" : b2.type === "garage" ? "#8ca28b" : b2.type === "school" ? "#8da7ad" : "#e2bd8e");
+    rr(c, x + 9, y + 35, w - 18, h - 35, 2, b2.type === "barn" ? "#cc8063" : b2.type === "garage" ? "#a8b9a0" : b2.type === "school" ? "#c7dddc" : "#f0d5a8");
+    for (let k = 18; k < w; k += 18) {
+      c.strokeStyle = "#74574117";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(x + k, y + 37);
+      c.lineTo(x + k, y + h);
+      c.stroke();
+    }
+    path(c, [[x - 12, y + 35], [x + w / 2, y - 15], [x + w + 12, y + 35], [x + w + 12, y + 52], [x + w / 2, y + 3], [x - 12, y + 52]], winter ? "#f0f5ee" : "#527769", "#365a4e");
+    path(c, [[x - 12, y + 35], [x + w / 2, y - 15], [x + w + 12, y + 35]], winter ? "#d5e5df" : "#698d77");
+    rr(c, x + w * 0.36, y + h - 66, w * 0.3, 72, 4, b2.type === "house" ? "#617c69" : "#4d6d5a");
+    if (b2.type === "barn") {
+      c.strokeStyle = "#dcb594";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(x + w * 0.36, y + h - 63);
+      c.lineTo(x + w * 0.66, y + h + 4);
+      c.moveTo(x + w * 0.66, y + h - 63);
+      c.lineTo(x + w * 0.36, y + h + 4);
+      c.stroke();
+    }
+    for (const xx of [x + 20, x + w - 44]) {
+      rr(c, xx, y + 64, 23, 27, 3, "#b8d8d8", "#e8d7b4");
+      c.strokeStyle = "#e8d7b4";
+      c.beginPath();
+      c.moveTo(xx + 11, y + 64);
+      c.lineTo(xx + 11, y + 91);
+      c.stroke();
+    }
+    if (b2.label) {
+      rr(c, x + w / 2 - 44, y + 35, 88, 22, 5, "#faf0d8");
+      label(c, b2.label, x + w / 2, y + 51);
+    }
+  }
+  function winterProp(c, kind, x, y) {
+    c.save();
+    c.translate(x, y);
+    if (kind === "snowman") {
+      ellipse(c, 4, 24, 29, 9, "#71928b22");
+      ellipse(c, 0, 5, 19, 19, "#fffefa");
+      ellipse(c, 0, -18, 14, 14, "#fffefa");
+      rr(c, -14, -32, 28, 5, 2, "#537369");
+      rr(c, -10, -42, 20, 12, 3, "#537369");
+      ellipse(c, -5, -20, 2, 2, "#52645d");
+      ellipse(c, 5, -20, 2, 2, "#52645d");
+      path(c, [[0, -15], [15, -11], [0, -9]], "#dd9957");
+    } else if (kind === "lamp") {
+      rr(c, -3, -55, 6, 58, 3, "#6d857d");
+      rr(c, -10, -65, 20, 14, 5, "#fbf0c4", "#71887f");
+      ellipse(c, 0, 4, 13, 4, "#7f9e972d");
+    } else if (kind === "post") {
+      rr(c, -3, -33, 6, 42, 2, "#987a59");
+      rr(c, -23, -46, 46, 21, 5, "#d6a96d", "#987a59");
+      path(c, [[-12, -36], [10, -36], [5, -41], [14, -36], [5, -31]], null, "#fbf5df");
+    } else if (kind === "bench") {
+      rr(c, -37, -11, 74, 10, 3, "#bc936d");
+      rr(c, -35, 4, 70, 11, 3, "#bc936d");
+      rr(c, -28, 13, 5, 17, 2, "#796b57");
+      rr(c, 24, 13, 5, 17, 2, "#796b57");
+    } else if (kind === "fence") {
+      for (let k = 0; k < 5; k++) rr(c, k * 28 - 58, -15, 6, 35, 2, "#b39d7c");
+      rr(c, -60, -8, 120, 5, 2, "#d7c8a8");
+      rr(c, -60, 5, 120, 5, 2, "#d7c8a8");
+    } else if (kind === "play") {
+      rr(c, -35, -25, 70, 9, 4, "#d5ae6c");
+      rr(c, -28, -18, 6, 52, 3, "#bd845e");
+      rr(c, 22, -18, 6, 52, 3, "#bd845e");
+      c.strokeStyle = "#7e9e96";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(-8, -18);
+      c.lineTo(-8, 13);
+      c.moveTo(8, -18);
+      c.lineTo(8, 13);
+      c.stroke();
+      rr(c, -15, 11, 30, 7, 3, "#8eada1");
+    }
+    c.restore();
+  }
+  function item(c, kind, x, y, scale = 1, qty = 1) {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    if (kind === "bale") {
+      rr(c, -24, -15, 48, 30, 12, "#d9b762");
+      ellipse(c, -14, 0, 16, 15, "#eed38e");
+      c.strokeStyle = "#b58d4e";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.ellipse(-14, 0, 9, 9, 0, 0, 7);
+      c.stroke();
+      c.beginPath();
+      c.moveTo(10, -15);
+      c.lineTo(10, 15);
+      c.stroke();
+    } else if (["snow", "sand", "leaf"].includes(kind)) {
+      const col = kind === "snow" ? "#f6fbf9" : kind === "sand" ? "#ccaa72" : "#ba8951";
+      ellipse(c, 0, 5, 29, 16, col);
+      ellipse(c, -6, -5, 18, 16, col);
+      ellipse(c, 12, -2, 14, 13, col);
+      if (kind === "snow") {
+        c.strokeStyle = "#c4dadd";
+        c.beginPath();
+        c.arc(0, 0, 22, 0, 3);
+        c.stroke();
+      }
+    } else if (kind === "feed") {
+      ellipse(c, 0, 2, 19, 24, "#d6c397");
+      rr(c, -13, -22, 26, 8, 3, "#9baf75");
+      c.fillStyle = "#7e9960";
+      c.fillRect(-2, -10, 4, 23);
+    } else {
+      rr(c, -24, -19, 48, 38, 4, "#c4935e", "#9b7047");
+      for (let i = -9; i < 18; i += 13) {
+        c.strokeStyle = "#9b7047";
+        c.beginPath();
+        c.moveTo(-24, i);
+        c.lineTo(24, i);
+        c.stroke();
+      }
+      for (let k = 0; k < 3; k++) ellipse(c, -14 + k * 14, -20, 7, 7, kind === "apple" ? "#ca795a" : ["#afbb6c", "#df9a60", "#94ad64"][k]);
+    }
+    c.restore();
+  }
+  function implement(c, tool, cargo, winter) {
+    if (tool === "plow") {
+      c.strokeStyle = "#5e726a";
+      c.lineWidth = 5;
+      c.beginPath();
+      c.moveTo(20, -16);
+      c.lineTo(54, -29);
+      c.moveTo(20, 16);
+      c.lineTo(54, 29);
+      c.stroke();
+      rr(c, 48, -44, 15, 88, 5, "#e4e6d6", "#8e9f98");
+      rr(c, 59, -44, 7, 88, 3, "#d9a75d");
+    }
+    if (tool === "bucket") {
+      c.strokeStyle = "#67796b";
+      c.lineWidth = 6;
+      c.beginPath();
+      c.moveTo(-10, -18);
+      c.lineTo(48, -29);
+      c.moveTo(-10, 18);
+      c.lineTo(48, 29);
+      c.stroke();
+      path(c, [[37, -29], [65, -35], [65, 35], [37, 29]], "#d7a261", "#9f7c4d");
+      if (cargo.length) item(c, cargo[0].kind, 52, 0, 0.68);
+    }
+    if (tool === "fork") {
+      c.strokeStyle = "#a2aaa0";
+      c.lineWidth = 6;
+      c.beginPath();
+      c.moveTo(24, -16);
+      c.lineTo(65, -16);
+      c.moveTo(24, 16);
+      c.lineTo(65, 16);
+      c.stroke();
+      if (cargo.length) item(c, cargo[0].kind, 49, 0, 1.2);
+    }
+    if (tool === "water") {
+      rr(c, -78, -29, 38, 58, 13, "#72b4cb", "#487d8d");
+      rr(c, -57, -4, 20, 8, 3, "#617d79");
+      for (let i = -28; i <= 28; i += 14) ellipse(c, -86, i, 4, 5, "#8fd7e8");
+    }
+    if (tool === "sweeper") {
+      rr(c, -76, -37, 27, 74, 7, "#e1a34f", "#9b743c");
+      for (let i = -30; i <= 30; i += 12) {
+        c.strokeStyle = "#82683e";
+        c.lineWidth = 4;
+        c.beginPath();
+        c.moveTo(-73, i);
+        c.lineTo(-89, i);
+        c.stroke();
+      }
+    }
+    if (tool === "harrow") {
+      rr(c, -76, -38, 26, 76, 3, "#aa9271", "#74765f");
+      for (let i = -30; i <= 30; i += 15) {
+        c.strokeStyle = "#6b7567";
+        c.lineWidth = 4;
+        c.beginPath();
+        c.moveTo(-53, i);
+        c.lineTo(-84, i);
+        c.stroke();
+      }
+      rr(c, -53, -4, 26, 8, 2, "#778573");
+    }
+    if (tool === "seeder" || tool === "sander") {
+      rr(c, -75, -34, 40, 68, 8, tool === "seeder" ? "#b6b76b" : "#d8ad63", "#667761");
+      rr(c, -69, -26, 24, 52, 5, "#ede0b1");
+      for (let i = -28; i < 30; i += 14) {
+        c.strokeStyle = "#5e7566";
+        c.lineWidth = 4;
+        c.beginPath();
+        c.moveTo(-75, i);
+        c.lineTo(-87, i);
+        c.stroke();
+      }
+    }
+  }
+  function tractor4(c, x, y, a2, tool, cargo, color, scale = 1, winter = false) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(a2);
+    c.scale(scale, scale);
+    ellipse(c, 0, 7, 50, 33, "#233e3927");
+    if (tool !== "trailer") implement(c, tool, cargo, winter);
+    for (const p of [[-21, -29, 29, 14], [-21, 15, 29, 14], [22, -24, 21, 12], [22, 12, 21, 12]]) {
+      rr(c, ...p, 4, "#33483f");
+      c.strokeStyle = "#6a7566";
+      c.lineWidth = 2;
+      for (let k = 3; k < p[2]; k += 6) {
+        c.beginPath();
+        c.moveTo(p[0] + k, p[1] + 2);
+        c.lineTo(p[0] + k - 3, p[1] + p[3] - 2);
+        c.stroke();
+      }
+    }
+    rr(c, -28, -20, 66, 40, 8, colors[color || 0], "#355a40");
+    rr(c, 4, -17, 38, 34, 7, colors[color || 0]);
+    rr(c, 28, -15, 16, 30, 4, "#acc28c");
+    rr(c, -27, -21, 31, 42, 6, "#dce8cf", "#3e6550");
+    rr(c, -22, -15, 22, 30, 4, "#78a8a7");
+    path(c, [[-21, -14], [-2, -14], [-21, 11]], "#c4ded6");
+    rr(c, -31, -25, 39, 6, 3, colors[color || 0]);
+    rr(c, 17, -14, 5, 11, 2, "#4d6756");
+    rr(c, 34, -18, 9, 7, 2, "#fff1b0");
+    rr(c, 34, 11, 9, 7, 2, "#fff1b0");
+    c.restore();
+  }
+  var Renderer = class {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.c = canvas.getContext("2d");
+      this.particles = [];
+      this.lastBg = "";
+      this.bg = document.createElement("canvas");
+      this.bg.width = WIDTH;
+      this.bg.height = HEIGHT;
+      this.terrain = document.createElement("canvas");
+      this.terrain.width = WIDTH;
+      this.terrain.height = HEIGHT;
+      this.tc = this.terrain.getContext("2d");
+      this.resize();
+    }
+    resize() {
+      const r = this.canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      this.canvas.width = r.width * d;
+      this.canvas.height = r.height * d;
+      this.s = Math.min(this.canvas.width / WIDTH, this.canvas.height / HEIGHT);
+      this.ox = (this.canvas.width - WIDTH * this.s) / 2;
+      this.oy = (this.canvas.height - HEIGHT * this.s) / 2;
+    }
+    background(winter, layout, season2) {
+      var _a;
+      const key = layout || (winter ? "winter" : season2 || "farm");
+      if (key === this.lastBg) return;
+      this.lastBg = key;
+      const c = this.bg.getContext("2d");
+      c.fillStyle = (layout == null ? void 0 : layout.ground) || (winter ? "#dce9e6" : season2 === "autumn" ? "#d5c09a" : season2 === "spring" ? "#d3e4b8" : "#c8d5a3");
+      c.fillRect(0, 0, WIDTH, HEIGHT);
+      for (let k = 0; k < 250; k++) {
+        const x = (k * 173 + 29) % WIDTH, y = (k * 97 + 61) % HEIGHT;
+        ellipse(c, x, y, 2 + k % 3, 1, winter ? "#fffefa55" : "#71965b25");
+      }
+      if (layout) {
+        layout.roads.forEach((points) => shape(c, { type: "road", points, width: 120 }, winter ? "#bdcdd0" : season2 === "autumn" ? "#c7ad86" : "#d5d0ae"));
+      } else {
+        shape(c, { type: "road", points: [[0, 550], [1280, 550]], width: 125 }, winter ? "#bdcdd0" : "#dcd0ad");
+        shape(c, { type: "road", points: [[285, 190], [285, 760]], width: 130 }, winter ? "#bdcdd0" : "#dcd0ad");
+        shape(c, { type: "road", points: [[955, 190], [955, 625]], width: 125 }, winter ? "#bdcdd0" : "#dcd0ad");
+      }
+      if (!winter && !layout) {
+        rr(c, 365, 225, 470, 240, 9, "#b3936d", "#9b855f");
+        for (let y = 240; y < 460; y += 18) {
+          c.strokeStyle = "#a58662";
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(375, y);
+          c.lineTo(825, y);
+          c.stroke();
+        }
+        rr(c, 440, 625, 400, 110, 8, "#a7bd7b");
+        for (let x = 460; x < 840; x += 30) for (let y = 640; y < 735; y += 24) {
+          c.strokeStyle = "#7d9b5b";
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(x, y + 6);
+          c.lineTo(x, y - 5);
+          c.moveTo(x, y);
+          c.lineTo(x + 5, y - 4);
+          c.stroke();
+        }
+      }
+      const trees2 = ((_a = layout == null ? void 0 : layout.trees) == null ? void 0 : _a.map(([x, y], i) => [x, y, [0.8, 1, 1.1][i % 3]])) || [[35, 270, 1], [90, 320, 0.85], [45, 455, 1.1], [1205, 260, 1.2], [1230, 460, 1], [1210, 590, 0.8], [375, 83, 1], [455, 105, 0.8], [740, 65, 1.1], [860, 110, 0.9], [370, 730, 0.85], [920, 740, 1], [60, 780, 0.9]];
+      trees2.forEach((t) => tree3(c, ...t, winter, season2));
+      ((layout == null ? void 0 : layout.buildings) || BUILDINGS).forEach((b2) => building(c, b2, winter));
+      if (layout) {
+        (layout.props || []).forEach(([kind, x, y]) => winterProp(c, kind, x, y));
+      } else {
+        for (let y = 75; y < 190; y += 28) {
+          rr(c, 922, y, 7, 22, 2, "#bfab85");
+          rr(c, 900, y + 6, 53, 5, 2, "#d4c39e");
+        }
+      }
+    }
+    draw(g, mode, time, color = 0) {
+      var _a;
+      let c = this.c;
+      const winter = (g == null ? void 0 : g.winter) || mode === "snow";
+      this.background(winter, g == null ? void 0 : g.mission.layout, (g == null ? void 0 : g.mission.season) || mode);
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.fillStyle = winter ? "#dce9e6" : "#c8d5a3";
+      c.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      c.translate(this.ox, this.oy);
+      c.scale(this.s, this.s);
+      c.drawImage(this.bg, 0, 0);
+      if (g) {
+        const terrainKey = [g.phase, g.changed, g.tool, g.complete].join(":");
+        if (this.lastGame !== g || this.terrainKey !== terrainKey) {
+          const main = c;
+          c = this.tc;
+          c.clearRect(0, 0, WIDTH, HEIGHT);
+          const st = g.step;
+          if (st.area) {
+            shape(c, st.area, winter ? "#afc2c6" : "#a28562");
+            if (!winter) {
+              c.strokeStyle = "#d8bd7e";
+              c.lineWidth = 3;
+            }
+          }
+          for (let i = 0; i < N; i++) {
+            const p = point(i);
+            if (g.mask[i] && !winter && g.surface[i] === 0) {
+              c.fillStyle = g.tool === "sweeper" ? "#b0b881" : "#ad8c66";
+              c.fillRect(p.x - 8, p.y - 8, 16, 16);
+              if (g.tool === "sweeper" && !g.coverage[i]) {
+                c.fillStyle = i % 2 ? "#c66e32" : "#d9a647";
+                c.beginPath();
+                c.ellipse(p.x, p.y, 6, 3, i % 5 * 0.5, 0, 7);
+                c.fill();
+              } else if (g.tool !== "sweeper") {
+                c.fillStyle = "#947757";
+                c.fillRect(p.x - 5, p.y + 3, 4, 2);
+              }
+            }
+            if (g.surface[i]) {
+              c.fillStyle = g.surface[i] === 1 ? "#84654d" : "#9b7b51";
+              c.fillRect(p.x - 8, p.y - 8, 16.5, 16.5);
+              c.fillStyle = "#604f3d66";
+              c.fillRect(p.x - 7, p.y + 3, 14, 2);
+              if (g.surface[i] === 2) {
+                c.strokeStyle = g.complete && g.mission.growth ? "#6d9655" : "#a5ba6a";
+                c.lineWidth = 2;
+                c.beginPath();
+                c.moveTo(p.x, p.y + 3);
+                c.lineTo(p.x, p.y - 4);
+                c.moveTo(p.x, p.y);
+                c.lineTo(p.x - 4, p.y - 4);
+                c.moveTo(p.x, p.y);
+                c.lineTo(p.x + 4, p.y - 5);
+                c.stroke();
+              }
+            }
+            if (g.tool === "water" && g.mask[i] && g.coverage[i]) {
+              c.fillStyle = "#55b2d65c";
+              c.fillRect(p.x - 8, p.y - 8, 16, 16);
+            }
+            if (g.snow[i] > 0) {
+              c.fillStyle = "#f6faf6";
+              c.fillRect(p.x - 8, p.y - 8, 16.5, 16.5);
+              if (i % 7 === 0) {
+                c.fillStyle = "#cadfe04a";
+                c.fillRect(p.x - 3, p.y, 6, 2);
+              }
+            }
+            if (g.sand[i]) {
+              c.fillStyle = "#c1a977";
+              c.fillRect(p.x - 8, p.y - 8, 16.5, 16.5);
+              c.fillStyle = "#987e59";
+              c.fillRect(p.x - 5, p.y + 2, 3, 2);
+              c.fillRect(p.x + 3, p.y - 4, 2, 2);
+            }
+          }
+          c = main;
+          this.lastGame = g;
+          this.terrainKey = terrainKey;
+        }
+        c.drawImage(this.terrain, 0, 0);
+        for (const t of g.trail) {
+          c.save();
+          c.translate(t.x, t.y);
+          c.rotate(t.a);
+          c.fillStyle = winter ? "#899f9f26" : "#8477571c";
+          c.fillRect(-3, -24, 3, 9);
+          c.fillRect(-3, 15, 3, 9);
+          c.restore();
+        }
+        g.piles.forEach((p) => {
+          const r = clamp(8 + Math.sqrt(p.mass) * 1.4, 10, 33);
+          ellipse(c, p.x + 3, p.y + 6, r, r * 0.54, "#7fadb02b");
+          ellipse(c, p.x, p.y, r, r * 0.62, "#f4faf6");
+          ellipse(c, p.x - 3, p.y - 5, r * 0.72, r * 0.5, "#ffffff");
+        });
+        if (g.mission.car) {
+          const b2 = g.mission.car;
+          rr(c, b2.x, b2.y, b2.w, b2.h, 12, "#cf815c", "#a1674a");
+          rr(c, b2.x + 25, b2.y + 5, 35, b2.h - 10, 6, "#a4cacb");
+        }
+        for (const t of g.targets) {
+          const done = t.received >= t.needed;
+          ellipse(c, t.x, t.y, 65, 42, done ? "#75a27926" : "#e9d7a452");
+          c.strokeStyle = done ? "#709b70" : "#c0a66d";
+          c.setLineDash([7, 6]);
+          c.lineWidth = 3;
+          c.beginPath();
+          c.ellipse(t.x, t.y, 65, 42, 0, 0, 7);
+          c.stroke();
+          c.setLineDash([]);
+          if (t.received) item(c, ((_a = g.sources.find((s) => s.destination === t.id)) == null ? void 0 : _a.kind) || "box", t.x, t.y, 1 + 0.15 * t.received);
+          label(c, t.label, t.x, t.y + 65);
+        }
+        for (const s of g.sources) {
+          if (s.quantity) {
+            ellipse(c, s.x, s.y + 15, 37, 13, "#42644520");
+            item(c, s.kind, s.x, s.y, ["snow", "sand", "leaf"].includes(s.kind) ? 0.7 + s.quantity * 0.22 : 1.1);
+            for (let k = 0; k < s.quantity; k++) ellipse(c, s.x - 8 * (s.quantity - 1) + k * 16, s.y + 40, 5, 5, "#faf3d9");
+          }
+        }
+        const dest = g.destination();
+        if (dest && !g.complete && !g.phaseReady) {
+          const idle = g.time - g.lastWork > 10 || !g.winter && !g.mission.free && g.status().fraction >= 0.85, transport2 = !["harrow", "seeder", "plow", "sander", "water", "sweeper"].includes(g.tool);
+          if (idle || transport2) {
+            const bob = Math.sin(time * 2.4) * 4;
+            c.fillStyle = "#e8b85b";
+            c.strokeStyle = "#fff8df";
+            c.lineWidth = 3;
+            path(c, [[dest.x - 13, dest.y - 79 + bob], [dest.x + 13, dest.y - 79 + bob], [dest.x, dest.y - 60 + bob]], "#e8b85b", "#fff8df");
+          }
+        }
+        if (g.tool === "trailer") {
+          let t = g.trail.find((t2) => Math.hypot(t2.x - g.x, t2.y - g.y) < 95) || { x: g.x - Math.cos(g.angle) * 95, y: g.y - Math.sin(g.angle) * 95 };
+          const a2 = Math.atan2(g.y - t.y, g.x - t.x);
+          c.save();
+          c.translate(t.x, t.y);
+          c.rotate(a2);
+          rr(c, -35, -31, 70, 62, 7, "#a98d61", "#6a785b");
+          rr(c, -29, -25, 58, 50, 4, "#ceb789");
+          rr(c, -17, -38, 26, 10, 3, "#405345");
+          rr(c, -17, 28, 26, 10, 3, "#405345");
+          c.strokeStyle = "#77816a";
+          c.lineWidth = 5;
+          c.beginPath();
+          c.moveTo(35, 0);
+          c.lineTo(70, 0);
+          c.stroke();
+          g.cargo.forEach((v, i) => item(c, v.kind, -18 + i * 18, 0, 0.5));
+          c.restore();
+        }
+        tractor4(c, g.x, g.y, g.angle, g.tool, g.cargo, color, 1, winter);
+        if (g.speed > 4 && g.changed && g.time - g.lastWork < 0.18) {
+          const off = ["harrow", "seeder", "sander", "water", "sweeper"].includes(g.tool) ? -63 : 60;
+          for (let k = 0; k < 7; k++) {
+            const t = time * 3 + k, px = g.x + Math.cos(g.angle) * off + Math.sin(t * 2) * 34, py = g.y + Math.sin(g.angle) * off + Math.cos(t * 3) * 24;
+            ellipse(c, px, py, 3 + k % 3, 2, g.tool === "water" ? "#90ddecaa" : winter && g.tool === "plow" ? "#fffefaad" : "#d9b97a77");
+          }
+        }
+        if (g.complete) {
+          const fx = 1030 + Math.sin(time) * 5;
+          for (let k = 0; k < 3; k++) {
+            ellipse(c, fx + k * 25, 540, 6, 10, ["#bc8a64", "#527b64", "#bdab69"][k]);
+            ellipse(c, fx + k * 25, 529, 5, 5, "#e6c49b");
+          }
+        }
+      } else {
+        tractor4(c, 860, 445, -0.4, winter ? "plow" : "bucket", [], color, 2.7, winter);
+        if (winter) {
+          for (let k = 0; k < 9; k++) item(c, "snow", 650 + k * 46, 590 + Math.sin(k) * 15, 0.8);
+        } else {
+          item(c, "bale", 1070, 480, 1.5);
+          item(c, "box", 710, 510, 1.2);
+        }
+      }
+    }
+  };
+  var app = document.querySelector("#app");
+  var STORE = "pikku-traktorikuski-v1";
+  var defaults = { color: 0, slow: false, sound: true, speech: true, music: false, muted: false, help: true, completed: [] };
+  var saved = {};
+  var storageOK = true;
+  try {
+    saved = JSON.parse(localStorage.getItem(STORE) || "{}");
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
+  } catch (e) {
+    saved = {};
+  }
+  var profile = __spreadValues(__spreadValues({}, defaults), saved.profile);
+  profile.completed = Array.isArray(profile.completed) ? profile.completed.filter((id) => MISSIONS.some((m) => m.id === id)) : [];
+  profile.color = [0, 1, 2].includes(profile.color) ? profile.color : 0;
+  var game = null;
+  var view = "home";
+  var season = "farm";
+  var selected = 0;
+  var actions = [];
+  var keys = /* @__PURE__ */ new Set();
+  var last = 0;
+  var hudTime = 0;
+  var saveTime = 0;
+  var toastUntil = 0;
+  var toastText = "";
+  var lastHint = 0;
+  var returnView = "home";
+  var clock = 0;
+  var numberPrefix = "";
+  var numberTimer = null;
+  var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  app.innerHTML = `<div class="shell"><header><div class="brand"><span class="logo">${icon("tractor")}</span><span>Pikku Traktorikuski<small>VALITSE TYÖ KUVASTA</small></span></div><div class="header-actions"><button id="audioButton" class="roundbtn" aria-label="Äänet päälle tai pois">${icon("sound")}<span class="label">Äänet</span></button><button id="adultButton" class="roundbtn adult-button" aria-label="Aikuisen asetukset">⚙</button><button id="homeButton" class="home-control" aria-label="Alkuvalikko, Esc">${icon("home")}<span class="home-key">Esc</span></button></div></header><main class="world-wrap"><canvas id="world" aria-label="Traktoripelin pelialue. Ohjaa WASD-näppäimillä."></canvas><div id="hud" class="hud hide"></div><div id="overlay"></div><div id="toast" role="status" aria-live="polite" class="toast hide"></div></main><footer class="subfooter"><span>MAATILALLA EI OLE KIIRE</span><span>Vasen ohjain ajaa · keltainen nappi kuormaa · talo = alkuvalikko</span></footer></div>`;
+  var overlay = document.querySelector("#overlay");
+  var hud = document.querySelector("#hud");
+  var toast = document.querySelector("#toast");
+  var renderer = new Renderer(document.querySelector("#world"));
+  var sound = { ctx: null, osc: null, gain: null, musicAt: 0, init() {
+    try {
+      if (!this.ctx) {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        this.osc = this.ctx.createOscillator();
+        this.osc.type = "triangle";
+        this.osc.frequency.value = 48;
+        this.gain = this.ctx.createGain();
+        this.gain.gain.value = 0;
+        this.osc.connect(this.gain);
+        this.gain.connect(this.ctx.destination);
+        this.osc.start();
+      }
+      this.ctx.resume().catch(() => {
+      });
+    } catch (e) {
+    }
+  }, tick() {
+    var _a;
+    if (!this.ctx) return;
+    const active = view === "play" && !profile.muted && profile.sound;
+    const speaking = (_a = window.speechSynthesis) == null ? void 0 : _a.speaking;
+    this.gain.gain.setTargetAtTime(active ? (game.speed > 4 ? 0.021 : 6e-3) * (speaking ? 0.25 : 1) : 0, this.ctx.currentTime, 0.08);
+    this.osc.frequency.setTargetAtTime(45 + ((game == null ? void 0 : game.speed) || 0) * 0.28, this.ctx.currentTime, 0.1);
+    if (active && profile.music && clock - this.musicAt > 3) {
+      this.musicAt = clock;
+      this.tone([196, 247, 294, 330, 392][Math.floor(clock / 3) % 5], 0.5, 0.013);
+    }
+  }, tone(f = 440, d = 0.12, v = 0.06) {
+    if (!this.ctx || profile.muted || !profile.sound) return;
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = "sine";
+    o.frequency.value = f;
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(1e-3, t + d);
+    o.connect(g);
+    g.connect(this.ctx.destination);
+    o.start(t);
+    o.stop(t + d);
+  }, silence() {
+    if (this.gain) this.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.03);
+  } };
+  function speak(text) {
+    if (!profile.speech || profile.muted || !window.speechSynthesis) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "fi-FI";
+      u.rate = 0.88;
+      u.pitch = 1.03;
+      u.volume = 0.8;
+      const fi = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("fi"));
+      if (fi) u.voice = fi;
+      speechSynthesis.speak(u);
+    } catch (e) {
+    }
+  }
+  function save() {
+    if (game) saved.current = game.snapshot();
+    saved.profile = profile;
+    try {
+      localStorage.setItem(STORE, JSON.stringify(saved));
+      storageOK = true;
+    } catch (e) {
+      storageOK = false;
+    }
+  }
+  function notify(t) {
+    toastText = t;
+    toastUntil = clock + 3.5;
+    toast.textContent = t;
+    toast.classList.remove("hide");
+  }
+  function clearNumber() {
+    var _a;
+    clearTimeout(numberTimer);
+    numberTimer = null;
+    numberPrefix = "";
+    (_a = document.querySelector(".number-input")) == null ? void 0 : _a.classList.add("hide");
+  }
+  function menu(html, list, focus = 0) {
+    clearNumber();
+    keys.clear();
+    view = view === "play" ? "pause" : view;
+    overlay.innerHTML = html;
+    hud.classList.add("hide");
+    actions = list;
+    overlay.querySelectorAll("[data-menu]").forEach((b2, i) => {
+      if (i < (view === "home" ? MISSIONS.length : 9)) {
+        b2.insertAdjacentHTML("afterbegin", `<span class="number-key" aria-hidden="true">${i + 1}</span>`);
+        b2.setAttribute("aria-label", `${i + 1}. ${b2.dataset.voice || b2.textContent.trim()}`);
+      }
+    });
+    selected = Math.max(0, Math.min(focus, list.length - 1));
+    mark(false);
+    sound.silence();
+  }
+  function mark(voice = true) {
+    const btns = overlay.querySelectorAll("[data-menu]");
+    btns.forEach((b3, i) => {
+      b3.classList.toggle("selected", i === selected);
+      b3.setAttribute("aria-current", i === selected ? "true" : "false");
+      b3.onclick = () => {
+        selected = i;
+        activate();
+      };
+      b3.onfocus = () => {
+        selected = i;
+        btns.forEach((other, j) => {
+          other.classList.toggle("selected", j === i);
+          other.setAttribute("aria-current", j === i ? "true" : "false");
+        });
+      };
+    });
+    const b2 = btns[selected];
+    if (b2) {
+      b2.focus({ preventScroll: true });
+      if (voice) {
+        b2.scrollIntoView({ block: "nearest", inline: "nearest" });
+        speak(b2.dataset.voice || b2.textContent);
+      }
+    }
+  }
+  function activate() {
+    var _a;
+    clearNumber();
+    sound.init();
+    sound.tone(350, 0.07, 0.025);
+    (_a = actions[selected]) == null ? void 0 : _a.call(actions);
+  }
+  var button = (content, cls = "pill", voice = "") => `<button data-menu class="${cls}" data-voice="${esc(voice)}">${content}</button>`;
+  function returnHome() {
+    var _a;
+    if (game) save();
+    (_a = window.speechSynthesis) == null ? void 0 : _a.cancel();
+    home2();
+  }
+  function home2() {
+    view = "home";
+    game = null;
+    season = "farm";
+    const current = Game.restore(saved.current, profile);
+    const progressId = current && !current.mission.free && !current.complete ? current.mission.id : null;
+    const cards = MISSIONS.map((m, i) => button(`${profile.completed.includes(m.id) ? `<span class="done-badge">${icon("check")}</span>` : ""}${progressId === m.id ? '<span class="ongoing-badge" aria-label="Työ kesken">▶</span>' : ""}<span class="picture-art">${missionArt(m)}</span><span class="picture-caption">${esc(m.title)}</span>`, "picture-card " + ({ snow: "winter-card", autumn: "autumn-card", spring: "spring-card" }[m.season] || "farm-card"), m.title));
+    menu(`<section class="jobs-menu"><div class="jobs-heading"><div><p class="eyebrow">PIKKU TRAKTORIKUSKI</p><h1>Valitse työ</h1></div><div class="jobs-instruction"><span aria-hidden="true">👆</span> <span>Valitse kuva tai sen numero</span></div></div><div class="number-input hide" aria-live="polite"></div><div class="section-label"><span>${icon("sun")} Maatila</span></div><div class="picture-grid">${cards.slice(0, 12).join("")}</div><div class="section-label winter-label"><span>${icon("snow")} Lumityöt</span></div><div class="picture-grid">${cards.slice(12, 24).join("")}</div><div class="section-label autumn-label"><span>${icon("leaf")} Syksy</span></div><div class="picture-grid">${cards.slice(24, 32).join("")}</div><div class="section-label spring-label"><span>${icon("seed")} Kevät</span></div><div class="picture-grid">${cards.slice(32).join("")}</div><div class="jobs-bottom"><span>↑ ↓ ← →</span> ${icon("tractor")} <span>välilyönti</span></div></section>`, MISSIONS.map((m) => () => selectMission(m.id)));
+  }
+  function selectMission(id) {
+    const current = Game.restore(saved.current, profile);
+    if (current && !current.mission.free && !current.complete && current.mission.id === id) {
+      resumeSaved();
+      return;
+    }
+    start(id);
+  }
+  function start(id) {
+    game = new Game(id, profile);
+    season = game.mission.season;
+    lastHint = clock;
+    save();
+    play();
+    speak(instruction());
+    notify(game.mission.free ? "Vaihda työväline konevajalla." : "Aja vasemmalla ohjaimella. Työväline auttaa.");
+  }
+  function resumeSaved() {
+    game = Game.restore(saved.current, profile);
+    if (!game) {
+      home2();
+      return;
+    }
+    season = game.mission.season;
+    if (game.complete) finished();
+    else if (game.phaseReady) phaseMenu();
+    else {
+      play();
+      speak(instruction());
+    }
+  }
+  function play() {
+    var _a;
+    view = "play";
+    overlay.innerHTML = "";
+    hud.classList.remove("hide");
+    keys.clear();
+    actions = [];
+    (_a = document.activeElement) == null ? void 0 : _a.blur();
+    updateHUD();
+  }
+  function instruction() {
+    if (!game) return "";
+    if (game.tool === "water") return game.status().fraction >= 0.85 ? "Kastele vielä nuolen osoittama kohta." : "Aja taimien yli ja kastele ne.";
+    if (game.tool === "sweeper") return game.status().fraction >= 0.85 ? "Harjaa vielä nuolen osoittamat lehdet." : "Aja lehtien yli ja harjaa piha.";
+    if (!game.winter && !game.mission.free && !game.complete && ["harrow", "seeder"].includes(game.tool) && game.status().fraction >= 0.85) return "Pellossa on vielä työtä. Seuraa nuolta.";
+    if (game.mission.free && !game.cargo.length) return { harrow: "Aja pellolle. Äes pehmentää maata.", seeder: "Kylvä äestetylle pellolle. Vaihda äkeeseen konevajalla.", plow: "Aja lumen yli. Aura avaa tien.", sander: "Hiekoita aurattu tie. Vaihda auraan konevajalla.", trailer: "Ota kuorma välilyönnillä. Vie se latoon.", fork: "Ota paali välilyönnillä. Vie se eläimille.", bucket: game.winter ? "Ota lunta välilyönnillä. Vie se lumikasaan." : "Ota kuorma välilyönnillä. Vie se merkittyyn paikkaan." }[game.tool];
+    if (game.cargo.length) {
+      const d = game.destination();
+      return `Vie kuorma: ${(d == null ? void 0 : d.label) || "purkupaikka"}.`;
+    }
+    if (["trailer", "fork", "bucket"].includes(game.tool)) return "Aja kuorman viereen. Pysähdy ja paina välilyöntiä.";
+    return { harrow: "Aja ruskean pellon yli.", seeder: "Aja pellolle ja kylvä siemenrivit.", plow: "Aja lumen yli ja avaa tie.", sander: "Aja paljaan tien yli ja hiekoita." }[game.tool];
+  }
+  function pause() {
+    var _a;
+    if (!game) {
+      home2();
+      return;
+    }
+    save();
+    view = "pause";
+    (_a = window.speechSynthesis) == null ? void 0 : _a.cancel();
+    menu(`<section class="menu small"><div class="celebrate">${icon("tractor")}<h2>Hetki taukoa</h2><div class="row-list">${button(`<span class="big-play" aria-hidden="true">▶</span> Jatka ajamista`, "primary", "Jatka ajamista")}</div></div></section>`, [play]);
+  }
+  function settings(back) {
+    returnView = back;
+    view = "settings";
+    const options = [["Työäänet", profile.sound ? "Päällä" : "Pois", () => profile.sound = !profile.sound], ["Puhutut ohjeet", profile.speech ? "Päällä" : "Pois", () => profile.speech = !profile.speech], ["Taustamusiikki", profile.music ? "Päällä" : "Pois", () => profile.music = !profile.music], ["Ajonopeus", profile.slow ? "Hidas" : "Tavallinen", () => profile.slow = !profile.slow], ["Kuormausapu", profile.help ? "Suuri alue" : "Tavallinen", () => profile.help = !profile.help], ["Traktorin väri", ["Vihreä", "Oranssi", "Sininen"][profile.color], () => profile.color = (profile.color + 1) % 3]];
+    menu(`<section class="menu small"><p class="eyebrow">AIKUISEN ASETUKSET</p><h2>Oma tapa pelata</h2><div class="row-list">${options.map(([label2, value]) => button(`<span>${label2}</span><b>${value}</b>`, "setting", label2 + ", " + value)).join("")}${button("Takaisin", "primary")}</div><p class="smallprint">${storageOK ? "Työt ja asetukset tallentuvat tähän selaimeen." : "Selain ei salli tallennusta. Tämä pelikerta toimii silti."} Puhe käyttää laitteen suomenkielistä ääntä, jos sellainen on saatavilla.</p></section>`, [...options.map(([, , fn], i) => () => {
+      fn();
+      save();
+      settings(back);
+      selected = i;
+      mark(false);
+    }), () => back === "pause" ? pause() : home2()], Math.min(selected, 6));
+  }
+  function phaseMenu() {
+    view = "phase";
+    keys.clear();
+    game.speed = 0;
+    save();
+    const next = game.mission.steps[game.phase + 1];
+    menu(`<section class="menu small"><div class="celebrate">${icon("check")}<h2>Hyvä! Jatketaan.</h2><div class="next-picture">${icon(TOOLS[next.tool].icon)} <span>➜</span></div><div class="row-list">${button(`<span class="big-play" aria-hidden="true">▶</span> ${icon(TOOLS[next.tool].icon)} Jatka`, "primary", "Jatka seuraavaan työhön")}</div></div></section>`, [() => {
+      game.advance();
+      save();
+      play();
+      speak(instruction());
+    }]);
+    speak("Ensimmäinen työ on valmis. Jatketaan seuraavaan.");
+  }
+  function finished() {
+    view = "finished";
+    keys.clear();
+    game.speed = 0;
+    if (!profile.completed.includes(game.mission.id)) profile.completed.push(game.mission.id);
+    save();
+    const t = game.mission.growth ? "Kasvit kasvavat." : game.winter ? "Lumi on aurattu." : "Työ tuli valmiiksi.";
+    menu(`<section class="menu small"><div class="celebrate">${icon(game.mission.growth ? "sprout" : "check")}<h2>Valmista tuli!</h2><p>${t}</p><button class="home-control home-control-large" id="finishedHome" aria-label="Alkuvalikko, Esc">${icon("home")}<span class="home-key">Esc</span></button></div></section>`, []);
+    document.querySelector("#finishedHome").onclick = returnHome;
+    sound.tone(523, 0.25, 0.05);
+    setTimeout(() => sound.tone(659, 0.3, 0.04), 170);
+    speak(t + " Valitse talon kuva.");
+  }
+  function updateHUD() {
+    if (!game) return;
+    const progress = game.status(), prompt = game.prompt();
+    hud.innerHTML = `<div class="job-panel">${icon(game.mission.icon || "tractor")}<div><div class="job-title">${esc(game.mission.title)}</div><div class="job-instruction">${esc(game.complete ? "Työ on valmis." : instruction())}</div>${game.mission.steps.length > 1 ? `<div class="stage-dots">${game.mission.steps.map((_, i) => `<i class="${i < game.phase ? "finished" : i === game.phase ? "current" : ""}"></i>`).join("")}</div>` : ""}</div></div><div class="tool-panel">${icon(TOOLS[game.tool].icon)}<small>${TOOLS[game.tool].name}</small></div>${!game.mission.free ? `<div class="progress" aria-label="Työn eteneminen"><i style="width:${progress.fraction * 100}%"></i></div>` : ""}<div class="controls"><div class="wasd"><kbd data-key="KeyW">W</kbd><kbd data-key="KeyA">A</kbd><kbd data-key="KeyS">S</kbd><kbd data-key="KeyD">D</kbd></div><div><strong>Aja rauhassa</strong><small>Päästä irti, niin traktori pysähtyy.</small></div></div>${prompt && !game.complete ? `<div class="action-hint">${icon(prompt.icon)}<span>${game.speed > 4 ? "Pysähdy ensin" : prompt.text}</span><kbd>Välilyönti</kbd></div>` : ""}${["trailer", "bucket", "fork"].includes(game.tool) ? `<div class="cargo"><small>KUORMA</small>${Array.from({ length: game.capacity }, (_, i) => `<div class="slot">${game.cargo[i] ? icon(game.cargo[i].kind) : ""}</div>`).join("")}</div>` : ""}`;
+    updateKeys();
+  }
+  function updateKeys() {
+    document.querySelectorAll("[data-key]").forEach((el) => el.classList.toggle("pressed", keys.has(el.dataset.key) || keys.has({ KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight" }[el.dataset.key])));
+  }
+  function handleAction() {
+    const r = game.action();
+    if (r === "load" || r === "drop") {
+      sound.tone(r === "load" ? 360 : 460, 0.15, 0.045);
+      save();
+      if (r === "load") speak("Kuorma on kyydissä. Aja purkupaikalle.");
+      if (r === "drop" && !game.complete) speak("Kuorma on perillä.");
+    } else if (r === "stop") {
+      notify("Päästä ohjain irti. Paina sitten keltaista nappia.");
+      speak("Pysähdy ensin.");
+    } else if (r === "destination" || r === "source") {
+      notify(r === "destination" ? "Vie kuorma nuolella merkittyyn paikkaan." : "Aja kuorman viereen.");
+      speak(r === "destination" ? "Vie kuorma merkittyyn paikkaan." : "Aja kuorman viereen.");
+    }
+    updateHUD();
+  }
+  function selectNumber(digit) {
+    const n = Number(digit);
+    if (view === "home") {
+      if (numberPrefix) {
+        const combined = Number(numberPrefix + digit);
+        clearNumber();
+        if (combined >= 10 && combined <= MISSIONS.length) {
+          selected = combined - 1;
+          activate();
+          return;
+        }
+        notify(`Valitse numero 1–${MISSIONS.length}.`);
+        speak("Valitse kuvan numero.");
+        return;
+      }
+      if (n === 0) {
+        returnHome();
+        return;
+      }
+      if (n > 0 && n * 10 <= MISSIONS.length) {
+        numberPrefix = digit;
+        selected = n - 1;
+        mark(true);
+        const bubble = document.querySelector(".number-input");
+        if (bubble) {
+          bubble.textContent = digit + " …";
+          bubble.classList.remove("hide");
+        }
+        numberTimer = setTimeout(() => {
+          if (view === "home" && numberPrefix === digit) {
+            selected = n - 1;
+            activate();
+          }
+        }, 5e3);
+        return;
+      }
+      if (n <= MISSIONS.length) {
+        selected = n - 1;
+        activate();
+      }
+      return;
+    }
+    if (n === 0) {
+      returnHome();
+      return;
+    }
+    if (view !== "play" && n <= actions.length) {
+      selected = n - 1;
+      activate();
+    }
+  }
+  window.addEventListener("keydown", (e) => {
+    var _a;
+    const number = e.code.match(/^(?:Digit|Numpad)([0-9])$/);
+    if (number) {
+      e.preventDefault();
+      if (!e.repeat) {
+        sound.init();
+        selectNumber(number[1]);
+      }
+      return;
+    }
+    const codes = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Enter", "Escape"];
+    if (!codes.includes(e.code)) {
+      if (e.code === "Tab" && view === "play") {
+        e.preventDefault();
+        pause();
+      }
+      return;
+    }
+    if (view !== "play" && ["Space", "Enter"].includes(e.code) && ((_a = document.activeElement) == null ? void 0 : _a.tagName) === "BUTTON" && !document.activeElement.hasAttribute("data-menu")) return;
+    e.preventDefault();
+    sound.init();
+    if (e.code === "Escape") {
+      if (!e.repeat) returnHome();
+      return;
+    }
+    if (view === "play") {
+      keys.add(e.code);
+      if ((e.code === "Space" || e.code === "Enter") && !e.repeat) handleAction();
+      updateKeys();
+      return;
+    }
+    if (e.repeat) return;
+    if (e.code === "Space" || e.code === "Enter") {
+      if (view === "finished") {
+        returnHome();
+        return;
+      }
+      if (actions.length) activate();
+      return;
+    }
+    clearNumber();
+    if (!actions.length) return;
+    const prev = ["KeyA", "KeyW", "ArrowLeft", "ArrowUp"].includes(e.code);
+    if (view === "home" && ["KeyW", "KeyS", "ArrowUp", "ArrowDown"].includes(e.code)) {
+      const cards = [...overlay.querySelectorAll("[data-menu]")], box3 = cards[selected].getBoundingClientRect(), cx = box3.left + box3.width / 2, cy = box3.top + box3.height / 2;
+      let candidate = -1, best = Infinity;
+      cards.forEach((card, i) => {
+        const r = card.getBoundingClientRect(), dy = r.top + r.height / 2 - cy, dx = Math.abs(r.left + r.width / 2 - cx);
+        if (prev ? dy < -5 : dy > 5) {
+          const score = Math.abs(dy) * 1e4 + dx;
+          if (score < best) {
+            best = score;
+            candidate = i;
+          }
+        }
+      });
+      if (candidate >= 0) selected = candidate;
+    } else selected = (selected + (prev ? -1 : 1) + actions.length) % actions.length;
+    mark();
+  });
+  window.addEventListener("keyup", (e) => {
+    keys.delete(e.code);
+    updateKeys();
+  });
+  window.addEventListener("blur", () => {
+    clearNumber();
+    keys.clear();
+    sound.silence();
+    if (view === "play") pause();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      clearNumber();
+      keys.clear();
+      save();
+      sound.silence();
+      if (view === "play") pause();
+    }
+  });
+  window.addEventListener("pagehide", save);
+  window.addEventListener("resize", () => renderer.resize());
+  document.querySelector("#audioButton").onclick = () => {
+    var _a;
+    profile.muted = !profile.muted;
+    document.querySelector("#audioButton").setAttribute("aria-label", profile.muted ? "Äänet pois. Paina kytkeäksesi päälle." : "Äänet päällä. Paina hiljentääksesi.");
+    document.querySelector("#audioButton .label").textContent = profile.muted ? "Äänet pois" : "Äänet";
+    if (profile.muted) (_a = window.speechSynthesis) == null ? void 0 : _a.cancel();
+    save();
+  };
+  document.querySelector("#homeButton").onclick = returnHome;
+  document.querySelector("#adultButton").onclick = () => {
+    if (game) save();
+    settings(game ? "pause" : "home");
+  };
+  function frame(ms) {
+    const dt = Math.min((ms - last) / 1e3 || 0, 0.5);
+    last = ms;
+    clock += dt;
+    if (view === "play" && game) {
+      const dx = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0), dy = (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0);
+      let remaining = dt;
+      while (remaining > 0) {
+        const part = Math.min(0.025, remaining);
+        game.update(part, dx, dy);
+        remaining -= part;
+      }
+      if (game.phaseReady) phaseMenu();
+      else if (game.complete && !game.allowAfterComplete) finished();
+      if (clock - saveTime > 5) {
+        saveTime = clock;
+        save();
+      }
+      if (!game.mission.free && !game.complete && game.time - game.lastWork > 25 && clock - lastHint > 30) {
+        lastHint = clock;
+        speak(instruction());
+        notify(instruction());
+      }
+      game.events.length = 0;
+    }
+    if (clock - hudTime > 0.18 && view === "play") {
+      hudTime = clock;
+      updateHUD();
+    }
+    if (clock > toastUntil) toast.classList.add("hide");
+    sound.tick();
+    renderer.draw(game, season, clock, profile.color);
+    requestAnimationFrame(frame);
+  }
+  home2();
+  requestAnimationFrame(frame);
+})();
+</script><script>(function() {
+  var w = window, d = document;
+  function key(type, code) {
+    var ev;
+    try {
+      ev = new KeyboardEvent(type, { bubbles: true, cancelable: true, code, key: code === "Space" ? " " : code });
+    } catch (e) {
+      ev = d.createEvent("Event");
+      ev.initEvent(type, true, true);
+    }
+    if (ev.code !== code) {
+      try {
+        Object.defineProperty(ev, "code", { get: function() {
+          return code;
+        } });
+      } catch (e) {
+      }
+    }
+    w.dispatchEvent(ev);
+  }
+  var css = d.createElement("style");
+  css.textContent = "#ipad-pad{position:fixed;left:0;right:0;bottom:0;height:0;z-index:9000;display:none}#ipad-stick{position:fixed;left:22px;bottom:22px;width:170px;height:170px;border-radius:50%;background:rgba(20,40,30,.28);border:3px solid rgba(255,255,255,.75);box-shadow:0 4px 18px rgba(0,0,0,.25)}#ipad-knob{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 3px 10px rgba(0,0,0,.35)}#ipad-act{position:fixed;right:26px;bottom:34px;width:132px;height:132px;border-radius:50%;background:#f2b134;border:4px solid #fff;color:#2b2b18;font:800 20px/1.1 -apple-system,Helvetica,Arial,sans-serif;text-align:center;box-shadow:0 5px 18px rgba(0,0,0,.35)}#ipad-act.on,#ipad-stick.on{-webkit-filter:brightness(.88);filter:brightness(.88)}.controls,.number-key,.home-key,.jobs-instruction{display:none!important}";
+  d.head.appendChild(css);
+  var pad = d.createElement("div");
+  pad.id = "ipad-pad";
+  pad.innerHTML = '<div id="ipad-stick"><div id="ipad-knob"></div></div><button id="ipad-act" type="button"><span style="font-size:44px;display:block">✋</span>Kuormaa</button>';
+  d.body.appendChild(pad);
+  var stick = d.getElementById("ipad-stick"), knob = d.getElementById("ipad-knob"), act = d.getElementById("ipad-act");
+  var held = {}, tid = null;
+  function setDirs(dx, dy) {
+    var want = {};
+    if (dx > 0) want.KeyD = 1;
+    if (dx < 0) want.KeyA = 1;
+    if (dy > 0) want.KeyS = 1;
+    if (dy < 0) want.KeyW = 1;
+    var k;
+    for (k in held) if (!want[k]) {
+      key("keyup", k);
+      delete held[k];
+    }
+    for (k in want) if (!held[k]) {
+      key("keydown", k);
+      held[k] = 1;
+    }
+  }
+  function move(t) {
+    var r = stick.getBoundingClientRect(), R = r.width / 2, x = t.clientX - (r.left + R), y = t.clientY - (r.top + R), len = Math.sqrt(x * x + y * y);
+    var k = len > R ? R / len : 1;
+    knob.style.webkitTransform = knob.style.transform = "translate(" + x * k + "px," + y * k + "px)";
+    var nx = x / R, ny = y / R;
+    setDirs(nx > 0.38 ? 1 : nx < -0.38 ? -1 : 0, ny > 0.38 ? 1 : ny < -0.38 ? -1 : 0);
+  }
+  function release() {
+    tid = null;
+    knob.style.webkitTransform = knob.style.transform = "";
+    stick.className = "";
+    setDirs(0, 0);
+  }
+  stick.addEventListener("touchstart", function(e) {
+    e.preventDefault();
+    var t = e.changedTouches[0];
+    tid = t.identifier;
+    stick.className = "on";
+    move(t);
+  }, { passive: false });
+  stick.addEventListener("touchmove", function(e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === tid) move(e.changedTouches[i]);
+  }, { passive: false });
+  function end(e) {
+    for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === tid) release();
+  }
+  stick.addEventListener("touchend", end);
+  stick.addEventListener("touchcancel", end);
+  act.addEventListener("touchstart", function(e) {
+    e.preventDefault();
+    act.className = "on";
+    key("keydown", "Space");
+  }, { passive: false });
+  act.addEventListener("touchend", function(e) {
+    e.preventDefault();
+    act.className = "";
+    key("keyup", "Space");
+  }, { passive: false });
+  act.addEventListener("click", function() {
+    key("keydown", "Space");
+    key("keyup", "Space");
+  });
+  var hud = d.getElementById("hud");
+  setInterval(function() {
+    var show = hud && !/\bhide\b/.test(hud.className);
+    pad.style.display = show ? "block" : "none";
+    if (!show && tid !== null) release();
+  }, 150);
+})();
+</script></body></html>

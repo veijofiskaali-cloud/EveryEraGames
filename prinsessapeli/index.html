@@ -1,0 +1,3509 @@
+<!doctype html>
+<html lang="fi">
+<head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Satulinna · rakenna ja pukeudu"><meta name="format-detection" content="telephone=no"><title>Satulinna · rakenna ja pukeudu — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script>window.__ipadAR = [[".scene-wrap > svg", 1.6666666666666667], [".stage.build", 1.5625]];
+(function() {
+  var w = window, d = document;
+  try {
+    if (!w.globalThis) w.globalThis = w;
+  } catch (e) {
+  }
+  var errBox = null;
+  function showErr(msg) {
+    try {
+      if (!d.body) return;
+      if (!errBox) {
+        errBox = d.createElement("div");
+        errBox.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(120,0,0,.92);color:#fff;font:14px/1.3 -apple-system,Helvetica,Arial,sans-serif;padding:8px 12px;white-space:pre-wrap;max-height:30%;overflow:hidden";
+        errBox.addEventListener("touchend", function() {
+          if (errBox.parentNode) errBox.parentNode.removeChild(errBox);
+          errBox = null;
+        });
+        d.body.appendChild(errBox);
+      }
+      errBox.textContent = "Game error (tap to hide): " + String(msg).slice(0, 300);
+    } catch (e) {
+    }
+  }
+  w.addEventListener("error", function(ev) {
+    if (ev && ev.message && !/ResizeObserver/.test(ev.message)) showErr(ev.message + (ev.lineno ? " @" + ev.lineno : ""));
+  });
+  w.addEventListener("unhandledrejection", function(ev) {
+    showErr("Promise: " + (ev && ev.reason && (ev.reason.message || ev.reason)));
+  });
+  function def(o, k, f) {
+    try {
+      if (o && !o[k]) Object.defineProperty(o, k, { value: f, writable: true, configurable: true });
+    } catch (e) {
+    }
+  }
+  def(Array.prototype, "flat", function(n) {
+    n = n === void 0 ? 1 : n;
+    var out = [];
+    (function f(a, k) {
+      for (var i = 0; i < a.length; i++) {
+        if (Array.isArray(a[i]) && k > 0) f(a[i], k - 1);
+        else out.push(a[i]);
+      }
+    })(this, n);
+    return out;
+  });
+  def(Array.prototype, "flatMap", function(fn, t) {
+    return Array.prototype.map.call(this, fn, t).flat(1);
+  });
+  def(Array.prototype, "at", function(i) {
+    i = Math.trunc(i) || 0;
+    if (i < 0) i += this.length;
+    return this[i];
+  });
+  def(Array.prototype, "findLast", function(fn, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (fn.call(t, this[i], i, this)) return this[i];
+  });
+  def(Array.prototype, "findLastIndex", function(fn, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (fn.call(t, this[i], i, this)) return i;
+    return -1;
+  });
+  def(String.prototype, "at", function(i) {
+    i = Math.trunc(i) || 0;
+    if (i < 0) i += this.length;
+    return this.charAt(i) || void 0;
+  });
+  def(String.prototype, "replaceAll", function(a, b) {
+    if (a instanceof RegExp) return this.replace(a, b);
+    return this.split(String(a)).join(b);
+  });
+  def(String.prototype, "matchAll", function(re) {
+    var s = String(this), out = [], m;
+    re = new RegExp(re.source, re.flags.indexOf("g") < 0 ? re.flags + "g" : re.flags);
+    while (m = re.exec(s)) {
+      out.push(m);
+      if (m[0] === "") re.lastIndex++;
+    }
+    return out[Symbol.iterator]();
+  });
+  def(Object, "hasOwn", function(o, k) {
+    return Object.prototype.hasOwnProperty.call(o, k);
+  });
+  def(Object, "fromEntries", function(it) {
+    var o = {};
+    for (var e of it) o[e[0]] = e[1];
+    return o;
+  });
+  def(Promise, "allSettled", function(ps) {
+    return Promise.all(Array.from(ps).map(function(p) {
+      return Promise.resolve(p).then(function(value) {
+        return { status: "fulfilled", value };
+      }, function(reason) {
+        return { status: "rejected", reason };
+      });
+    }));
+  });
+  def(w, "structuredClone", function(v) {
+    return JSON.parse(JSON.stringify(v));
+  });
+  def(w, "requestIdleCallback", function(f) {
+    return setTimeout(function() {
+      f({ didTimeout: false, timeRemaining: function() {
+        return 8;
+      } });
+    }, 1);
+  });
+  def(w, "cancelIdleCallback", function(id) {
+    clearTimeout(id);
+  });
+  if (!w.ResizeObserver) {
+    w.ResizeObserver = function(cb) {
+      this.observe = function() {
+        w.addEventListener("resize", function() {
+          try {
+            cb([]);
+          } catch (e) {
+          }
+        });
+      };
+      this.unobserve = function() {
+      };
+      this.disconnect = function() {
+      };
+    };
+  }
+  if (!w.AbortController) {
+    w.AbortController = function() {
+      this.signal = { aborted: false, addEventListener: function() {
+      }, removeEventListener: function() {
+      } };
+      var s = this.signal;
+      this.abort = function() {
+        s.aborted = true;
+      };
+    };
+  }
+  try {
+    if (!navigator.vibrate) navigator.vibrate = function() {
+      return false;
+    };
+  } catch (e) {
+  }
+  try {
+    if (!navigator.maxTouchPoints && "ontouchstart" in w) Object.defineProperty(navigator, "maxTouchPoints", { value: 5, configurable: true });
+  } catch (e) {
+  }
+  try {
+    var sp = Storage.prototype, si = sp.setItem;
+    sp.setItem = function(k, v) {
+      try {
+        si.call(this, k, v);
+      } catch (e) {
+      }
+    };
+  } catch (e) {
+  }
+  try {
+    if (!w.screen.orientation) Object.defineProperty(w.screen, "orientation", { value: { type: "landscape-primary", angle: 0, lock: function() {
+      return Promise.reject(new Error("unsupported"));
+    }, unlock: function() {
+    } }, configurable: true });
+  } catch (e) {
+  }
+  try {
+    var CP = w.CanvasRenderingContext2D && w.CanvasRenderingContext2D.prototype;
+    if (CP && !CP.roundRect) CP.roundRect = function(x, y, wd, ht, r) {
+      var rad = r === void 0 ? [0] : Array.isArray(r) ? r : [r];
+      rad = rad.map(function(v) {
+        return typeof v === "object" && v ? v.x || 0 : +v || 0;
+      });
+      var tl = rad[0], tr = rad.length > 1 ? rad[1] : tl, br = rad.length > 2 ? rad[2] : tl, bl = rad.length > 3 ? rad[3] : tr;
+      if (wd < 0) {
+        x += wd;
+        wd = -wd;
+      }
+      if (ht < 0) {
+        y += ht;
+        ht = -ht;
+      }
+      var m = Math.min(wd, ht) / 2;
+      tl = Math.min(tl, m);
+      tr = Math.min(tr, m);
+      br = Math.min(br, m);
+      bl = Math.min(bl, m);
+      this.moveTo(x + tl, y);
+      this.arcTo(x + wd, y, x + wd, y + ht, tr);
+      this.arcTo(x + wd, y + ht, x, y + ht, br);
+      this.arcTo(x, y + ht, x, y, bl);
+      this.arcTo(x, y, x + wd, y, tl);
+      this.closePath();
+    };
+  } catch (e) {
+  }
+  if (!w.PointerEvent) {
+    ["touchstart:pointerdown", "touchmove:pointermove", "touchend:pointerup", "touchcancel:pointercancel"].forEach(function(pair) {
+      var p = pair.split(":");
+      w.addEventListener(p[0], function(ev) {
+        var t = ev.changedTouches && ev.changedTouches[0];
+        if (!t) return;
+        var pe;
+        try {
+          pe = new CustomEvent(p[1], { bubbles: true, cancelable: true });
+        } catch (e) {
+          return;
+        }
+        pe.pointerType = "touch";
+        pe.pointerId = t.identifier + 1;
+        pe.isPrimary = true;
+        pe.clientX = t.clientX;
+        pe.clientY = t.clientY;
+        pe.pageX = t.pageX;
+        pe.pageY = t.pageY;
+        pe.button = 0;
+        pe.buttons = p[1] === "pointerup" ? 0 : 1;
+        (ev.target || d).dispatchEvent(pe);
+      }, true);
+    });
+  }
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function(n) {
+    d.addEventListener(n, function(e) {
+      e.preventDefault();
+    }, false);
+  });
+  var AC0 = w.AudioContext || w.webkitAudioContext;
+  if (AC0) {
+    var pr = AC0.prototype;
+    if (!pr.createStereoPanner) pr.createStereoPanner = function() {
+      var g = this.createGain();
+      var noop = function() {
+        return g.gain;
+      };
+      g.pan = { value: 0, setValueAtTime: noop, linearRampToValueAtTime: noop, exponentialRampToValueAtTime: noop, setTargetAtTime: noop, cancelScheduledValues: noop };
+      return g;
+    };
+    var dec = pr.decodeAudioData;
+    if (dec) pr.decodeAudioData = function(buf, ok, bad) {
+      if (ok || bad) return dec.call(this, buf, ok, bad);
+      var s = this;
+      return new Promise(function(res, rej) {
+        dec.call(s, buf, res, rej);
+      });
+    };
+    var list = [];
+    var AC2 = function(o) {
+      var c = new AC0(o);
+      list.push(c);
+      return c;
+    };
+    AC2.prototype = pr;
+    w.AudioContext = AC2;
+    w.webkitAudioContext = AC2;
+    var unlock = function() {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        try {
+          if (c.state !== "running") {
+            var r = c.resume();
+            if (r && r.catch) r.catch(function() {
+            });
+            var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+            s.buffer = b;
+            s.connect(c.destination);
+            s.start(0);
+          }
+        } catch (e) {
+        }
+      }
+    };
+    ["touchstart", "touchend", "mousedown", "click", "keydown"].forEach(function(n) {
+      w.addEventListener(n, unlock, true);
+    });
+    d.addEventListener("visibilitychange", function() {
+      if (!d.hidden) setTimeout(unlock, 50);
+    });
+  }
+  (function() {
+    var native = typeof w.HTMLDialogElement === "function" && w.HTMLDialogElement.prototype.showModal;
+    if (native && !w.__ipadForceDialog) return;
+    var proto = native ? w.HTMLDialogElement.prototype : (w.HTMLUnknownElement || w.HTMLElement).prototype;
+    var css = d.createElement("style");
+    css.textContent = "dialog:not([open]){display:none!important}dialog[open]{display:block;position:fixed!important;top:50%!important;bottom:auto!important;left:0!important;right:0!important;margin:0 auto!important;-webkit-transform:translateY(-50%)!important;transform:translateY(-50%)!important;width:-webkit-fit-content;max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;-webkit-overflow-scrolling:touch;z-index:100001;box-sizing:border-box}.ipad-dialog-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100000;background:rgba(10,25,22,.45)}";
+    (d.head || d.documentElement).appendChild(css);
+    function isDlg(el) {
+      return el && el.tagName === "DIALOG";
+    }
+    var openGet = function() {
+      return this.hasAttribute("open");
+    };
+    try {
+      Object.defineProperty(proto, "open", { configurable: true, get: function() {
+        return isDlg(this) ? openGet.call(this) : void 0;
+      }, set: function(v) {
+        if (!isDlg(this)) return;
+        if (v) this.setAttribute("open", "");
+        else this.removeAttribute("open");
+      } });
+    } catch (e) {
+    }
+    proto.show = function() {
+      if (!isDlg(this)) return;
+      this.setAttribute("open", "");
+    };
+    proto.showModal = function() {
+      if (!isDlg(this)) return;
+      var dlg = this;
+      if (dlg.hasAttribute("open")) return;
+      var bd = d.createElement("div");
+      bd.className = "ipad-dialog-backdrop";
+      bd.addEventListener("click", function(ev) {
+        var e2;
+        try {
+          e2 = new MouseEvent("click", { bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY });
+        } catch (x) {
+          return;
+        }
+        dlg.dispatchEvent(e2);
+      });
+      dlg.parentNode.insertBefore(bd, dlg);
+      dlg.__ipadBd = bd;
+      dlg.setAttribute("open", "");
+      dlg.__ipadModal = true;
+      try {
+        var f = dlg.querySelector("[autofocus]") || null;
+        if (f) f.focus();
+      } catch (e) {
+      }
+    };
+    proto.close = function(rv) {
+      if (!isDlg(this)) return;
+      if (!this.hasAttribute("open")) return;
+      if (rv !== void 0) this.returnValue = String(rv);
+      this.removeAttribute("open");
+      if (this.__ipadBd && this.__ipadBd.parentNode) this.__ipadBd.parentNode.removeChild(this.__ipadBd);
+      this.__ipadBd = null;
+      var ev;
+      try {
+        ev = new Event("close");
+      } catch (e) {
+        ev = d.createEvent("Event");
+        ev.initEvent("close", false, false);
+      }
+      this.dispatchEvent(ev);
+    };
+    if (!("returnValue" in proto)) try {
+      proto.returnValue = "";
+    } catch (e) {
+    }
+    d.addEventListener("submit", function(ev) {
+      var f = ev.target;
+      if (!f || (f.getAttribute("method") || "").toLowerCase() !== "dialog") return;
+      var dlg = f;
+      while (dlg && !isDlg(dlg)) dlg = dlg.parentNode;
+      if (!dlg) return;
+      ev.preventDefault();
+      dlg.close(f.__ipadSubmitter ? f.__ipadSubmitter.value : void 0);
+    }, true);
+    d.addEventListener("click", function(ev) {
+      var b = ev.target && ev.target.closest && ev.target.closest("button,input[type=submit]");
+      if (b && b.form) b.form.__ipadSubmitter = b;
+    }, true);
+  })();
+  (function() {
+    function supported() {
+      try {
+        var f = d.createElement("div");
+        f.style.cssText = "display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden";
+        f.appendChild(d.createElement("div"));
+        f.appendChild(d.createElement("div"));
+        d.body.appendChild(f);
+        var ok = f.scrollHeight === 1;
+        d.body.removeChild(f);
+        return ok;
+      } catch (e) {
+        return true;
+      }
+    }
+    var on = false, force = !!w.__ipadForceFlexGap;
+    function px(v) {
+      var n = parseFloat(v);
+      return isNaN(n) ? 0 : n;
+    }
+    function fix(el) {
+      if (el.nodeType !== 1) return;
+      var cs = w.getComputedStyle(el);
+      if (!cs) return;
+      var disp = cs.display;
+      if (disp !== "flex" && disp !== "inline-flex" && disp !== "-webkit-box" && disp !== "-webkit-flex") return;
+      var rg, cg;
+      if (el.__ipadGap) {
+        rg = el.__ipadGap[0];
+        cg = el.__ipadGap[1];
+      } else {
+        rg = px(cs.rowGap);
+        cg = px(cs.columnGap);
+        if (!rg && !cg) return;
+        el.__ipadGap = [rg, cg];
+        if (force) {
+          el.style.setProperty("row-gap", "0", "important");
+          el.style.setProperty("column-gap", "0", "important");
+        }
+      }
+      var dir = cs.flexDirection, wrap = cs.flexWrap !== "nowrap", col = dir.indexOf("column") === 0, rev = dir.indexOf("reverse") > 0;
+      var kids = [], c;
+      for (c = el.firstElementChild; c; c = c.nextElementSibling) {
+        if (c.__ipadGapSet) {
+          for (var k in c.__ipadGapSet) c.style[k] = c.__ipadGapSet[k];
+          c.__ipadGapSet = null;
+        }
+        var ks = w.getComputedStyle(c);
+        if (ks.display === "none" || ks.position === "absolute" || ks.position === "fixed") continue;
+        kids.push([c, ks]);
+      }
+      for (var i = 0; i < kids.length; i++) {
+        var ch = kids[i][0], s = kids[i][1], set = {};
+        var main = col ? rev ? "marginTop" : "marginBottom" : rev ? "marginLeft" : "marginRight", gapMain = col ? rg : cg;
+        if (i < kids.length - 1 && gapMain && px(s[main]) === 0) {
+          set[main] = ch.style[main];
+          ch.style[main] = gapMain + "px";
+        }
+        if (wrap && !col && rg && px(s.marginBottom) === 0 && i < kids.length) {
+          set.marginBottom = ch.style.marginBottom;
+          ch.style.marginBottom = rg + "px";
+        }
+        if (!col && cg) {
+          var pv = ch.previousSibling, nx = ch.nextSibling;
+          if (pv && pv.nodeType === 3 && /\S/.test(pv.nodeValue) && px(s.marginLeft) === 0) {
+            set.marginLeft = ch.style.marginLeft;
+            ch.style.marginLeft = cg + "px";
+          }
+          if (nx && nx.nodeType === 3 && /\S/.test(nx.nodeValue) && px(s.marginRight) === 0 && !("marginRight" in set)) {
+            set.marginRight = ch.style.marginRight;
+            ch.style.marginRight = cg + "px";
+          }
+        }
+        for (var q in set) {
+          ch.__ipadGapSet = set;
+          break;
+        }
+      }
+    }
+    function pass(root) {
+      try {
+        fix(root);
+        var all = root.querySelectorAll ? root.querySelectorAll("*") : [];
+        for (var i = 0; i < all.length; i++) fix(all[i]);
+      } catch (e) {
+      }
+    }
+    var pending = null, roots = [];
+    function schedule(r) {
+      if (r) roots.push(r);
+      else roots = [d.body];
+      if (pending) return;
+      pending = setTimeout(function() {
+        pending = null;
+        var rs = roots;
+        roots = [];
+        var seen = [];
+        for (var i = 0; i < rs.length; i++) {
+          var r0 = rs[i];
+          if (!r0 || seen.indexOf(r0) >= 0) continue;
+          seen.push(r0);
+          pass(r0);
+          if (r0.parentNode && r0.parentNode.nodeType === 1) fix(r0.parentNode);
+        }
+      }, 30);
+    }
+    function start() {
+      if (!force && supported()) return;
+      on = true;
+      w.__ipadFlexGapShim = true;
+      schedule();
+      try {
+        new MutationObserver(function(recs) {
+          for (var i = 0; i < recs.length; i++) {
+            var t = recs[i].target;
+            if (t.nodeType === 1 && !(t.id === "ipad-badge")) schedule(t);
+          }
+        }).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "open"] });
+      } catch (e) {
+      }
+      w.addEventListener("resize", function() {
+        schedule();
+      });
+      w.addEventListener("orientationchange", function() {
+        setTimeout(function() {
+          schedule();
+        }, 300);
+      });
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start);
+    else start();
+  })();
+  (function() {
+    var list2 = w.__ipadAR || [];
+    if (!list2.length) return;
+    var sup = false;
+    try {
+      sup = w.CSS && CSS.supports && CSS.supports("aspect-ratio", "1 / 1");
+    } catch (e) {
+    }
+    if (sup && !w.__ipadForceAR) return;
+    function run() {
+      for (var i = 0; i < list2.length; i++) {
+        var els;
+        try {
+          els = d.querySelectorAll(list2[i][0]);
+        } catch (e) {
+          continue;
+        }
+        for (var j = 0; j < els.length; j++) {
+          var el = els[j], wd = el.getBoundingClientRect().width;
+          if (wd > 0) el.style.height = wd / list2[i][1] + "px";
+        }
+      }
+    }
+    var t = null;
+    function sch() {
+      if (t) return;
+      t = setTimeout(function() {
+        t = null;
+        run();
+      }, 40);
+    }
+    function start() {
+      sch();
+      try {
+        new MutationObserver(sch).observe(d.body, { childList: true, subtree: true });
+      } catch (e) {
+      }
+      w.addEventListener("resize", sch);
+      w.addEventListener("orientationchange", function() {
+        setTimeout(sch, 300);
+      });
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start);
+    else start();
+  })();
+  (function() {
+    function add() {
+      if (d.getElementById("ipad-badge")) return;
+      var b = d.createElement("div");
+      b.id = "ipad-badge";
+      b.textContent = "IPAD TOUCH EDITION · TOUCH SCREEN";
+      b.style.cssText = 'position:fixed;left:50%;top:6px;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:99990;background:rgba(8,10,20,.78);color:#fff;font:700 13px/1 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;padding:7px 12px;border-radius:14px;pointer-events:none;-webkit-transition:opacity .8s;transition:opacity .8s;white-space:nowrap';
+      d.body.appendChild(b);
+      var hide = function() {
+        setTimeout(function() {
+          b.style.opacity = "0";
+          setTimeout(function() {
+            if (b.parentNode) b.parentNode.removeChild(b);
+          }, 900);
+        }, 3500);
+        w.removeEventListener("touchend", hide, true);
+        w.removeEventListener("click", hide, true);
+      };
+      w.addEventListener("touchend", hide, true);
+      w.addEventListener("click", hide, true);
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", add);
+    else add();
+  })();
+})();
+</script>
+<meta charset="utf-8">
+
+<meta name="theme-color" content="#f5ede3">
+
+<style>:root {
+  --ink:#49344f;
+  --muted:#796c7c;
+  --cream:#fffaf2;
+  --paper:#f4ecdf;
+  --plum:#785486;
+  --rose:#dc8b99;
+  --mint:#d4e8d6;
+  --line:#e7dccf;
+  --shadow:0 8px 28px #69526714;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family:
+    "Trebuchet MS",
+    "Arial Rounded MT Bold",
+    Arial,
+    sans-serif;
+}
+body {
+  background-image: radial-gradient(#cbbda933 .9px, transparent .9px);
+  background-size: 16px 16px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus,
+[role=button]:focus {
+  outline: 4px solid #4d96a3;
+  outline-offset: 4px;
+}
+button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+button,
+svg {
+  -webkit-user-select: none;
+  user-select: none;
+}
+button.ipad-nohover:not(:disabled) {
+  filter: brightness(1.025);
+}
+button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.icon {
+  width: 27px;
+  height: 27px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-weight: 800;
+}
+button span {
+  pointer-events: none;
+}
+.app {
+  max-width: 1480px;
+  margin: auto;
+  padding: 20px 28px 14px;
+}
+.topbar {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: transparent;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  padding: 0;
+}
+.brand .icon {
+  width: 44px;
+  height: 44px;
+}
+.tagline {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.spacer {
+  flex: 1;
+}
+.round {
+  width: 50px;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--cream);
+  box-shadow: 0 3px 0 #e5d9ce;
+  flex-shrink: 0;
+}
+.round.active {
+  background: #e1d5ee;
+  border-color: #a78ab9;
+}
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--cream);
+  font-weight: bold;
+}
+.saved {
+  font-size: 11px;
+  color: #61806c;
+  margin-top: 6px;
+  text-align: right;
+  min-height: 14px;
+}
+.homehero {
+  position: relative;
+  display: grid;
+  grid-template-columns: .75fr 1.25fr;
+  align-items: center;
+  min-height: 440px;
+  margin: 20px 0 15px;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      120deg,
+      #e6e5f0,
+      #eff2e6 80%);
+  border: 1px solid #d8d9dc;
+  border-radius: 34px;
+}
+.hero-copy {
+  padding: 34px 0 38px 42px;
+  z-index: 1;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #7c6788;
+  margin-bottom: 14px;
+  font-weight: 800;
+}
+.hero-copy h1 {
+  font-size: max(40px, min(4.6vw, 66px));
+  line-height: 1.07;
+  letter-spacing: -2px;
+  margin-bottom: 18px;
+}
+.hero-copy p {
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: 310px;
+  color: #75677a;
+}
+.hero-art {
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  margin-left: -20px;
+}
+.hero-art > svg {
+  min-width: 600px;
+  max-height: 450px;
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 17px;
+  min-height: 54px;
+  padding: 12px 24px;
+  font-weight: 800;
+  font-size: 17px;
+}
+.primary {
+  background: var(--plum);
+  color: white;
+  box-shadow: 0 5px 0 #5d3e68;
+}
+.secondary {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 0 #e5d9ce;
+}
+.hero-copy .primary {
+  margin-top: 26px;
+}
+.home-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.home-tile {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 18px;
+  padding: 18px 24px;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+.home-tile .tile-art {
+  width: 95px;
+  height: 95px;
+  flex-shrink: 0;
+}
+.home-tile h2 {
+  font-size: 23px;
+  margin-bottom: 5px;
+}
+.home-tile p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.home-tile:nth-child(2) {
+  background: #f9e7e8;
+}
+.home-tile:nth-child(3) {
+  background: #e4eee1;
+}
+.home-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 22px 0 4px;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 12px 0 14px;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: transparent;
+  border-radius: 16px;
+  padding: 12px 22px;
+  font-size: 17px;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+.tab.active {
+  background: var(--cream);
+  border-color: var(--line);
+  box-shadow: 0 3px 0 #e3d6ca;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 18px;
+  align-items: stretch;
+}
+.stage {
+  border: 1px solid #d4d6c6;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #dfebdc;
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stage.build {
+  min-height: 480px;
+}
+.scene-wrap {
+  width: 100%;
+}
+.scene-wrap > svg {
+  aspect-ratio: 1000/600;
+  max-height: 650px;
+}
+.stage-actions {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  right: 15px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 2;
+  pointer-events: none;
+}
+.stage-actions > * {
+  pointer-events: auto;
+}
+.stage-label {
+  position: absolute;
+  left: 20px;
+  bottom: 16px;
+  font-size: 12px;
+  color: #4c6b5b;
+  background: #fffc;
+  padding: 7px 12px;
+  border-radius: 20px;
+  pointer-events: none;
+}
+.smallbtn {
+  background: #fffaf2ed;
+  border: 1px solid #d5d8c6;
+  border-radius: 14px;
+  padding: 10px 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  font-size: 13px;
+  font-weight: bold;
+}
+.smallbtn .icon {
+  width: 24px;
+  height: 24px;
+}
+.smallbtn.active {
+  background: #e4d4f1;
+  border-color: #a181b4;
+}
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--cream);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.panel h2 {
+  font-size: 23px;
+  letter-spacing: -.5px;
+}
+.panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 3px 0 14px;
+}
+.category-row {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding: 4px 1px;
+}
+.category {
+  background: #eee7df;
+  border-radius: 13px;
+  min-width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+}
+.category.active {
+  background: #e4d6ef;
+  border-color: #9e7db5;
+}
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+.item {
+  padding: 7px 5px 8px;
+  background: #f5f0e8;
+  border: 2px solid transparent;
+  border-radius: 17px;
+  position: relative;
+  min-width: 0;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.item.selected {
+  border-color: #9271aa;
+  background: #ece0f4;
+  box-shadow: 0 3px 0 #d5c3df;
+}
+.item-art {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+.item-name {
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  font-weight: 700;
+}
+.item.selected:after {
+  content: "\2713";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 22px;
+  height: 22px;
+  background: #8b68a4;
+  border: 2px solid var(--cream);
+  border-radius: 50%;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+  display: grid;
+  place-items: center;
+}
+.panel-bottom {
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: center;
+  margin: 14px 0 3px;
+}
+.swatch {
+  width: 36px;
+  height: 36px;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #d5c7d6;
+}
+.swatch.selected {
+  box-shadow: 0 0 0 3px #826395;
+}
+.worlds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.world {
+  border-radius: 15px;
+  padding: 12px 7px;
+  min-height: 88px;
+  background: #edf0e7;
+  border: 2px solid transparent;
+}
+.world.selected {
+  border-color: #9e7db5;
+}
+.world .icon {
+  width: 36px;
+  height: 36px;
+}
+.world span {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 4px;
+}
+.goalbar {
+  background: #fffaf2;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  margin-bottom: 14px;
+  min-height: 80px;
+}
+.goal-title {
+  font-size: 14px;
+  font-weight: bold;
+  max-width: 145px;
+  line-height: 1.3;
+}
+.goal-chip {
+  position: relative;
+  width: 64px;
+  height: 60px;
+  border: 2px solid #ead8cd;
+  background: #f8eeeb;
+  border-radius: 14px;
+  padding: 3px;
+}
+.goal-chip.done {
+  background: #e5f0e0;
+  border-color: #aac39c;
+}
+.goal-chip .done-mark {
+  position: absolute;
+  bottom: -4px;
+  right: -5px;
+  background: #678b62;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  font-size: 14px;
+  color: white;
+  display: grid;
+  place-items: center;
+}
+.goalbar .primary {
+  margin-left: auto;
+  min-height: 48px;
+  font-size: 14px;
+  padding: 10px 18px;
+}
+.goalbar .icon {
+  width: 22px;
+  height: 22px;
+}
+.dress-stage {
+  background:
+    radial-gradient(
+      ellipse at center,
+      #fffaf3 0,
+      #f0e6ed 70%);
+  min-height: 500px;
+  position: relative;
+  isolation: isolate;
+}
+.dress-stage:before {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 410px;
+  border-radius: 140px 140px 70px 70px;
+  top: 30px;
+  background: #fff8;
+  border: 9px solid #e3cbb9;
+  box-shadow: inset 0 0 0 3px #faf0df, 0 8px 0 #cab7ae30;
+  z-index: -1;
+}
+.avatar-display {
+  height: 490px;
+  width: 360px;
+  max-width: 90%;
+  position: relative;
+  margin-top: 18px;
+  z-index: 1;
+}
+.dress-floor {
+  position: absolute;
+  bottom: 23px;
+  width: 72%;
+  height: 66px;
+  border-radius: 50%;
+  background: #dbb7c85c;
+  border: 6px solid #fbf2e6;
+}
+.dress-stage .stage-actions {
+  z-index: 3;
+}
+.dress-stage .stage-label {
+  background: #fff9;
+  bottom: 13px;
+}
+.dress-tools {
+  position: absolute;
+  bottom: 22px;
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 3;
+}
+.section-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--muted);
+  margin: 12px 0 8px;
+}
+.outfit-slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.outfit-slot {
+  height: 90px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f6eee7;
+  padding: 3px;
+}
+.events-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 24px 2px 18px;
+  gap: 12px;
+}
+.events-head h1 {
+  font-size: 32px;
+}
+.events-head p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 6px;
+}
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.event-card {
+  padding: 0;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow: hidden;
+  text-align: left;
+  box-shadow: var(--shadow);
+}
+.event-art {
+  height: 150px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--event-color,#e6e0ee);
+}
+.event-art .big {
+  width: 112px;
+  height: 112px;
+}
+.event-art .mini {
+  width: 63px;
+  height: 63px;
+  position: absolute;
+  right: 20px;
+  bottom: 10px;
+  background: #fff9;
+  border-radius: 50%;
+  padding: 5px;
+  transform: rotate(9deg);
+}
+.event-index {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  font-size: 18px;
+  font-weight: bold;
+  background: #fff9;
+  border-radius: 50%;
+  width: 33px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+}
+.event-done {
+  position: absolute;
+  top: 13px;
+  right: 14px;
+  border-radius: 50%;
+  background: #779a70;
+  color: white;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+.event-copy {
+  padding: 16px 18px 17px;
+}
+.event-copy h2 {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+.event-goals {
+  display: flex;
+  gap: 6px;
+}
+.event-goals > span {
+  height: 43px;
+  width: 43px;
+  background: #f1ebe3;
+  border-radius: 12px;
+  padding: 3px;
+}
+.event-copy .go {
+  margin-left: auto;
+  background: #e8d9ee;
+  color: #71517f;
+  display: grid;
+  place-items: center;
+}
+.event-copy .go .icon {
+  width: 24px;
+  height: 24px;
+}
+.overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #3d2b4c70;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.modal {
+  position: relative;
+  background: var(--cream);
+  border-radius: 30px;
+  border: 1px solid #e3d4c6;
+  padding: 30px;
+  max-width: 650px;
+  width: 100%;
+  max-height: 92vh;
+  overflow: auto;
+  box-shadow: 0 22px 90px #281b344a;
+  text-align: center;
+}
+.modal h2 {
+  font-size: 30px;
+  margin: 10px 0;
+}
+.modal p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 42px;
+  height: 42px;
+}
+.reward-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 22px 0 10px;
+}
+.reward-grid .item {
+  min-height: 155px;
+  background: #f0e4ee;
+  border-color: #ddcbe3;
+}
+.reward-grid .item-art {
+  width: 90px;
+  height: 90px;
+}
+.reward-grid .item-name {
+  font-size: 14px;
+}
+.party-scene {
+  height: 230px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 20px 0 8px;
+  background: #dfebde;
+}
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 22px 0;
+}
+.help-step {
+  background: #f1e9df;
+  border-radius: 17px;
+  padding: 15px 10px;
+}
+.help-step > .icon {
+  width: 45px;
+  height: 45px;
+  margin-bottom: 8px;
+}
+.help-step p {
+  font-size: 13px;
+}
+.toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid #b6cca8;
+  background: #f4ffed;
+  color: #42603a;
+  padding: 14px 24px;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  z-index: 35;
+  font-weight: bold;
+  max-width: 90vw;
+  text-align: center;
+  pointer-events: none;
+}
+.confetti {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  z-index: 30;
+}
+.confetti i {
+  position: absolute;
+  top: -30px;
+  width: 10px;
+  height: 18px;
+  border-radius: 4px;
+  animation: fall 2.6s ease-in forwards;
+}
+.bounce {
+  animation: bob 2.5s ease-in-out infinite;
+}
+.party-avatar {
+  position: absolute;
+  width: 100px;
+  height: 140px;
+  bottom: 35px;
+  animation: boogie .6s ease-in-out infinite alternate;
+}
+.party-avatar:nth-child(even) {
+  animation-delay: .25s;
+}
+.empty-album {
+  padding: 28px;
+  background: #eee5ee;
+  border-radius: 18px;
+  margin: 20px 0;
+}
+.inset-tip {
+  background: #ede4f4;
+  border-radius: 15px;
+  padding: 13px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 14px;
+  color: #795e8c;
+}
+[data-cell],
+[data-garden] {
+  cursor: pointer;
+  outline: none;
+}
+[data-cell]:focus > rect:first-child,
+[data-garden]:focus > rect:first-child {
+  stroke: #553b82;
+  stroke-width: 5;
+}
+[data-cell].ipad-nohover,
+[data-garden].ipad-nohover {
+  filter: brightness(1.06);
+}
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(520deg);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes boogie {
+  to {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (min-width: 1500px) {
+  .stage.build {
+    min-height: 570px;
+  }
+  .dress-stage {
+    min-height: 570px;
+  }
+  .avatar-display {
+    height: 535px;
+    width: 385px;
+  }
+  .dress-stage:before {
+    height: 460px;
+  }
+}
+@media (max-width: 1050px) {
+  .app {
+    padding: 14px 18px;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 12px;
+  }
+  .panel {
+    padding: 14px;
+  }
+  .item-art {
+    width: 57px;
+    height: 57px;
+  }
+  .hero-copy {
+    padding-left: 28px;
+  }
+  .hero-copy h1 {
+    font-size: 48px;
+  }
+  .homehero {
+    min-height: 370px;
+  }
+  .hero-art > svg {
+    min-width: 500px;
+  }
+  .home-tile {
+    padding: 13px;
+    gap: 10px;
+  }
+  .home-tile .tile-art {
+    width: 74px;
+    height: 74px;
+  }
+  .home-tile h2 {
+    font-size: 19px;
+  }
+  .events-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .stage.build {
+    min-height: 450px;
+  }
+  .goal-title {
+    max-width: 115px;
+    font-size: 13px;
+  }
+  .avatar-display {
+    height: 450px;
+  }
+  .dress-stage:before {
+    width: 240px;
+    height: 380px;
+  }
+  .dress-tools {
+    right: 9px;
+  }
+}
+@media (max-width: 760px) {
+  .app {
+    padding: 10px 12px;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  .brand .icon {
+    width: 37px;
+    height: 37px;
+  }
+  .tagline {
+    display: none;
+  }
+  .topbar {
+    height: 54px;
+    gap: 8px;
+  }
+  .round {
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+  }
+  .stats {
+    padding: 10px 12px;
+    gap: 5px;
+  }
+  .saved {
+    display: none;
+  }
+  .homehero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    margin-top: 14px;
+    border-radius: 25px;
+  }
+  .hero-copy {
+    text-align: center;
+    padding: 28px 20px 6px;
+  }
+  .hero-copy h1 {
+    font-size: 43px;
+    margin-bottom: 10px;
+  }
+  .hero-copy p {
+    font-size: 15px;
+    margin: auto;
+    max-width: none;
+  }
+  .hero-copy .primary {
+    margin-top: 16px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    margin-bottom: 8px;
+  }
+  .hero-art {
+    margin: -15px 0 -15px;
+    height: 265px;
+    overflow: hidden;
+  }
+  .hero-art > svg {
+    min-width: 0;
+    max-height: 300px;
+  }
+  .home-tiles {
+    gap: 9px;
+  }
+  .home-tile {
+    padding: 13px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+    border-radius: 20px;
+  }
+  .home-tile .tile-art {
+    width: 72px;
+    height: 72px;
+  }
+  .home-tile h2 {
+    font-size: 16px;
+    margin: 0;
+  }
+  .home-tile p {
+    display: none;
+  }
+  .home-footer {
+    font-size: 11px;
+    margin-top: 17px;
+  }
+  .tabs {
+    margin: 12px 0;
+    gap: 3px;
+  }
+  .tab {
+    padding: 10px 13px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .tab .icon {
+    width: 24px;
+    height: 24px;
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .stage.build {
+    min-height: 0;
+    aspect-ratio: 1000/640;
+  }
+  .scene-wrap > svg {
+    max-height: none;
+  }
+  .stage {
+    border-radius: 22px;
+  }
+  .panel {
+    border-radius: 22px;
+    padding: 14px;
+  }
+  .panel h2 {
+    font-size: 20px;
+  }
+  .panel-top {
+    margin-bottom: 7px;
+  }
+  .hint {
+    margin-bottom: 7px;
+    font-size: 12px;
+  }
+  .category-row {
+    margin-bottom: 9px;
+  }
+  .catalog {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .item {
+    min-height: 90px;
+    padding: 5px;
+  }
+  .item-art {
+    height: 59px;
+    width: 59px;
+  }
+  .panel-bottom {
+    padding-top: 12px;
+  }
+  .stage-actions {
+    left: 10px;
+    right: 10px;
+    top: 10px;
+  }
+  .smallbtn {
+    min-height: 42px;
+    padding: 8px 10px;
+  }
+  .stage-label {
+    bottom: 9px;
+    left: 10px;
+    font-size: 10px;
+    padding: 5px 9px;
+  }
+  .goalbar {
+    gap: 6px;
+    padding: 7px 9px;
+    min-height: 72px;
+  }
+  .goal-title {
+    max-width: 78px;
+    font-size: 11px;
+  }
+  .goal-chip {
+    width: 48px;
+    height: 50px;
+    flex-shrink: 0;
+  }
+  .goalbar .primary {
+    padding: 9px 10px;
+    font-size: 12px;
+    min-height: 45px;
+    gap: 4px;
+  }
+  .goalbar .primary .icon {
+    width: 19px;
+    height: 19px;
+  }
+  .dress-stage {
+    min-height: 390px;
+    height: 390px;
+  }
+  .avatar-display {
+    height: 380px;
+    width: 274px;
+    margin-top: 12px;
+  }
+  .dress-stage:before {
+    height: 320px;
+    width: 220px;
+    top: 20px;
+    border-width: 7px;
+  }
+  .dress-floor {
+    height: 50px;
+    bottom: 12px;
+  }
+  .dress-tools {
+    bottom: 18px;
+    right: 15px;
+  }
+  .events-head {
+    margin: 18px 0 14px;
+    align-items: flex-start;
+  }
+  .events-head h1 {
+    font-size: 27px;
+  }
+  .events-head p {
+    font-size: 12px;
+    max-width: 220px;
+    line-height: 1.5;
+  }
+  .events-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+  .event-art {
+    height: 135px;
+  }
+  .event-art .big {
+    width: 98px;
+    height: 98px;
+  }
+  .event-art .mini {
+    right: 9px;
+    width: 51px;
+    height: 51px;
+  }
+  .event-copy {
+    padding: 13px 12px;
+  }
+  .event-copy h2 {
+    font-size: 15px;
+    min-height: 35px;
+    line-height: 1.2;
+  }
+  .event-goals {
+    gap: 4px;
+  }
+  .event-goals > span {
+    width: 36px;
+    height: 36px;
+  }
+  .event-index {
+    left: 10px;
+    top: 10px;
+  }
+  .modal {
+    padding: 24px 18px;
+    border-radius: 24px;
+  }
+  .modal h2 {
+    font-size: 25px;
+  }
+  .reward-grid {
+    gap: 7px;
+  }
+  .reward-grid .item {
+    min-height: 130px;
+  }
+  .reward-grid .item-art {
+    width: 72px;
+    height: 72px;
+  }
+  .reward-grid .item-name {
+    font-size: 12px;
+  }
+  .help-grid {
+    gap: 6px;
+  }
+  .help-step {
+    padding: 12px 7px;
+  }
+  .help-step p {
+    font-size: 11px;
+  }
+  .party-scene {
+    height: 190px;
+  }
+  .worlds {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .world {
+    padding: 10px 3px;
+  }
+  .swatches {
+    justify-content: flex-start;
+  }
+  .section-label {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .brand {
+    font-size: 20px;
+  }
+  .topbar {
+    gap: 5px;
+  }
+  .stats {
+    padding: 9px;
+  }
+  .round {
+    width: 40px;
+    height: 42px;
+  }
+  .tab {
+    padding: 9px 10px;
+  }
+  .goal-title {
+    display: none;
+  }
+  .home-tile h2 {
+    font-size: 14px;
+  }
+  .catalog {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .topbar > .round:first-child + .brand .icon {
+    display: none;
+  }
+  .topbar > .round:first-child + .brand {
+    font-size: 20px;
+  }
+  .topbar {
+    gap: 6px;
+  }
+  .topbar .stats {
+    padding: 10px;
+  }
+  .topbar .spacer {
+    min-width: 0;
+  }
+  .hero-art {
+    background: #d9edf5;
+  }
+}
+@media (max-width: 760px) {
+  .dress-stage {
+    height: 310px;
+    min-height: 310px;
+    position: -webkit-sticky;
+    position: sticky;
+    top: 8px;
+    z-index: 3;
+    align-self: start;
+  }
+  .avatar-display {
+    height: 300px;
+    width: 216px;
+  }
+  .dress-stage:before {
+    height: 254px;
+    width: 180px;
+    top: 16px;
+  }
+  .dress-floor {
+    height: 40px;
+    bottom: 10px;
+  }
+  .dress-tools {
+    right: 12px;
+    bottom: 16px;
+  }
+}
+.topbar {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--paper);
+  border-radius: 0 0 18px 18px;
+}
+.goalbar {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 64px;
+  z-index: 8;
+  box-shadow: var(--shadow);
+}
+.goal-title small {
+  display: block;
+  color: #647c61;
+  margin-top: 5px;
+}
+.goalbar > .round {
+  width: 40px;
+  height: 40px;
+}
+.goalbar .quantity,
+.event-goals .quantity {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  background: #785486;
+  color: #fff;
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+}
+.event-goals > span {
+  position: relative;
+}
+.builder-tools,
+.resident-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.builder-tools .smallbtn {
+  background: var(--cream);
+}
+.resident-bar > span {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--muted);
+  margin-right: 7px;
+}
+.resident {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 2px solid transparent;
+  background: #fffaf2;
+  border-radius: 17px;
+  padding: 3px 12px 3px 5px;
+  font-size: 13px;
+  font-weight: bold;
+  min-height: 58px;
+}
+.resident > span {
+  width: 42px;
+  height: 52px;
+}
+.resident.active {
+  border-color: #9978b0;
+  background: #eadff0;
+}
+.patterns {
+  display: flex;
+  gap: 9px;
+}
+.pattern {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  border: 3px solid #fff;
+  background-color: var(--cloth);
+  box-shadow: 0 0 0 1px #cbbad4;
+  display: grid;
+  place-items: center;
+}
+.pattern.selected {
+  box-shadow: 0 0 0 3px #785486;
+}
+.pattern.dots {
+  background-image: radial-gradient(#fff4d0 3px, transparent 3px);
+  background-size: 13px 13px;
+}
+.pattern.stripes {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 8px,
+      #fff4d0 8px,
+      #fff4d0 13px);
+}
+.pattern.stars > .icon {
+  width: 31px;
+  height: 31px;
+}
+.castle-album {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 18px;
+}
+.castle-album > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.castle-card {
+  border: 2px solid #ddcfe6;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ede9f2;
+  padding: 0 0 8px;
+  font-weight: bold;
+}
+.castle-card svg {
+  height: auto;
+  aspect-ratio: 1000/600;
+}
+.castle-preview {
+  height: 200px;
+  margin: 14px 0;
+}
+.modal-actions,
+.backup-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.backup-controls {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.modal .backup-note {
+  font-size: 12px;
+  margin-top: 8px;
+}
+.save-error {
+  color: #9f4934;
+  background: #fff3d8;
+  padding: 8px;
+  border-radius: 10px;
+}
+.play-closeup {
+  height: 300px;
+  background: radial-gradient(#fff7e6, #e9deed);
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+}
+.play-avatar {
+  height: 285px;
+  width: 205px;
+  margin: auto;
+  transform-origin: center 75%;
+}
+.activity-icon {
+  position: absolute;
+  right: 14px;
+  top: 30px;
+  width: 62px;
+  height: 62px;
+  background: #fffaf2;
+  border-radius: 50%;
+  padding: 12px;
+  box-shadow: var(--shadow);
+}
+.activity-icon .icon {
+  width: 100%;
+  height: 100%;
+}
+.play-caption {
+  text-align: center;
+  min-height: 65px;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 1.5;
+  padding: 14px 5px;
+}
+.play-avatar.dance {
+  animation: play-dance .7s ease-in-out infinite alternate;
+}
+.play-avatar.wave {
+  animation: play-wave 2s ease-in-out infinite;
+}
+.play-avatar.sleep {
+  transform: rotate(-13deg) translateY(16px);
+  animation: play-sleep 3s ease-in-out infinite;
+}
+.play-avatar.look {
+  animation: play-wave 3s ease-in-out infinite;
+}
+.play-avatar.sit {
+  transform: translateY(10px);
+}
+@keyframes play-dance {
+  to {
+    transform: translateY(-12px) rotate(6deg);
+  }
+}
+@keyframes play-wave {
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes play-sleep {
+  50% {
+    transform: rotate(-13deg) translateY(19px) scale(.98);
+  }
+}
+@media (max-width: 760px) {
+  .goalbar {
+    top: 54px;
+  }
+  .goal-title {
+    display: none;
+  }
+  .goalbar > .round {
+    width: 32px;
+    height: 36px;
+    border-radius: 12px;
+  }
+  .goalbar > .round .icon {
+    width: 20px;
+    height: 20px;
+  }
+  .goal-chip {
+    width: 45px;
+    height: 48px;
+  }
+  .builder-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .builder-tools .smallbtn {
+    font-size: 12px;
+    padding: 8px;
+    min-height: 46px;
+  }
+  .resident-bar {
+    gap: 5px;
+  }
+  .resident-bar > span {
+    width: 100%;
+    font-size: 11px;
+    margin: 0;
+  }
+  .resident {
+    flex: 1;
+    justify-content: center;
+    padding: 2px 7px;
+    gap: 4px;
+    min-height: 52px;
+  }
+  .resident > span {
+    width: 32px;
+    height: 44px;
+  }
+  .dress-stage {
+    top: 64px;
+  }
+  .goalbar ~ .workspace .dress-stage {
+    top: 132px;
+  }
+  .goalbar ~ .resident-bar + .workspace .dress-stage {
+    top: 132px;
+  }
+  .play-closeup {
+    height: 230px;
+  }
+  .play-avatar {
+    height: 225px;
+    width: 162px;
+  }
+  .play-caption {
+    min-height: 50px;
+  }
+  .play-panel > .primary,
+  .play-panel > .secondary {
+    min-height: 48px;
+  }
+  .saved.save-error {
+    display: block;
+  }
+  .castle-album {
+    gap: 9px;
+  }
+  .castle-album .smallbtn {
+    font-size: 11px;
+    padding: 8px 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play-avatar {
+    animation: none !important;
+  }
+}
+</style>
+</head>
+<body><div id="app" class="app"></div><div id="modal-root"></div><div id="toast-root" aria-live="polite"></div><noscript>Pelaaminen tarvitsee selaimen JavaScript-toiminnon.</noscript>
+<script>var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+(function() {
+  "use strict";
+  let sequence = 0;
+  const ink = "#654657";
+  const gold = "#f4bf56";
+  const safe = (value, fallback) => /^#[\da-f]{3,8}$/i.test(value || "") ? value : fallback;
+  const sw = 'stroke="' + ink + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  const star = (x, y, s, fill) => `<path d="M${x} ${y - s}l${s * 0.29} ${s * 0.63} ${s * 0.71} ${s * 0.1}-${s * 0.51} ${s * 0.5} ${s * 0.12} ${s * 0.7}-${s * 0.61}-${s * 0.33}-${s * 0.63} ${s * 0.33} ${s * 0.12}-${s * 0.7}-${s * 0.5}-${s * 0.5} ${s * 0.7}-${s * 0.1}Z" fill="${fill}"/>`;
+  const cfg = (o = {}) => ({ skin: safe(o.skin, "#e9b28f"), hairColor: safe(o.hairColor, "#79503e"), hair: o.hair || "long", dress: o.dress || "gown", color: safe(o.color, "#c68de3"), hat: o.hat || "crown", shoes: o.shoes || "slippers", accessory: o.accessory || "wand" });
+  function definitions(p, c) {
+    const fabric = c.pattern === "dots" ? '<circle cx="7" cy="7" r="3" fill="#fff4d0"/>' : c.pattern === "stripes" ? '<path d="M0 4h22" stroke="#fff4d0" stroke-width="5"/>' : c.pattern === "stars" ? star(11, 11, 6, "#fff4d0") : "";
+    return `<defs><pattern id="${p}fabric" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="${c.color}"/>${fabric}</pattern><linearGradient id="${p}cloth" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="${c.color}"/><stop offset="1" stop-color="${c.color}"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient><linearGradient id="${p}shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#654657" stop-opacity=".14"/></linearGradient><linearGradient id="${p}metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7f5fa"/><stop offset=".55" stop-color="#bacddd"/><stop offset="1" stop-color="#8dabc2"/></linearGradient><linearGradient id="${p}gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe9a5"/><stop offset="1" stop-color="#e4a632"/></linearGradient></defs>`;
+  }
+  function hairBack(c) {
+    const h = c.hairColor;
+    if (c.hair === "long") return `<path d="M120 109Q129 64 182 68Q236 67 246 123L248 267Q238 291 221 270Q203 298 188 277Q164 302 149 277Q118 296 112 268L111 156Z" fill="${h}" ${sw}/><path d="M126 142L126 254M234 150L234 255M140 210L140 264M218 208L218 266" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="5" stroke-linecap="round"/>`;
+    if (c.hair === "bob") return `<path d="M113 138Q105 68 177 67Q246 65 249 135L249 204Q238 227 210 217L148 219Q117 225 108 204Z" fill="${h}" ${sw}/>`;
+    if (c.hair === "curly") return `<g fill="${h}" ${sw}><path d="M118 111Q108 74 144 73Q167 46 191 66Q223 57 235 84Q264 96 253 122Q268 148 251 170L248 218Q218 242 195 224Q173 249 147 226Q108 241 109 209Q88 192 105 167Q87 139 105 122Z"/><circle cx="115" cy="187" r="19"/><circle cx="245" cy="186" r="19"/></g>`;
+    return `<path d="M116 155Q105 101 137 79Q161 60 188 72Q217 65 238 97Q253 126 238 164L223 171L136 174Z" fill="${h}" ${sw}/>`;
+  }
+  function hairFront(c) {
+    const h = c.hairColor;
+    if (c.hair === "curly") return `<g fill="${h}" ${sw}><path d="M120 126Q109 96 134 91Q148 72 167 87Q189 69 205 89Q234 82 243 111L240 139Q223 147 218 122Q197 134 188 110Q170 128 157 111Q141 139 120 126Z"/></g><path d="M132 104Q142 95 151 102M173 96Q182 86 190 98M213 103Q224 98 228 111" stroke="#fff" stroke-opacity=".18" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    if (c.hair === "short") return `<path d="M118 137Q104 102 132 85L126 70L151 78Q182 59 211 80L225 70L225 87Q251 102 239 142L227 126L221 108Q193 126 173 110Q155 129 131 122L127 145Z" fill="${h}" ${sw}/><path d="M144 99Q169 83 193 94" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    if (c.hair === "bob") return `<path d="M115 152Q105 93 142 81Q188 57 224 85Q252 104 244 155L232 165L224 123Q206 127 196 109L191 128Q169 128 152 113L147 131L132 127L128 166L114 168Z" fill="${h}" ${sw}/><path d="M137 103Q165 80 197 94" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/>`;
+    return `<path d="M117 156Q104 104 138 82Q184 57 219 82Q248 99 243 150L232 173Q219 143 222 113Q193 134 166 112Q144 142 129 139L128 178L115 185Z" fill="${h}" ${sw}/><path d="M140 105Q166 82 197 94M235 125L235 158" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  function face(c) {
+    return `<path d="M165 194L163 227Q180 240 198 226L195 192" fill="${c.skin}" ${sw}/><ellipse cx="124" cy="160" rx="12" ry="16" fill="${c.skin}" ${sw}/><ellipse cx="237" cy="160" rx="12" ry="16" fill="${c.skin}" ${sw}/><path d="M126 125Q139 87 182 87Q226 90 236 126L235 170Q233 207 183 219Q131 211 127 177Z" fill="${c.skin}" ${sw}/><ellipse cx="150" cy="176" rx="12" ry="7" fill="#ed8d9d" opacity=".43"/><ellipse cx="215" cy="176" rx="12" ry="7" fill="#ed8d9d" opacity=".43"/><ellipse cx="157" cy="156" rx="8" ry="11" fill="#463449"/><ellipse cx="208" cy="156" rx="8" ry="11" fill="#463449"/><circle cx="160" cy="152" r="3" fill="#fff"/><circle cx="211" cy="152" r="3" fill="#fff"/><path d="M149 140Q157 136 164 140M202 140Q208 136 215 140" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><path d="M182 163l-3 12h7" fill="none" stroke="#ae6f67" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/><path d="M169 187Q182 201 196 186" fill="#fff" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><path d="M176 196Q183 191 189 195" fill="none" stroke="#e8919f" stroke-width="3"/>`;
+  }
+  function limbs(c) {
+    return `<path d="M151 352L151 426Q162 436 173 426L176 354M189 354L190 426Q202 436 212 426L211 353" fill="${c.skin}" ${sw}/><path d="M139 234Q118 240 111 269L101 310Q95 323 103 331Q113 340 121 329L130 306L147 265M220 234Q239 241 248 273L259 308Q268 321 260 331Q249 340 241 329L229 306L213 265" fill="${c.skin}" ${sw}/><path d="M106 316l8 3M254 316l-8 3" stroke="#b7776e" stroke-width="2" stroke-linecap="round"/>`;
+  }
+  function clothes(c, p) {
+    const color = c.pattern && c.pattern !== "plain" ? `url(#${p}fabric)` : c.color, g = `url(#${p}shine)`;
+    let result = "";
+    if (c.dress === "gown") result = `<path d="M143 224Q128 228 122 247L139 266L149 255L153 289Q121 334 104 402Q178 431 258 402Q239 336 207 289L212 256L222 266L239 247Q233 228 217 224L197 223Q181 239 164 223Z" fill="${color}" ${sw}/><path d="M143 226Q141 246 126 252M216 226Q220 245 234 252" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4"/><path d="M153 292Q181 305 207 292L238 393Q181 409 125 393Z" fill="#fff" opacity=".27"/><path d="M165 306L151 388M196 307L213 390" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/><path d="M150 286Q180 297 210 286L210 297Q180 307 150 297Z" fill="${gold}" ${sw}/><path d="M107 401Q180 416 255 401" stroke="#fff2c9" stroke-width="6" fill="none"/>${star(181, 257, 12, "#fff5c8")}`;
+    else if (c.dress === "tunic") result = `<path d="M149 227L130 229L115 257L138 268L149 255L139 348Q178 361 219 348L211 255L224 267L246 256L231 231L211 226L198 224L182 242L165 224Z" fill="${color}" ${sw}/><path d="M148 342L149 408L175 408L182 355L189 408L215 408L214 343Z" fill="#567f94" ${sw}/><path d="M143 294L217 294L217 306L142 306Z" fill="#946044" ${sw}/><rect x="173" y="291" width="19" height="18" rx="3" fill="${gold}" ${sw}/><path d="M173 238l8 13 9-13" fill="none" stroke="#fff3d9" stroke-width="3"/>`;
+    else if (c.dress === "knight") result = `<path d="M148 229L129 227Q112 236 116 254L140 268L150 256L145 347L217 347L211 257L224 268L247 253Q249 234 231 228L213 229Z" fill="url(#${p}metal)" ${sw}/><path d="M150 344L147 411L175 414L183 359L190 414L219 411L212 344Z" fill="#8faac0" ${sw}/><path d="M147 380L178 383M188 383L217 380M145 400L175 403M190 403L219 400" fill="none" stroke="#e7f3f6" stroke-width="5"/><path d="M150 243L211 243L209 302Q181 321 153 301Z" fill="${color}" ${sw}/><path d="M182 258l17 8v15q-5 11-17 16-13-6-17-16v-15Z" fill="#fff3c5"/><path d="M180 264h5v24h-5zM172 273h21v5h-21z" fill="${gold}"/><path d="M146 319L215 319M146 333L215 333" fill="none" stroke="${ink}" stroke-width="3"/>`;
+    else if (c.dress === "raincoat") result = `<path d="M146 227Q137 210 158 206L181 221L205 206Q226 211 216 229L235 233L253 279L232 288L218 261L225 369Q182 384 135 369L145 260L130 288L109 278L126 233Z" fill="${color}" ${sw}/><path d="M181 226L181 374" fill="none" stroke="#fff6ce" stroke-width="5"/><path d="M146 300h24v28h-24zM193 300h23v28h-23z" fill="#fff" fill-opacity=".2" ${sw}/><circle cx="189" cy="254" r="3" fill="${gold}"/><circle cx="189" cy="280" r="3" fill="${gold}"/><circle cx="189" cy="343" r="3" fill="${gold}"/><path d="M150 225l17 17 13-15 14 15 20-17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4"/>`;
+    else if (c.dress === "pajamas") result = `<path d="M151 227L127 235L109 282L131 291L148 261L142 326L216 326L212 261L232 289L253 280L234 235L209 227L181 239Z" fill="${color}" ${sw}/><path d="M144 323L141 413L176 413L182 350L189 413L223 413L214 323Z" fill="${color}" ${sw}/><path d="M151 229l18 23 12-13 13 13 17-24M181 240v83M111 280l21 8M232 286l18-8M143 402h31M192 402h29" fill="none" stroke="#fff5dc" stroke-width="5"/><circle cx="187" cy="268" r="3" fill="#fff"/><circle cx="187" cy="292" r="3" fill="#fff"/>${star(156, 278, 9, "#fff2b9")}${star(207, 309, 8, "#fff2b9")}${star(159, 370, 10, "#fff2b9")}${star(205, 388, 8, "#fff2b9")}`;
+    else if (c.dress === "tutu") result = `<path d="M150 228L137 229L128 251L143 260L152 248L157 303L205 303L213 246L219 262L236 250L225 230L211 227Q180 250 150 228Z" fill="${color}" ${sw}/><path d="M157 297L114 356Q129 373 145 363Q162 380 181 369Q199 382 216 365Q237 373 251 355L205 297Z" fill="${color}" ${sw}/><path d="M158 303L129 351M169 307L156 358M194 307L206 357M204 306L235 351" stroke="#fff" stroke-opacity=".6" stroke-width="5"/><path d="M150 294Q181 304 212 294L212 306Q181 316 151 306Z" fill="#fff2bc" ${sw}/>${star(181, 263, 11, "#fff2bc")}`;
+    else if (c.dress === "bee") result = `<path d="M145 229L128 233L114 262L136 273L147 256Q115 332 143 374Q181 398 218 374Q246 335 214 257L226 272L247 261L233 233L214 230Q180 245 145 229Z" fill="#ffd667" ${sw}/><path d="M143 275Q182 287 218 275L224 296Q180 310 138 296ZM134 319Q180 332 229 317L230 339Q180 353 134 340ZM141 361Q181 375 222 358L216 377Q178 392 146 377Z" fill="#66505b"/><path d="M147 239Q182 250 214 239" stroke="#fff4c6" stroke-width="5" fill="none"/>`;
+    else result = `<path d="M149 227L127 234L100 293L126 305L150 261L124 407Q181 425 239 407L211 261L235 304L262 292L234 234L211 227L182 246Z" fill="${color}" ${sw}/><path d="M181 246L181 414M152 293Q182 306 212 293" fill="none" stroke="#ffe7a3" stroke-width="6"/>${star(150, 343, 11, "#ffe8a5")}${star(211, 378, 12, "#ffe8a5")}${star(150, 389, 7, "#ffe8a5")}${star(207, 320, 7, "#ffe8a5")}`;
+    return `<g>${result}</g>`;
+  }
+  function shoes(c, p) {
+    if (c.shoes === "flippers") return `<g fill="#66b9b8" ${sw}><path d="M149 410L174 411L174 431L164 458Q141 464 122 452L145 430Z"/><path d="M191 411L215 410L219 430L244 453Q222 465 199 458L190 432Z"/></g><path d="M147 438l-10 13M158 438l-4 15M211 438l9 13M201 439l4 14" fill="none" stroke="#b8f0de" stroke-width="3" stroke-linecap="round"/>`;
+    if (c.shoes === "boots") return `<g fill="#e7a34a" ${sw}><path d="M147 391L176 391L174 440L133 440Q127 426 146 423Z"/><path d="M190 391L219 391L220 423Q238 426 233 440L192 440Z"/></g><path d="M147 398h27M192 398h26M133 438h40M194 438h39" fill="none" stroke="#ffe3a2" stroke-width="5"/>`;
+    if (c.shoes === "sneakers") return `<g fill="#78b9d0" ${sw}><path d="M148 413L176 414L177 441L130 441Q122 427 146 424Z"/><path d="M188 414L216 413L218 424Q241 427 235 441L188 441Z"/></g><path d="M130 438h46M190 438h45M151 421l16 3M148 429l18 2M197 424l15-3M196 431l18-2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+    if (c.shoes === "mismatch") return `<path d="M147 392L176 392L174 440L133 440Q127 427 146 423Z" fill="#e5a6c8" ${sw}/><path d="M189 415L216 414L219 424Q243 424 237 441L189 441Z" fill="#91c6a1" ${sw}/><path d="M150 403h20M149 413h21M190 438h46" fill="none" stroke="#fff5cc" stroke-width="4"/><circle cx="222" cy="428" r="5" fill="#fff5cc"/>`;
+    return `<g fill="${c.color}" ${sw}><path d="M148 417Q161 428 174 417L176 440L132 440Q125 425 148 417Z"/><path d="M191 417Q203 428 215 417Q239 425 232 440L190 440Z"/></g><path d="M149 414l23-17M149 398l23 16M192 413l23-17M192 397l23 16" fill="none" stroke="${c.color}" stroke-width="4"/><path d="M145 430l8-5 8 5-8 5ZM204 430l8-5 8 5-8 5Z" fill="#fff2bc"/>`;
+  }
+  function hat(c, p) {
+    if (c.hat === "none") return "";
+    if (c.hat === "crown") return `<path d="M142 98L135 61L159 76L180 44L201 76L225 61L219 98Z" fill="url(#${p}gold)" ${sw}/><path d="M143 87L218 87L219 100L142 100Z" fill="#efbd56" ${sw}/><path d="M181 67l7 9-7 10-8-10Z" fill="#cd81b2" stroke="${ink}" stroke-width="2"/><circle cx="137" cy="60" r="5" fill="#ffe9a5" ${sw}/><circle cx="180" cy="44" r="5" fill="#ffe9a5" ${sw}/><circle cx="224" cy="60" r="5" fill="#ffe9a5" ${sw}/>`;
+    if (c.hat === "bow") return `<path d="M173 91Q139 48 128 67Q116 87 134 105Q151 114 176 99Q207 117 221 103Q239 81 220 64Q205 53 183 91Z" fill="${c.color}" ${sw}/><ellipse cx="179" cy="95" rx="12" ry="13" fill="#ffe2ad" ${sw}/><path d="M147 80l18 13M195 93l19-15" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4"/>`;
+    if (c.hat === "helmet") return `<path d="M127 114Q122 64 179 60Q238 60 236 115L227 135L219 111L140 111L135 137Z" fill="url(#${p}metal)" ${sw}/><path d="M174 60Q174 39 196 30Q215 34 206 48Q197 44 187 62Z" fill="${c.color}" ${sw}/><path d="M181 63v44M138 95Q179 77 226 95" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="4"/><rect x="137" y="105" width="86" height="12" rx="6" fill="#91afc3" ${sw}/>`;
+    if (c.hat === "pot") return `<path d="M135 89L143 43Q179 33 215 44L223 90Z" fill="url(#${p}metal)" ${sw}/><path d="M143 49Q128 36 121 49Q114 65 137 67M215 49Q232 35 240 49Q246 65 220 67" fill="none" stroke="${ink}" stroke-width="7"/><path d="M135 87L224 87L225 101L134 101Z" fill="#bdcfdb" ${sw}/><path d="M155 49l-4 29" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="5" stroke-linecap="round"/>`;
+    if (c.hat === "party") return `<path d="M145 102L178 26L216 101Z" fill="${c.color}" ${sw}/><path d="M157 73L200 71M152 88L210 87M169 47L190 50" fill="none" stroke="#ffdf87" stroke-width="7"/><circle cx="178" cy="26" r="11" fill="#ffdf87" ${sw}/><path d="M140 103Q180 112 221 102" stroke="#fff1cb" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+    if (c.hat === "cat") return `<path d="M125 107L123 60L154 81Q180 69 207 82L236 59L236 109Q180 92 125 107Z" fill="#bfa5d3" ${sw}/><path d="M132 96L131 75L147 87ZM214 88L228 74L228 97Z" fill="#f5b9c6"/><path d="M127 106Q180 87 234 107" fill="none" stroke="#efdef9" stroke-width="6"/>`;
+    return `<path d="M132 98Q179 68 229 98" fill="none" stroke="#79a47f" stroke-width="7" stroke-linecap="round"/><g fill="#efd690">${[145, 170, 196, 218].map((x, i) => `<g transform="translate(${x} ${i === 0 || i === 3 ? 91 : 82})">${[0, 72, 144, 216, 288].map((a) => `<ellipse cy="-7" rx="5" ry="8" transform="rotate(${a})" fill="${i % 2 ? "#f4b7cb" : "#fff4d0"}" stroke="#b97489" stroke-width="1"/>`).join("")}<circle r="5" fill="#e9b651"/></g>`).join("")}</g>`;
+  }
+  function accessoryBack(c) {
+    if (c.accessory === "wings") return `<g fill="#c6e7ed" fill-opacity=".85" stroke="#7db5c3" stroke-width="3"><path d="M153 285Q58 168 54 239Q48 284 142 304Q66 285 79 331Q89 370 155 310Z"/><path d="M210 285Q301 168 307 239Q313 284 222 304Q298 285 285 331Q275 370 210 310Z"/></g><path d="M65 237Q95 254 141 288M299 238Q264 254 224 289M91 326l50-22M273 326l-48-22" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/>`;
+    if (c.accessory === "balloon") return `<path d="M286 151Q315 232 259 316" fill="none" stroke="#9c7189" stroke-width="2"/><ellipse cx="285" cy="99" rx="37" ry="49" fill="#f0a5bf" ${sw}/><path d="M285 147l-7 10h14Z" fill="#df7da3" ${sw}/><ellipse cx="274" cy="80" rx="8" ry="15" fill="#fff" opacity=".45"/>`;
+    if (c.accessory === "umbrella") return `<path d="M279 184v151q-1 20-17 17q-13-3-8-15" fill="none" stroke="#84607f" stroke-width="6" stroke-linecap="round"/><path d="M215 192Q221 133 279 133Q338 134 343 192Q327 179 313 192Q296 179 279 192Q263 179 247 192Q231 179 215 192Z" fill="#e6aecc" ${sw}/><path d="M279 135Q250 151 247 190M279 135Q309 151 313 190M279 132v-10" fill="none" stroke="#fff1d9" stroke-width="4"/>`;
+    return "";
+  }
+  function accessoryFront(c, p) {
+    if (c.accessory === "glasses") return `<g fill="#94d4e1" fill-opacity=".6" stroke="#d76e9c" stroke-width="5"><rect x="133" y="144" width="42" height="29" rx="12"/><rect x="188" y="144" width="42" height="29" rx="12"/><path d="M176 152q6-6 12 0M133 151l-9-4M231 151l8-4" fill="none"/></g><path d="M229 157L246 157L246 113L255 113" fill="none" stroke="#e4b44d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M139 150l12 15M195 150l12 15" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>`;
+    if (c.accessory === "wand") return `<path d="M107 321L76 246" fill="none" stroke="#ac8ac5" stroke-width="7" stroke-linecap="round"/><g stroke="#b88144" stroke-width="2" stroke-linejoin="round">${star(73, 236, 24, "#ffe4a2")}</g>${star(46, 220, 6, "#deb75a")}${star(98, 216, 5, "#deb75a")}${star(47, 253, 4, "#deb75a")}`;
+    if (c.accessory === "shield") return `<path d="M219 294L251 280L282 294L278 335Q270 357 251 366Q229 354 222 334Z" fill="url(#${p}metal)" ${sw}/><path d="M230 300L251 291L271 301L268 332Q264 345 251 353Q237 345 232 332Z" fill="${c.color}" stroke="#fff" stroke-width="2"/>${star(251, 319, 14, "#ffe4a2")}`;
+    if (c.accessory === "duck") return `<g ${sw}><ellipse cx="101" cy="324" rx="29" ry="20" fill="#ffdd70"/><circle cx="82" cy="305" r="17" fill="#ffdd70"/><path d="M67 304L52 310L68 317Z" fill="#e99a4c"/><path d="M122 315l15-9-4 19" fill="#ffdd70"/></g><circle cx="79" cy="302" r="3" fill="${ink}"/><path d="M95 322q12-11 20 1q-5 13-17 9" fill="#f3bc51" stroke="#c89243" stroke-width="2"/>`;
+    return "";
+  }
+  window.avatarSVG = function(outfit, options = {}) {
+    const c = cfg(outfit), p = "av" + ++sequence + "_";
+    c.pattern = outfit.pattern || "plain";
+    const accessories = Array.isArray(outfit.accessories) ? outfit.accessories : [c.accessory];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 500" role="img" aria-label="Oma satuhahmo" class="avatar-art" style="overflow:visible">${definitions(p, c)}<ellipse cx="182" cy="452" rx="83" ry="13" fill="#705879" opacity=".13"/>${accessories.map((a) => accessoryBack(__spreadProps(__spreadValues({}, c), { accessory: a }))).join("")}${hairBack(c)}${limbs(c)}${shoes(c, p)}${clothes(c, p)}${face(c)}${hairFront(c)}${hat(c, p)}${accessories.map((a) => accessoryFront(__spreadProps(__spreadValues({}, c), { accessory: a }), p)).join("")}</svg>`;
+  };
+  window.itemIconSVG = function(category, id, color = "#c68de3") {
+    const c = cfg({ color }), p = "it" + ++sequence + "_";
+    let body = "", vb = "80 210 200 220";
+    if (category === "dress") {
+      c.dress = id;
+      body = clothes(c, p);
+      vb = "85 198 190 235";
+    } else if (category === "hat") {
+      c.hat = id;
+      body = hat(c, p);
+      vb = "112 10 136 130";
+    } else if (category === "shoes") {
+      c.shoes = id;
+      body = shoes(c, p);
+      vb = "112 374 142 100";
+    } else if (category === "hair") {
+      c.hair = id;
+      body = hairBack(c) + `<ellipse cx="180" cy="155" rx="55" ry="62" fill="#f4d9c0"/>` + hairFront(c);
+      vb = "83 47 192 246";
+    } else if (category === "accessory") {
+      c.accessory = id;
+      body = accessoryBack(c) + accessoryFront(c, p);
+      vb = { wand: "39 205 78 130", shield: "209 271 83 105", wings: "42 183 279 183", glasses: "115 100 152 84", umbrella: "205 111 147 251", balloon: "242 40 87 284", duck: "44 281 100 76" }[id] || "0 0 100 100";
+    }
+    if (id === "none") {
+      vb = "0 0 100 100";
+      body = `<circle cx="50" cy="50" r="29" fill="#f6eff7" stroke="#b8a2c1" stroke-width="5"/><path d="M30 70L70 30" stroke="#b8a2c1" stroke-width="5" stroke-linecap="round"/>`;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" aria-hidden="true" class="item-svg">${definitions(p, c)}${body}</svg>`;
+  };
+})();
+(() => {
+  "use strict";
+  let sequence = 0;
+  const ink = "#52617c";
+  const names = { hall: "Juhlasali", tower: "Torni", gate: "Portti", bedroom: "Makuuhuone", kitchen: "Keittiö", greenhouse: "Kasvihuone", library: "Kirjasto", music: "Musiikkihuone", catTower: "Kissatorni", flowers: "Kukat", tree: "Puu", pond: "Lampi", fountain: "Suihkulähde", bench: "Penkki", dragon: "Lohikäärme", slide: "Liukumäki", unicorn: "Yksisarvinen" };
+  const validHex = (value, fallback) => /^#[0-9a-f]{3,8}$/i.test(value || "") ? value : fallback;
+  const line = (d, color = ink, width = 2.4) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  function star(x, y, r, fill = "#ffd77b") {
+    let points = [];
+    for (let k = 0; k < 10; k++) {
+      const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.44 : r;
+      points.push(`${x + Math.cos(a) * rr},${y + Math.sin(a) * rr}`);
+    }
+    return `<polygon points="${points.join(" ")}" fill="${fill}"/>`;
+  }
+  function cloud(x, y, s = 1, opacity = 1) {
+    return `<g transform="translate(${x} ${y}) scale(${s})" opacity="${opacity}" fill="#fff"><ellipse cx="0" cy="0" rx="55" ry="19"/><circle cx="-24" cy="-11" r="23"/><circle cx="11" cy="-20" r="31"/><circle cx="40" cy="-6" r="22"/></g>`;
+  }
+  function leafTree(x, y, s = 1, snow = false) {
+    return `<g transform="translate(${x} ${y}) scale(${s})">${line("M0 4 V87 M0 55 L-20 34 M0 45 L19 23", "#ae8c79", 8)}<path d="M-44 12Q-55-17-24-22Q-26-48 1-49Q29-50 32-25Q61-16 44 10Q27 31 0 22Q-29 36-44 12" fill="${snow ? "#eaf7ff" : "#95cbb3"}" stroke="${snow ? "#c1dce7" : "#76b49b"}" stroke-width="3"/><circle cx="-21" cy="-9" r="6" fill="${snow ? "#fff" : "#d6e6ac"}"/><circle cx="26" cy="-4" r="7" fill="${snow ? "#fff" : "#e9b5af"}"/></g>`;
+  }
+  function background(world, id) {
+    const sky = world === "snow" ? "#dcecf9" : world === "island" ? "#cceef3" : world === "cloud" ? "#dedbfa" : "#d9edf5";
+    let out = `<rect width="1000" height="600" fill="url(#${id}sky)"/><circle cx="845" cy="102" r="49" fill="${world === "snow" ? "#fff5d5" : "#ffe7a0"}"/><circle cx="831" cy="91" r="49" fill="#fff2c9" opacity=".35"/>${cloud(150, 98, 0.85, 0.8)}${cloud(484, 63, 0.6, 0.7)}${cloud(730, 169, 0.57, 0.65)}`;
+    if (world === "snow") out += `<path d="M0 390L155 201L301 372L438 193L634 383L779 233L1000 395V600H0" fill="#bdd7e6"/><path d="M93 275L155 201L222 280L183 269L157 286L127 264Z M369 277L438 193L513 290L474 270L439 284L408 264Z M728 290L779 233L837 297L803 284L782 303L757 285Z" fill="#f8fcff"/><path d="M0 428Q200 391 427 424T1000 414V600H0" fill="#eef8fc"/><path d="M0 544Q200 506 392 550T1000 540V600H0" fill="#dcecf4"/>${leafTree(80, 383, 0.9, true)}${leafTree(916, 386, 0.85, true)}`;
+    else if (world === "island") out += `<path d="M0 355Q250 330 500 357T1000 344V600H0" fill="#8dcedd"/>${line("M0 402Q150 380 300 402T600 401T1000 400", "#bce5eb", 5)}${line("M0 550Q140 529 270 548M770 568Q875 550 1000 566", "#d9f5f5", 5)}<ellipse cx="500" cy="468" rx="443" ry="108" fill="#f2d9af"/><ellipse cx="500" cy="442" rx="393" ry="62" fill="#b7d8ad"/><path d="M75 461Q85 379 116 328" fill="none" stroke="#bd9878" stroke-width="14"/><path d="M113 332Q50 316 32 354Q75 332 112 342Q82 284 135 280Q118 303 121 329Q170 282 200 318Q156 306 125 337Q177 332 187 372Q153 344 118 343" fill="#79b9a0"/><ellipse cx="923" cy="465" rx="23" ry="12" fill="#b9d8d6"/>`;
+    else if (world === "cloud") out += `<path d="M0 350Q130 277 241 350T470 340T720 351T1000 335V600H0" fill="#cac9ed"/>${cloud(80, 446, 2.3)}${cloud(309, 472, 2.3)}${cloud(598, 454, 2.5)}${cloud(891, 461, 2.2)}<ellipse cx="500" cy="469" rx="396" ry="59" fill="#f4f0ff"/>${star(95, 230, 12)}${star(898, 283, 10)}${star(362, 119, 7)}${star(627, 91, 9)}`;
+    else out += `<path d="M0 361Q125 222 293 359Q456 248 612 360Q840 190 1000 361V600H0" fill="#bad8c7"/><path d="M0 417Q242 328 463 410T1000 386V600H0" fill="#a7cead"/><path d="M0 464Q211 419 432 449T1000 435V600H0" fill="#c9deb5"/><path d="M435 460Q468 504 412 600H599Q529 526 565 460" fill="#ead8ba"/>${leafTree(73, 374, 0.93)}${leafTree(922, 360, 1.13)}${line("M12 546l4-9m8 11l4-8M903 558l4-9m8 11l4-8M55 488l4-9", "#88af8f", 3)}`;
+    return { out, sky };
+  }
+  function archWindow(x, y, w = 23, h = 38) {
+    return `<g transform="translate(${x} ${y})"><path d="M0 ${h}V${w / 2}A${w / 2} ${w / 2} 0 0 1 ${w} ${w / 2}V${h}Z" fill="#e9f7ff" stroke="${ink}" stroke-width="2"/>${line(`M${w / 2} 2V${h}M2 ${h * 0.55}H${w - 2}`, "#9abacb", 1.8)}<path d="M4 ${h - 5}V14Q4 5 10 5" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="-3" y="${h}" width="${w + 6}" height="5" rx="2" fill="#bd9dba"/></g>`;
+  }
+  function furniture(type) {
+    if (type === "bedroom") return `<rect x="15" y="44" width="70" height="27" rx="5" fill="#a682b3"/><path d="M18 37V79M83 37V79" stroke="${ink}" stroke-width="5"/><rect x="19" y="40" width="61" height="26" rx="5" fill="#c7b5e3"/><rect x="22" y="40" width="20" height="14" rx="5" fill="#fff8ee"/>${star(60, 52, 7, "#fff0b7")}<rect x="23" y="14" width="20" height="18" rx="4" fill="#e4c2cc"/><circle cx="33" cy="23" r="5" fill="#fff2bd"/>`;
+    if (type === "kitchen") return `<rect x="10" y="45" width="80" height="30" rx="3" fill="#a4cbbb"/><rect x="7" y="42" width="86" height="7" rx="3" fill="#f8e4c6"/><rect x="20" y="53" width="27" height="18" rx="3" fill="#5d7283"/><circle cx="28" cy="49" r="2" fill="${ink}"/><circle cx="38" cy="49" r="2" fill="${ink}"/><path d="M23 41V31H43V41" fill="#d1dce4" stroke="${ink}" stroke-width="2"/><path d="M27 28q-5-4 0-8m9 8q-5-4 0-8" fill="none" stroke="#bbb4c9" stroke-width="2"/><rect x="57" y="22" width="21" height="19" rx="4" fill="#e9b09e"/><path d="M63 22V17H72V22" fill="none" stroke="${ink}" stroke-width="2"/><path d="M54 57H83" stroke="#7fa995" stroke-width="2"/>`;
+    if (type === "library") return `<rect x="13" y="15" width="73" height="60" rx="3" fill="#bb967e"/>${[23, 45].map((y) => [20, 31, 43, 56, 68].map((x, i) => `<rect x="${x}" y="${y}" width="${i === 2 ? 10 : 8}" height="${i % 2 ? 14 : 17}" rx="1" fill="${["#c6b5df", "#ebbeab", "#a9cdbe", "#a9c8e1", "#edcf8d"][i]}"/>`).join("") + `<path d="M15 ${y + 19}H84" stroke="#8f7066" stroke-width="4"/>`).join("")}<rect x="28" y="70" width="42" height="8" rx="4" fill="#e8c4b9"/>`;
+    if (type === "music") return `<path d="M15 48Q20 32 47 30Q75 28 81 47V62H15Z" fill="#746f93"/><rect x="14" y="52" width="68" height="10" rx="2" fill="#fff8ed"/>${[20, 30, 40, 50, 60, 70].map((x) => `<path d="M${x} 53V58" stroke="#57576f" stroke-width="3"/>`).join("")}<path d="M22 62V77M75 62V77" stroke="#746f93" stroke-width="5"/><circle cx="29" cy="22" r="4" fill="#dbadbd"/><path d="M33 21V10L43 7V17" fill="none" stroke="#dbadbd" stroke-width="3"/><circle cx="40" cy="18" r="4" fill="#dbadbd"/>`;
+    if (type === "greenhouse") return `<rect x="14" y="57" width="70" height="7" rx="3" fill="#c5a88b"/>${[26, 50, 73].map((x, i) => `<path d="M${x - 8} 52H${x + 8}L${x + 5} 61H${x - 5}Z" fill="#d99e87"/><path d="M${x} 52V${25 + i * 5}" stroke="#6aab86" stroke-width="3"/><ellipse cx="${x - 6}" cy="${35 + i * 4}" rx="8" ry="4" transform="rotate(30 ${x - 6} ${35 + i * 4})" fill="#9ac493"/><ellipse cx="${x + 6}" cy="${29 + i * 4}" rx="8" ry="4" transform="rotate(-30 ${x + 6} ${29 + i * 4})" fill="#7db58d"/>`).join("")}`;
+    if (type === "catTower") return `<ellipse cx="50" cy="68" rx="29" ry="10" fill="#d4c0df"/><path d="M33 59Q33 36 50 37Q67 38 67 60" fill="#ddb798" stroke="${ink}" stroke-width="2"/><path d="M34 45L34 29L46 38M55 38L66 29V46" fill="#ddb798" stroke="${ink}" stroke-width="2"/><path d="M40 48l4 2m13-2l-4 2M46 57q4 3 8 0" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/><path d="M65 63Q83 62 77 49" fill="none" stroke="#ddb798" stroke-width="8"/>`;
+    return `<path d="M32 69V32Q50 11 68 32V69" fill="#bb94be" stroke="${ink}" stroke-width="2"/><path d="M37 46V32Q50 17 63 32V46" fill="#e6b4c5"/><rect x="26" y="54" width="48" height="15" rx="4" fill="#e5b4c4"/><path d="M28 55V44M72 55V44M32 69V78M68 69V78" stroke="#b38a64" stroke-width="5" stroke-linecap="round"/>${star(50, 34, 7, "#ffe19a")}`;
+  }
+  function block(type, color, top = true, interior = false) {
+    const rounded = type === "tower" || type === "catTower";
+    let out = `<ellipse cx="50" cy="89" rx="45" ry="4" fill="#445468" opacity=".09"/><rect x="4" y="0" width="92" height="89" rx="${rounded ? 10 : 3}" fill="${color}" stroke="${ink}" stroke-width="2.5"/><rect x="7" y="4" width="9" height="81" rx="3" fill="#fff" opacity=".22"/><path d="M6 76H94M6 83H94" stroke="#fff" stroke-width="2" opacity=".35"/>`;
+    if (top) {
+      if (type === "catTower") out += `<path d="M-2 4L9-31L33-16Q50-25 67-16L91-31L102 4Z" fill="#a897cc" stroke="${ink}" stroke-width="2.5"/><path d="M13-20L17-2H28Z M87-20L83-2H72Z" fill="#dfb1c5"/>`;
+      else if (type === "tower") out += `<path d="M-6 5L50-54L106 5Z" fill="#a898cc" stroke="${ink}" stroke-width="2.5"/><path d="M3 1L50-46L22 1" fill="#bfb1e1"/><path d="M50-55V-77" stroke="${ink}" stroke-width="2.5"/><path d="M52-76Q64-82 77-73L52-66" fill="#e5a7bb"/>`;
+      else out += `<path d="M-3 2L18-24H82L103 2Z" fill="${type === "greenhouse" ? "#99cabc" : "#aa9ad0"}" stroke="${ink}" stroke-width="2.5"/><path d="M6-2L22-20H78L92-2" fill="none" stroke="#d9cfee" stroke-width="2"/>`;
+    }
+    if (interior && type !== "gate") out += `<rect x="10" y="9" width="80" height="70" rx="${rounded ? 17 : 3}" fill="#fff4df" stroke="#b99cba" stroke-width="1.5"/><rect x="12" y="65" width="76" height="13" fill="#edd4bd"/>${furniture(type)}`;
+    else if (type === "gate") out += `<path d="M20 88V44A30 30 0 0 1 80 44V88" fill="#b99cba" stroke="${ink}" stroke-width="3"/><path d="M27 88V46A23 23 0 0 1 73 46V88Z" fill="#c4947d" stroke="${ink}" stroke-width="2"/>${line("M50 24V87M37 30V86M63 30V86", "#a27669", 2)}<circle cx="44" cy="63" r="3.2" fill="#ffe1a1"/><circle cx="56" cy="63" r="3.2" fill="#ffe1a1"/><path d="M14 87H86" stroke="#efdcbb" stroke-width="5"/>`;
+    else if (type === "greenhouse") out += `<rect x="15" y="14" width="70" height="57" rx="5" fill="#cce7e1" stroke="#719c96" stroke-width="2"/>${furniture(type)}${line("M50 15V70M17 41H83", "#85b6aa", 2)}<path d="M24 19L17 36M39 18L20 53" stroke="#f1fffa" stroke-width="3" opacity=".65"/>`;
+    else if (type === "tower" || type === "catTower") out += archWindow(36, 19, 28, 43) + (type === "catTower" ? `<path d="M20 71l10 3m40 0l10-3" stroke="#b58da3" stroke-width="2.5"/>` : "");
+    else out += archWindow(18, 18, 23, 38) + archWindow(59, 18, 23, 38) + `<rect x="37" y="63" width="26" height="14" rx="5" fill="#f8e9ca"/>${type === "library" ? `<path d="M42 67l8 2 8-2v6l-8 1-8-1Z" fill="#b49dcb"/>` : type === "music" ? `<path d="M49 72v-7l7-1v6" fill="none" stroke="#b49dcb" stroke-width="2"/>` : type === "bedroom" ? `<path d="M45 67q9-2 7 7q-8 0-7-7" fill="#b49dcb"/>` : type === "kitchen" ? `<path d="M43 68h14l-2 6h-10Z" fill="#b49dcb"/>` : star(50, 70, 5, "#d8b46e")}`;
+    return out;
+  }
+  function gardenItem(type) {
+    let out = `<ellipse cx="60" cy="101" rx="43" ry="7" fill="#496966" opacity=".12"/>`;
+    if (type === "flowers") out += `<path d="M18 86Q60 72 103 86L95 102H25Z" fill="#d0ad91" stroke="#a48b7e" stroke-width="2"/>${[31, 60, 88].map((x, i) => `<path d="M${x} 85V${39 + i % 2 * 12}" stroke="#7fa67e" stroke-width="4"/><path d="M${x} 73q-16-18-19-5q7 12 19 8M${x} 64q12-18 17-6q-4 10-17 12" fill="#97c29a"/><g fill="${["#e5a3bb", "#eac286", "#b7a2d4"][i]}">${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="${x}" cy="${33 + i % 2 * 12}" rx="7" ry="12" transform="rotate(${a} ${x} ${41 + i % 2 * 12})"/>`).join("")}</g><circle cx="${x}" cy="${41 + i % 2 * 12}" r="7" fill="#fff1b1"/>`).join("")}`;
+    else if (type === "tree") out += `<path d="M58 97V38M58 71L39 52M59 58L78 43" stroke="#b18e78" stroke-width="10" stroke-linecap="round"/><path d="M22 54Q5 32 24 20Q22 1 46 4Q64-12 80 8Q109 5 107 30Q123 53 100 65Q78 78 60 65Q34 75 22 54" fill="#96c6a0" stroke="#6ea183" stroke-width="2"/><circle cx="34" cy="31" r="8" fill="#edb1a0"/><circle cx="84" cy="45" r="8" fill="#edb1a0"/><circle cx="69" cy="19" r="7" fill="#edc295"/>`;
+    else if (type === "pond") out += `<ellipse cx="60" cy="83" rx="51" ry="26" fill="#bdc5ae"/><ellipse cx="60" cy="78" rx="48" ry="23" fill="#86c8d5" stroke="#6a9ea7" stroke-width="2"/><path d="M22 81Q42 68 60 80T95 78" fill="none" stroke="#c6edf0" stroke-width="3"/><path d="M80 65a14 8 0 1 0 4 8L73 72Z" fill="#88b98f"/><path d="M37 74q-15-4-13-14q3-8 12-3q7 5 8 14" fill="#ffe09c"/><circle cx="34" cy="59" r="2" fill="${ink}"/><path d="M24 61L16 64L25 66" fill="#e9a66b"/>`;
+    else if (type === "fountain") out += `<ellipse cx="60" cy="91" rx="48" ry="13" fill="#b1b9d0" stroke="${ink}" stroke-width="2"/><path d="M13 87Q15 111 60 111Q105 111 107 87" fill="#b9bfd8" stroke="${ink}" stroke-width="2"/><ellipse cx="60" cy="86" rx="43" ry="11" fill="#99d8e3"/><path d="M50 85L54 48H66L71 85" fill="#cbd0e4" stroke="${ink}" stroke-width="2"/><path d="M31 45Q32 62 60 62Q88 62 89 45Z" fill="#c4cbe0" stroke="${ink}" stroke-width="2"/><ellipse cx="60" cy="44" rx="29" ry="7" fill="#9cdce5"/><path d="M60 44V21Q49 6 39 28M60 22Q71 6 82 28M42 54Q25 61 27 80M78 54Q96 61 93 80" fill="none" stroke="#90d4e2" stroke-width="4" stroke-linecap="round"/><circle cx="39" cy="32" r="3" fill="#90d4e2"/><circle cx="83" cy="32" r="3" fill="#90d4e2"/>`;
+    else if (type === "bench") out += `<path d="M25 84V105M95 84V105M20 70V87M100 70V87" stroke="#697e86" stroke-width="6" stroke-linecap="round"/><rect x="18" y="42" width="85" height="12" rx="3" fill="#c7a28a" stroke="#9c7e70" stroke-width="2"/><rect x="18" y="57" width="85" height="12" rx="3" fill="#d3b199" stroke="#9c7e70" stroke-width="2"/><rect x="14" y="77" width="92" height="12" rx="4" fill="#dec0a0" stroke="#9c7e70" stroke-width="2"/>`;
+    else if (type === "dragon") out += `<path d="M83 83Q112 96 106 65Q117 92 104 102Q89 110 71 97" fill="#91bda8" stroke="#608a7d" stroke-width="2"/><path d="M52 66Q31 34 26 39L25 75L50 83M67 65Q84 33 91 40L94 75L72 83" fill="#bdacd4" stroke="#7f8ba2" stroke-width="2"/><ellipse cx="60" cy="80" rx="26" ry="28" fill="#98c6ae" stroke="#608a7d" stroke-width="2"/><ellipse cx="59" cy="86" rx="14" ry="17" fill="#d8dfb8"/><path d="M34 44L32 24L47 35M68 35L83 24L81 47" fill="#a7ccb5" stroke="#608a7d" stroke-width="2"/><ellipse cx="57" cy="49" rx="29" ry="23" fill="#a7ccb5" stroke="#608a7d" stroke-width="2"/><ellipse cx="56" cy="57" rx="24" ry="12" fill="#c1d9b4"/><circle cx="44" cy="44" r="3" fill="${ink}"/><circle cx="69" cy="44" r="3" fill="${ink}"/><path d="M50 58q7 6 14 0" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/><ellipse cx="37" cy="102" rx="13" ry="7" fill="#8fbaa6"/><ellipse cx="79" cy="102" rx="13" ry="7" fill="#8fbaa6"/>`;
+    else if (type === "slide") out += `<path d="M26 100V32H52V100M26 49H51M26 65H51M26 81H51" fill="none" stroke="#bda18b" stroke-width="6" stroke-linecap="round"/><path d="M51 33Q67 33 74 65T107 94L102 108Q73 109 62 77T48 45" fill="#d7abd0" stroke="#987f9e" stroke-width="3"/><path d="M55 43Q70 45 74 76Q81 99 100 100" fill="none" stroke="#f5d7df" stroke-width="4"/><path d="M22 34V22H56V34" fill="none" stroke="#a6b7ca" stroke-width="5" stroke-linecap="round"/>`;
+    else if (type === "unicorn") out += `<path d="M82 70Q104 61 107 85Q92 75 90 97" fill="#c4afd9"/><path d="M37 77V103M51 81V104M76 81V104M86 77V103" stroke="#fff5df" stroke-width="10" stroke-linecap="round"/><ellipse cx="61" cy="72" rx="33" ry="22" fill="#fff5df" stroke="#b4a8b5" stroke-width="2"/><path d="M33 73Q17 62 25 44L40 26Q55 23 59 37Q60 48 50 59L50 76" fill="#fff5df" stroke="#b4a8b5" stroke-width="2"/><path d="M40 27L44 9L50 29" fill="#edcf8b" stroke="#b89b73" stroke-width="1.5"/><path d="M52 29Q71 32 64 48L56 64L47 64Q55 45 47 36" fill="#c4afd9"/><path d="M31 33L27 19L42 27" fill="#fff0dd" stroke="#b4a8b5" stroke-width="2"/><circle cx="37" cy="43" r="3" fill="${ink}"/><path d="M26 54q5 4 9 0" fill="none" stroke="${ink}" stroke-width="2"/><path d="M33 103H41M47 104H55M72 104H80M82 103H90" stroke="#c4afd9" stroke-width="5" stroke-linecap="round"/>`;
+    return out;
+  }
+  window.buildIconSVG = function(id) {
+    const isGarden = ["flowers", "tree", "pond", "fountain", "bench", "dragon", "slide", "unicorn"].includes(id);
+    const safe = names[id] ? id : "hall";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">${isGarden ? gardenItem(safe) : `<g transform="${safe === "tower" ? "translate(30 64) scale(.6)" : "translate(20 36) scale(.8)"}">${block(safe, "#e8c2ce", true, safe !== "tower" && safe !== "gate" && safe !== "catTower")}</g>`}</g></svg>`;
+  };
+  window.castleSVG = function(state, opts = {}) {
+    var _a;
+    const id = `cs${++sequence}`;
+    const world = ["meadow", "snow", "island", "cloud"].includes(state.world) ? state.world : "meadow";
+    const bg = background(world, id), color = validHex(state.castleColor, "#e8c2ce");
+    let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${opts.editable && window.innerWidth < 760 ? "120 100 760 500" : "0 0 1000 600"}" class="castle-scene" aria-label="Oma satulinna" role="group"><defs><linearGradient id="${id}sky" x2="0" y2="1"><stop stop-color="${bg.sky}"/><stop offset="1" stop-color="#f6f4ec"/></linearGradient></defs><style>.castle-scene [role=button]{cursor:pointer;outline:none}.castle-scene [role=button]:hover>.cell-highlight,.castle-scene [role=button]:focus>.cell-highlight{fill:#fff8d4;fill-opacity:.32;stroke:#b298cf;stroke-width:4}.castle-scene [role=button]:focus>.empty-slot{stroke:#8064a4;stroke-width:4}.castle-scene .empty-slot{transition:fill .15s}.castle-scene [role=button]:hover>.empty-slot{fill:#fff;fill-opacity:.72}</style><g stroke-linecap="round" stroke-linejoin="round">${bg.out}`;
+    if (opts.party) {
+      out += `<path d="M105 139Q500 223 895 139" fill="none" stroke="#998f9e" stroke-width="2"/>`;
+      for (let i = 0; i < 13; i++) {
+        const x = 130 + i * 60, y = 142 + 36 * Math.sin(i / 12 * Math.PI);
+        out += `<path d="M${x} ${y}l25 3-14 27Z" fill="${["#e9b0c3", "#f1d48f", "#b7acd9", "#a6cbb9"][i % 4]}"/>`;
+      }
+      out += `<g><path d="M83 324Q98 386 70 430M925 333Q912 387 932 433" fill="none" stroke="#a5a3b7" stroke-width="2"/><ellipse cx="83" cy="290" rx="25" ry="33" fill="#d6b5de"/><ellipse cx="925" cy="302" rx="24" ry="32" fill="#edb9bd"/><ellipse cx="75" cy="278" rx="6" ry="10" fill="#fff" opacity=".4"/><ellipse cx="918" cy="289" rx="6" ry="10" fill="#fff" opacity=".4"/></g>`;
+    }
+    out += `<ellipse cx="500" cy="462" rx="332" ry="16" fill="#527764" opacity=".12"/>`;
+    const cells = Array.isArray(state.cells) ? state.cells : [];
+    for (let r = 2; r >= 0; r--) {
+      for (let c = 0; c < 7; c++) {
+        const i = r * 7 + c, type = names[cells[i]] ? cells[i] : null, top = r === 0 || !cells[i - 7];
+        const cellActive = opts.editable && opts.editLayer !== "garden" && (!opts.play || type);
+        const attrs = cellActive ? ` data-cell="${i}" tabindex="0" role="button" aria-label="${type ? names[type] : "Tyhjä rakennuspaikka"}, kerros ${3 - r}, paikka ${c + 1}"` : "";
+        out += `<g transform="translate(${150 + c * 100} ${190 + r * 90})"${attrs}>`;
+        if (type) out += block(type, color, top, !!opts.interior) + (cellActive ? '<rect class="cell-highlight" x="1" y="1" width="98" height="88" rx="8" fill="transparent" stroke="transparent"/>' : "");
+        else if (cellActive && !opts.play) out += `<rect class="empty-slot" x="8" y="7" width="84" height="76" rx="14" fill="#fff" fill-opacity=".36" stroke="#a8afbb" stroke-width="2" stroke-dasharray="5 6"/><path d="M50 33V57M38 45H62" stroke="#98a5b4" stroke-width="3" opacity=".65" pointer-events="none"/>`;
+        out += "</g>";
+      }
+    }
+    for (let c = 0; c < 7; c++) {
+      const type = names[(_a = state.garden) == null ? void 0 : _a[c]] ? state.garden[c] : null, attrs = opts.editable && opts.editLayer !== "building" && (!opts.play || type) ? ` data-garden="${c}" tabindex="0" role="button" aria-label="${type ? names[type] : "Tyhjä puutarhapaikka"}, paikka ${c + 1}"` : "";
+      out += `<g transform="translate(${150 + c * 100} 480)"${attrs}>`;
+      if (type) out += `<g transform="translate(7 -4) scale(.73)">${gardenItem(type)}</g>` + (opts.editable && opts.editLayer !== "building" ? '<rect class="cell-highlight" x="2" y="0" width="96" height="91" rx="14" fill="transparent" stroke="transparent"/>' : "");
+      else if (opts.editable && opts.editLayer !== "building" && !opts.play) out += `<rect class="empty-slot" x="8" y="8" width="84" height="76" rx="19" fill="#fff" fill-opacity=".26" stroke="#9fad9b" stroke-width="2" stroke-dasharray="4 6"/><path d="M50 34V57M38 46H62" stroke="#91a38b" stroke-width="3" opacity=".65" pointer-events="none"/>`;
+      out += "</g>";
+    }
+    if (opts.play && opts.actor && opts.actor.cat !== "activity" && typeof window.avatarSVG === "function") {
+      const i = opts.actor.idx, garden = opts.actor.cat === "garden", x = 150 + i % 7 * 100 + 24, y = garden ? 480 : 195 + Math.floor(i / 7) * 90;
+      const person = window.avatarSVG(state.outfit, { small: true }).replace("<svg ", `<svg x="${x}" y="${y}" width="54" height="75" `).replace('style="overflow:visible"', 'style="overflow:visible;width:54px;height:75px"');
+      out += `<g pointer-events="none"><ellipse cx="${x + 27}" cy="${y + 67}" rx="25" ry="7" fill="#e6c178"/>${person}</g>`;
+    }
+    if (opts.moveFrom !== null && opts.moveFrom !== void 0) {
+      const i = opts.moveFrom;
+      out += `<rect x="${150 + i % 7 * 100}" y="${190 + Math.floor(i / 7) * 90}" width="100" height="90" rx="10" fill="none" stroke="#9861b5" stroke-width="6" pointer-events="none"/>`;
+    }
+    if (typeof window.avatarSVG === "function" && state.outfit && !(opts.play && opts.actor) && !(opts.editable && window.innerWidth < 760)) {
+      const av = window.avatarSVG(state.outfit, { small: true }).replace("<svg ", '<svg x="875" y="386" width="105" height="146" ').replace('style="overflow:visible"', 'style="overflow:visible;width:105px;height:146px"');
+      out += `<g pointer-events="none">${av}</g>`;
+    }
+    out += "</g></svg>";
+    return out;
+  };
+})();
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const STORAGE = "satulinna_v1";
+  const COLORS = ["#c68de3", "#ec9daa", "#75b9ba", "#e8bd65", "#7da789", "#8ba4d8"];
+  const SKINS = ["#f6d3b7", "#e9b18b", "#c98d65", "#a46948", "#764c39"];
+  const TOTAL_MISSIONS = 16;
+  const accessorySlot = (id) => id === "wings" ? "back" : id === "glasses" ? "face" : "hand";
+  const HAIRS = ["#794c38", "#d4a54f", "#3d3032", "#aa5b3c", "#d3c1b0", "#bd81c5"];
+  const names = {
+    hall: "Juhlasali",
+    tower: "Torni",
+    gate: "Portti",
+    bedroom: "Makuuhuone",
+    kitchen: "Keittiö",
+    greenhouse: "Kasvihuone",
+    library: "Kirjasto",
+    music: "Soittohuone",
+    catTower: "Kissatorni",
+    flowers: "Kukat",
+    tree: "Omenapuu",
+    pond: "Lampi",
+    fountain: "Suihkulähde",
+    bench: "Penkki",
+    dragon: "Lohikäärme",
+    slide: "Liukumäki",
+    unicorn: "Yksisarvinen",
+    gown: "Juhlapuku",
+    tunic: "Retkiasu",
+    knight: "Haarniska",
+    raincoat: "Sadetakki",
+    pajamas: "Yöpuku",
+    tutu: "Tanssiasu",
+    bee: "Mehiläinen",
+    wizard: "Velhon asu",
+    none: "Pois",
+    crown: "Kruunu",
+    bow: "Rusetti",
+    helmet: "Kypärä",
+    pot: "Kattilahattu",
+    party: "Juhlahattu",
+    cat: "Kissankorvat",
+    flower: "Kukkaseppele",
+    boots: "Saappaat",
+    slippers: "Tossut",
+    sneakers: "Lenkkarit",
+    flippers: "Räpylät",
+    mismatch: "Eriparikengät",
+    wand: "Taikasauva",
+    shield: "Kilpi",
+    wings: "Siivet",
+    glasses: "Sukelluslasit",
+    umbrella: "Sateenvarjo",
+    balloon: "Ilmapallo",
+    duck: "Ankka",
+    long: "Pitkät",
+    bob: "Polkka",
+    curly: "Kiharat",
+    short: "Lyhyet"
+  };
+  const catalog = {
+    building: ["hall", "tower", "gate", "bedroom", "kitchen", "greenhouse", "library", "music", "catTower"],
+    garden: ["flowers", "tree", "pond", "fountain", "bench", "dragon", "slide", "unicorn"],
+    dress: ["gown", "tunic", "knight", "raincoat", "pajamas", "tutu", "bee", "wizard"],
+    hat: ["none", "crown", "bow", "helmet", "pot", "party", "cat", "flower"],
+    shoes: ["boots", "slippers", "sneakers", "flippers", "mismatch"],
+    accessory: ["none", "wand", "shield", "wings", "glasses", "umbrella", "balloon", "duck"],
+    hair: ["long", "bob", "curly", "short"]
+  };
+  const rewardPool = ["building:library", "building:music", "building:catTower", "garden:dragon", "garden:slide", "garden:unicorn", "dress:bee", "dress:wizard", "hat:cat", "hat:flower", "accessory:balloon", "accessory:duck"];
+  const initialOutfit = { skin: SKINS[1], hairColor: HAIRS[0], hair: "long", dress: "gown", color: COLORS[0], hat: "bow", shoes: "slippers", accessory: "none", accessories: [], pattern: "plain" };
+  const defaults = () => ({ version: 1, cells: [null, null, null, "tower", null, null, null, null, "tower", null, "hall", null, "tower", null, null, "hall", "bedroom", "gate", "kitchen", "hall", null], garden: [null, "flowers", null, null, null, "tree", null], castleColor: "#e8c5b9", world: "meadow", outfit: clone(initialOutfit), unlocked: [], stars: 0, completed: [], active: null, pending: null, album: [], castles: [], resident: 0, residents: [clone(initialOutfit), __spreadProps(__spreadValues({}, clone(initialOutfit)), { hair: "short", hairColor: HAIRS[2], skin: SKINS[3], dress: "tunic", hat: "none", color: COLORS[2] }), __spreadProps(__spreadValues({}, clone(initialOutfit)), { hair: "curly", hairColor: HAIRS[1], skin: SKINS[0], dress: "knight", hat: "helmet", color: COLORS[3] })], sound: true, difficulty: 2, activeDifficulty: 2, confirmed: [] });
+  const validHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+  function cleanOutfit(raw) {
+    const out = clone(initialOutfit);
+    if (!raw || typeof raw !== "object") return out;
+    for (const k of ["skin", "hairColor", "color"]) if (validHex(raw[k])) out[k] = raw[k];
+    for (const k of ["hair", "dress", "hat", "shoes", "accessory"]) if (catalog[k].includes(raw[k])) out[k] = raw[k];
+    out.pattern = ["plain", "dots", "stripes", "stars"].includes(raw.pattern) ? raw.pattern : "plain";
+    const acc = Array.isArray(raw.accessories) ? raw.accessories : [out.accessory];
+    out.accessories = [];
+    for (const a of acc) {
+      if (a === "none" || !catalog.accessory.includes(a)) continue;
+      out.accessories = out.accessories.filter((x) => accessorySlot(x) !== accessorySlot(a));
+      out.accessories.push(a);
+    }
+    out.accessory = out.accessories.at(-1) || "none";
+    return out;
+  }
+  let storageOK = true;
+  function normalizeSave(raw) {
+    var _a;
+    const out = defaults();
+    try {
+      if (!raw || raw.version !== 1) return out;
+      for (const [key, len, cat] of [["cells", 21, "building"], ["garden", 7, "garden"]]) if (Array.isArray(raw[key]) && raw[key].length === len) out[key] = raw[key].map((x) => catalog[cat].includes(x) ? x : null);
+      out.outfit = cleanOutfit(raw.outfit);
+      if (validHex(raw.castleColor)) out.castleColor = raw.castleColor;
+      if (["meadow", "snow", "island", "cloud"].includes(raw.world)) out.world = raw.world;
+      out.unlocked = Array.isArray(raw.unlocked) ? [...new Set(raw.unlocked.filter((x) => rewardPool.includes(x)))] : [];
+      out.stars = Number.isSafeInteger(raw.stars) && raw.stars >= 0 ? raw.stars : 0;
+      out.completed = Array.isArray(raw.completed) ? raw.completed.filter((x) => Number.isInteger(x) && x >= 0 && x < TOTAL_MISSIONS) : [];
+      out.active = Number.isInteger(raw.active) && raw.active >= 0 && raw.active < TOTAL_MISSIONS ? raw.active : null;
+      out.pending = Array.isArray(raw.pending) ? [...new Set(raw.pending.filter((x) => rewardPool.includes(x) && !out.unlocked.includes(x)))].slice(0, 3) : null;
+      if (((_a = out.pending) == null ? void 0 : _a.length) === 0) out.pending = null;
+      out.album = Array.isArray(raw.album) ? raw.album.slice(0, 100).map(cleanOutfit) : [];
+      out.sound = raw.sound !== false;
+      out.difficulty = raw.difficulty === 3 ? 3 : 2;
+      out.activeDifficulty = raw.activeDifficulty === 3 ? 3 : raw.activeDifficulty === 2 ? 2 : out.difficulty;
+      out.confirmed = Array.isArray(raw.confirmed) ? raw.confirmed.filter((x) => typeof x === "string" && x.length < 60).slice(0, 4) : [];
+      out.residents = Array.isArray(raw.residents) && raw.residents.length === 3 ? raw.residents.map(cleanOutfit) : out.residents;
+      out.resident = [0, 1, 2].includes(raw.resident) ? raw.resident : 0;
+      out.residents[out.resident] = clone(out.outfit);
+      out.castles = Array.isArray(raw.castles) ? raw.castles.filter((x) => x && Array.isArray(x.cells) && x.cells.length === 21 && Array.isArray(x.garden) && x.garden.length === 7).slice(0, 8).map((x) => ({ cells: x.cells.map((y) => catalog.building.includes(y) ? y : null), garden: x.garden.map((y) => catalog.garden.includes(y) ? y : null), castleColor: validHex(x.castleColor) ? x.castleColor : out.castleColor, world: ["meadow", "snow", "island", "cloud"].includes(x.world) ? x.world : "meadow" })) : [];
+      return out;
+    } catch (e) {
+      return out;
+    }
+  }
+  function load() {
+    try {
+      return normalizeSave(JSON.parse(localStorage.getItem(STORAGE)));
+    } catch (e) {
+      storageOK = false;
+      return defaults();
+    }
+  }
+  let state = load(), screen = "home", buildCategory = "building", dressCategory = "dress", selectedBuild = "tower", erase = false, interior = false, undoStack = [], modal = "", toastTimer, audioCtx, playMode = false, playAction = null, moveFrom = null, resizeTimer;
+  const residentNames = ["Lumi", "Aarre", "Pihla"];
+  const ICONS = {
+    home: '<path d="M4 15 16 5l12 10M8 13v15h16V13M13 28v-9h6v9"/>',
+    crown: '<path d="m4 10 6 7 6-11 6 11 6-7-3 16H7Z" fill="#edc16c"/><path d="M8 29h16"/><circle cx="16" cy="22" r="2" fill="#b276b4"/>',
+    castle: '<path d="M4 28V12h3V7h4v5h3v16M18 28V12h3V7h4v5h3v16M14 17h4M14 28v-7a2 2 0 0 1 4 0v7M3 28h26"/><path d="M7 16h3m12 0h3"/>',
+    dress: '<path d="m11 4-5 7 5 4-6 13h22l-6-13 5-4-5-7c-2 4-8 4-10 0Z" fill="#dbabbc"/><path d="M11 15h10M16 16v8"/>',
+    party: '<path d="m6 28 3-16 12 12Z" fill="#e4b1bf"/><path d="m16 5 1 4m9 1-3 3m5 6-4-1M6 4l4 3M19 15l3 2"/><circle cx="25" cy="5" r="1"/>',
+    sound: '<path d="M5 12h6l7-6v20l-7-6H5ZM23 10q8 6 0 12m-1-8q3 2 0 4"/>',
+    mute: '<path d="M5 12h6l7-6v20l-7-6H5ZM23 12l7 8m0-8-7 8"/>',
+    undo: '<path d="M12 8 5 14l7 6M5 14h14c9 0 9 13-1 13"/>',
+    dice: '<rect x="4" y="4" width="24" height="24" rx="6"/><circle cx="10" cy="10" r="1"/><circle cx="22" cy="10" r="1"/><circle cx="16" cy="16" r="1"/><circle cx="10" cy="22" r="1"/><circle cx="22" cy="22" r="1"/>',
+    album: '<path d="M6 4h19v25H6zM10 4v25M13 23l4-6 3 3 5-6"/><circle cx="17" cy="10" r="2"/>',
+    save: '<rect x="5" y="8" width="23" height="19" rx="4"/><path d="m11 8 2-4h7l2 4"/><circle cx="16" cy="17" r="6"/>',
+    check: '<path d="m6 16 7 7L27 8"/>',
+    arrow: '<path d="M5 16h22M20 8l8 8-8 8"/>',
+    star: '<path d="m16 3 4 9 10 1-8 7 2 10-8-5-9 5 2-10-7-7 10-1Z" fill="#edc16c" stroke="#bc914a"/>',
+    garden: '<path d="M16 29V14m0 8q-13 0-12-9 11-1 12 9m0 4q13 0 12-9-11-1-12 9" fill="#b7d4ac"/><circle cx="16" cy="8" r="5" fill="#df9eb0"/>',
+    palette: '<path d="M27 18C34 2 7-2 3 13c-3 13 17 20 17 11 0-5 4-3 7-6Z" fill="#f5dbad"/><circle cx="10" cy="9" r="2" fill="#bb8bc5"/><circle cx="20" cy="8" r="2" fill="#dc8b99"/><circle cx="8" cy="18" r="2" fill="#76b2a3"/>',
+    erase: '<path d="m4 21 15-16 10 9-14 15H11Z" fill="#edbcc0"/><path d="m11 14 10 9M15 29h14"/>',
+    eye: '<path d="M2 16q14-19 28 0-14 19-28 0Z"/><circle cx="16" cy="16" r="5"/>',
+    help: '<circle cx="16" cy="16" r="13"/><path d="M12 11a4 4 0 0 1 8 1c0 3-4 3-4 6m0 5v.1"/>',
+    close: '<path d="m9 9 14 14M23 9 9 23"/>',
+    shoe: '<path d="M7 5h11v13l10 4v6H4V17h3Z" fill="#dfb07e"/>',
+    wand: '<path d="m5 28 15-15M24 2l1 6 6 2-6 2-1 6-3-5-6-3 6-2Z" fill="#edd393"/>',
+    person: '<circle cx="16" cy="10" r="6" fill="#dfb491"/><path d="M5 29v-3a11 11 0 0 1 22 0v3" fill="#b9a0d1"/>',
+    snow: '<path d="M16 3v26M5 9l22 14M5 23 27 9M12 5l4 4 4-4M12 27l4-4 4 4M5 14l5-2-1-5M27 18l-5 2 1 5M5 18l5 2-1 5M27 14l-5-2 1-5"/>',
+    island: '<path d="M3 27q13-11 26 0M16 23l3-14M19 9Q8 2 7 12M19 9q4-10 10-3M19 9q10 0 10 8M19 9Q14 0 11 4"/>',
+    cloud: '<path d="M8 25C-1 25 0 13 8 13 8 0 26 0 25 13c10-1 9 12-1 12Z" fill="#f4f6ff"/>',
+    meadow: '<circle cx="23" cy="8" r="5" fill="#edc16c"/><path d="M2 29Q5 9 18 29M12 29q8-17 18 0" fill="#b5d5a5"/>',
+    plus: '<path d="M16 5v22M5 16h22"/>',
+    move: '<path d="M16 3v26M3 16h26M11 8l5-5 5 5M11 24l5 5 5-5M8 11l-5 5 5 5M24 11l5 5-5 5"/>',
+    moon: '<path d="M24 24A12 12 0 0 1 9 6a12 12 0 0 0 15 18Z" fill="#edcd83"/>',
+    cup: '<path d="M6 12h17v10q-8 10-17 0ZM23 13c12-2 8 12 0 8M5 29h21M10 8q-3-4 1-6m7 6q-3-4 1-6"/>',
+    music: '<path d="M12 25V8l15-4v17M12 13l15-4"/><ellipse cx="7" cy="25" rx="5" ry="3" fill="#c68de3"/><ellipse cx="22" cy="21" rx="5" ry="3" fill="#c68de3"/>',
+    heart: '<path d="M16 28C-9 11 9-3 16 9 25-3 42 11 16 28Z" fill="#ec9daa"/>',
+    sparkle: '<path d="m16 3 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#edcd83"/>',
+    gift: '<path d="M4 13h24v7H4Zm3 7v9h18v-9M16 13v16M16 13C-4 12 8-5 16 13 38-6 31 15 16 13Z" fill="#d7b1d8"/>'
+  };
+  function icon(name) {
+    return '<svg class="icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || ICONS.star) + "</svg>";
+  }
+  function art(cat, id) {
+    return cat === "building" || cat === "garden" ? buildIconSVG(id) : itemIconSVG(cat, id, state.outfit.color);
+  }
+  function available(cat, id) {
+    return !rewardPool.includes(cat + ":" + id) || state.unlocked.includes(cat + ":" + id);
+  }
+  function items(cat) {
+    return catalog[cat].filter((id) => available(cat, id));
+  }
+  function save() {
+    state.residents[state.resident] = clone(state.outfit);
+    try {
+      localStorage.setItem(STORAGE, JSON.stringify(state));
+      storageOK = true;
+    } catch (e) {
+      storageOK = false;
+    }
+  }
+  function pushUndo() {
+    undoStack.push(clone({ cells: state.cells, garden: state.garden, castleColor: state.castleColor, world: state.world, outfit: state.outfit, resident: state.resident, residents: state.residents, confirmed: state.confirmed }));
+    if (undoStack.length > 40) undoStack.shift();
+  }
+  function mutate(fn) {
+    pushUndo();
+    fn();
+    save();
+    render();
+    chime("tap");
+  }
+  function undo() {
+    if (!undoStack.length) return;
+    Object.assign(state, undoStack.pop());
+    save();
+    render();
+    chime("tap");
+  }
+  function chime(kind = "tap") {
+    if (!state.sound) return;
+    try {
+      audioCtx || (audioCtx = new (window.AudioContext || window.webkitAudioContext)());
+      audioCtx.resume();
+      const notes = kind === "win" ? [523.25, 659.25, 783.99, 1046.5] : kind === "pick" ? [659.25, 880] : [440];
+      notes.forEach((n, i) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + i * 0.12;
+        osc.type = "sine";
+        osc.frequency.value = n;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.09, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(1e-3, t + 0.24);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      });
+    } catch (e) {
+    }
+  }
+  function say(text, force = false) {
+    if (!state.sound || !("speechSynthesis" in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "fi-FI";
+      u.rate = 0.88;
+      const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("fi"));
+      if (voice) u.voice = voice;
+      speechSynthesis.speak(u);
+    } catch (e) {
+    }
+  }
+  function toast(text) {
+    clearTimeout(toastTimer);
+    $("#toast-root").innerHTML = '<div class="toast">' + text + "</div>";
+    toastTimer = setTimeout(() => $("#toast-root").innerHTML = "", 2800);
+  }
+  const req = (cat, id, text, count = 1) => ({ cat, id, text, count });
+  const missions = [
+    { name: "Kuninkaalliset juhlat", color: "#e8ddeb", goals: [req("building", "hall", "Rakenna juhlasali."), req("hat", "crown", "Pue kruunu."), req("dress", "gown", "Pue juhlapuku.")] },
+    { name: "Sadepäivän retki", color: "#d7e8e9", goals: [req("garden", "pond", "Lisää puutarhaan lampi."), req("dress", "raincoat", "Pue sadetakki."), req("shoes", "boots", "Pue saappaat.")] },
+    { name: "Lohikäärmeen vierailu", color: "#e1eacb", goals: [req("building", "gate", "Rakenna linnan portti."), req("accessory", "shield", "Ota kilpi mukaan."), req("hat", "helmet", "Pue kypärä.")] },
+    { name: "Pyjamajuhlat", color: "#dcdff0", goals: [req("building", "bedroom", "Rakenna makuuhuone."), req("dress", "pajamas", "Pue yöpuku."), req("shoes", "slippers", "Pue tossut.")] },
+    { name: "Puutarhan taikaa", color: "#e4eccd", goals: [req("garden", "flowers", "Istuta kukkia."), req("accessory", "wand", "Ota taikasauva mukaan."), req("dress", "tutu", "Pue tanssiasu.")] },
+    { name: "Hassujen hattujen päivä", color: "#f4dfc3", goals: [req("garden", "bench", "Lisää puutarhaan penkki."), req("hat", "pot", "Laita kattila päähän."), req("shoes", "mismatch", "Pue eriparikengät.")] },
+    { name: "Talven tanssiaiset", color: "#dcebf2", goals: [req("building", "tower", "Rakenna torni."), req("shoes", "boots", "Pue saappaat."), req("accessory", "umbrella", "Ota sateenvarjo mukaan.")] },
+    { name: "Linnan teekutsut", color: "#f1ded9", goals: [req("building", "kitchen", "Rakenna keittiö."), req("hat", "bow", "Laita rusetti päähän."), req("dress", "gown", "Pue juhlapuku.")] },
+    { name: "Keijujen vierailu", color: "#e3dce9", goals: [req("building", "greenhouse", "Rakenna kasvihuone."), req("accessory", "wings", "Pue siivet."), req("hat", "party", "Pue juhlahattu.")] },
+    { name: "Räpyläjuhlat", color: "#d4e8de", goals: [req("garden", "fountain", "Lisää suihkulähde."), req("shoes", "flippers", "Pue räpylät."), req("accessory", "glasses", "Pue sukelluslasit.")] }
+  ];
+  missions.push(
+    { name: "Sammakkokuninkaan juhlat", color: "#dce9ce", goals: [req("garden", "pond", "Valitse tai lisää lampi."), req("hat", "crown", "Pue kruunu."), req("shoes", "flippers", "Pue räpylät.")] },
+    { name: "Ritarien kaksoistorni", color: "#dbe2ed", goals: [req("building", "tower", "Linnaan tarvitaan kaksi tornia. Napauta tai lisää torni.", 2), req("dress", "knight", "Pue haarniska."), req("accessory", "shield", "Ota kilpi.")] },
+    { name: "Kukkien juhlapäivä", color: "#f1e2cd", goals: [req("garden", "flowers", "Puutarhaan tarvitaan kaksi kukkapaikkaa.", 2), req("dress", "tunic", "Pue retkiasu."), req("hat", "bow", "Pue rusetti.")] },
+    { name: "Kolmen tornin linna", color: "#dce6f0", goals: [req("building", "tower", "Linnaan tarvitaan kolme tornia. Napauta tai lisää torni.", 3), req("accessory", "wand", "Ota taikasauva."), req("dress", "gown", "Pue juhlapuku.")] },
+    { name: "Hassu ritarikulkue", color: "#ecd9e7", goals: [req("building", "gate", "Valitse tai lisää portti."), req("hat", "pot", "Pue kattilahattu."), req("dress", "knight", "Pue haarniska.")] },
+    { name: "Keijujen vesileikki", color: "#d2e6e5", goals: [req("garden", "fountain", "Valitse tai lisää suihkulähde."), req("accessory", "wings", "Pue siivet."), req("accessory", "glasses", "Pue sukelluslasit.")] }
+  );
+  function goals() {
+    return state.active === null ? [] : missions[state.active].goals.slice(0, state.activeDifficulty);
+  }
+  function confirmGoal(cat, id) {
+    const key = cat + ":" + id;
+    if (state.active !== null && goals().some((g) => g.cat === cat && g.id === id) && !state.confirmed.includes(key)) state.confirmed.push(key);
+  }
+  function hasGoal(g) {
+    return g.cat === "building" ? state.cells.filter((x) => x === g.id).length >= (g.count || 1) : g.cat === "garden" ? state.garden.filter((x) => x === g.id).length >= (g.count || 1) : g.cat === "accessory" ? state.outfit.accessories.includes(g.id) : state.outfit[g.cat] === g.id;
+  }
+  function satisfied(g) {
+    return hasGoal(g) && state.confirmed.includes(g.cat + ":" + g.id);
+  }
+  function ready() {
+    return goals().length > 0 && goals().every(satisfied);
+  }
+  function round(action, ico, label, extra = "") {
+    return '<button class="round ' + extra + '" data-action="' + action + '" aria-label="' + label + '" title="' + label + '">' + icon(ico) + "</button>";
+  }
+  function nav() {
+    return '<nav class="tabs" aria-label="Pelipaikat">' + [["build", "castle", "Linna"], ["dress", "dress", "Pukuhuone"], ["events", "party", "Juhlat"]].map(([s, i, n]) => '<button class="tab ' + (screen === s ? "active" : "") + '" data-screen="' + s + '" aria-current="' + (screen === s ? "page" : "false") + '">' + icon(i) + n + "</button>").join("") + "</nav>";
+  }
+  function header() {
+    return '<header class="topbar">' + (screen !== "home" ? round("home", "home", "Alkuvalikko") : "") + '<button class="brand" data-action="home" aria-label="Satulinna, alkuvalikko">' + icon("crown") + '<span>Satulinna</span></button><div class="spacer"></div><div><div class="stats" title="Järjestetyt juhlat" aria-label="Järjestetyt juhlat: ' + state.stars + '">' + icon("star") + state.stars + "</div></div>" + round("sound", state.sound ? "sound" : "mute", state.sound ? "Äänet pois" : "Äänet päälle") + round("help", "help", "Kuvalliset ohjeet") + '</header><div class="saved ' + (!storageOK ? "save-error" : "") + '">' + (storageOK ? "✓ Leikki tallentuu tähän selaimeen" : "Tallennus ei ole käytössä tässä selaimessa") + "</div>";
+  }
+  function home() {
+    return '<section class="homehero"><div class="hero-copy"><div class="eyebrow">Oma linna. Omat leikit.</div><h1>Pieni kruunu,<br>suuret ideat.</h1><p>Rakenna, pukeudu ja hassuttele.<br>Millaiset juhlat järjestät tänään?</p><button class="primary" data-screen="build">' + icon("castle") + "Aloita leikki" + icon("arrow") + '</button></div><div class="hero-art">' + castleSVG(state, { editable: false }) + '</div></section><div class="home-tiles"><button class="home-tile" data-screen="build"><span class="tile-art">' + buildIconSVG("tower") + '</span><div><h2>Oma linna</h2><p>Torneja, huoneita ja puutarha.</p></div></button><button class="home-tile" data-screen="dress"><span class="tile-art">' + itemIconSVG("dress", "gown", "#c68de3") + '</span><div><h2>Pukuhuone</h2><p>Hieno, hassu tai molempia!</p></div></button><button class="home-tile" data-screen="events"><span class="tile-art">' + itemIconSVG("hat", "party") + '</span><div><h2>Juhlakutsut</h2><p>Toteuta toiveet ja valitse lahja.</p></div></button></div><div class="home-footer">' + icon("sound") + "Napauta kaiutinta ohjeissa. Leiki omaan tahtiisi.</div>";
+  }
+  function goalbar() {
+    if (state.active === null) return "";
+    return '<div class="goalbar"><div class="goal-title">' + missions[state.active].name + "<small>" + goals().filter(satisfied).length + " / " + goals().length + " valmista</small></div>" + goals().map((g, i) => '<button class="goal-chip ' + (satisfied(g) ? "done" : "") + '" data-goal="' + i + '" aria-label="' + g.text + (satisfied(g) ? " Valmis." : "") + '" title="' + g.text + '">' + art(g.cat, g.id) + ((g.count || 1) > 1 ? '<span class="quantity">' + g.count + "</span>" : "") + (satisfied(g) ? '<span class="done-mark">✓</span>' : "") + "</button>").join("") + '<button class="primary" data-action="celebrate" ' + (!ready() ? "disabled" : "") + ">" + icon("party") + "Juhlimaan!</button>" + round("cancelmission", "close", "Jatka vapaata leikkiä") + "</div>";
+  }
+  function catbutton(cat, ico, label, selected, group) {
+    return '<button class="category ' + (selected === cat ? "active" : "") + '" data-' + group + '="' + cat + '" aria-label="' + label + '" aria-pressed="' + (selected === cat) + '" title="' + label + '">' + icon(ico) + "</button>";
+  }
+  function itembutton(cat, id, selected) {
+    return '<button class="item ' + (selected ? "selected" : "") + '" data-item="' + cat + ":" + id + '" aria-label="' + names[id] + '" aria-pressed="' + selected + '"><span class="item-art">' + art(cat, id) + '</span><span class="item-name">' + names[id] + "</span></button>";
+  }
+  function swatches(colors, value, kind) {
+    return '<div class="swatches">' + colors.map((c, i) => '<button class="swatch ' + (value === c ? "selected" : "") + '" style="background:' + c + '" data-color="' + kind + ":" + c + '" aria-label="' + { castle: "Linnan väri", color: "Asun väri", skin: "Ihonväri", hairColor: "Hiusten väri" }[kind] + " " + (i + 1) + '" aria-pressed="' + (value === c) + '"></button>').join("") + "</div>";
+  }
+  function build() {
+    let panel = '<div class="panel-top"><h2>' + { building: "Rakenna linnaa", garden: "Puutarha", style: "Värit ja paikka" }[buildCategory] + "</h2>" + round("instruction", "sound", "Kuuntele rakennusohje") + '</div><div class="category-row">' + catbutton("building", "castle", "Rakennusosat", buildCategory, "buildcat") + catbutton("garden", "garden", "Puutarhan esineet", buildCategory, "buildcat") + catbutton("style", "palette", "Värit ja paikka", buildCategory, "buildcat") + "</div>";
+    if (buildCategory === "style") {
+      panel += '<p class="hint">Valitse linnalle väri ja paikka.</p>' + swatches(["#e8c5b9", "#d6c2e2", "#c9d9de", "#d7d8ad", "#ebd9ac", "#dfb1c2"], state.castleColor, "castle") + '<div class="section-label">Missä linnasi on?</div><div class="worlds">' + [["meadow", "Niitty"], ["snow", "Lumimaa"], ["island", "Saari"], ["cloud", "Pilvilinna"]].map(([id, label]) => '<button class="world ' + (state.world === id ? "selected" : "") + '" data-world="' + id + '">' + icon(id) + "<span>" + label + "</span></button>").join("") + "</div>";
+    } else {
+      panel += '<p class="hint">1. Valitse osa. 2. Napauta sen paikkaa.</p><div class="catalog">' + items(buildCategory).map((id) => itembutton(buildCategory, id, !erase && selectedBuild === id)).join("") + '</div><div class="inset-tip">' + (buildCategory === "building" ? "Huoneet kiinnittyvät toisiinsa. Peli rakentaa tarvittavan tuen." : "Puutarhan paikat ovat linnan edessä. Voit vaihtaa koristeen napauttamalla.") + "</div>";
+    }
+    panel += '<div class="panel-bottom"><span class="panel-note">Lisää osia saat juhlista.</span><button class="smallbtn ' + (erase ? "active" : "") + '" data-action="erase" aria-pressed="' + erase + '">' + icon("erase") + "Poista</button></div>";
+    return goalbar() + builderTools() + '<div class="workspace"><section class="stage build" aria-label="Oma linna"><div class="stage-actions"><button class="smallbtn ' + (interior ? "active" : "") + '" data-action="interior">' + icon("eye") + (interior ? "Ulkopuoli" : "Katso sisälle") + '</button><button class="smallbtn" data-action="undo" ' + (!undoStack.length ? "disabled" : "") + ' aria-label="Peruuta viimeisin muutos">' + icon("undo") + '</button></div><div class="scene-wrap">' + castleSVG(state, { editable: true, interior, editLayer: erase || moveFrom !== null ? "all" : buildCategory === "garden" ? "garden" : "building", moveFrom: moveFrom === -1 ? null : moveFrom }) + '</div><div class="stage-label">' + (moveFrom !== null ? moveFrom === -1 ? "Valitse siirrettävä huone" : "Valitse huoneen uusi paikka" : erase ? "Napauta poistettavaa osaa" : buildCategory === "garden" ? "Puutarha: valitse paikka linnan edestä" : "Napauta + tai vaihda olemassa oleva osa") + '</div></section><aside class="panel">' + panel + "</aside></div>";
+  }
+  function dress() {
+    let panel = '<div class="panel-top"><h2>' + { dress: "Valitse asu", hat: "Jotakin päähän", shoes: "Kengät jalkaan", accessory: "Asusteet", character: "Oma hahmo" }[dressCategory] + "</h2>" + round("instruction", "sound", "Kuuntele pukeutumisohje") + '</div><div class="category-row">' + [["dress", "dress", "Vaatteet"], ["hat", "crown", "Päähineet"], ["shoes", "shoe", "Kengät"], ["accessory", "wand", "Asusteet"], ["character", "person", "Hahmon ulkonäkö"]].map(([c, i, l]) => catbutton(c, i, l, dressCategory, "dresscat")).join("") + "</div>";
+    if (dressCategory === "character") {
+      panel += '<div class="section-label">Ihonväri</div>' + swatches(SKINS, state.outfit.skin, "skin") + '<div class="section-label">Hiukset</div><div class="catalog">' + items("hair").map((id) => itembutton("hair", id, state.outfit.hair === id)).join("") + "</div>" + swatches(HAIRS, state.outfit.hairColor, "hairColor");
+    } else {
+      panel += '<p class="hint">Napauta kuvaa. Kokeile mitä vain!</p><div class="catalog">' + items(dressCategory).map((id) => itembutton(dressCategory, id, dressCategory === "accessory" ? id === "none" ? state.outfit.accessories.length === 0 : state.outfit.accessories.includes(id) : state.outfit[dressCategory] === id)).join("") + "</div>";
+      if (dressCategory === "dress") panel += '<div class="section-label">Asun väri</div>' + swatches(COLORS, state.outfit.color, "color") + patternChoices();
+      if (dressCategory === "accessory") panel += '<p class="hint">Siivet, lasit ja yksi kädessä pidettävä esine sopivat yhteen. Napauta valittua asustetta poistaaksesi sen.</p>';
+    }
+    panel += '<div class="panel-bottom"><button class="smallbtn" data-action="album">' + icon("album") + "Omat asut" + (state.album.length ? " (" + state.album.length + ")" : "") + '</button><span class="panel-note">Kaikkia saa yhdistellä.</span></div>';
+    return goalbar() + residentBar() + '<div class="workspace"><section class="stage dress-stage" aria-label="Pue oma hahmo"><div class="stage-actions"><button class="smallbtn" data-dresscat="character">' + icon("person") + 'Hahmo</button><button class="smallbtn" data-action="undo" ' + (!undoStack.length ? "disabled" : "") + ' aria-label="Peruuta viimeisin muutos">' + icon("undo") + '</button></div><div class="dress-floor"></div><div class="avatar-display">' + avatarSVG(state.outfit) + '</div><div class="dress-tools">' + round("random", "dice", "Arvo hassu asu") + round("saveoutfit", "save", "Tallenna asu albumiin") + '</div><div class="stage-label">Oma tyyli, oma asu</div></section><aside class="panel">' + panel + "</aside></div>";
+  }
+  function events() {
+    return '<div class="events-head"><div><div class="eyebrow">Linnaan on tullut postia</div><h1>Valitse juhlakutsu</h1><p>Valitse tai lisää kuvien osat. Napauta myös valmiiksi löytyviä toiveita. Juhlien jälkeen saat valita lahjan.</p></div><button class="smallbtn" data-action="difficulty" aria-label="Vaihda toiveiden määrää. Nyt ' + state.difficulty + ' toivetta.">' + icon("star") + state.difficulty + ' toivetta</button></div><div class="events-grid">' + missions.map((m, i) => '<button class="event-card" data-mission="' + i + '"><div class="event-art" style="--event-color:' + m.color + '"><span class="event-index">' + (i + 1) + '</span><span class="big">' + art(m.goals[0].cat, m.goals[0].id) + '</span><span class="mini">' + art(m.goals[1].cat, m.goals[1].id) + "</span>" + (state.completed.includes(i) ? '<span class="event-done" aria-label="Juhlittu">✓</span>' : "") + '</div><div class="event-copy"><h2>' + m.name + '</h2><div class="event-goals">' + m.goals.slice(0, state.difficulty).map((g) => "<span>" + art(g.cat, g.id) + ((g.count || 1) > 1 ? '<b class="quantity">' + g.count + "</b>" : "") + "</span>").join("") + '<span class="go">' + icon("arrow") + "</span></div></div></button>").join("") + "</div>";
+  }
+  function render() {
+    var _a;
+    const focus = (_a = document.activeElement) == null ? void 0 : _a.getAttribute("data-item");
+    $("#app").innerHTML = header() + (screen === "home" ? home() : nav() + (screen === "build" ? playMode ? playView() : build() : screen === "dress" ? dress() : events()));
+    if (focus) {
+      const b = document.querySelector('[data-item="' + focus + '"]');
+      if (b) b.focus({ preventScroll: true });
+    }
+  }
+  function navigate(next) {
+    screen = next;
+    erase = false;
+    moveFrom = null;
+    playAction = null;
+    render();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    chime("tap");
+    say({ home: "Satulinna. Valitse linna, pukuhuone tai juhlat.", build: "Valitse rakennusosa ja napauta sen paikkaa linnassa.", dress: "Valitse vaate tai asuste. Saat yhdistellä kaikkea!", events: "Valitse juhlakutsu. Kuvissa näkyvät juhlan toiveet." }[next]);
+  }
+  function instruction() {
+    if (playMode && screen === "build") return "Napauta huonetta tai puutarhan esinettä. Hahmosi leikkii siellä. Voit vaihtaa leikkijää hahmon kuvasta.";
+    return screen === "build" ? erase ? "Napauta osaa, jonka haluat poistaa. Nuolipainike peruu muutoksen." : buildCategory === "garden" ? "Valitse puutarhan esine. Napauta sitten paikkaa linnan edestä." : buildCategory === "style" ? "Valitse linnalle väri. Valitse sitten niitty, lumimaa, saari tai pilvilinna." : "Valitse rakennusosa oikealta tai alhaalta. Napauta sitten plusmerkkiä linnassa. Voit vaihtaa myös vanhan osan." : screen === "dress" ? "Valitse vaate, päähine, kengät tai asuste. Napauta sen kuvaa. Noppapainike arpoo asun. Kamerapainike tallentaa asun." : screen === "events" ? "Valitse juhlakutsu. Toteuta kuvien toiveet. Paina sitten Juhlimaan. Saat valita yhden lahjan." : "Valitse linna, pukuhuone tai juhlat. Saat rakentaa ja pukeutua omaan tahtiisi.";
+  }
+  function closeModal() {
+    modal = "";
+    $("#app").inert = false;
+    $("#modal-root").innerHTML = "";
+    if (state.pending) showReward();
+  }
+  function showModal(html, closable = true) {
+    $("#app").inert = true;
+    $("#modal-root").innerHTML = '<div class="overlay"><section class="modal" role="dialog" aria-modal="true" aria-label="' + (modal === "help" ? "Ohjeet" : modal === "album" ? "Omat asut" : modal === "reward" ? "Valitse lahja" : modal === "castles" ? "Omat linnat" : modal === "import" ? "Avaa tallennus" : modal === "replacecastle" ? "Korvaa linna" : "Juhlat") + '">' + (closable ? '<button class="round close" data-action="close" aria-label="Sulje">' + icon("close") + "</button>" : "") + html + "</section></div>";
+    setTimeout(() => {
+      var _a;
+      return (_a = $("#modal-root button")) == null ? void 0 : _a.focus();
+    }, 0);
+  }
+  function showHelp() {
+    modal = "help";
+    showModal('<div class="eyebrow">Näin leikit</div><h2>Valitse kuva ja kokeile</h2><div class="help-grid"><div class="help-step">' + icon("castle") + '<p>Valitse osa.<br>Napauta sen paikkaa.</p></div><div class="help-step">' + icon("dress") + '<p>Napauta vaatetta.<br>Hahmo pukee sen.</p></div><div class="help-step">' + icon("party") + '<p>Toteuta toiveet.<br>Juhli ja valitse lahja.</p></div></div><p>Nuolipainike peruu viimeisimmän muutoksen. Kotipainike vie alkuvalikkoon. Saat kokeilla rauhassa.</p><button class="primary" style="margin-top:22px" data-action="readhelp">' + icon("sound") + 'Kuuntele</button><div class="backup-controls"><button class="smallbtn" data-action="export">' + icon("save") + 'Tallenna leikki tiedostoksi</button><button class="smallbtn" data-action="import">' + icon("album") + 'Avaa tallennus</button></div><p class="backup-note">Tiedosto sisältää linnat, asukkaat, asualbumin ja palkinnot.</p>');
+    say(instruction(), true);
+  }
+  function showAlbum() {
+    modal = "album";
+    showModal('<div class="eyebrow">Oma vaatekokoelma</div><h2>Tallennetut asut</h2>' + (state.album.length ? '<p>Napauta asua, jonka haluat pukea.</p><div class="outfit-slots">' + state.album.map((o, i) => '<button class="outfit-slot" data-album="' + i + '" aria-label="Pue tallennettu asu ' + (i + 1) + '">' + avatarSVG(o, { small: true }) + "</button>").join("") + "</div>" : '<div class="empty-album">' + icon("save") + "<p>Tallenna ensimmäinen asusi<br>pukuhuoneen kamerapainikkeella.</p></div>"));
+  }
+  function focusGoal(i) {
+    playMode = false;
+    const g = goals()[i];
+    if (!g) return;
+    erase = false;
+    moveFrom = null;
+    if (g.cat === "building" || g.cat === "garden") {
+      buildCategory = g.cat;
+      selectedBuild = g.id;
+      screen = "build";
+    } else {
+      dressCategory = g.cat;
+      screen = "dress";
+    }
+    render();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    say(g.text, true);
+  }
+  function startMission(i) {
+    undoStack = [];
+    state.active = i;
+    state.activeDifficulty = state.difficulty;
+    state.confirmed = [];
+    playMode = false;
+    save();
+    const first = goals().findIndex((g) => !satisfied(g));
+    focusGoal(first < 0 ? 0 : first);
+    say(missions[i].name + ". " + goals().map((g) => g.text).join(" "));
+    toast("Lisää tai napauta kuvien osat. Sitten juhlitaan!");
+  }
+  function confetti() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = document.createElement("div");
+    el.className = "confetti";
+    el.innerHTML = Array.from({ length: 38 }, (_, i) => '<i style="left:' + i * 37 % 100 + "%;background:" + COLORS[i % 6] + ";animation-delay:" + i % 8 * 0.07 + "s;transform:rotate(" + i * 29 + 'deg)"></i>').join("");
+    document.body.append(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+  function celebrate() {
+    if (!ready()) return;
+    const m = missions[state.active];
+    if (!state.completed.includes(state.active)) state.completed.push(state.active);
+    state.stars++;
+    state.active = null;
+    undoStack = [];
+    const choices = rewardPool.filter((k) => !state.unlocked.includes(k));
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [choices[i], choices[j]] = [choices[j], choices[i]];
+    }
+    state.pending = choices.slice(0, 3);
+    if (!state.pending.length) state.pending = null;
+    save();
+    render();
+    modal = "celebration";
+    showModal('<div class="eyebrow">' + m.name + '</div><h2>Juhlat alkavat!</h2><div class="party-scene" style="position:relative">' + castleSVG(state, { editable: false, party: true }) + '<div class="party-avatar" style="left:24%">' + avatarSVG(__spreadProps(__spreadValues({}, state.outfit), { hat: "party" }), { small: true }) + '</div><div class="party-avatar" style="left:45%">' + avatarSVG(state.outfit, { small: true }) + '</div><div class="party-avatar" style="left:65%">' + avatarSVG(__spreadProps(__spreadValues({}, state.outfit), { skin: SKINS[3], hair: "curly", color: COLORS[2] }), { small: true }) + '</div></div><p>Kaikki toiveet toteutuivat. Aika tanssia!</p><button class="primary" data-action="reward" style="margin-top:20px">' + icon(state.pending ? "gift" : "check") + (state.pending ? "Valitse lahja" : "Jatka leikkiä") + "</button>", false);
+    chime("win");
+    say("Kaikki toiveet toteutuivat. Juhlat alkavat!");
+    confetti();
+  }
+  function showReward() {
+    if (!state.pending) {
+      modal = "";
+      $("#app").inert = false;
+      $("#modal-root").innerHTML = "";
+      return;
+    }
+    modal = "reward";
+    showModal('<div class="eyebrow">Kiitos juhlista!</div><h2>Valitse oma lahjasi</h2><p>Valitse yksi. Saat käyttää sitä kaikissa leikeissä.</p><div class="reward-grid">' + state.pending.map((k) => {
+      const [cat, id] = k.split(":");
+      return '<button class="item" data-reward="' + k + '"><span class="item-art">' + art(cat, id) + '</span><span class="item-name">' + names[id] + "</span></button>";
+    }).join("") + "</div>", false);
+    say("Valitse yksi lahja. Saat pitää sen.");
+  }
+  function claimReward(key) {
+    var _a;
+    if (!((_a = state.pending) == null ? void 0 : _a.includes(key))) return;
+    state.unlocked.push(key);
+    state.pending = null;
+    save();
+    modal = "";
+    $("#app").inert = false;
+    $("#modal-root").innerHTML = "";
+    const [cat, id] = key.split(":");
+    if (cat === "building" || cat === "garden") {
+      screen = "build";
+      buildCategory = cat;
+      selectedBuild = id;
+    } else {
+      screen = "dress";
+      dressCategory = cat;
+      equip(cat, id);
+      save();
+    }
+    render();
+    confetti();
+    chime("pick");
+    toast("Uusi lahja: " + names[id] + "!");
+    say("Sait lahjan. " + names[id]);
+  }
+  function equip(cat, id, toggle = false) {
+    if (cat !== "accessory") {
+      state.outfit[cat] = id;
+      return;
+    }
+    if (id === "none") {
+      state.outfit.accessories = [];
+      state.outfit.accessory = "none";
+      return;
+    }
+    const worn = state.outfit.accessories || [];
+    const needsConfirmation = goals().some((g) => g.cat === cat && g.id === id && !satisfied(g));
+    if (toggle && worn.includes(id) && !needsConfirmation) state.outfit.accessories = worn.filter((x) => x !== id);
+    else state.outfit.accessories = [...worn.filter((x) => accessorySlot(x) !== accessorySlot(id)), id];
+    state.outfit.accessory = state.outfit.accessories.at(-1) || "none";
+  }
+  function residentBar() {
+    return '<div class="resident-bar"><span>Kuka leikkii?</span>' + state.residents.map((o, i) => '<button class="resident ' + (state.resident === i ? "active" : "") + '" data-resident="' + i + '" aria-pressed="' + (state.resident === i) + '"><span>' + avatarSVG(i === state.resident ? state.outfit : o, { small: true }) + "</span>" + residentNames[i] + "</button>").join("") + "</div>";
+  }
+  function patternChoices() {
+    return '<div class="section-label">Kankaan kuviot</div><div class="patterns">' + [["plain", "Yksivärinen"], ["dots", "Pilkut"], ["stripes", "Raidat"], ["stars", "Tähdet"]].map(([id, label]) => '<button class="pattern ' + id + " " + (state.outfit.pattern === id ? "selected" : "") + '" data-pattern="' + id + '" aria-label="' + label + '" aria-pressed="' + (state.outfit.pattern === id) + '" style="--cloth:' + state.outfit.color + '">' + (id === "stars" ? icon("star") : "") + "</button>").join("") + "</div>";
+  }
+  function builderTools() {
+    return '<div class="builder-tools"><button class="smallbtn" data-action="play">' + icon("person") + 'Leiki linnassa</button><button class="smallbtn ' + (moveFrom !== null ? "active" : "") + '" data-action="move">' + icon("move") + 'Siirrä huone</button><button class="smallbtn" data-action="savecastle">' + icon("save") + 'Tallenna linna</button><button class="smallbtn" data-action="castles">' + icon("album") + "Omat linnat (" + state.castles.length + ")</button></div>";
+  }
+  function snapshotCastle() {
+    return clone({ cells: state.cells, garden: state.garden, world: state.world, castleColor: state.castleColor });
+  }
+  function saveCastle() {
+    const snap = snapshotCastle();
+    if (state.castles.some((x) => JSON.stringify(x) === JSON.stringify(snap))) {
+      toast("Tämä linna on jo tallessa.");
+      return;
+    }
+    if (state.castles.length >= 8) {
+      showCastles();
+      toast("Kahdeksan linnaa on tallessa. Voit korvata yhden nykyisellä.");
+      return;
+    }
+    state.castles.push(snap);
+    save();
+    render();
+    toast("Linna tallennettu!");
+    chime("pick");
+  }
+  function showCastles() {
+    modal = "castles";
+    showModal('<div class="eyebrow">Oma linnakokoelma</div><h2>Omat linnat</h2><p>Avaa tallennettu linna sen kuvasta. Nuolipainike peruu avaamisen.</p><div class="castle-album">' + state.castles.map((c, i) => '<div><button class="castle-card" data-castle="' + i + '" aria-label="Avaa linna ' + (i + 1) + '">' + castleSVG(__spreadProps(__spreadValues({}, c), { outfit: state.outfit }), { editable: false }) + "<span>Linna " + (i + 1) + '</span></button><button class="smallbtn" data-replacecastle="' + i + '">' + icon("save") + "Korvaa nykyisellä</button></div>").join("") + "</div>" + (!state.castles.length ? "<p>Tallenna ensimmäinen linnasi rakentelun kamerapainikkeella.</p>" : "") + '<button class="secondary" data-action="newcastle" style="margin-top:16px">' + icon("plus") + "Uusi tyhjä linna</button>");
+  }
+  function askReplace(i) {
+    modal = "replacecastle";
+    showModal('<h2>Korvataanko tämä linna?</h2><div class="castle-preview">' + castleSVG(__spreadProps(__spreadValues({}, state.castles[i]), { outfit: state.outfit }), {}) + '</div><p>Nykyinen rakennelmasi tallentuu tämän kuvan tilalle.</p><div class="modal-actions"><button class="secondary" data-action="castles">' + icon("undo") + 'Takaisin</button><button class="primary" data-confirmcastle="' + i + '">' + icon("save") + "Tallenna tilalle</button></div>");
+  }
+  function moveRoom(idx) {
+    if (moveFrom === -1) {
+      if (!state.cells[idx]) {
+        toast("Valitse ensin rakennettu huone.");
+        return;
+      }
+      if (idx >= 7 && state.cells[idx - 7]) {
+        toast("Siirrä ensin tämän huoneen yläpuoliset huoneet.");
+        return;
+      }
+      moveFrom = idx;
+      render();
+      say("Valitse huoneen uusi paikka.");
+      return;
+    }
+    if (idx === moveFrom) {
+      moveFrom = null;
+      render();
+      return;
+    }
+    if (state.cells[idx]) {
+      toast("Valitse tyhjä paikka.");
+      return;
+    }
+    const from = moveFrom;
+    mutate(() => {
+      const id = state.cells[from];
+      state.cells[from] = null;
+      state.cells[idx] = id;
+      for (let n = idx + 7; n < 21; n += 7) if (!state.cells[n]) state.cells[n] = "hall";
+      confirmGoal("building", id);
+      moveFrom = null;
+    });
+  }
+  const roomActions = { hall: ["istuu valtaistuimella", "crown", "sit"], tower: ["katselee kauas tornista", "eye", "look"], gate: ["toivottaa vieraat tervetulleiksi", "party", "wave"], bedroom: ["lepää pehmeässä sängyssä", "moon", "sleep"], kitchen: ["nauttii kupillisen kaakaota", "cup", "sit"], greenhouse: ["kastelee kasveja", "garden", "wave"], library: ["lukee satukirjaa", "album", "sit"], music: ["tanssii musiikin tahtiin", "music", "dance"], catTower: ["silittää kissaa", "heart", "wave"], flowers: ["tuoksuttelee kukkia", "garden", "look"], tree: ["poimii omenan", "garden", "wave"], pond: ["katselee lammen ankkaa", "duck", "look"], fountain: ["leikkii vesipisaroilla", "sparkle", "dance"], bench: ["istuu puutarhan penkillä", "garden", "sit"], dragon: ["tervehtii lohikäärmettä", "heart", "wave"], slide: ["laskee liukumäkeä", "arrow", "dance"], unicorn: ["silittää yksisarvista", "heart", "wave"] };
+  function playView() {
+    const a = playAction && roomActions[playAction.id];
+    return goalbar() + residentBar() + '<div class="workspace play-workspace"><section class="stage build"><div class="stage-actions"><button class="smallbtn" data-action="buildmode">' + icon("castle") + 'Rakentamaan</button></div><div class="scene-wrap">' + castleSVG(state, { editable: true, interior: true, editLayer: "all", play: true, actor: playAction }) + '</div><div class="stage-label">Napauta huonetta tai puutarhan esinettä.</div></section><aside class="panel play-panel"><div class="panel-top"><h2>' + residentNames[state.resident] + " leikkii</h2>" + round("instruction", "sound", "Kuuntele leikkiohje") + '</div><div class="play-closeup"><div class="play-avatar ' + (a ? a[2] : "wave") + '">' + avatarSVG(state.outfit) + "</div>" + (a ? '<div class="activity-icon">' + (a[1] === "duck" ? itemIconSVG("accessory", "duck") : icon(a[1])) + "</div>" : "") + '</div><p class="play-caption" aria-live="polite">' + (a ? residentNames[state.resident] + " " + a[0] + "." : "Valitse huone tai puutarhan esine. Mitä siellä tapahtuu?") + '</p><button class="primary" data-action="dance">' + icon("music") + 'Tanssi!</button><button class="secondary" data-screen="dress" style="margin-top:12px">' + icon("dress") + "Vaihda asua</button></aside></div>";
+  }
+  function interact(cat, idx) {
+    const id = (cat === "building" ? state.cells : state.garden)[idx];
+    if (!id) return;
+    playAction = { cat, idx, id };
+    confirmGoal(cat, id);
+    save();
+    render();
+    const a = roomActions[id];
+    say(residentNames[state.resident] + " " + a[0] + ".");
+    chime(id === "music" ? "win" : "pick");
+  }
+  function exportSave() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url;
+    a.download = "Satulinna_tallennus.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1e3);
+  }
+  function importSave() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.onchange = async () => {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 5e5) {
+        toast("Tallennustiedosto on liian suuri.");
+        return;
+      }
+      try {
+        const raw = JSON.parse(await file.text());
+        if (raw.version !== 1 || !Array.isArray(raw.cells) || raw.cells.length !== 21 || !raw.outfit) throw Error();
+        pendingImport = raw;
+        modal = "import";
+        showModal('<h2>Avataanko tallennettu leikki?</h2><p>Tiedoston linnat, asut ja palkinnot korvaavat tämän selaimen leikin. Voit ensin tallentaa nykyisen leikin tiedostoksi.</p><div class="modal-actions"><button class="secondary" data-action="export">' + icon("save") + 'Tallenna nykyinen</button><button class="primary" data-action="confirmimport">' + icon("album") + "Avaa tiedosto</button></div>");
+      } catch (e) {
+        toast("Tämä ei ole Satulinnan tallennustiedosto.");
+      }
+    };
+    input.click();
+  }
+  let pendingImport = null;
+  function newActions(action) {
+    switch (action) {
+      case "play":
+        playMode = true;
+        erase = false;
+        moveFrom = null;
+        playAction = null;
+        render();
+        say("Napauta linnan huonetta tai puutarhan esinettä.");
+        return true;
+      case "buildmode":
+        playMode = false;
+        playAction = null;
+        render();
+        return true;
+      case "move":
+        erase = false;
+        moveFrom = moveFrom === null ? -1 : null;
+        buildCategory = "building";
+        render();
+        say("Valitse siirrettävä huone. Siirrä ensin ylimmät huoneet.");
+        return true;
+      case "savecastle":
+        saveCastle();
+        return true;
+      case "castles":
+        showCastles();
+        return true;
+      case "newcastle":
+        pushUndo();
+        state.cells = Array(21).fill(null);
+        state.garden = Array(7).fill(null);
+        state.active = null;
+        state.confirmed = [];
+        save();
+        closeModal();
+        screen = "build";
+        playMode = false;
+        render();
+        return true;
+      case "cancelmission":
+        state.active = null;
+        state.confirmed = [];
+        save();
+        render();
+        toast("Vapaa leikki jatkuu. Linnasi ja asusi säilyvät.");
+        return true;
+      case "dance":
+        playAction = { cat: "activity", id: "music", idx: -1 };
+        render();
+        chime("win");
+        say(residentNames[state.resident] + " tanssii!");
+        return true;
+      case "export":
+        exportSave();
+        return true;
+      case "import":
+        importSave();
+        return true;
+      case "confirmimport":
+        if (pendingImport) {
+          state = normalizeSave(pendingImport);
+          pendingImport = null;
+          undoStack = [];
+          save();
+          closeModal();
+          screen = "home";
+          playMode = false;
+          render();
+        }
+        return true;
+    }
+    return false;
+  }
+  function newClick(el) {
+    if (el.dataset.resident !== void 0) {
+      save();
+      state.resident = +el.dataset.resident;
+      state.outfit = clone(state.residents[state.resident]);
+      playAction = null;
+      undoStack = [];
+      save();
+      render();
+      say(residentNames[state.resident]);
+      return true;
+    }
+    if (el.dataset.pattern) {
+      mutate(() => state.outfit.pattern = el.dataset.pattern);
+      return true;
+    }
+    if (el.dataset.castle !== void 0) {
+      const c = state.castles[+el.dataset.castle];
+      if (c) {
+        pushUndo();
+        Object.assign(state, clone(c));
+        state.confirmed = [];
+        save();
+        closeModal();
+        screen = "build";
+        playMode = false;
+        render();
+      }
+      return true;
+    }
+    if (el.dataset.replacecastle !== void 0) {
+      askReplace(+el.dataset.replacecastle);
+      return true;
+    }
+    if (el.dataset.confirmcastle !== void 0) {
+      state.castles[+el.dataset.confirmcastle] = snapshotCastle();
+      save();
+      showCastles();
+      toast("Linna tallennettu.");
+      return true;
+    }
+    return false;
+  }
+  function act(action) {
+    if (newActions(action)) return;
+    switch (action) {
+      case "home":
+        navigate("home");
+        break;
+      case "sound":
+        state.sound = !state.sound;
+        if (!state.sound && "speechSynthesis" in window) speechSynthesis.cancel();
+        save();
+        render();
+        if (state.sound) chime("pick");
+        break;
+      case "instruction":
+        say(instruction(), true);
+        break;
+      case "help":
+        showHelp();
+        break;
+      case "readhelp":
+        say(instruction() + " Nuolipainike peruu. Kotipainike vie alkuun.", true);
+        break;
+      case "close":
+        closeModal();
+        break;
+      case "undo":
+        undo();
+        break;
+      case "interior":
+        interior = !interior;
+        render();
+        chime("tap");
+        break;
+      case "erase":
+        moveFrom = null;
+        erase = !erase;
+        render();
+        say(erase ? "Napauta osaa, jonka haluat poistaa." : "Valitse rakennusosa.");
+        break;
+      case "difficulty":
+        state.difficulty = state.difficulty === 2 ? 3 : 2;
+        save();
+        render();
+        say(state.difficulty + " toivetta jokaisessa kutsussa.");
+        break;
+      case "random":
+        mutate(() => {
+          for (const cat of ["dress", "hat", "shoes", "accessory"]) {
+            const a = items(cat);
+            equip(cat, a[Math.floor(Math.random() * a.length)]);
+          }
+          state.outfit.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+          state.outfit.pattern = ["plain", "dots", "stripes", "stars"][Math.floor(Math.random() * 4)];
+        });
+        say("Hassu asu! Saat vaihtaa jokaista osaa.");
+        break;
+      case "saveoutfit":
+        if (state.album.some((o) => JSON.stringify(o) === JSON.stringify(state.outfit))) {
+          toast("Tämä asu on jo albumissa.");
+          break;
+        }
+        if (state.album.length >= 100) {
+          toast("Albumissa on jo sata asua.");
+          break;
+        }
+        state.album.push(clone(state.outfit));
+        save();
+        render();
+        chime("pick");
+        toast("Asu tallennettu omaan albumiin!");
+        break;
+      case "album":
+        showAlbum();
+        break;
+      case "celebrate":
+        celebrate();
+        break;
+      case "reward":
+        showReward();
+        break;
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-action],[data-screen],[data-buildcat],[data-dresscat],[data-item],[data-color],[data-world],[data-cell],[data-garden],[data-mission],[data-goal],[data-reward],[data-album],[data-resident],[data-pattern],[data-castle],[data-replacecastle],[data-confirmcastle]");
+    if (!el || el.disabled) return;
+    if (modal && !el.closest("#modal-root")) return;
+    if (newClick(el)) return;
+    if (el.dataset.action) return act(el.dataset.action);
+    if (el.dataset.screen) return navigate(el.dataset.screen);
+    if (el.dataset.buildcat) {
+      moveFrom = null;
+      buildCategory = el.dataset.buildcat;
+      erase = false;
+      if (buildCategory !== "style" && !items(buildCategory).includes(selectedBuild)) selectedBuild = items(buildCategory)[0];
+      render();
+      return;
+    }
+    if (el.dataset.dresscat) {
+      dressCategory = el.dataset.dresscat;
+      render();
+      return;
+    }
+    if (el.dataset.item) {
+      const [cat, id] = el.dataset.item.split(":");
+      if (!available(cat, id)) return;
+      if (cat === "building" || cat === "garden") {
+        selectedBuild = id;
+        buildCategory = cat;
+        erase = false;
+        moveFrom = null;
+        render();
+        say(names[id] + ". Valitse paikka.");
+      } else {
+        mutate(() => {
+          equip(cat, id, true);
+          confirmGoal(cat, id);
+        });
+        say(names[id]);
+      }
+      return;
+    }
+    if (el.dataset.color) {
+      const [kind, value] = el.dataset.color.split(":");
+      mutate(() => {
+        if (kind === "castle") state.castleColor = value;
+        else state.outfit[kind] = value;
+      });
+      return;
+    }
+    if (el.dataset.world) {
+      mutate(() => state.world = el.dataset.world);
+      return;
+    }
+    if (el.dataset.cell !== void 0) {
+      if (screen !== "build") return;
+      const idx = +el.dataset.cell;
+      if (!Number.isInteger(idx) || idx < 0 || idx >= 21) return;
+      if (playMode) return interact("building", idx);
+      if (moveFrom !== null) return moveRoom(idx);
+      if (erase) {
+        if (!state.cells[idx]) return;
+        if (idx >= 7 && state.cells[idx - 7]) {
+          toast("Yläpuolella on huone. Siirrä tai poista se ensin.");
+          say("Yläpuolella on huone. Siirrä tai poista se ensin.");
+          return;
+        }
+        mutate(() => state.cells[idx] = null);
+        return;
+      }
+      if (buildCategory !== "building") {
+        toast("Valitse rakennusosa linnan kuvasta.");
+        return;
+      }
+      mutate(() => {
+        state.cells[idx] = selectedBuild;
+        confirmGoal("building", selectedBuild);
+        for (let n = idx + 7; n < 21; n += 7) if (!state.cells[n]) state.cells[n] = "hall";
+      });
+      return;
+    }
+    if (el.dataset.garden !== void 0) {
+      if (screen !== "build") return;
+      const idx = +el.dataset.garden;
+      if (!Number.isInteger(idx) || idx < 0 || idx >= 7) return;
+      if (playMode) return interact("garden", idx);
+      if (erase) {
+        if (state.garden[idx]) mutate(() => state.garden[idx] = null);
+        return;
+      }
+      if (buildCategory !== "garden") {
+        buildCategory = "garden";
+        selectedBuild = items("garden")[0];
+        render();
+        say("Valitse puutarhan esine.");
+        return;
+      }
+      mutate(() => {
+        state.garden[idx] = selectedBuild;
+        confirmGoal("garden", selectedBuild);
+      });
+      return;
+    }
+    if (el.dataset.mission !== void 0) return startMission(+el.dataset.mission);
+    if (el.dataset.goal !== void 0) return focusGoal(+el.dataset.goal);
+    if (el.dataset.reward) return claimReward(el.dataset.reward);
+    if (el.dataset.album !== void 0) {
+      const o = state.album[+el.dataset.album];
+      if (o) {
+        pushUndo();
+        state.outfit = clone(o);
+        save();
+        closeModal();
+        screen = "dress";
+        render();
+        chime("pick");
+      }
+      return;
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (modal) {
+      if (e.key === "Escape" && !["reward", "celebration"].includes(modal)) {
+        closeModal();
+        return;
+      }
+      if (e.key === "Tab") {
+        const buttons = [...document.querySelectorAll("#modal-root button:not(:disabled)")];
+        if (buttons.length) {
+          const first = buttons[0], last = buttons.at(-1);
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+      return;
+    }
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-cell],[data-garden]")) {
+      e.preventDefault();
+      e.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      undo();
+    }
+  });
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => render(), 120);
+  });
+  render();
+  if (state.pending) showReward();
+})();
+</script>
+</body></html>

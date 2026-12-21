@@ -1,0 +1,712 @@
+<!doctype html><html lang="fi"><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kattilamestari · Opettajan työ"><meta name="format-detection" content="telephone=no"><title>Kattilamestari · Opettajan työ- ja testilomakkeet</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script>window.__ipadAR = [[".recipe-picture .dish-art", 1.9], [".dish-photo", 1.45], [".hero-dish .dish-photo", 1.3], [".recipe-picture .dish-photo", 1.55], [".completed-dish .dish-photo", 1], [".hero-dish .dish-photo", 1.6], [".recipe-picture .dish-photo", 1.25], [".hero-dish .dish-photo", 1.6]];
+(function() {
+  var w = window, d = document;
+  try {
+    if (!w.globalThis) w.globalThis = w;
+  } catch (e) {
+  }
+  var errBox = null;
+  function showErr(msg) {
+    try {
+      if (!d.body) return;
+      if (!errBox) {
+        errBox = d.createElement("div");
+        errBox.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(120,0,0,.92);color:#fff;font:14px/1.3 -apple-system,Helvetica,Arial,sans-serif;padding:8px 12px;white-space:pre-wrap;max-height:30%;overflow:hidden";
+        errBox.addEventListener("touchend", function() {
+          if (errBox.parentNode) errBox.parentNode.removeChild(errBox);
+          errBox = null;
+        });
+        d.body.appendChild(errBox);
+      }
+      errBox.textContent = "Game error (tap to hide): " + String(msg).slice(0, 300);
+    } catch (e) {
+    }
+  }
+  w.addEventListener("error", function(ev) {
+    if (ev && ev.message && !/ResizeObserver/.test(ev.message)) showErr(ev.message + (ev.lineno ? " @" + ev.lineno : ""));
+  });
+  w.addEventListener("unhandledrejection", function(ev) {
+    showErr("Promise: " + (ev && ev.reason && (ev.reason.message || ev.reason)));
+  });
+  function def(o, k, f) {
+    try {
+      if (o && !o[k]) Object.defineProperty(o, k, { value: f, writable: true, configurable: true });
+    } catch (e) {
+    }
+  }
+  def(Array.prototype, "flat", function(n) {
+    n = n === void 0 ? 1 : n;
+    var out = [];
+    (function f(a, k) {
+      for (var i = 0; i < a.length; i++) {
+        if (Array.isArray(a[i]) && k > 0) f(a[i], k - 1);
+        else out.push(a[i]);
+      }
+    })(this, n);
+    return out;
+  });
+  def(Array.prototype, "flatMap", function(fn, t) {
+    return Array.prototype.map.call(this, fn, t).flat(1);
+  });
+  def(Array.prototype, "at", function(i) {
+    i = Math.trunc(i) || 0;
+    if (i < 0) i += this.length;
+    return this[i];
+  });
+  def(Array.prototype, "findLast", function(fn, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (fn.call(t, this[i], i, this)) return this[i];
+  });
+  def(Array.prototype, "findLastIndex", function(fn, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (fn.call(t, this[i], i, this)) return i;
+    return -1;
+  });
+  def(String.prototype, "at", function(i) {
+    i = Math.trunc(i) || 0;
+    if (i < 0) i += this.length;
+    return this.charAt(i) || void 0;
+  });
+  def(String.prototype, "replaceAll", function(a, b) {
+    if (a instanceof RegExp) return this.replace(a, b);
+    return this.split(String(a)).join(b);
+  });
+  def(String.prototype, "matchAll", function(re) {
+    var s = String(this), out = [], m;
+    re = new RegExp(re.source, re.flags.indexOf("g") < 0 ? re.flags + "g" : re.flags);
+    while (m = re.exec(s)) {
+      out.push(m);
+      if (m[0] === "") re.lastIndex++;
+    }
+    return out[Symbol.iterator]();
+  });
+  def(Object, "hasOwn", function(o, k) {
+    return Object.prototype.hasOwnProperty.call(o, k);
+  });
+  def(Object, "fromEntries", function(it) {
+    var o = {};
+    for (var e of it) o[e[0]] = e[1];
+    return o;
+  });
+  def(Promise, "allSettled", function(ps) {
+    return Promise.all(Array.from(ps).map(function(p) {
+      return Promise.resolve(p).then(function(value) {
+        return { status: "fulfilled", value };
+      }, function(reason) {
+        return { status: "rejected", reason };
+      });
+    }));
+  });
+  def(w, "structuredClone", function(v) {
+    return JSON.parse(JSON.stringify(v));
+  });
+  def(w, "requestIdleCallback", function(f) {
+    return setTimeout(function() {
+      f({ didTimeout: false, timeRemaining: function() {
+        return 8;
+      } });
+    }, 1);
+  });
+  def(w, "cancelIdleCallback", function(id) {
+    clearTimeout(id);
+  });
+  if (!w.ResizeObserver) {
+    w.ResizeObserver = function(cb) {
+      this.observe = function() {
+        w.addEventListener("resize", function() {
+          try {
+            cb([]);
+          } catch (e) {
+          }
+        });
+      };
+      this.unobserve = function() {
+      };
+      this.disconnect = function() {
+      };
+    };
+  }
+  if (!w.AbortController) {
+    w.AbortController = function() {
+      this.signal = { aborted: false, addEventListener: function() {
+      }, removeEventListener: function() {
+      } };
+      var s = this.signal;
+      this.abort = function() {
+        s.aborted = true;
+      };
+    };
+  }
+  try {
+    if (!navigator.vibrate) navigator.vibrate = function() {
+      return false;
+    };
+  } catch (e) {
+  }
+  try {
+    if (!navigator.maxTouchPoints && "ontouchstart" in w) Object.defineProperty(navigator, "maxTouchPoints", { value: 5, configurable: true });
+  } catch (e) {
+  }
+  try {
+    var sp = Storage.prototype, si = sp.setItem;
+    sp.setItem = function(k, v) {
+      try {
+        si.call(this, k, v);
+      } catch (e) {
+      }
+    };
+  } catch (e) {
+  }
+  try {
+    if (!w.screen.orientation) Object.defineProperty(w.screen, "orientation", { value: { type: "landscape-primary", angle: 0, lock: function() {
+      return Promise.reject(new Error("unsupported"));
+    }, unlock: function() {
+    } }, configurable: true });
+  } catch (e) {
+  }
+  try {
+    var CP = w.CanvasRenderingContext2D && w.CanvasRenderingContext2D.prototype;
+    if (CP && !CP.roundRect) CP.roundRect = function(x, y, wd, ht, r) {
+      var rad = r === void 0 ? [0] : Array.isArray(r) ? r : [r];
+      rad = rad.map(function(v) {
+        return typeof v === "object" && v ? v.x || 0 : +v || 0;
+      });
+      var tl = rad[0], tr = rad.length > 1 ? rad[1] : tl, br = rad.length > 2 ? rad[2] : tl, bl = rad.length > 3 ? rad[3] : tr;
+      if (wd < 0) {
+        x += wd;
+        wd = -wd;
+      }
+      if (ht < 0) {
+        y += ht;
+        ht = -ht;
+      }
+      var m = Math.min(wd, ht) / 2;
+      tl = Math.min(tl, m);
+      tr = Math.min(tr, m);
+      br = Math.min(br, m);
+      bl = Math.min(bl, m);
+      this.moveTo(x + tl, y);
+      this.arcTo(x + wd, y, x + wd, y + ht, tr);
+      this.arcTo(x + wd, y + ht, x, y + ht, br);
+      this.arcTo(x, y + ht, x, y, bl);
+      this.arcTo(x, y, x + wd, y, tl);
+      this.closePath();
+    };
+  } catch (e) {
+  }
+  if (!w.PointerEvent) {
+    ["touchstart:pointerdown", "touchmove:pointermove", "touchend:pointerup", "touchcancel:pointercancel"].forEach(function(pair) {
+      var p = pair.split(":");
+      w.addEventListener(p[0], function(ev) {
+        var t = ev.changedTouches && ev.changedTouches[0];
+        if (!t) return;
+        var pe;
+        try {
+          pe = new CustomEvent(p[1], { bubbles: true, cancelable: true });
+        } catch (e) {
+          return;
+        }
+        pe.pointerType = "touch";
+        pe.pointerId = t.identifier + 1;
+        pe.isPrimary = true;
+        pe.clientX = t.clientX;
+        pe.clientY = t.clientY;
+        pe.pageX = t.pageX;
+        pe.pageY = t.pageY;
+        pe.button = 0;
+        pe.buttons = p[1] === "pointerup" ? 0 : 1;
+        (ev.target || d).dispatchEvent(pe);
+      }, true);
+    });
+  }
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function(n) {
+    d.addEventListener(n, function(e) {
+      e.preventDefault();
+    }, false);
+  });
+  var AC0 = w.AudioContext || w.webkitAudioContext;
+  if (AC0) {
+    var pr = AC0.prototype;
+    if (!pr.createStereoPanner) pr.createStereoPanner = function() {
+      var g = this.createGain();
+      var noop = function() {
+        return g.gain;
+      };
+      g.pan = { value: 0, setValueAtTime: noop, linearRampToValueAtTime: noop, exponentialRampToValueAtTime: noop, setTargetAtTime: noop, cancelScheduledValues: noop };
+      return g;
+    };
+    var dec = pr.decodeAudioData;
+    if (dec) pr.decodeAudioData = function(buf, ok, bad) {
+      if (ok || bad) return dec.call(this, buf, ok, bad);
+      var s = this;
+      return new Promise(function(res, rej) {
+        dec.call(s, buf, res, rej);
+      });
+    };
+    var list = [];
+    var AC2 = function(o) {
+      var c = new AC0(o);
+      list.push(c);
+      return c;
+    };
+    AC2.prototype = pr;
+    w.AudioContext = AC2;
+    w.webkitAudioContext = AC2;
+    var unlock = function() {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        try {
+          if (c.state !== "running") {
+            var r = c.resume();
+            if (r && r.catch) r.catch(function() {
+            });
+            var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+            s.buffer = b;
+            s.connect(c.destination);
+            s.start(0);
+          }
+        } catch (e) {
+        }
+      }
+    };
+    ["touchstart", "touchend", "mousedown", "click", "keydown"].forEach(function(n) {
+      w.addEventListener(n, unlock, true);
+    });
+    d.addEventListener("visibilitychange", function() {
+      if (!d.hidden) setTimeout(unlock, 50);
+    });
+  }
+  (function() {
+    var native = typeof w.HTMLDialogElement === "function" && w.HTMLDialogElement.prototype.showModal;
+    if (native && !w.__ipadForceDialog) return;
+    var proto = native ? w.HTMLDialogElement.prototype : (w.HTMLUnknownElement || w.HTMLElement).prototype;
+    var css = d.createElement("style");
+    css.textContent = "dialog:not([open]){display:none!important}dialog[open]{display:block;position:fixed!important;top:50%!important;bottom:auto!important;left:0!important;right:0!important;margin:0 auto!important;-webkit-transform:translateY(-50%)!important;transform:translateY(-50%)!important;width:-webkit-fit-content;max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;-webkit-overflow-scrolling:touch;z-index:100001;box-sizing:border-box}.ipad-dialog-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100000;background:rgba(10,25,22,.45)}";
+    (d.head || d.documentElement).appendChild(css);
+    function isDlg(el) {
+      return el && el.tagName === "DIALOG";
+    }
+    var openGet = function() {
+      return this.hasAttribute("open");
+    };
+    try {
+      Object.defineProperty(proto, "open", { configurable: true, get: function() {
+        return isDlg(this) ? openGet.call(this) : void 0;
+      }, set: function(v) {
+        if (!isDlg(this)) return;
+        if (v) this.setAttribute("open", "");
+        else this.removeAttribute("open");
+      } });
+    } catch (e) {
+    }
+    proto.show = function() {
+      if (!isDlg(this)) return;
+      this.setAttribute("open", "");
+    };
+    proto.showModal = function() {
+      if (!isDlg(this)) return;
+      var dlg = this;
+      if (dlg.hasAttribute("open")) return;
+      var bd = d.createElement("div");
+      bd.className = "ipad-dialog-backdrop";
+      bd.addEventListener("click", function(ev) {
+        var e2;
+        try {
+          e2 = new MouseEvent("click", { bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY });
+        } catch (x) {
+          return;
+        }
+        dlg.dispatchEvent(e2);
+      });
+      dlg.parentNode.insertBefore(bd, dlg);
+      dlg.__ipadBd = bd;
+      dlg.setAttribute("open", "");
+      dlg.__ipadModal = true;
+      try {
+        var f = dlg.querySelector("[autofocus]") || null;
+        if (f) f.focus();
+      } catch (e) {
+      }
+    };
+    proto.close = function(rv) {
+      if (!isDlg(this)) return;
+      if (!this.hasAttribute("open")) return;
+      if (rv !== void 0) this.returnValue = String(rv);
+      this.removeAttribute("open");
+      if (this.__ipadBd && this.__ipadBd.parentNode) this.__ipadBd.parentNode.removeChild(this.__ipadBd);
+      this.__ipadBd = null;
+      var ev;
+      try {
+        ev = new Event("close");
+      } catch (e) {
+        ev = d.createEvent("Event");
+        ev.initEvent("close", false, false);
+      }
+      this.dispatchEvent(ev);
+    };
+    if (!("returnValue" in proto)) try {
+      proto.returnValue = "";
+    } catch (e) {
+    }
+    d.addEventListener("submit", function(ev) {
+      var f = ev.target;
+      if (!f || (f.getAttribute("method") || "").toLowerCase() !== "dialog") return;
+      var dlg = f;
+      while (dlg && !isDlg(dlg)) dlg = dlg.parentNode;
+      if (!dlg) return;
+      ev.preventDefault();
+      dlg.close(f.__ipadSubmitter ? f.__ipadSubmitter.value : void 0);
+    }, true);
+    d.addEventListener("click", function(ev) {
+      var b = ev.target && ev.target.closest && ev.target.closest("button,input[type=submit]");
+      if (b && b.form) b.form.__ipadSubmitter = b;
+    }, true);
+  })();
+  (function() {
+    function supported() {
+      try {
+        var f = d.createElement("div");
+        f.style.cssText = "display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden";
+        f.appendChild(d.createElement("div"));
+        f.appendChild(d.createElement("div"));
+        d.body.appendChild(f);
+        var ok = f.scrollHeight === 1;
+        d.body.removeChild(f);
+        return ok;
+      } catch (e) {
+        return true;
+      }
+    }
+    var on = false, force = !!w.__ipadForceFlexGap;
+    function px(v) {
+      var n = parseFloat(v);
+      return isNaN(n) ? 0 : n;
+    }
+    function fix(el) {
+      if (el.nodeType !== 1) return;
+      var cs = w.getComputedStyle(el);
+      if (!cs) return;
+      var disp = cs.display;
+      if (disp !== "flex" && disp !== "inline-flex" && disp !== "-webkit-box" && disp !== "-webkit-flex") return;
+      var rg, cg;
+      if (el.__ipadGap) {
+        rg = el.__ipadGap[0];
+        cg = el.__ipadGap[1];
+      } else {
+        rg = px(cs.rowGap);
+        cg = px(cs.columnGap);
+        if (!rg && !cg) return;
+        el.__ipadGap = [rg, cg];
+        if (force) {
+          el.style.setProperty("row-gap", "0", "important");
+          el.style.setProperty("column-gap", "0", "important");
+        }
+      }
+      var dir = cs.flexDirection, wrap = cs.flexWrap !== "nowrap", col = dir.indexOf("column") === 0, rev = dir.indexOf("reverse") > 0;
+      var kids = [], c;
+      for (c = el.firstElementChild; c; c = c.nextElementSibling) {
+        if (c.__ipadGapSet) {
+          for (var k in c.__ipadGapSet) c.style[k] = c.__ipadGapSet[k];
+          c.__ipadGapSet = null;
+        }
+        var ks = w.getComputedStyle(c);
+        if (ks.display === "none" || ks.position === "absolute" || ks.position === "fixed") continue;
+        kids.push([c, ks]);
+      }
+      for (var i = 0; i < kids.length; i++) {
+        var ch = kids[i][0], s = kids[i][1], set = {};
+        var main = col ? rev ? "marginTop" : "marginBottom" : rev ? "marginLeft" : "marginRight", gapMain = col ? rg : cg;
+        if (i < kids.length - 1 && gapMain && px(s[main]) === 0) {
+          set[main] = ch.style[main];
+          ch.style[main] = gapMain + "px";
+        }
+        if (wrap && !col && rg && px(s.marginBottom) === 0 && i < kids.length) {
+          set.marginBottom = ch.style.marginBottom;
+          ch.style.marginBottom = rg + "px";
+        }
+        if (!col && cg) {
+          var pv = ch.previousSibling, nx = ch.nextSibling;
+          if (pv && pv.nodeType === 3 && /\S/.test(pv.nodeValue) && px(s.marginLeft) === 0) {
+            set.marginLeft = ch.style.marginLeft;
+            ch.style.marginLeft = cg + "px";
+          }
+          if (nx && nx.nodeType === 3 && /\S/.test(nx.nodeValue) && px(s.marginRight) === 0 && !("marginRight" in set)) {
+            set.marginRight = ch.style.marginRight;
+            ch.style.marginRight = cg + "px";
+          }
+        }
+        for (var q in set) {
+          ch.__ipadGapSet = set;
+          break;
+        }
+      }
+    }
+    function pass(root) {
+      try {
+        fix(root);
+        var all = root.querySelectorAll ? root.querySelectorAll("*") : [];
+        for (var i = 0; i < all.length; i++) fix(all[i]);
+      } catch (e) {
+      }
+    }
+    var pending = null, roots = [];
+    function schedule(r) {
+      if (r) roots.push(r);
+      else roots = [d.body];
+      if (pending) return;
+      pending = setTimeout(function() {
+        pending = null;
+        var rs = roots;
+        roots = [];
+        var seen = [];
+        for (var i = 0; i < rs.length; i++) {
+          var r0 = rs[i];
+          if (!r0 || seen.indexOf(r0) >= 0) continue;
+          seen.push(r0);
+          pass(r0);
+          if (r0.parentNode && r0.parentNode.nodeType === 1) fix(r0.parentNode);
+        }
+      }, 30);
+    }
+    function start() {
+      if (!force && supported()) return;
+      on = true;
+      w.__ipadFlexGapShim = true;
+      schedule();
+      try {
+        new MutationObserver(function(recs) {
+          for (var i = 0; i < recs.length; i++) {
+            var t = recs[i].target;
+            if (t.nodeType === 1 && !(t.id === "ipad-badge")) schedule(t);
+          }
+        }).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "open"] });
+      } catch (e) {
+      }
+      w.addEventListener("resize", function() {
+        schedule();
+      });
+      w.addEventListener("orientationchange", function() {
+        setTimeout(function() {
+          schedule();
+        }, 300);
+      });
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start);
+    else start();
+  })();
+  (function() {
+    var list2 = w.__ipadAR || [];
+    if (!list2.length) return;
+    var sup = false;
+    try {
+      sup = w.CSS && CSS.supports && CSS.supports("aspect-ratio", "1 / 1");
+    } catch (e) {
+    }
+    if (sup && !w.__ipadForceAR) return;
+    function run() {
+      for (var i = 0; i < list2.length; i++) {
+        var els;
+        try {
+          els = d.querySelectorAll(list2[i][0]);
+        } catch (e) {
+          continue;
+        }
+        for (var j = 0; j < els.length; j++) {
+          var el = els[j], wd = el.getBoundingClientRect().width;
+          if (wd > 0) el.style.height = wd / list2[i][1] + "px";
+        }
+      }
+    }
+    var t = null;
+    function sch() {
+      if (t) return;
+      t = setTimeout(function() {
+        t = null;
+        run();
+      }, 40);
+    }
+    function start() {
+      sch();
+      try {
+        new MutationObserver(sch).observe(d.body, { childList: true, subtree: true });
+      } catch (e) {
+      }
+      w.addEventListener("resize", sch);
+      w.addEventListener("orientationchange", function() {
+        setTimeout(sch, 300);
+      });
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start);
+    else start();
+  })();
+  (function() {
+    function add() {
+      if (d.getElementById("ipad-badge")) return;
+      var b = d.createElement("div");
+      b.id = "ipad-badge";
+      b.textContent = "IPAD TOUCH EDITION · TOUCH SCREEN";
+      b.style.cssText = 'position:fixed;left:50%;top:6px;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:99990;background:rgba(8,10,20,.78);color:#fff;font:700 13px/1 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;padding:7px 12px;border-radius:14px;pointer-events:none;-webkit-transition:opacity .8s;transition:opacity .8s;white-space:nowrap';
+      d.body.appendChild(b);
+      var hide = function() {
+        setTimeout(function() {
+          b.style.opacity = "0";
+          setTimeout(function() {
+            if (b.parentNode) b.parentNode.removeChild(b);
+          }, 900);
+        }, 3500);
+        w.removeEventListener("touchend", hide, true);
+        w.removeEventListener("click", hide, true);
+      };
+      w.addEventListener("touchend", hide, true);
+      w.addEventListener("click", hide, true);
+    }
+    if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", add);
+    else add();
+  })();
+})();
+</script><meta charset="utf-8"><style>body {
+  font: 17px/1.6 system-ui, sans-serif;
+  color: #203c2b;
+  background: #f5f1e7;
+  margin: 0;
+}
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 35px;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+h1 {
+  font: 600 46px/1.1 Georgia, serif;
+}
+h2 {
+  font: 600 30px/1.2 Georgia, serif;
+  margin-top: 36px;
+}
+a {
+  color: #28563d;
+}
+section {
+  background: white;
+  border: 1px solid #ccd3c0;
+  border-radius: 18px;
+  padding: 30px;
+  margin: 30px 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  margin: 22px 0;
+}
+th,
+td {
+  border: 1px solid #bac5aa;
+  padding: 12px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: #e9efdf;
+}
+td:empty {
+  min-width: 35%;
+  height: 42px;
+}
+.eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.lines {
+  height: 130px;
+  background:
+    repeating-linear-gradient(
+      transparent 0 30px,
+      #c8d0bd 31px,
+      transparent 32px);
+}
+button {
+  border: 0;
+  background: #28523d;
+  color: white;
+  border-radius: 10px;
+  font: inherit;
+  padding: 13px 22px;
+  cursor: pointer;
+}
+.status {
+  background: #f4e3bc;
+  padding: 18px;
+  border-radius: 12px;
+}
+.task {
+  margin-bottom: 24px;
+}
+@media (max-width: 650px) {
+  main {
+    padding: 18px;
+  }
+  section {
+    padding: 18px;
+  }
+  h1 {
+    font-size: 34px;
+  }
+  table {
+    font-size: 12px;
+  }
+  th,
+  td {
+    padding: 8px;
+  }
+}
+@media print {
+  body {
+    background: white;
+    font-size: 10pt;
+  }
+  main {
+    padding: 0;
+    max-width: none;
+  }
+  section {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    break-before: page;
+    margin: 0;
+  }
+  section:first-of-type {
+    break-before: auto;
+  }
+  button,
+  nav {
+    display: none;
+  }
+  table {
+    font-size: 9pt;
+  }
+  th,
+  td {
+    padding: 8px;
+  }
+  h1 {
+    font-size: 26pt;
+  }
+  h2 {
+    font-size: 20pt;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  .recipe-sheet {
+    break-before: page;
+  }
+  .lines {
+    height: 100px;
+  }
+}
+</style></head><body><main><p>Sulje tämä välilehti palataksesi peliin.</p><p class="eyebrow">KATTILAMESTARI 0.3 · OPETTAJALLE · 4.11.2026</p><h1>Pelistä keittiöön</h1><p>Tehtävät, havainnointi, reseptien koekeitto ja 8–12 oppilaan käyttökokeilu.</p><button onclick="window.print()">Tulosta tai tallenna PDF</button><p class="status">Ohjelmiston tarkistus ja opetuskokeilu ovat eri asioita. Tämän version resepteille ei ole kirjattu toteutettua koekeittoa eikä oppilaspilottia. Lomakkeet odottavat koulun toteutusta.</p><section><h2>Valitse oppitunnin tavoite</h2><table><thead><tr><th>Tavoite</th><th>Pelissä</th><th>Todellinen näyttö</th></tr></thead><tbody><tr><td>Työn suunnittelu ja järjestys, T1</td><td>Itsenäinen valmistus, tapahtumaloki</td><td>Oppilas suunnittelee oman työn ja perustelee järjestyksen</td></tr><tr><td>Ajankäyttö ja järjestys, T4</td><td>Aktiivinen aika, odottaminen, lisäyshetket</td><td>Opettaja seuraa rinnakkaisten työvaiheiden hallintaa</td></tr><tr><td>Ohjeiden tulkinta, T11</td><td>Mitat, annoskerroin, US-ohje ja tuoteseloste</td><td>Oppilas tulkitsee uutta pakkausta ja mittaa oikeilla välineillä</td></tr><tr><td>Kustannustietoisuus, T13</td><td>Yksikköhinta, kassameno, käytetty osuus ja kotivarasto</td><td>Oppilas laatii todellisilla päivätyillä hinnoilla ostossuunnitelman</td></tr><tr><td>Yhteistyö ja perusteleminen</td><td>Pariroolit A ja B</td><td>Opettaja seuraa vuorottelua, kuuntelemista ja yhteistä päätöstä</td></tr></tbody></table><p>Tavoitekartta auttaa kohdentamaan harjoituksen. Peli ei anna päättöarvosanaa. Opettaja sovittaa tehtävät paikalliseen opetussuunnitelmaan ja oppilaan tukeen.</p><h3>Kolme käyttömallia</h3><p>10 min: mittauspaja ja yksi uusi soveltava tehtävä. 20 min: ostospaja ja pakkauksen tulkinta parin kanssa. 45 min: 5 min aloitus, 20 min valittu pelihaaste, 15 min työ oikeilla välineillä ja 5 min perustelut. Aikavaraus ei ole pelin aikaraja.</p><p>Aloita tarvittaessa perusmitoista. Siirry annoskertoimeen ja US-mittoihin, kun edellinen taito toimii. Aputaulukon käyttö, suuri teksti ja ääneenluku eivät vähennä arvosanaa.</p></section><section><h2>Tehtävät oikeilla välineillä</h2><div class="task"><h3>1. Mittaa ja selitä</h3><p>Mittaa ¾ dl vettä. Kokoa sitten 3,75 ml mittalusikoilla. Pari seuraa asteikon lukemista ja pyytää perustelun: miksi ¼ tl tarkoittaa tässä mittasarjassa 1,25 ml? Vaihtakaa rooleja. Tarkista oikean mittasarjan merkinnät.</p></div><div class="task"><h3>2. Tuoteseloste ja kuvitteellinen ruokailija</h3><p>Opettaja antaa kaksi pakkausta ja kuvitteellisen yksilöllisen ohjeen. Oppilas osoittaa ainesosaluettelosta päätöksen perusteen. Jos tietoa puuttuu, hän pyytää lisätiedot. Älä kerää oppilaiden omia allergiatietoja peliin.</p></div><div class="task"><h3>3. Ostoskori ja loppuvarasto</h3><p>Kirjaa samasta kaupasta hinnat, päiväys ja pakkauskoot. Laske erikseen kassameno ja käytetyn määrän kustannus. Suunnittele loppuosille ateria ja säilytys. Vertaa pelin harjoitushintoihin, älä oleta niiden vastaavan kaupan hintoja.</p></div><div class="task"><h3>4. Valmistus ja havainto</h3><p>Käytä opettajan koekeitettyä ohjetta. Oppilas selittää lisäysjärjestyksen ja tarkastelee rakennetta opettajan osoittamalla tavalla. Kirjaa erikseen digitaalisen tehtävän onnistuminen ja käytännön työote.</p></div><table><thead><tr><th>Havainnon kohde</th><th>Itsenäisesti</th><th>Tuen avulla</th><th>Seuraava harjoitus</th></tr></thead><tbody><tr><td>Mittayksikön tulkinta</td><td></td><td></td><td></td></tr><tr><td>Annoskoon muutos</td><td></td><td></td><td></td></tr><tr><td>Mittavälineen käyttö</td><td></td><td></td><td></td></tr><tr><td>Tuotetiedon perusteltu tulkinta</td><td></td><td></td><td></td></tr><tr><td>Välineiden ja työjärjestyksen valinta</td><td></td><td></td><td></td></tr><tr><td>Säilytyksen suunnittelu</td><td></td><td></td><td></td></tr><tr><td>Yhteistyö ja oman ratkaisun perustelu</td><td></td><td></td><td></td></tr></tbody></table></section><section><h2>Oppilaspilotti, 8–12 osallistujaa</h2><p>Toteuttaja kirjaa oppilaskoodit, ei nimiä tai terveystietoja. Osallistujamäärä on käytettävyyskokeen suunnitteluratkaisu, ei tutkimuksellinen näyttö vaikuttavuudesta.</p><ol><li>Valitse eri mittaustaitoja ja lukemisen tuen tarpeita edustavia käyttäjiä koulun omien käytäntöjen mukaan.</li><li>Anna 2 min aloitus ilman painikkeiden osoittamista. Havainnoi, löytyvätkö aloitus, tuoteseloste ja seuraava työvaihe.</li><li>Anna 8 min rajattu mittaus- tai ostospaja. Kirjaa ensimmäinen ratkaisu, korjaukset ja apupyynnöt.</li><li>Anna 10 min itsenäinen valmistustehtävä. Tarkkaile, valitseeko oppilas työjärjestyksen ja tulkitseeko hän rakenteen.</li><li>Anna uusi siirtotehtävä oikeilla välineillä. Älä käytä täsmälleen pelissä toistettua laskua.</li><li>Kysy: Mikä oli epäselvää? Mitä päätit itse? Mistä tunnistit virheen? Minkä kohdan tekisit uudelleen?</li><li>Testaa lisäksi koulun tavalliset laitteet, näppäimistö, ruudunlukija, 200 % suurennus ja ääneenluku. Kirjaa selaimet ja versiot.</li></ol><table><thead><tr><th>Oppilaskoodi</th><th>Tehtävä ja laite</th><th>Kohta, jossa tarvitsi apua</th><th>Ensivastaus / korjaus</th><th>Oikean välineen siirtotehtävä</th><th>Oppilaan palaute</th></tr></thead><tbody><tr><td>01</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>02</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>03</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>04</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>05</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>06</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>07</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>08</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>09</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>10</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>11</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>12</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table><h3>Päätös jatkosta</h3><p>Korjaa etenemisen estävät virheet ennen seuraavaa kokeilua. Jos useampi oppilas tulkitsee saman toiminnon väärin, muuta ohjetta tai käyttöliittymää ja testaa juuri se kohta uudelleen. Älä päättele oppimistulosta pelkästä loppuun pelaamisesta.</p><div class="lines"></div></section><section class="recipe-sheet"><p class="eyebrow">KOEKEITTOKORTTI · SOUP</p><h2>Kasvislinssikeitto</h2><p>Tila: koekeitto tekemättä. Pelin laskentamäärät ovat alla. Opettaja hyväksyy tai korjaa aidon reseptin ennen oppilaiden valmistustehtävää.</p><table><thead><tr><th>Aines</th><th>4 harjoitusannosta</th><th>6 harjoitusannosta</th><th>8 harjoitusannosta</th></tr></thead><tbody><tr><td>Vesi</td><td>800 ml</td><td>1 200 ml</td><td>1 600 ml</td></tr><tr><td>Punaiset linssit</td><td>200 ml</td><td>300 ml</td><td>400 ml</td></tr><tr><td>Rypsiöljy</td><td>15 ml</td><td>22,5 ml</td><td>30 ml</td></tr><tr><td>Tomaattimurska</td><td>400 g</td><td>600 g</td><td>800 g</td></tr><tr><td>Peruna</td><td>300 g</td><td>450 g</td><td>600 g</td></tr><tr><td>Porkkana</td><td>200 g</td><td>300 g</td><td>400 g</td></tr></tbody></table><p>Pelin valmistustapa: kattila. Reseptissä käytettävä todellinen lämpö, kypsennysaika, saanto ja annoksen sopivuus edellyttävät koekeittoa.</p><p>Tarkista nesteen määrä, palakoko, lisäysjärjestys, kypsyminen ja valmiin annoksen koko.</p><table><thead><tr><th>Kirjattava asia</th><th>Koekeiton havainto</th></tr></thead><tbody><tr><td>Päivämäärä ja kokeen tunnus</td><td></td></tr><tr><td>Koekeittäjä ja tarkistaja</td><td></td></tr><tr><td>Raaka-aineiden tarkat tuotetiedot</td><td></td></tr><tr><td>Välineet, koko ja lämpötilamittaus</td><td></td></tr><tr><td>Valmistettu annosmäärä, valmis massa ja saanto</td><td></td></tr><tr><td>Aktiivinen työaika / kokonaisaika</td><td></td></tr><tr><td>Todelliset lisäyshetket ja rakennehavainnot</td><td></td></tr><tr><td>Maku, koostumus ja tarvittavat korjaukset</td><td></td></tr><tr><td>Säilytyksen ja tarjoilun ohjeiden tarkistus</td><td></td></tr><tr><td>Hyväksytty kouluresepti / uusi koekeitto tarvitaan</td><td></td></tr></tbody></table><h3>Korjattu työjärjestys ja aineksien määrät</h3><div class="lines"></div><h3>Palautettavat muutokset peliin</h3><div class="lines"></div></section><section class="recipe-sheet"><p class="eyebrow">KOEKEITTOKORTTI · PORRIDGE</p><h2>Omena-kaurapuuro</h2><p>Tila: koekeitto tekemättä. Pelin laskentamäärät ovat alla. Opettaja hyväksyy tai korjaa aidon reseptin ennen oppilaiden valmistustehtävää.</p><table><thead><tr><th>Aines</th><th>4 harjoitusannosta</th><th>6 harjoitusannosta</th><th>8 harjoitusannosta</th></tr></thead><tbody><tr><td>Vesi</td><td>960 ml</td><td>1 440 ml</td><td>1 920 ml</td></tr><tr><td>Kaurahiutaleet</td><td>480 ml</td><td>720 ml</td><td>960 ml</td></tr><tr><td>Omena</td><td>200 g</td><td>300 g</td><td>400 g</td></tr><tr><td>Kaneli</td><td>5 ml</td><td>7,5 ml</td><td>10 ml</td></tr><tr><td>Suola</td><td>2,5 ml</td><td>3,75 ml</td><td>5 ml</td></tr></tbody></table><p>Pelin valmistustapa: kattila. Reseptissä käytettävä todellinen lämpö, kypsennysaika, saanto ja annoksen sopivuus edellyttävät koekeittoa.</p><p>Tarkista hiutaleiden tyyppi, nesteen tarve, suolan määrä ja omenapalojen lisäyshetki.</p><table><thead><tr><th>Kirjattava asia</th><th>Koekeiton havainto</th></tr></thead><tbody><tr><td>Päivämäärä ja kokeen tunnus</td><td></td></tr><tr><td>Koekeittäjä ja tarkistaja</td><td></td></tr><tr><td>Raaka-aineiden tarkat tuotetiedot</td><td></td></tr><tr><td>Välineet, koko ja lämpötilamittaus</td><td></td></tr><tr><td>Valmistettu annosmäärä, valmis massa ja saanto</td><td></td></tr><tr><td>Aktiivinen työaika / kokonaisaika</td><td></td></tr><tr><td>Todelliset lisäyshetket ja rakennehavainnot</td><td></td></tr><tr><td>Maku, koostumus ja tarvittavat korjaukset</td><td></td></tr><tr><td>Säilytyksen ja tarjoilun ohjeiden tarkistus</td><td></td></tr><tr><td>Hyväksytty kouluresepti / uusi koekeitto tarvitaan</td><td></td></tr></tbody></table><h3>Korjattu työjärjestys ja aineksien määrät</h3><div class="lines"></div><h3>Palautettavat muutokset peliin</h3><div class="lines"></div></section><section class="recipe-sheet"><p class="eyebrow">KOEKEITTOKORTTI · SAUCE</p><h2>Tomaatti-linssikastike</h2><p>Tila: koekeitto tekemättä. Pelin laskentamäärät ovat alla. Opettaja hyväksyy tai korjaa aidon reseptin ennen oppilaiden valmistustehtävää.</p><table><thead><tr><th>Aines</th><th>4 harjoitusannosta</th><th>6 harjoitusannosta</th><th>8 harjoitusannosta</th></tr></thead><tbody><tr><td>Vesi</td><td>480 ml</td><td>720 ml</td><td>960 ml</td></tr><tr><td>Punaiset linssit</td><td>240 ml</td><td>360 ml</td><td>480 ml</td></tr><tr><td>Rypsiöljy</td><td>15 ml</td><td>22,5 ml</td><td>30 ml</td></tr><tr><td>Tomaattimurska</td><td>400 g</td><td>600 g</td><td>800 g</td></tr><tr><td>Sipuli</td><td>100 g</td><td>150 g</td><td>200 g</td></tr><tr><td>Kuivatut yrtit</td><td>5 ml</td><td>7,5 ml</td><td>10 ml</td></tr></tbody></table><p>Pelin valmistustapa: kattila. Reseptissä käytettävä todellinen lämpö, kypsennysaika, saanto ja annoksen sopivuus edellyttävät koekeittoa.</p><p>Tarkista nesteen määrä, palakoko, lisäysjärjestys, kypsyminen ja valmiin annoksen koko.</p><table><thead><tr><th>Kirjattava asia</th><th>Koekeiton havainto</th></tr></thead><tbody><tr><td>Päivämäärä ja kokeen tunnus</td><td></td></tr><tr><td>Koekeittäjä ja tarkistaja</td><td></td></tr><tr><td>Raaka-aineiden tarkat tuotetiedot</td><td></td></tr><tr><td>Välineet, koko ja lämpötilamittaus</td><td></td></tr><tr><td>Valmistettu annosmäärä, valmis massa ja saanto</td><td></td></tr><tr><td>Aktiivinen työaika / kokonaisaika</td><td></td></tr><tr><td>Todelliset lisäyshetket ja rakennehavainnot</td><td></td></tr><tr><td>Maku, koostumus ja tarvittavat korjaukset</td><td></td></tr><tr><td>Säilytyksen ja tarjoilun ohjeiden tarkistus</td><td></td></tr><tr><td>Hyväksytty kouluresepti / uusi koekeitto tarvitaan</td><td></td></tr></tbody></table><h3>Korjattu työjärjestys ja aineksien määrät</h3><div class="lines"></div><h3>Palautettavat muutokset peliin</h3><div class="lines"></div></section><section class="recipe-sheet"><p class="eyebrow">KOEKEITTOKORTTI · ROAST</p><h2>Yrttiset uunijuurekset</h2><p>Tila: koekeitto tekemättä. Pelin laskentamäärät ovat alla. Opettaja hyväksyy tai korjaa aidon reseptin ennen oppilaiden valmistustehtävää.</p><table><thead><tr><th>Aines</th><th>4 harjoitusannosta</th><th>6 harjoitusannosta</th><th>8 harjoitusannosta</th></tr></thead><tbody><tr><td>Peruna</td><td>600 g</td><td>900 g</td><td>1 200 g</td></tr><tr><td>Porkkana</td><td>400 g</td><td>600 g</td><td>800 g</td></tr><tr><td>Sipuli</td><td>200 g</td><td>300 g</td><td>400 g</td></tr><tr><td>Rypsiöljy</td><td>30 ml</td><td>45 ml</td><td>60 ml</td></tr><tr><td>Kuivatut yrtit</td><td>10 ml</td><td>15 ml</td><td>20 ml</td></tr></tbody></table><p>Pelin valmistustapa: sähköuuni, 200 °C. Reseptissä käytettävä todellinen lämpö, kypsennysaika, saanto ja annoksen sopivuus edellyttävät koekeittoa.</p><p>Tarkista palakoko, vuoan täyttöaste, sekoittaminen, pinnan väri ja sisäosan rakenne.</p><table><thead><tr><th>Kirjattava asia</th><th>Koekeiton havainto</th></tr></thead><tbody><tr><td>Päivämäärä ja kokeen tunnus</td><td></td></tr><tr><td>Koekeittäjä ja tarkistaja</td><td></td></tr><tr><td>Raaka-aineiden tarkat tuotetiedot</td><td></td></tr><tr><td>Välineet, koko ja lämpötilamittaus</td><td></td></tr><tr><td>Valmistettu annosmäärä, valmis massa ja saanto</td><td></td></tr><tr><td>Aktiivinen työaika / kokonaisaika</td><td></td></tr><tr><td>Todelliset lisäyshetket ja rakennehavainnot</td><td></td></tr><tr><td>Maku, koostumus ja tarvittavat korjaukset</td><td></td></tr><tr><td>Säilytyksen ja tarjoilun ohjeiden tarkistus</td><td></td></tr><tr><td>Hyväksytty kouluresepti / uusi koekeitto tarvitaan</td><td></td></tr></tbody></table><h3>Korjattu työjärjestys ja aineksien määrät</h3><div class="lines"></div><h3>Palautettavat muutokset peliin</h3><div class="lines"></div></section><section class="recipe-sheet"><p class="eyebrow">KOEKEITTOKORTTI · CRUMBLE</p><h2>Mustikka-kaurapaistos</h2><p>Tila: koekeitto tekemättä. Pelin laskentamäärät ovat alla. Opettaja hyväksyy tai korjaa aidon reseptin ennen oppilaiden valmistustehtävää.</p><table><thead><tr><th>Aines</th><th>4 harjoitusannosta</th><th>6 harjoitusannosta</th><th>8 harjoitusannosta</th></tr></thead><tbody><tr><td>Mustikat</td><td>400 g</td><td>600 g</td><td>800 g</td></tr><tr><td>Kaurahiutaleet</td><td>240 ml</td><td>360 ml</td><td>480 ml</td></tr><tr><td>Sokeri</td><td>60 ml</td><td>90 ml</td><td>120 ml</td></tr><tr><td>Rypsiöljy</td><td>60 ml</td><td>90 ml</td><td>120 ml</td></tr><tr><td>Kaneli</td><td>2,5 ml</td><td>3,75 ml</td><td>5 ml</td></tr></tbody></table><p>Pelin valmistustapa: sähköuuni, 180 °C. Reseptissä käytettävä todellinen lämpö, kypsennysaika, saanto ja annoksen sopivuus edellyttävät koekeittoa.</p><p>Tarkista muruseoksen koostumus, marjojen ja kuorrutteen järjestys, vuoan pinta-ala ja annoskoon vaikutus kypsymiseen.</p><table><thead><tr><th>Kirjattava asia</th><th>Koekeiton havainto</th></tr></thead><tbody><tr><td>Päivämäärä ja kokeen tunnus</td><td></td></tr><tr><td>Koekeittäjä ja tarkistaja</td><td></td></tr><tr><td>Raaka-aineiden tarkat tuotetiedot</td><td></td></tr><tr><td>Välineet, koko ja lämpötilamittaus</td><td></td></tr><tr><td>Valmistettu annosmäärä, valmis massa ja saanto</td><td></td></tr><tr><td>Aktiivinen työaika / kokonaisaika</td><td></td></tr><tr><td>Todelliset lisäyshetket ja rakennehavainnot</td><td></td></tr><tr><td>Maku, koostumus ja tarvittavat korjaukset</td><td></td></tr><tr><td>Säilytyksen ja tarjoilun ohjeiden tarkistus</td><td></td></tr><tr><td>Hyväksytty kouluresepti / uusi koekeitto tarvitaan</td><td></td></tr></tbody></table><h3>Korjattu työjärjestys ja aineksien määrät</h3><div class="lines"></div><h3>Palautettavat muutokset peliin</h3><div class="lines"></div></section><section class="recipe-sheet"><p class="eyebrow">KOEKEITTOKORTTI · SALAD</p><h2>Retken papusalaatti</h2><p>Tila: koekeitto tekemättä. Pelin laskentamäärät ovat alla. Opettaja hyväksyy tai korjaa aidon reseptin ennen oppilaiden valmistustehtävää.</p><table><thead><tr><th>Aines</th><th>4 harjoitusannosta</th><th>6 harjoitusannosta</th><th>8 harjoitusannosta</th></tr></thead><tbody><tr><td>Kypsät pavut, valutettu</td><td>400 g</td><td>600 g</td><td>800 g</td></tr><tr><td>Kurkku</td><td>300 g</td><td>450 g</td><td>600 g</td></tr><tr><td>Porkkana</td><td>150 g</td><td>225 g</td><td>300 g</td></tr><tr><td>Rypsiöljy</td><td>30 ml</td><td>45 ml</td><td>60 ml</td></tr><tr><td>Sitruunamehu</td><td>30 ml</td><td>45 ml</td><td>60 ml</td></tr><tr><td>Kuivatut yrtit</td><td>5 ml</td><td>7,5 ml</td><td>10 ml</td></tr></tbody></table><p>Pelin valmistustapa: kylmä ateria. Reseptissä käytettävä todellinen lämpö, kypsennysaika, saanto ja annoksen sopivuus edellyttävät koekeittoa.</p><p>Tarkista erityisesti papujen valutettu massa, valmiin salaatin säilytys ja retkikuljetuksen järjestely.</p><table><thead><tr><th>Kirjattava asia</th><th>Koekeiton havainto</th></tr></thead><tbody><tr><td>Päivämäärä ja kokeen tunnus</td><td></td></tr><tr><td>Koekeittäjä ja tarkistaja</td><td></td></tr><tr><td>Raaka-aineiden tarkat tuotetiedot</td><td></td></tr><tr><td>Välineet, koko ja lämpötilamittaus</td><td></td></tr><tr><td>Valmistettu annosmäärä, valmis massa ja saanto</td><td></td></tr><tr><td>Aktiivinen työaika / kokonaisaika</td><td></td></tr><tr><td>Todelliset lisäyshetket ja rakennehavainnot</td><td></td></tr><tr><td>Maku, koostumus ja tarvittavat korjaukset</td><td></td></tr><tr><td>Säilytyksen ja tarjoilun ohjeiden tarkistus</td><td></td></tr><tr><td>Hyväksytty kouluresepti / uusi koekeitto tarvitaan</td><td></td></tr></tbody></table><h3>Korjattu työjärjestys ja aineksien määrät</h3><div class="lines"></div><h3>Palautettavat muutokset peliin</h3><div class="lines"></div></section><section><h2>Lähteet</h2><p>Irz, Xavier, ym. 2024. “Assessing the Cost of Nutritionally Adequate and Low-Climate Impact Diets in Finland.” Current Developments in Nutrition 8 (5): 102151. Viitattu s. 1. <a href="https://doi.org/10.1016/j.cdnut.2024.102151">https://doi.org/10.1016/j.cdnut.2024.102151</a></p><p>Gholami Karim Abad, Atiyeh, ym. 2023. “Association between Legume Consumption and the Intake of Other Foods and Nutrients in the Finnish Adult Population.” British Journal of Nutrition 130 (8): 1458–1468. Viitattu s. 1458. <a href="https://doi.org/10.1017/S0007114523000478">https://doi.org/10.1017/S0007114523000478</a></p><p>Tharrey, Marion, ym. 2020. “Industrially Processed v. Home-Prepared Dishes: What Economic Benefit for the Consumer?” Public Health Nutrition 23 (11): 1982–1990. Viitattu s. 1982, 1985. <a href="https://doi.org/10.1017/S1368980019005081">https://doi.org/10.1017/S1368980019005081</a></p><p>Santos, Alexandra F., ym. 2025. “EAACI Guidelines on the Management of IgE-Mediated Food Allergy.” Allergy 80 (1): 14–36. Viitattu s. 17–19. <a href="https://doi.org/10.1111/all.16345">https://doi.org/10.1111/all.16345</a></p><p>Boyce, Joshua A., ym. 2010. “Guidelines for the Diagnosis and Management of Food Allergy in the United States.” Journal of Allergy and Clinical Immunology 126 (6 Suppl.): S1–S58. Viitattu s. S9. <a href="https://doi.org/10.1016/j.jaci.2010.10.007">https://doi.org/10.1016/j.jaci.2010.10.007</a></p><p>Allergiaprofiilien yksilöllisyys ja pakkausmerkinnät: Santos ym. (2025, 17–19). Maitoallergian ja laktoosi-intoleranssin ero: Boyce ym. (2010, S9). Aika- ja kustannusvertailu: Tharrey ym. (2020, 1982, 1985). Suomalainen ruokavalion kustannusmallinnus: Irz ym. (2024, 1). Palkokasveja koskeva aikuistutkimus: Gholami Karim Abad ym. (2023, 1458).</p></section></main></body></html>
