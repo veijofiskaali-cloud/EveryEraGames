@@ -1,0 +1,207 @@
+/* Pikku Kakkula. Flexbox-väleissä käytetään marginaaleja, koska vanhat iPadit eivät tue flex-gapia. */
+:root{--ink:#49372e;--muted:#75655a;--cream:#fffbf3;--green:#477061;--line:#e7d9c8;--shadow:0 5px 0 #dccbb8,0 12px 24px rgba(85,67,49,.18);--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;top:0;left:0;right:0;bottom:0;background:#f7eee3;color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#root{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:#f7eee3}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:500}
+h1{font-size:46px;line-height:1.08;letter-spacing:-1.5px}
+h2{font-size:27px}
+button{font:inherit;cursor:pointer;color:inherit;border:2px solid var(--line);background:var(--cream);border-radius:20px;min-height:52px;min-width:52px;padding:9px 17px;font-weight:700;touch-action:manipulation;-webkit-appearance:none;appearance:none;transition:transform .15s,background .15s;margin:0;-webkit-user-select:none;user-select:none}
+button:active{transform:scale(.96)}
+button:focus{outline:none}
+button:focus-visible{outline:4px solid #2b756c;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default;transform:none}
+.primary{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 4px 0 #335848}
+.primary:disabled{opacity:.8}
+.pink{background:#f8d6d1;border-color:#e7aaa0}
+.selected{border-color:var(--green)!important;box-shadow:0 0 0 3px rgba(77,120,104,.25);background:#e6efe0}
+@media(hover:hover){button:hover:not(:disabled){background:#fff3dc}button.primary:hover:not(:disabled){background:#3e6a5b}}
+.big{min-height:60px;font-size:18px;padding:12px 22px}
+.round{padding:0;width:54px;height:54px;border-radius:27px;font-size:22px;flex:none}
+.small{font-size:13px;color:var(--muted);font-weight:500}
+.eyebrow{text-transform:uppercase;letter-spacing:2.5px;font-size:11px;color:var(--green);font-weight:bold}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+/* kuvakkeet */
+.e{display:inline-block;width:1.36em;height:1.36em;vertical-align:-.34em;background-image:var(--icons);background-size:var(--iconsize);background-repeat:no-repeat}
+.g{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.26em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.icon{font-size:29px;line-height:1.15}
+.icon .e{vertical-align:middle}
+.huge{font-size:60px;line-height:1.2;min-height:72px}
+/* yläpalkki */
+#header{flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;padding:calc(7px + var(--sat)) calc(18px + var(--sar)) 7px calc(18px + var(--sal))}
+.hrow{display:flex;align-items:center}
+.hrow>*+*{margin-left:12px}
+.brand{display:flex;align-items:center;font-family:Georgia,serif;font-size:23px;white-space:nowrap}
+.brand span{background:#f4d1c3;border-radius:50%;padding:7px;margin-right:9px;line-height:1}
+.brand .e{vertical-align:middle}
+.coins{background:#fff1bc;border:2px solid #e8d08a;border-radius:30px;padding:0 17px;height:50px;line-height:46px;font-weight:800;font-size:18px;white-space:nowrap}
+/* sisältö */
+#app{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:4px 24px 28px;padding:4px calc(24px + var(--sar)) calc(28px + var(--sab)) calc(24px + var(--sal))}
+#app>*{max-width:1220px;margin-left:auto;margin-right:auto}
+.row{display:flex;align-items:center;flex-wrap:wrap;margin:-5px}
+.row>*{margin:5px}
+.row.center{justify-content:center}
+.center{text-align:center}
+.grow{flex:1;min-width:0}
+.space{height:14px}
+.homehero{display:grid;grid-template-columns:1fr 1.25fr;grid-gap:28px;align-items:center}
+.intro p{font-size:18px;line-height:1.6;color:var(--muted);margin:14px 0 20px}
+.intro .eyebrow{margin-bottom:10px}
+.scene{border:8px solid #fff9f0;border-radius:150px 150px 28px 28px;overflow:hidden;box-shadow:var(--shadow);background:#dce8df;-webkit-transform:translateZ(0);transform:translateZ(0)}
+.room{position:relative;width:100%;height:0;padding-bottom:62%;overflow:hidden}
+.room .bg{position:absolute;left:0;bottom:0;width:100%;display:block}
+.atcounter{position:absolute;left:14%;bottom:36.2%;width:29%}
+.bust{position:relative;display:block;width:100%;height:0;padding-bottom:113.6%;overflow:hidden}
+.bust img{position:absolute;left:0;top:0;width:100%;height:100%}
+.sign{position:absolute;left:32.6%;width:34.8%;bottom:6.1%;height:11%;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:17px;letter-spacing:.5px;color:#76573d;white-space:nowrap}
+.sign .e{margin-right:6px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px auto 13px}
+.cakegrid{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:16px}
+.cakecard{padding:0 0 15px;overflow:hidden;box-shadow:var(--shadow);text-align:left;position:relative;border-radius:22px}
+.cakecard .drawing{display:block}
+.cakepic{display:block;width:100%;height:auto;opacity:0;transition:opacity .25s}
+.cakepic.ok{opacity:1}
+.cakecard .label{display:block;padding:12px 16px 0;font-size:18px}
+.cakecard .small{display:block;padding:5px 16px 0}
+.num{position:absolute;top:9px;left:10px;border-radius:50%;background:rgba(255,255,255,.75);width:32px;height:32px;line-height:32px;text-align:center;z-index:1}
+.navtiles{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:14px;margin-top:24px}
+.navtiles button{display:flex;align-items:center;text-align:left;min-height:74px}
+.navtiles .icon{margin-right:12px;font-size:34px}
+.navtiles .small{display:block;margin-top:3px}
+.footer{display:flex;justify-content:space-between;align-items:center;margin-top:22px;color:#75675c;font-size:13px}
+.link{background:none;border-color:transparent;font-size:13px;font-weight:500;text-decoration:underline;min-height:46px}
+.panel{background:#fffaf2;border:2px solid var(--line);border-radius:24px;padding:18px}
+.hint{background:#fff2cc;border-radius:15px;padding:9px 14px;line-height:1.4;font-size:15px}
+.tabs{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:5px 3px 9px;position:relative}
+.tabs button{white-space:nowrap;flex:none;margin-right:8px}
+/* pelinäkymä: täyttää ruudun ilman vieritystä */
+body[data-screen=game] #app{overflow:hidden;padding-top:0;padding-bottom:12px;padding-bottom:calc(10px + var(--sab))}
+.game{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 332px;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head head" "bench order" "bench side" "under side";grid-gap:10px 14px}
+#app>.game{max-width:1420px}
+.gamehead{grid-area:head;display:flex;align-items:center;justify-content:space-between}
+.gamehead .title{flex:1;min-width:0}
+.gamehead h2{font-size:25px;line-height:1.15}
+.steps{display:flex;margin:0 14px}
+.step{font-size:20px;border:2px solid #decfbb;border-radius:14px;width:46px;height:44px;line-height:38px;text-align:center;background:#fff9f0;opacity:.5;margin-left:6px;color:var(--green)}
+.step.active{opacity:1;border-color:var(--green);background:#e4eedf;transform:scale(1.08)}
+.step.past{opacity:1;background:#f6e4c7}
+.workbench{grid-area:bench;position:relative;min-height:0;overflow:hidden;border-radius:26px;border:2px solid #d8cbb8;background:#e6c6a5 center bottom/cover no-repeat;-webkit-transform:translateZ(0);transform:translateZ(0)}
+.workbench:before{content:"";position:absolute;top:-1px;left:0;right:0;height:46px;background:var(--awning) 0 0/auto 100% repeat-x;z-index:1;pointer-events:none}
+#cakeCanvas{position:absolute;left:0;top:0;z-index:2;touch-action:none;outline:none;transition:opacity .15s}
+#cakeCanvas:focus-visible{box-shadow:inset 0 0 0 4px #2b756c;border-radius:24px}
+.bigaction{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;min-height:58px;font-size:18px;padding:10px 26px}
+.bigaction:active{transform:translateX(-50%) scale(.96)}
+/* button:disabled nollaa muunnoksen, joten keskitys pitää toistaa */
+.bigaction:disabled{transform:translateX(-50%)}
+.under{grid-area:under;align-self:end}
+.under .hint{margin-top:9px;text-align:center}
+.under .row .hint{margin:5px}
+.side{grid-area:side;min-height:0;align-self:end}
+.order{grid-area:order;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px;box-shadow:0 4px 0 #dccbb8;align-self:start;max-height:100%}
+.customer{display:flex;align-items:center;margin-bottom:7px}
+.customer .bust{width:66px;padding-bottom:75px;flex:none;margin-right:10px}
+.bubble{flex:1;min-width:0;line-height:1.4}
+.bubble strong{display:block;font-size:18px}
+.bubble span{font-size:14px}
+.goals{display:grid;grid-gap:6px;margin-top:7px}
+.goal{display:flex;align-items:center;border:2px dashed #d8c8b5;padding:2px 11px;border-radius:15px;font-size:16px;background:#faf5e9;min-height:42px}
+.goal .icon{font-size:25px;margin-right:9px;flex:none}
+.goal .dot{width:32px;height:32px;border-radius:50%;margin-right:10px;border:3px solid #fff;box-shadow:0 0 0 1px #cabaa8;flex:none}
+.goal .seq{font-size:25px;white-space:nowrap}
+.goal.done{background:#e0eeda;border:2px solid #a5c49b}
+.goal .mark{margin-left:auto;padding-left:8px;flex:none;font-size:22px;color:var(--green)}
+.ingredients{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:10px}
+.ingredients button{padding:8px 4px;min-height:86px}
+.ingredients span{display:block}
+.ingredients .icon{font-size:36px;color:var(--green)}
+.ingredients+.row{margin-top:6px}
+.progress{height:18px;border-radius:15px;background:#eadbca;overflow:hidden;margin:0 0 11px}
+.progress span{display:block;height:100%;background:#79a18b;border-radius:15px;transition:width .2s}
+.colors{display:flex;flex-wrap:wrap}
+.swatch{width:52px;height:52px;border:4px solid #fff;border-radius:50%;padding:0;box-shadow:0 0 0 1px #b9a895;margin:5px}
+.swatch.selected{box-shadow:0 0 0 4px var(--green);border-color:#fff!important}
+.tools{justify-content:center}
+.tools button{padding:8px 13px}
+.palettebox{padding:11px}
+.toolrow{display:flex}
+.toolrow button{flex:1;font-size:24px;padding:0;min-width:46px;margin-right:7px}
+.toolrow button:last-child{margin-right:0}
+.palettebox>.small{margin:12px 2px 6px}
+.palettebox .tabs{margin-top:6px}
+.palettebox .tabs button{padding:0 13px;font-size:16px}
+.palette{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:8px}
+.palette button{padding:5px 1px;min-height:74px;overflow:hidden}
+.palette button .icon{display:block;font-size:31px}
+.palette button .small{display:block;font-size:12px;letter-spacing:-.2px}
+/* pysty: tilaus ylhäällä, paletti alhaalla */
+@media(orientation:portrait){
+.game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"head" "order" "bench" "under" "side"}
+.order{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"c h" "c g";grid-gap:7px 14px;align-items:center;align-self:stretch;overflow:visible}
+.order .customer{grid-area:c;margin:0;min-width:236px}.goal{padding:2px 8px}.goal .icon{margin-right:6px}.goal .seq{font-size:20px}
+.order .hint{grid-area:h}
+/* tavoite saa aina sisältönsä levyisen tilan ja siirtyy tarvittaessa seuraavalle riville */
+.order .goals{grid-area:g;margin:-3px;display:flex;flex-wrap:wrap;grid-gap:0}.order .goal{flex:1 1 auto;margin:3px}
+.side{align-self:stretch}
+.palette{grid-template-columns:repeat(6,1fr)}
+}
+/* albumi, kauppa, juhlakirja */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:16px}
+.gallery .panel{padding:12px;text-align:center}
+.gallery button{margin-top:9px}
+.empty h2,.empty p{margin:12px 0}
+.shopgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:13px}
+.shopitem{display:flex;flex-direction:column;align-items:center;background:#fffaf2;border:2px solid var(--line);border-radius:22px;padding:14px;text-align:center}
+.shopitem .icon{font-size:52px}
+.shopitem strong{margin:6px 0 10px}
+.shopitem button{width:100%}
+.shopgrid{margin-top:6px}p+.shopgrid{margin-top:14px}
+.packrow{display:flex;align-items:center;margin-top:18px!important}
+.packrow .icon{margin-right:14px;font-size:38px}
+.packrow button{margin-left:12px;white-space:nowrap}
+.partygrid{display:grid;grid-template-columns:repeat(2,1fr);grid-gap:14px;margin-top:14px}
+.partygrid h3{font-size:19px}
+.levelgrid{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:9px;margin-top:12px}
+.levelgrid button{min-height:86px;padding:5px 2px}
+.levelgrid button>span{display:block}
+.levelgrid .icon{font-size:35px;color:var(--green)}
+/* ikkunat */
+.modalback{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:rgba(60,48,43,.46);display:flex;align-items:center;justify-content:center;padding:16px;padding:calc(12px + var(--sat)) calc(16px + var(--sar)) calc(12px + var(--sab)) calc(16px + var(--sal))}
+.modal{background:#fffaf2;border:3px solid #ebd9c0;border-radius:30px;padding:24px;width:100%;max-width:640px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;text-align:center;box-shadow:0 20px 80px rgba(47,37,28,.35);position:relative;animation:pop .25s ease-out}
+.modal h2{margin:4px 0 10px}
+.modal p{line-height:1.5;color:var(--muted);margin:10px 0 13px}
+.modal .cakepic{max-width:520px;margin:0 auto 10px;border-radius:22px;background:#f7ead8}
+.avatargrid{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:10px;margin:12px 0}
+.avatargrid button{padding:5px}
+.modal .icon{font-size:32px}
+.freegrid{display:grid;grid-template-columns:repeat(2,1fr);grid-gap:12px}
+.freegrid button{display:flex;align-items:center;justify-content:center;min-height:92px;font-size:18px}
+.freegrid .icon{font-size:52px;margin-right:12px}
+.giftbtn{min-width:130px}
+.giftbtn span{display:block}.giftbtn .icon{font-size:56px}
+.coinrow{font-size:36px;margin-bottom:14px}
+.party .cakepic{max-width:330px}
+.confetti{position:absolute;top:0;left:0;right:0;height:0;pointer-events:none}
+.confetti b{position:absolute;top:-24px;width:11px;height:16px;border-radius:3px;opacity:0;animation:fall 2.5s ease-in 3}
+#toast{position:fixed;bottom:20px;bottom:calc(20px + var(--sab));left:50%;transform:translateX(-50%);z-index:50;border-radius:20px;background:#49372e;color:#fff;padding:14px 24px;box-shadow:0 5px 30px rgba(0,0,0,.2);text-align:center;width:max-content;max-width:88%;pointer-events:none;font-weight:700}
+#toast[hidden]{display:none}
+@keyframes pop{from{transform:scale(.9);opacity:.3}to{transform:scale(1);opacity:1}}
+@keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(560px) rotate(560deg);opacity:0}}
+/* suuri iPad */
+@media(min-width:1180px){h1{font-size:58px}.game{grid-template-columns:minmax(0,1fr) 380px}.sign{font-size:21px}.palette button{min-height:86px}.palette button .icon{font-size:38px}.palette button .small{font-size:13px}}
+@media(orientation:portrait) and (min-width:1000px){.game{grid-template-columns:minmax(0,1fr)}.partygrid{grid-template-columns:repeat(2,1fr)}}
+/* vaaka-iPad: tilaus ja paletti mahtuvat päällekkäin myös Safarin palkkien ja turva-alueiden kanssa */
+@media(orientation:landscape) and (max-height:850px){.customer{margin-bottom:4px}.customer .bust{width:54px;padding-bottom:61px}.order .hint{padding:5px 12px;font-size:14px}.goals{grid-gap:4px;margin-top:5px}.goal{min-height:36px;padding:0 10px}.goal .icon,.goal .seq{font-size:22px}.goal .dot{width:27px;height:27px}.palettebox{padding:9px}.palettebox .tabs{margin-top:2px;padding-bottom:6px}}
+/* matala vaakanäyttö (iPad mini, Split View, puhelin) */
+@media(orientation:landscape) and (max-height:780px){#header{padding-top:calc(4px + var(--sat));padding-bottom:4px}.gamehead h2{font-size:21px}.gamehead .eyebrow{display:none}.customer .bust{width:56px;padding-bottom:63px}.ingredients button{min-height:70px}.palette button{min-height:62px}.palette button .icon{font-size:26px}.order{padding:9px}.game{grid-gap:7px 12px}}
+@media(max-width:820px){h1{font-size:38px}.homehero{grid-gap:20px}.big{font-size:17px;padding:12px 14px}.cakegrid,.navtiles{grid-template-columns:repeat(2,1fr)}.sign{font-size:13px}.scene{border-radius:100px 100px 26px 26px}}
+/* Safarin palkit pienellä iPadilla: tiivein asettelu. Vielä matalammassa ikkunassa koko näkymä vierii, tilaus ei leikkaudu. */
+@media(orientation:landscape) and (max-height:720px){body[data-screen=game] #app{overflow-y:auto}.game{min-height:525px}.customer .bust{width:44px;padding-bottom:50px}.customer .round{width:46px;height:46px;min-width:46px;min-height:46px}.order .hint{padding:3px 10px}.order .goal{min-height:31px;font-size:15px}.goal .icon,.goal .seq{font-size:19px}.goal .dot{width:23px;height:23px}.goal .mark{font-size:19px}.palettebox button{min-height:46px}.palettebox .palette{grid-gap:6px}.palettebox .palette button{min-height:54px;padding:2px 1px}.palette button .icon{font-size:24px}}
+/* pysty: kakulle jää aina tilaa koristella */
+@media(orientation:portrait){body[data-screen=game] #app{overflow-y:auto}.game{grid-template-rows:auto auto minmax(230px,1fr) auto auto}.order,.side{min-height:auto}}
+@media(orientation:portrait) and (max-width:800px){.order .goal{font-size:15px;min-height:38px}.goal .icon{font-size:22px}.goal .dot{width:28px;height:28px;margin-right:8px}}
+/* kapea ikkuna: peli saa vierittyä */
+@media(max-width:600px),(max-height:520px){body[data-screen=game] #app{overflow-y:auto}.game{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "order" "bench" "under" "side"}.workbench{height:330px}.order{display:block;overflow:visible}.order .goals{margin-top:8px}.side{align-self:stretch}}
+@media(max-width:600px){#app{padding-left:12px;padding-right:12px}#header{padding-left:12px;padding-right:12px}.brand span{display:none}.brand{font-size:18px}.gamehead{flex-wrap:wrap}.steps{order:3;width:100%;margin:8px 0 0;justify-content:space-between}.step{width:40px;margin:0}.homehero{grid-template-columns:1fr}.gallery,.shopgrid{grid-template-columns:repeat(2,1fr)}.partygrid{grid-template-columns:1fr}.palette{grid-template-columns:repeat(3,1fr)}.modal{padding:16px}.packrow{flex-wrap:wrap}.packrow button{margin:10px 0 0;width:100%}.ingredients button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cakepic{opacity:1}}
