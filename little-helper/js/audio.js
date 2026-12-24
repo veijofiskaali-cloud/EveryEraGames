@@ -2,12 +2,12 @@
 /* Sound: Web Audio, started by the first touch (iOS). One narrator line at a time, music ducks under speech. */
 (function () {
   const LH = window.LH, LOOP = { village: 68.57143, forest: 68.57143, sea: 49.65517, parade: 32 };
-  const A = LH.audio = { ready: false, music: true, sound: true, said: [] }; let ctx = null, mg = null, sg = null, vg = null, cur = null, want = '', voice = null, queue = [], token = 0; const buf = {}, wait = {};
+  const A = LH.audio = { ready: false, music: true, sound: true, said: [] }; let ctx = null, mg = null, sg = null, vg = null, cur = null, want = '', voice = null, queue = [], token = 0; const buf = {}, wait = {}, KEEP = 40; let kept = []; /* short sounds kept decoded; oldest dropped so memory stays bounded */
   function load(url) {
     if (buf[url]) return Promise.resolve(buf[url]); if (wait[url]) return wait[url];
     wait[url] = new Promise(function (ok, no) {
       const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'arraybuffer';
-      x.onload = function () { if (x.status && x.status >= 400 || !x.response) { no(new Error(url)); return; } ctx.decodeAudioData(x.response, function (b) { if (b.duration < 20) buf[url] = b; ok(b); }, no); }; x.onerror = no; x.send();
+      x.onload = function () { if (x.status && x.status >= 400 || !x.response) { no(new Error(url)); return; } ctx.decodeAudioData(x.response, function (b) { if (b.duration < 20 && !buf[url]) { buf[url] = b; kept.push(url); if (kept.length > KEEP) delete buf[kept.shift()]; } ok(b); }, no); }; x.onerror = no; x.send();
     }).then(function (b) { delete wait[url]; return b; }, function (e) { delete wait[url]; throw e; });
     return wait[url];
   }

@@ -3,6 +3,7 @@
 (function () {
   const LH = window.LH, W = LH.WORLD, SP = LH.SPRITES, nav = LH.nav, T = LH.state, au = LH.audio, VIEW = 700;
   const G = LH.game = { s: null, mode: 'title', t: 0, view: { x: 0, y: 0, w: 933, h: VIEW, k: 1 }, arrow: null, focus: null, parts: [], speed: 1, frames: 0 };
+  const LOW = (function () { const m = /OS (\d+)_/.exec(navigator.userAgent); return !!(m && /iPad|iPhone|iPod/.test(navigator.userAgent) && +m[1] <= 12) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2); })(); /* old iPads (iOS 12): 1 GB RAM, draw at 1x */
   let cv = null, c = null; const img = {}, ui = {}, chunks = {}; let chunkN = 0;
   const p = G.p = { x: 0, y: 0, dir: 'd', flip: false, walk: 0, moving: false, z: 0, vz: 0, mode: 'walk', yay: 0, fix: 0, path: null, goal: null, trail: [] };
   let fol = null, field = null, fkey = '', fver = -1, tapField = null, objs = [], home = {}, npc = {}, coins = {}, hop = {}, regrow = {}, denyT = 0, region = 'village', dark = 0, arrowBig = 0, saveT = 0, hintT = 0, target = null, saidKey = '', bubbleT = null, shakeT = {}, par = null, ripT = 0, pops = [], work = null, cover = 0, ghost = 0, noShade = false;
@@ -23,7 +24,7 @@
   W.props.forEach(function (q) { const o = { n: q[0], x: q[1], y: q[2], g: GROUND[q[0]], big: SP[q[0]][6] > 150 }; (B[key(o.x, o.y)] || (B[key(o.x, o.y)] = [])).push(o); });
 
   G.resize = function () {
-    const w = window.innerWidth, h = window.innerHeight, d = Math.min(window.devicePixelRatio || 1, 1536 / Math.max(w, h), 2); const cw = Math.round(w * Math.max(1, d)), chh = Math.round(h * Math.max(1, d));
+    const w = window.innerWidth, h = window.innerHeight, d = Math.min(window.devicePixelRatio || 1, 1536 / Math.max(w, h), LOW ? 1 : 2); const cw = Math.round(w * Math.max(1, d)), chh = Math.round(h * Math.max(1, d));
     if (cv.width !== cw || cv.height !== chh) { cv.width = cw; cv.height = chh; } cv.style.width = w + 'px'; cv.style.height = h + 'px';
     const v = G.view; v.h = VIEW; v.w = VIEW * w / h; if (v.w < 820) { v.w = 820; v.h = 820 * h / w; } v.k = cw / v.w; v.css = w / v.w; follow(1);
   };
@@ -76,7 +77,7 @@
   };
 
   /* ---------- particles ---------- */
-  G.burst = function (x, y, names, n, o) { o = o || {}; for (let i = 0; i < n && G.parts.length < 160; i++) { const a = Math.random() * 6.28, v = (o.v || 130) * (.4 + Math.random() * .8); G.parts.push({ n: names[i % names.length], x: x + (Math.random() - .5) * (o.w || 20), y: y + (Math.random() - .5) * (o.h || 10), vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - (o.up === undefined ? 120 : o.up), g: o.g === undefined ? 260 : o.g, l: 0, m: (o.m || .9) * (.7 + Math.random() * .6), s: (o.s || .7) * (.7 + Math.random() * .6), r: (Math.random() - .5) * (o.r || 3), a: Math.random() * (o.r ? 6 : .6) - .3 }); } };
+  G.burst = function (x, y, names, n, o) { o = o || {}; for (let i = 0; i < n && G.parts.length < (LOW ? 70 : 160); i++) { const a = Math.random() * 6.28, v = (o.v || 130) * (.4 + Math.random() * .8); G.parts.push({ n: names[i % names.length], x: x + (Math.random() - .5) * (o.w || 20), y: y + (Math.random() - .5) * (o.h || 10), vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - (o.up === undefined ? 120 : o.up), g: o.g === undefined ? 260 : o.g, l: 0, m: (o.m || .9) * (.7 + Math.random() * .6), s: (o.s || .7) * (.7 + Math.random() * .6), r: (Math.random() - .5) * (o.r || 3), a: Math.random() * (o.r ? 6 : .6) - .3 }); } };
   const CONF = ['fx_pink', 'fx_blue', 'fx_yellow', 'fx_star'];
   G.confetti = function (x, y, n) { G.burst(x, y, CONF, n || 34, { v: 300, up: 260, g: 330, m: 1.8, r: 9, s: .55, w: 60 }); };
   G.pop = function (sprite, x0, y0, x1, y1, d, done, scale) { pops.push({ n: sprite, x0: x0, y0: y0, x1: x1, y1: y1, d: d, t: 0, f: done, s: scale || 1 }); };
@@ -234,7 +235,7 @@
       if (i < x0 || i > x1 || j < y0 || j > y1) continue; const ax = Math.round((i * 384 - v.x) * k), ay = Math.round((j * 384 - v.y) * k), bx = Math.round((i * 384 + 384 - v.x) * k), by = Math.round((j * 384 + 384 - v.y) * k);
       if (q.ok) c.drawImage(q.i, ax, ay, bx - ax, by - ay); else c.drawImage(M, i * 64, j * 64, 64, 64, ax, ay, bx - ax, by - ay);
     }
-    if (chunkN > 30) for (const id in chunks) { const q = chunks[id]; if (q.x < x0 - 1 || q.x > x1 + 1 || q.y < y0 - 1 || q.y > y1 + 1) { q.i.onload = q.i.onerror = null; q.i.src = ''; delete chunks[id]; chunkN--; } }
+    if (chunkN > (LOW ? 20 : 30)) for (const id in chunks) { const q = chunks[id]; if (q.x < x0 - 1 || q.x > x1 + 1 || q.y < y0 - 1 || q.y > y1 + 1) { q.i.onload = q.i.onerror = null; q.i.src = ''; delete chunks[id]; chunkN--; } }
   }
   function drawPart(q) { const a = q.l / q.m; c.globalAlpha = q.under ? Math.sin(a * Math.PI) * .7 : a > .7 ? (1 - a) / .3 : 1; spr(q.n, q.x, q.y, { s: q.under ? q.s * (.6 + a * .6) : q.s, r: q.a || 0, py: .5 }); c.globalAlpha = 1; }
   function hero(x, y, o) {
