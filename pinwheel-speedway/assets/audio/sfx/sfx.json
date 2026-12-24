@@ -1,0 +1,99 @@
+{
+ "engine": {
+  "file": "engine.mp3",
+  "loopStart": 0.25,
+  "loopLength": 1.0
+ },
+ "skid": {
+  "file": "skid.mp3",
+  "loopStart": 0.25,
+  "loopLength": 0.8
+ },
+ "wrench": {
+  "file": "wrench.mp3"
+ },
+ "coin": {
+  "file": "coin.mp3"
+ },
+ "splash": {
+  "file": "splash.mp3"
+ },
+ "oil": {
+  "file": "oil.mp3"
+ },
+ "bollard": {
+  "file": "bollard.mp3"
+ },
+ "bump": {
+  "file": "bump.mp3"
+ },
+ "crash": {
+  "file": "crash.mp3"
+ },
+ "repair": {
+  "file": "repair.mp3"
+ },
+ "devil": {
+  "file": "devil.mp3"
+ },
+ "gate_open": {
+  "file": "gate_open.mp3"
+ },
+ "gate_close": {
+  "file": "gate_close.mp3"
+ },
+ "boing": {
+  "file": "boing.mp3"
+ },
+ "turbo": {
+  "file": "turbo.mp3"
+ },
+ "count": {
+  "file": "count.mp3"
+ },
+ "go": {
+  "file": "go.mp3"
+ },
+ "lap": {
+  "file": "lap.mp3"
+ },
+ "final_lap": {
+  "file": "final_lap.mp3"
+ },
+ "finish": {
+  "file": "finish.mp3"
+ },
+ "win": {
+  "file": "win.mp3"
+ },
+ "lose": {
+  "file": "lose.mp3"
+ },
+ "ui_tap": {
+  "file": "ui_tap.mp3"
+ },
+ "ui_back": {
+  "file": "ui_back.mp3"
+ },
+ "ui_toggle": {
+  "file": "ui_toggle.mp3"
+ },
+ "upgrade": {
+  "file": "upgrade.mp3"
+ },
+ "denied": {
+  "file": "denied.mp3"
+ },
+ "medal": {
+  "file": "medal.mp3"
+ },
+ "confetti": {
+  "file": "confetti.mp3"
+ },
+ "firework": {
+  "file": "firework.mp3"
+ },
+ "ghost": {
+  "file": "ghost.mp3"
+ }
+}

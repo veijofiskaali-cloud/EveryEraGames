@@ -1,0 +1,279 @@
+{
+ "music": {
+  "title": {
+   "file": "music/title.mp3",
+   "loopStart": 0.3,
+   "period": 53.333333333333336,
+   "bpm": 72,
+   "key": "D major",
+   "bars": 16,
+   "beatsPerBar": 4
+  },
+  "wing1": {
+   "file": "music/wing1.mp3",
+   "loopStart": 0.3,
+   "period": 45.0,
+   "bpm": 96,
+   "key": "F major (3/4)",
+   "bars": 24,
+   "beatsPerBar": 3
+  },
+  "wing2": {
+   "file": "music/wing2.mp3",
+   "loopStart": 0.3,
+   "period": 51.42857142857143,
+   "bpm": 112,
+   "key": "A major",
+   "bars": 24,
+   "beatsPerBar": 4
+  },
+  "wing3": {
+   "file": "music/wing3.mp3",
+   "loopStart": 0.3,
+   "period": 43.636371882086166,
+   "bpm": 88,
+   "key": "Eb major",
+   "bars": 16,
+   "beatsPerBar": 4
+  },
+  "wing4": {
+   "file": "music/wing4.mp3",
+   "loopStart": 0.3,
+   "period": 46.15385487528345,
+   "bpm": 104,
+   "key": "E major",
+   "bars": 20,
+   "beatsPerBar": 4
+  },
+  "wing5": {
+   "file": "music/wing5.mp3",
+   "loopStart": 0.3,
+   "period": 45.714285714285715,
+   "bpm": 84,
+   "key": "G dorian",
+   "bars": 16,
+   "beatsPerBar": 4
+  },
+  "wing6": {
+   "file": "music/wing6.mp3",
+   "loopStart": 0.3,
+   "period": 49.65517006802721,
+   "bpm": 116,
+   "key": "C major",
+   "bars": 24,
+   "beatsPerBar": 4
+  },
+  "boss": {
+   "file": "music/boss.mp3",
+   "loopStart": 0.3,
+   "period": 43.636371882086166,
+   "bpm": 132,
+   "key": "E minor",
+   "bars": 24,
+   "beatsPerBar": 4
+  },
+  "ending": {
+   "file": "music/ending.mp3",
+   "loopStart": 0.3,
+   "period": 48.0,
+   "bpm": 80,
+   "key": "Bb major",
+   "bars": 16,
+   "beatsPerBar": 4
+  }
+ },
+ "sfx": {
+  "chime_0": {
+   "file": "sfx/chime_0.mp3",
+   "dur": 0.52
+  },
+  "chime_1": {
+   "file": "sfx/chime_1.mp3",
+   "dur": 0.52
+  },
+  "chime_2": {
+   "file": "sfx/chime_2.mp3",
+   "dur": 0.52
+  },
+  "chime_3": {
+   "file": "sfx/chime_3.mp3",
+   "dur": 0.52
+  },
+  "chime_4": {
+   "file": "sfx/chime_4.mp3",
+   "dur": 0.52
+  },
+  "chime_5": {
+   "file": "sfx/chime_5.mp3",
+   "dur": 0.52
+  },
+  "chime_6": {
+   "file": "sfx/chime_6.mp3",
+   "dur": 0.52
+  },
+  "chime_7": {
+   "file": "sfx/chime_7.mp3",
+   "dur": 0.52
+  },
+  "chime_8": {
+   "file": "sfx/chime_8.mp3",
+   "dur": 0.52
+  },
+  "chime_9": {
+   "file": "sfx/chime_9.mp3",
+   "dur": 0.52
+  },
+  "chime_10": {
+   "file": "sfx/chime_10.mp3",
+   "dur": 0.52
+  },
+  "chime_11": {
+   "file": "sfx/chime_11.mp3",
+   "dur": 0.52
+  },
+  "bat": {
+   "file": "sfx/bat.mp3",
+   "dur": 0.13
+  },
+  "wall": {
+   "file": "sfx/wall.mp3",
+   "dur": 0.07
+  },
+  "clank": {
+   "file": "sfx/clank.mp3",
+   "dur": 0.3
+  },
+  "crack": {
+   "file": "sfx/crack.mp3",
+   "dur": 0.24
+  },
+  "shatter": {
+   "file": "sfx/shatter.mp3",
+   "dur": 0.55
+  },
+  "shatter_big": {
+   "file": "sfx/shatter_big.mp3",
+   "dur": 1.05
+  },
+  "burst": {
+   "file": "sfx/burst.mp3",
+   "dur": 0.95
+  },
+  "split": {
+   "file": "sfx/split.mp3",
+   "dur": 0.38
+  },
+  "capsule": {
+   "file": "sfx/capsule.mp3",
+   "dur": 0.52
+  },
+  "storm": {
+   "file": "sfx/storm.mp3",
+   "dur": 0.65
+  },
+  "extra": {
+   "file": "sfx/extra.mp3",
+   "dur": 0.95
+  },
+  "laser": {
+   "file": "sfx/laser.mp3",
+   "dur": 0.19
+  },
+  "magnet": {
+   "file": "sfx/magnet.mp3",
+   "dur": 0.33
+  },
+  "launch": {
+   "file": "sfx/launch.mp3",
+   "dur": 0.28
+  },
+  "lost": {
+   "file": "sfx/lost.mp3",
+   "dur": 1.05
+  },
+  "focus": {
+   "file": "sfx/focus.mp3",
+   "dur": 0.52
+  },
+  "shock": {
+   "file": "sfx/shock.mp3",
+   "dur": 1.05
+  },
+  "denied": {
+   "file": "sfx/denied.mp3",
+   "dur": 0.22
+  },
+  "bosshit": {
+   "file": "sfx/bosshit.mp3",
+   "dur": 0.55
+  },
+  "bossdead": {
+   "file": "sfx/bossdead.mp3",
+   "dur": 2.6
+  },
+  "warn": {
+   "file": "sfx/warn.mp3",
+   "dur": 0.52
+  },
+  "beam": {
+   "file": "sfx/beam.mp3",
+   "dur": 0.65
+  },
+  "bell": {
+   "file": "sfx/bell.mp3",
+   "dur": 1.65
+  },
+  "stun": {
+   "file": "sfx/stun.mp3",
+   "dur": 0.36
+  },
+  "tar": {
+   "file": "sfx/tar.mp3",
+   "dur": 0.32
+  },
+  "spark": {
+   "file": "sfx/spark.mp3",
+   "dur": 0.22
+  },
+  "shutter": {
+   "file": "sfx/shutter.mp3",
+   "dur": 0.4
+  },
+  "gate": {
+   "file": "sfx/gate.mp3",
+   "dur": 1.05
+  },
+  "clear": {
+   "file": "sfx/clear.mp3",
+   "dur": 2.3
+  },
+  "gameover": {
+   "file": "sfx/gameover.mp3",
+   "dur": 2.5
+  },
+  "ui": {
+   "file": "sfx/ui.mp3",
+   "dur": 0.09
+  },
+  "uiback": {
+   "file": "sfx/uiback.mp3",
+   "dur": 0.11
+  },
+  "star": {
+   "file": "sfx/star.mp3",
+   "dur": 0.85
+  },
+  "regrow": {
+   "file": "sfx/regrow.mp3",
+   "dur": 0.42
+  },
+  "moth": {
+   "file": "sfx/moth.mp3",
+   "dur": 0.26
+  },
+  "phase": {
+   "file": "sfx/phase.mp3",
+   "dur": 1.25
+  }
+ }
+}

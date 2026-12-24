@@ -1,0 +1,24 @@
+ALTIMETER RIDGE - credits and licences
+
+Game design, code, illustration, animation, music and sound effects
+  Original work made for this game. All sprites, terrain, backdrops, portraits, UI art, music and sound
+  effects under assets/ were created for Altimeter Ridge (sources in art-src/ and audio-src/).
+  Characters, places and story (Clara Lindqvist, Joonas Peltola, Commander Viktor Vane, the Wren-IV,
+  the Alder-Vale Republic, the Iron-Toll Directorate, High-Weir Citadel) are original.
+
+Assets
+  assets/atlases/*.png        sprites, FX, HUD                     original (made for the game)
+  assets/terrain/s1..s8/*     terrain tiles, rivers, props         original (made for the game)
+  assets/screens/*.jpg        title, route map, hangar, endings    original (made for the game)
+  assets/portraits/*.png      character portraits                  original (made for the game)
+  assets/overlays/*.png       weather overlays                     original (made for the game)
+  assets/ui/*.png, icons/*    menu art, logo, app icons            original (made for the game)
+  assets/audio/music/*        music (MP3 + AAC)                    original (made for the game)
+  assets/audio/sfx/*          sound effects (MP3 + AAC)            original (made for the game)
+
+Fonts
+  Bitter (Bold) - Copyright The Bitter Project Authors - SIL Open Font License 1.1
+  Source Sans 3 (Regular, Bold) - Copyright Adobe - SIL Open Font License 1.1
+  assets/fonts/*.woff, *.ttf are Latin subsets of these fonts. https://openfontlicense.org
+
+Build tools (not shipped): Vite, vite-plugin-singlefile, Playwright, Pillow, fontTools, ffmpeg.
