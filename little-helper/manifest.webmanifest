@@ -1,0 +1,27 @@
+{
+ "name": "Little Helper: Animal Rescue",
+ "short_name": "Little Helper",
+ "description": "Help the villagers and bring the lost baby animals home.",
+ "lang": "en",
+ "id": "./",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#8cc653",
+ "theme_color": "#5fa83c",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

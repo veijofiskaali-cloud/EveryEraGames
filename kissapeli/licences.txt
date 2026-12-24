@@ -1,0 +1,4 @@
+Little Misu (c) 2026 Veijo Fiskaali. All artwork, music and sounds were made for this game.
+
+Baloo 2 typeface: Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2), SIL Open Font License 1.1.
+FluidR3 GM SoundFont (used to play the music): Copyright (c) 2000-2002, 2008, 2013 Frank Wen, MIT License.

@@ -1,0 +1,26 @@
+{
+ "name": "Little Misu",
+ "short_name": "Little Misu",
+ "description": "A warm, ad-free pet kitten game for young children.",
+ "lang": "en",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#f3c78c",
+ "theme_color": "#f3c78c",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
