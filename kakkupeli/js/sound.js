@@ -1,5 +1,5 @@
 'use strict';
-/* Äänet syntetisoidaan Web Audiolla: ei ladattavia tiedostoja. Konteksti luodaan ja avataan vasta ensimmäisellä kosketuksella. */
+/* Tehosteet syntetisoidaan Web Audiolla, musiikki on MP3-tiedostoina (src/audio). Konteksti luodaan ja avataan vasta ensimmäisellä kosketuksella. */
 (function () {
   let ctx = null, out = null, noiseBuf = null, unlocked = false;
   function unlock() {
@@ -48,10 +48,31 @@
     oven: function () { note(150, 0, .2, .14, 'square', 95); hiss(.05, .7, .1, 300, 900, .8); },
     ding: function () { bell(1568, 0, .16); bell(1568, .22, .13); },
     lift: function () { hiss(0, .35, .14, 500, 2600, 1.4); note(523, .3, .2, .12); note(784, .4, .3, .12); },
+    match: function () { hiss(0, .3, .2, 2600, 5200, 1.1); note(620, .05, .12, .05, 'triangle', 980); },
+    blow: function () { hiss(0, .38, .22, 900, 320, .9); },
+    shutter: function () { hiss(0, .05, .4, 4200, 2400, 1); hiss(.09, .06, .3, 2600, 1500, 1); },
     coin: function () { [0, .13, .26].forEach(function (d) { note(988, d, .07, .09, 'triangle'); note(1319, d + .06, .22, .1, 'triangle'); }); },
     fanfare: function () { [523, 659, 784, 1047].forEach(function (f, i) { note(f, i * .12, i === 3 ? .7 : .2, .12, 'triangle'); note(f / 2, i * .12, .25, .07); }); [784, 659].forEach(function (f) { note(f, .36, .7, .07, 'triangle'); }); }
   };
   KK.sfx = function (name) { if (!KK.S.sound || !ctx || !FX[name]) return; try { FX[name](); } catch (e) { /* ohita */ } };
+
+  /* Musiikki: kerrallaan yksi kappale muistissa. Avataan vasta, kun äänikonteksti on herännyt. */
+  let song = null, want = null, songGain = null;
+  KK.LOOP = 55.38462; /* silmukan pituus, audio/compose.py */
+  KK.audio = function () { return ctx; };
+  KK.musicOn = function () { return !!(ctx && KK.S.sound && KK.S.music); };
+  KK.music = function (name, loop) {
+    if (want === name && song) return; KK.musicStop(); want = name; if (!KK.musicOn()) return;
+    const inline = window.KK_INLINE && window.KK_INLINE['audio/' + name + '.mp3'];
+    fetch(inline ? KK.asset('audio/' + name + '.mp3') : 'audio/' + name + '.mp3').then(function (q) { return q.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (buf) {
+      if (want !== name || song || !KK.musicOn()) return; song = ctx.createBufferSource(); songGain = ctx.createGain(); song.buffer = buf; song.loop = !!loop; if (loop && buf.duration > KK.LOOP + .2) { song.loopStart = .1; song.loopEnd = .1 + KK.LOOP; } songGain.gain.value = loop ? .16 : .7; song.connect(songGain); songGain.connect(out); song.start(0);
+      const me = song; song.onended = function () { if (song === me) song = null; };
+    }).catch(function () { /* musiikki ei ole välttämätön */ });
+  };
+  KK.musicStop = function () { want = null; if (!song) return; const s = song, v = songGain, t = ctx.currentTime; song = null; try { v.gain.setValueAtTime(v.gain.value, t); v.gain.linearRampToValueAtTime(.0001, t + .35); s.stop(t + .4); } catch (e) { /* jo loppunut */ } };
+  /* Taustamusiikki leipomossa; juhlissa soi oma kappaleensa */
+  KK.ambient = function () { if (KK.screen === 'party') return; if (KK.musicOn()) KK.music('leipomo', true); else if (song) KK.musicStop(); };
+  ['touchend', 'pointerup', 'mousedown', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { if (ctx && !song && !want) KK.ambient(); }, { passive: true }); });
 
   let voice = null;
   function findVoice() { try { const v = window.speechSynthesis.getVoices(); voice = v.filter(function (x) { return /^fi/i.test(x.lang); })[0] || null; } catch (e) { voice = null; } }
@@ -65,5 +86,7 @@
       KK.lastUtterance = u; window.speechSynthesis.speak(u);
     } catch (e) { /* puhe ei ole välttämätön */ }
   };
+  /* Puhe, joka ei katkaise laulua: soitetaan vain, jos puhe on päällä */
+  KK.speakQuiet = function (t) { if (songGain && song) try { songGain.gain.setTargetAtTime(.35, ctx.currentTime, .2); } catch (e) { /* ohita */ } KK.speak(t); };
   KK.hush = function () { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); };
 })();
