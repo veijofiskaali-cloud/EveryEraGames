@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mantle of Quarryvale — Every Era Games"><meta name="format-detection" content="telephone=no"><title>Mantle of Quarryvale — Every Era Games — iPad touch edition</title><style>html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-text-size-adjust:100%;touch-action:manipulation}canvas{-webkit-touch-callout:none;-webkit-user-select:none;outline:none}</style>
+  <meta charset="UTF-8">
+  
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  
+  <style>* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1E242E;
+  color: #EFE8D8;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+#app {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(
+      180deg,
+      #1E242E 0%,
+      #141922 100%);
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+}
+#hud {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background:
+    linear-gradient(
+      180deg,
+      #2B3340 0%,
+      #1E242E 100%);
+  border-bottom: 2px solid #C96A3B;
+  min-height: 50px;
+  z-index: 10;
+}
+.hud-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.hud-pill {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: rgba(15, 20, 28, 0.72);
+  border: 1px solid rgba(239, 232, 216, 0.28);
+  border-radius: 6px;
+  padding: 3px 8px;
+  margin-right: 6px;
+}
+.hud-pill:last-child {
+  margin-right: 0;
+}
+.hud-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #C96A3B;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.hud-val {
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #EFE8D8;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.pips-row {
+  display: flex;
+  align-items: center;
+  margin-top: 2px;
+}
+.pip {
+  width: 11px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 3px;
+  background: #2E3746;
+  border: 1px solid rgba(239, 232, 216, 0.3);
+}
+.pip:last-child {
+  margin-right: 0;
+}
+.pip.on-soren {
+  background: #C96A3B;
+  border-color: #F2B441;
+}
+.pip.on-mantle {
+  background: #3EC8E8;
+  border-color: #EFE8D8;
+}
+.bar-wrap {
+  width: 96px;
+  height: 8px;
+  background: #141922;
+  border: 1px solid #4A5A6E;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+.bar-fill {
+  height: 100%;
+  width: 100%;
+  background:
+    linear-gradient(
+      90deg,
+      #3EC8E8,
+      #7FE6F5);
+  transition: width 80ms linear;
+}
+.mod-slot {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+  margin-right: 4px;
+  background: #1B222C;
+  color: #617082;
+  border: 1px solid #354152;
+}
+.mod-slot:last-child {
+  margin-right: 0;
+}
+.mod-slot.on {
+  color: #141922;
+  border-color: #EFE8D8;
+}
+.hud-btn {
+  background: #2F3A4A;
+  color: #EFE8D8;
+  border: 1px solid #C96A3B;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 6px;
+}
+.hud-btn:active {
+  background: #C96A3B;
+  color: #141922;
+}
+#stage-wrap {
+  flex: 1 1 auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#game-canvas {
+  display: block;
+  background: #141922;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  border-radius: 4px;
+}
+.overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 21, 29, 0.78);
+  z-index: 20;
+  padding: 16px;
+}
+.hidden {
+  display: none !important;
+}
+.card {
+  width: 100%;
+  max-width: 600px;
+  max-height: 92%;
+  overflow-y: auto;
+  background: #1E242E;
+  border: 2px solid #C96A3B;
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+}
+.card h1 {
+  margin: 0 0 4px 0;
+  font-size: 26px;
+  color: #EFE8D8;
+  letter-spacing: 0.02em;
+}
+.card h2 {
+  margin: 0 0 10px 0;
+  font-size: 18px;
+  color: #3EC8E8;
+}
+.subtitle {
+  margin: 0 0 14px 0;
+  font-size: 13px;
+  color: #BFD9E8;
+  line-height: 1.45;
+}
+.row-btns {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.btn {
+  background: #2C3646;
+  color: #EFE8D8;
+  border: 1px solid #6E7E94;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-right: 8px;
+  margin-bottom: 8px;
+}
+.btn.primary {
+  background: #C96A3B;
+  border-color: #EFE8D8;
+  color: #FFFDF8;
+}
+.btn.cyan {
+  background: #227D94;
+  border-color: #3EC8E8;
+  color: #FFFDF8;
+}
+.btn.selected {
+  border: 2px solid #3EC8E8;
+  background: #274354;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.controls-hint {
+  font-size: 12px;
+  color: #BFD9E8;
+  background: rgba(12, 16, 22, 0.55);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+#map-grid {
+  display: block;
+  background: #121720;
+  border: 1px solid #3A475A;
+  border-radius: 8px;
+  padding: 10px;
+  overflow-x: auto;
+  margin-bottom: 10px;
+}
+.map-row {
+  display: flex;
+  margin-bottom: 4px;
+}
+.map-row:last-child {
+  margin-bottom: 0;
+}
+.map-cell {
+  width: 34px;
+  height: 24px;
+  margin-right: 4px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+}
+.map-cell:last-child {
+  margin-right: 0;
+}
+.map-cell.empty {
+  background: transparent;
+}
+.map-cell.unseen {
+  background: #1E2530;
+  border-color: #2C3644;
+  color: #4A576A;
+}
+.map-cell.seen {
+  color: #141922;
+  border-color: rgba(239, 232, 216, 0.45);
+}
+.map-cell.current {
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 8px #3EC8E8;
+}
+.lore-list {
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.lore-item {
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: rgba(12, 16, 22, 0.6);
+  border-left: 3px solid #F2B441;
+}
+#touch-controls {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+#stick-zone {
+  position: absolute;
+  left: 22px;
+  bottom: 20px;
+  width: 120px;
+  height: 120px;
+  border-radius: 60px;
+  background: rgba(30, 36, 46, 0.45);
+  border: 2px solid rgba(239, 232, 216, 0.42);
+  pointer-events: auto;
+  touch-action: none;
+}
+#stick-knob {
+  position: absolute;
+  left: 38px;
+  top: 38px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: rgba(201, 106, 59, 0.85);
+  border: 2px solid #EFE8D8;
+}
+.touch-cluster {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 210px;
+  height: 156px;
+  pointer-events: none;
+}
+.tbtn {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  font-weight: 800;
+  font-size: 11px;
+  color: #EFE8D8;
+  border: 2px solid rgba(239, 232, 216, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.05;
+  background: rgba(30, 36, 46, 0.68);
+}
+.tbtn.active {
+  background: rgba(62, 200, 232, 0.85);
+  color: #141922;
+}
+#tbtn-jump {
+  width: 66px;
+  height: 66px;
+  right: 4px;
+  bottom: 6px;
+  background: rgba(92, 138, 88, 0.72);
+}
+#tbtn-fire {
+  width: 64px;
+  height: 64px;
+  right: 82px;
+  bottom: 14px;
+  background: rgba(201, 106, 59, 0.75);
+}
+#tbtn-pulse {
+  width: 54px;
+  height: 54px;
+  right: 150px;
+  bottom: 64px;
+  background: rgba(124, 92, 196, 0.72);
+}
+#tbtn-suit {
+  width: 52px;
+  height: 52px;
+  right: 20px;
+  bottom: 86px;
+  background: rgba(45, 130, 155, 0.78);
+}
+#tbtn-roll {
+  width: 48px;
+  height: 48px;
+  right: 88px;
+  bottom: 92px;
+  background: rgba(88, 98, 114, 0.72);
+}
+</style>
+  
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label" id="hud-form-label">Soren · On Foot</span>
+          <div class="pips-row" id="hud-pips"></div>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label" id="hud-power-label">Power Cell 100/100</span>
+          <div class="bar-wrap"><div class="bar-fill" id="hud-power-bar"></div></div>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label" id="hud-biome-label">Silver-Birch Terraces</span>
+          <span class="hud-val" id="hud-room-label">Ridge Watchtower</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill" id="hud-modules-pill">
+          <span class="hud-label">Mantle Modules</span>
+          <div style="margin-top:2px;">
+            <span class="mod-slot" id="mod-lance">LANCE</span>
+            <span class="mod-slot" id="mod-thrusters">THRUST</span>
+            <span class="mod-slot" id="mod-disruptor">PULSE</span>
+            <span class="mod-slot" id="mod-recall">RECALL</span>
+          </div>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Beacon / Tablets</span>
+          <span class="hud-val" id="hud-beacon-val">Tablets 0/24</span>
+        </div>
+        <button class="hud-btn" id="btn-map" type="button">Map</button>
+        <button class="hud-btn" id="btn-mute" type="button">Audio</button>
+        <button class="hud-btn" id="btn-pause" type="button">Pause</button>
+      </div>
+    </header>
+
+    <main id="stage-wrap">
+      <canvas id="game-canvas" width="960" height="560" aria-label="Mantle of Quarryvale"></canvas>
+
+      <div id="touch-controls" class="hidden">
+        <div id="stick-zone"><div id="stick-knob"></div></div>
+        <div class="touch-cluster">
+          <div class="tbtn" id="tbtn-jump">JUMP<br>THRUST</div>
+          <div class="tbtn" id="tbtn-fire">STRIKE<br>LANCE</div>
+          <div class="tbtn" id="tbtn-pulse">PULSE</div>
+          <div class="tbtn" id="tbtn-suit">SUIT<br>HOLD</div>
+          <div class="tbtn" id="tbtn-roll">ROLL</div>
+        </div>
+      </div>
+
+      <!-- Title Overlay -->
+      <section id="overlay-title" class="overlay">
+        <div class="card">
+          <h1>Mantle of Quarryvale</h1>
+          <p class="subtitle">
+            Three centuries after the Great Stillness, the rogue <strong>Warden Array</strong> is awakening ancient excavation sentinels beneath Quarryvale. Scout on foot, awaken the dormant <strong>Quarryvale Mantle</strong> in the Sunken Foundry, hunt all four modular upgrades across 72 interconnected zones, and restore peace to the valley.
+          </p>
+          <h2>Select Difficulty</h2>
+          <div class="row-btns">
+            <button class="btn cyan" id="act-play-wanderer" type="button">Wanderer (Relaxed)</button>
+            <button class="btn primary" id="act-play-ranger" type="button">Ranger (Classic)</button>
+            <button class="btn" id="act-play-ironclad" type="button">Ironclad (Survival)</button>
+            <button class="btn hidden" id="act-continue" type="button">Continue Saved Game</button>
+          </div>
+          <h2>Mantle Livery</h2>
+          <div class="row-btns" id="livery-row">
+            <button class="btn selected" data-livery="ivory" type="button">Founders' Ivory</button>
+            <button class="btn" data-livery="slate" type="button">Alpine Slate</button>
+            <button class="btn" data-livery="copper" type="button">Gilded Copper</button>
+          </div>
+          <div class="controls-hint">
+            <strong>Keyboard:</strong> A/D or Arrows Move · Space/W/Up Jump &amp; Grav-Thruster · J/Z Strike &amp; Solar Lance · K/X Phase-Disruptor · Shift/C Roll-Dodge · Hold E Suit Toggle · R Remote Recall · M Map · Esc Pause<br>
+            <strong>iPad Touch:</strong> Left Thumbstick + Right Jump/Thruster, Strike/Lance, Pulse, Roll &amp; Suit buttons.
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay hidden">
+        <div class="card">
+          <h1>Paused</h1>
+          <p class="subtitle" id="pause-status">Exploring Quarryvale</p>
+          <div class="row-btns">
+            <button class="btn primary" id="act-resume" type="button">Resume</button>
+            <button class="btn cyan" id="act-open-map" type="button">Sector Map &amp; Archive</button>
+            <button class="btn" id="act-save" type="button">Save Progress</button>
+            <button class="btn" id="act-title" type="button">Return to Title</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sector Map & Archive Lore Overlay -->
+      <section id="overlay-map" class="overlay hidden">
+        <div class="card" style="max-width: 680px;">
+          <h1>Quarryvale Sector Map (72 Zones)</h1>
+          <p class="subtitle" id="map-summary">Explored: 1/72 · Archive Tablets: 0/24</p>
+          <div id="map-grid"></div>
+          <h2>Archive Tablets</h2>
+          <div class="lore-list" id="lore-list"></div>
+          <div class="row-btns">
+            <button class="btn primary" id="act-close-map" type="button">Close Map</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ending Overlay -->
+      <section id="overlay-ending" class="overlay hidden">
+        <div class="card">
+          <h1 id="ending-title">Valley at Peace</h1>
+          <p class="subtitle" id="ending-body"></p>
+          <p class="subtitle" id="ending-stats"></p>
+          <div class="row-btns">
+            <button class="btn primary" id="act-ending-title" type="button">Return to Title</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+<script>(()=>{(function(){var w=window,d=document;try{if(!w.globalThis)w.globalThis=w}catch(e){}w.__ipadLowMem=true;var errBox=null;function showErr(msg){try{if(!d.body)return;if(!errBox){errBox=d.createElement("div");errBox.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(120,0,0,.92);color:#fff;font:14px/1.3 -apple-system,Helvetica,Arial,sans-serif;padding:8px 12px;white-space:pre-wrap;max-height:30%;overflow:hidden";errBox.addEventListener("touchend",function(){if(errBox.parentNode)errBox.parentNode.removeChild(errBox);errBox=null});d.body.appendChild(errBox)}errBox.textContent="Game error (tap to hide): "+String(msg).slice(0,300)}catch(e){}}var canvasMode=/ipad-canvas/.test(String(w.location&&w.location.hash));w.__ipadCanvas=canvasMode;function maybeCanvasFallback(msg){try{if(canvasMode||!/Framebuffer status|WebGL|CONTEXT_LOST|INVALID_FRAMEBUFFER_OPERATION/i.test(String(msg)))return false;w.location.hash="ipad-canvas";w.location.reload();return true}catch(e){return false}}w.addEventListener("error",function(ev){if(ev&&ev.message&&!/ResizeObserver/.test(ev.message)){if(maybeCanvasFallback(ev.message))return;showErr(ev.message+(ev.lineno?" @"+ev.lineno:""))}});w.addEventListener("unhandledrejection",function(ev){showErr("Promise: "+(ev&&ev.reason&&(ev.reason.message||ev.reason)))});function def(o,k2,f){try{if(o&&!o[k2])Object.defineProperty(o,k2,{value:f,writable:true,configurable:true})}catch(e){}}def(Array.prototype,"flat",function(n){n=n===void 0?1:n;var out=[];(function f(a,k2){for(var i=0;i<a.length;i++){if(Array.isArray(a[i])&&k2>0)f(a[i],k2-1);else out.push(a[i])}})(this,n);return out});def(Array.prototype,"flatMap",function(fn,t){return Array.prototype.map.call(this,fn,t).flat(1)});def(Array.prototype,"at",function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return this[i]});def(Array.prototype,"findLast",function(fn,t){for(var i=this.length-1;i>=0;i--)if(fn.call(t,this[i],i,this))return this[i]});def(Array.prototype,"findLastIndex",function(fn,t){for(var i=this.length-1;i>=0;i--)if(fn.call(t,this[i],i,this))return i;return-1});def(String.prototype,"at",function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return this.charAt(i)||void 0});def(String.prototype,"replaceAll",function(a,b2){if(a instanceof RegExp)return this.replace(a,b2);return this.split(String(a)).join(b2)});def(String.prototype,"matchAll",function(re2){var s=String(this),out=[],m;re2=new RegExp(re2.source,re2.flags.indexOf("g")<0?re2.flags+"g":re2.flags);while(m=re2.exec(s)){out.push(m);if(m[0]==="")re2.lastIndex++}return out[Symbol.iterator]()});def(Object,"hasOwn",function(o,k2){return Object.prototype.hasOwnProperty.call(o,k2)});def(Object,"fromEntries",function(it){var o={};for(var e of it)o[e[0]]=e[1];return o});def(Promise,"allSettled",function(ps){return Promise.all(Array.from(ps).map(function(p2){return Promise.resolve(p2).then(function(value){return{status:"fulfilled",value}},function(reason){return{status:"rejected",reason}})}))});def(w,"structuredClone",function(v){return JSON.parse(JSON.stringify(v))});def(w,"requestIdleCallback",function(f){return setTimeout(function(){f({didTimeout:false,timeRemaining:function(){return 8}})},1)});def(w,"cancelIdleCallback",function(id){clearTimeout(id)});if(!w.ResizeObserver){w.ResizeObserver=function(cb){this.observe=function(){w.addEventListener("resize",function(){try{cb([])}catch(e){}})};this.unobserve=function(){};this.disconnect=function(){}}}if(!w.AbortController){w.AbortController=function(){this.signal={aborted:false,addEventListener:function(){},removeEventListener:function(){}};var s=this.signal;this.abort=function(){s.aborted=true}}}try{if(!navigator.vibrate)navigator.vibrate=function(){return false}}catch(e){}try{if(!navigator.maxTouchPoints&&"ontouchstart"in w)Object.defineProperty(navigator,"maxTouchPoints",{value:5,configurable:true})}catch(e){}try{var sp=Storage.prototype,si=sp.setItem;sp.setItem=function(k2,v){try{si.call(this,k2,v)}catch(e){}}}catch(e){}try{if(!w.screen.orientation)Object.defineProperty(w.screen,"orientation",{value:{type:"landscape-primary",angle:0,lock:function(){return Promise.reject(new Error("unsupported"))},unlock:function(){}},configurable:true})}catch(e){}try{var CP=w.CanvasRenderingContext2D&&w.CanvasRenderingContext2D.prototype;if(CP&&!CP.roundRect)CP.roundRect=function(x2,y2,wd,ht,r){var rad=r===void 0?[0]:Array.isArray(r)?r:[r];rad=rad.map(function(v){return typeof v==="object"&&v?v.x||0:+v||0});var tl=rad[0],tr=rad.length>1?rad[1]:tl,br=rad.length>2?rad[2]:tl,bl=rad.length>3?rad[3]:tr;if(wd<0){x2+=wd;wd=-wd}if(ht<0){y2+=ht;ht=-ht}var m=Math.min(wd,ht)/2;tl=Math.min(tl,m);tr=Math.min(tr,m);br=Math.min(br,m);bl=Math.min(bl,m);this.moveTo(x2+tl,y2);this.arcTo(x2+wd,y2,x2+wd,y2+ht,tr);this.arcTo(x2+wd,y2+ht,x2,y2+ht,br);this.arcTo(x2,y2+ht,x2,y2,bl);this.arcTo(x2,y2,x2+wd,y2,tl);this.closePath()}}catch(e){}if(!w.PointerEvent){["touchstart:pointerdown","touchmove:pointermove","touchend:pointerup","touchcancel:pointercancel"].forEach(function(pair){var p2=pair.split(":");w.addEventListener(p2[0],function(ev){var t=ev.changedTouches&&ev.changedTouches[0];if(!t)return;var pe2;try{pe2=new CustomEvent(p2[1],{bubbles:true,cancelable:true})}catch(e){return}pe2.pointerType="touch";pe2.pointerId=t.identifier+1;pe2.isPrimary=true;pe2.clientX=t.clientX;pe2.clientY=t.clientY;pe2.pageX=t.pageX;pe2.pageY=t.pageY;pe2.button=0;pe2.buttons=p2[1]==="pointerup"?0:1;(ev.target||d).dispatchEvent(pe2)},true)})}["gesturestart","gesturechange","gestureend"].forEach(function(n){d.addEventListener(n,function(e){e.preventDefault()},false)});d.addEventListener("touchmove",function(e){if(e.cancelable)e.preventDefault()},{passive:false});var lastEnd=0;d.addEventListener("touchend",function(e){var n=Date.now();if(n-lastEnd<350&&e.cancelable)e.preventDefault();lastEnd=n},{passive:false});d.addEventListener("contextmenu",function(e){e.preventDefault()});var AC0=w.AudioContext||w.webkitAudioContext;if(AC0){var pr=AC0.prototype;if(!pr.createStereoPanner)pr.createStereoPanner=function(){var g=this.createGain();var noop=function(){return g.gain};g.pan={value:0,setValueAtTime:noop,linearRampToValueAtTime:noop,exponentialRampToValueAtTime:noop,setTargetAtTime:noop,cancelScheduledValues:noop};return g};var dec=pr.decodeAudioData;if(dec)pr.decodeAudioData=function(buf,ok,bad){if(ok||bad)return dec.call(this,buf,ok,bad);var s=this;return new Promise(function(res,rej){dec.call(s,buf,res,rej)})};var list=[];var AC2=function(o){var c2=new AC0(o);list.push(c2);return c2};AC2.prototype=pr;w.AudioContext=AC2;w.webkitAudioContext=AC2;var unlock=function(){for(var i=0;i<list.length;i++){var c2=list[i];try{if(c2.state!=="running"){var r=c2.resume();if(r&&r.catch)r.catch(function(){});var b2=c2.createBuffer(1,1,22050),s=c2.createBufferSource();s.buffer=b2;s.connect(c2.destination);s.start(0)}}catch(e){}}};["touchstart","touchend","mousedown","click","keydown"].forEach(function(n){w.addEventListener(n,unlock,true)});d.addEventListener("visibilitychange",function(){if(!d.hidden)setTimeout(unlock,50)})}var LABEL="iPad touch edition";function tweak(cfg){cfg=cfg||{};var c2={};for(var k2 in cfg)c2[k2]=cfg[k2];var r={};for(var k22 in cfg.render||{})r[k22]=cfg.render[k22];r.powerPreference="default";r.failIfMajorPerformanceCaveat=false;r.batchSize=Math.min(r.batchSize||4096,2048);r.mipmapFilter="LINEAR";c2.render=r;c2.disablePreFX=true;if(canvasMode&&cur&&cur.CANVAS!==void 0)c2.type=cur.CANVAS;c2.disableContextMenu=true;var inp={};for(var k3 in cfg.input||{})inp[k3]=cfg.input[k3];if(!inp.activePointers||inp.activePointers<3)inp.activePointers=3;c2.input=inp;return c2}function addBadge(scene){try{if(!scene||scene.__ipadBadge)return;scene.__ipadBadge=true;var W2=scene.scale.width,H=scene.scale.height;var fs=Math.max(14,Math.round(W2/56));var t=scene.add.text(W2/2,Math.round(H*.012),LABEL.toUpperCase()+"  \xB7  TOUCH SCREEN",{fontFamily:'-apple-system,"Helvetica Neue",Arial,sans-serif',fontSize:fs+"px",fontStyle:"bold",color:"#FFFFFF",backgroundColor:"rgba(8,10,20,0.72)",padding:{x:Math.round(fs*.8),y:Math.round(fs*.35)}});t.setOrigin(.5,0).setDepth(1e5).setScrollFactor(0)}catch(e){}}function hookGame(g){try{g.events.once("ready",function(){g.scene.scenes.forEach(function(sc){var key=sc.sys.settings.key;if(/title|mainmenu|^menu|splash|start/i.test(key)){sc.events.on("create",function(){addBadge(sc)});sc.events.on("wake",function(){addBadge(sc)})}})})}catch(e){}w.__ipadGame=g}function patchPhaser(P){if(!P||P.__ipadPatched||!P.Game)return;P.__ipadPatched=true;try{var RT=P.Renderer&&P.Renderer.WebGL&&P.Renderer.WebGL.RenderTarget;if(RT&&RT.prototype.resize){var rs=RT.prototype.resize;RT.prototype.resize=function(width,height){return rs.call(this,Math.max(1,width||1),Math.max(1,height||1))}}}catch(e){}var G2=P.Game;var IG=function(cfg){var g=new G2(tweak(cfg));hookGame(g);return g};IG.prototype=G2.prototype;for(var s in G2){try{IG[s]=G2[s]}catch(e){}}P.Game=IG}var cur;try{Object.defineProperty(w,"Phaser",{configurable:true,enumerable:true,get:function(){return cur},set:function(v){cur=v;patchPhaser(v)}})}catch(e){}w.__ipadPatchPhaser=patchPhaser;w.__ipadNeedsRotateCard=!w.__ipadNoRotate;function rotateCard(){if(!w.__ipadNeedsRotateCard||!("ontouchstart"in w))return;var el=d.getElementById("ipad-rotate");if(!el){el=d.createElement("div");el.id="ipad-rotate";el.style.cssText="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99998;background:#0b0d16;color:#fff;font:600 24px -apple-system,Helvetica,Arial,sans-serif;text-align:center;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;-webkit-box-orient:vertical;flex-direction:column;padding:24px";el.innerHTML='<div style="font-size:64px;margin-bottom:12px">\u21BB</div><div>Turn your iPad sideways</div><div style="font-weight:400;font-size:16px;opacity:.7;margin-top:8px">This game is played in landscape.</div>';(d.body||d.documentElement).appendChild(el)}var portrait=w.innerHeight>w.innerWidth*1.05;el.style.display=portrait?"-webkit-box":"none";if(portrait)el.style.display="flex"}w.addEventListener("resize",rotateCard);w.addEventListener("orientationchange",function(){setTimeout(rotateCard,200)});d.addEventListener("DOMContentLoaded",rotateCard);setTimeout(rotateCard,500)})();(function(){const e=document.createElement("link").relList;if(e&&e.supports&&e.supports("modulepreload"))return;for(const i of document.querySelectorAll('link[rel="modulepreload"]'))s(i);new MutationObserver(i=>{for(const o of i)if(o.type==="childList")for(const a of o.addedNodes)a.tagName==="LINK"&&a.rel==="modulepreload"&&s(a)}).observe(document,{childList:true,subtree:true});function t(i){const o={};return i.integrity&&(o.integrity=i.integrity),i.referrerPolicy&&(o.referrerPolicy=i.referrerPolicy),i.crossOrigin==="use-credentials"?o.credentials="include":i.crossOrigin==="anonymous"?o.credentials="omit":o.credentials="same-origin",o}function s(i){if(i.ep)return;i.ep=true;const o=t(i);fetch(i.href,o)}})();const h=40;const B=24;const S=14;const b=B*h;const M=S*h;const ae="mantle_quarryvale_v1";const K={terracottaBronze:"#C96A3B",solarCyan:"#3EC8E8",sentinelCrimson:"#D93E3E"};const O={ivory:{id:"ivory",name:"Founders' Ivory",primary:"#EFE8D8",shade:"#C6BAA3",trim:"#C96A3B",accent:"#3EC8E8"},slate:{id:"slate",name:"Alpine Slate",primary:"#7D92A6",shade:"#4E6275",trim:"#D9B675",accent:"#5CE1F5"},copper:{id:"copper",name:"Gilded Copper",primary:"#D48455",shade:"#9A522C",trim:"#F2D28B",accent:"#55F0D8"}};const le={wanderer:{id:"wanderer",name:"Wanderer",desc:"Generous energy regen, map hints, forgiving checkpoints.",solarRate:8,passiveRegen:2.2,damageMult:.7,powerCostMult:.72,mapHints:true,enemySpeedMult:.85},ranger:{id:"ranger",name:"Ranger",desc:"Balanced classic survival across Quarryvale.",solarRate:4.5,passiveRegen:.5,damageMult:1,powerCostMult:1,mapHints:false,enemySpeedMult:1},ironclad:{id:"ironclad",name:"Ironclad",desc:"Scarce energy, lethal sentinel patrols, true endurance.",solarRate:2.5,passiveRegen:0,damageMult:1.5,powerCostMult:1.25,mapHints:false,enemySpeedMult:1.18}};const ce={lance:{id:"lance",name:"Solar Lance",short:"LANCE",desc:"Focused high-velocity beam that cuts armoured Bore-Beetles and shatters alloy doors.",biome:2,color:"#3EC8E8"},thrusters:{id:"thrusters",name:"Grav-Thruster Boots",short:"THRUST",desc:"Sustained vertical and diagonal flight-boosts for high viaducts and towers.",biome:3,color:"#F2B441"},disruptor:{id:"disruptor",name:"Phase-Disruptor",short:"PULSE",desc:"Concussion ring disabling Turret-Pylons, clearing Static-Moths, and fracturing bedrock.",biome:4,color:"#A78BFA"},recall:{id:"recall",name:"Remote Recall Core",short:"RECALL",desc:"Teleports the parked Mantle to Soren once per Recharge Conduit visit.",biome:5,color:"#6EE7B7"}};const F=[{id:0,name:"Silver-Birch Terraces",short:"Terraces",skyTop:"#8FBCD8",skyMid:"#BFD9E8",skyBot:"#E7EFE5",farHill:"#7F9E9C",midRuin:"#8E998B",stoneTop:"#D4C8B4",stoneBody:"#8E8475",moss:"#5C8A58",accent:"#C96A3B",ambientLight:0,outdoor:true,mapColor:"#5C8A58"},{id:1,name:"The Sunken Foundry",short:"Foundry",skyTop:"#2B2523",skyMid:"#44352E",skyBot:"#5E4234",farHill:"#382B26",midRuin:"#523C32",stoneTop:"#9A7D65",stoneBody:"#53433B",moss:"#7B6043",accent:"#E07A42",ambientLight:.28,outdoor:false,mapColor:"#C96A3B"},{id:2,name:"The High Aqueducts",short:"Aqueducts",skyTop:"#6DA4CB",skyMid:"#B2D5E8",skyBot:"#DFEEF4",farHill:"#6E95AC",midRuin:"#A2AEAD",stoneTop:"#DFD6C5",stoneBody:"#959087",moss:"#4E8E72",accent:"#3EC8E8",ambientLight:.04,outdoor:true,mapColor:"#4E9EC2"},{id:3,name:"The Iron Viaduct & Rail-Yard",short:"Viaduct",skyTop:"#56697B",skyMid:"#96A6B2",skyBot:"#D2C2AE",farHill:"#5A6773",midRuin:"#6D6560",stoneTop:"#8C8885",stoneBody:"#4F5056",moss:"#738262",accent:"#D98643",ambientLight:.12,outdoor:true,mapColor:"#8B7D6B"},{id:4,name:"The Glass Botanical Dome",short:"Botanical Dome",skyTop:"#2E5B5E",skyMid:"#5D9B8B",skyBot:"#B4D9BD",farHill:"#3B7266",midRuin:"#4F8B77",stoneTop:"#C4D2C1",stoneBody:"#5E7267",moss:"#47A364",accent:"#7FE6B0",ambientLight:.14,outdoor:false,mapColor:"#47A364"},{id:5,name:"Sub-Station Nine & Deep Reactor",short:"Deep Reactor",skyTop:"#141922",skyMid:"#1E242E",skyBot:"#293544",farHill:"#1B2330",midRuin:"#273242",stoneTop:"#6A7789",stoneBody:"#2B3340",moss:"#3B5C6E",accent:"#3EC8E8",ambientLight:.36,outdoor:false,mapColor:"#3EC8E8"}];const G=0;const T=1;const p=2;const ye=3;const Q=4;const J=5;const N=6;const Z=7;const ue=8;const de=[{id:0,biome:0,title:"Watchtower Ledger I",text:"Three centuries since the Great Stillness. The silver birches now crown the old terraces, yet the deep aqueducts still hum beneath our roots."},{id:1,biome:0,title:"Founders Charter",text:"Quarryvale was carved not as a fortress, but as a living watershed \u2014 stone, bronze, and sunlight balanced for ten thousand years."},{id:2,biome:0,title:"Scout Note \u2014 Ridge Watch",text:"Surveyors woke near the eastern bridge at dawn. Their lenses burned crimson instead of harvest cyan. Someone must enter the Foundry."},{id:3,biome:0,title:"Terrace Sundial",text:"Even a dormant Mantle drinks from open sky. Stand upon the carved limestone terraces to trickle sunlight back into the power cell."},{id:4,biome:1,title:"Bronze-Caster Log",text:"We poured the ceramic-ivory shells in three stages so one steward could walk safely through boiling coolant and failing reactors."},{id:5,biome:1,title:"Three-Lever Protocol",text:"To prevent accidental activation, the Mantle cradle requires all three Foundry routing breakers thrown in the lower halls."},{id:6,biome:1,title:"Vent Maintenance Manual",text:"No armour fits a one-span service duct. Step out of the carapace, crawl through the vines, and unlatch the blast-gate from within."},{id:7,biome:1,title:"Foundry Flood Report",text:"When the Warden Array entered sleep mode, the lower troughs filled with mineral coolant. Bare boots blister; ceramic plates endure."},{id:8,biome:2,title:"Channel Keeper Hymn",text:"Clear water leaps from the alpine snowline across twelve arches, feeding every orchard in the valley below."},{id:9,biome:2,title:"Wasp Telemetry",text:"Canopy Wasps once measured snowfall and mist density. Under the rogue Array, their brass wings now herd trespassers off the spans."},{id:10,biome:2,title:"Aqueduct Vault Seal",text:"Within the eastern cistern rests the Solar Lance \u2014 a cutting prism built to clear rockslides and jammed alloy bulkheads."},{id:11,biome:2,title:"Stone-Mason Mark",text:"We left handholds along every parapet so a nimble scout could vault where heavy machines cannot follow."},{id:12,biome:3,title:"Freight Manifest 44",text:"Ore cars ceased rolling the autumn the sky cleared. The Viaduct Crane-Core still swings its boom over empty rails."},{id:13,biome:3,title:"Bore-Beetle Warning",text:"Heavy rail-borers shrug off sling-stones. Wait for their charge or pierce their forward carapace with a Solar Lance beam."},{id:14,biome:3,title:"Thruster Calibration",text:"Grav-Thruster Boots turn a heavy preservation suit into a swallow over the gorge \u2014 watch the dorsal conduit ribs for heat."},{id:15,biome:3,title:"Rail-Yard Signalman",text:"When the Crane-Core locked down the east trestle, we hid the boot-pack inside its central winch housing."},{id:16,biome:4,title:"Conservatory Seed-List",text:"Four hundred mountain herbs, frost-apples, and birch saplings sleep in amber glass beneath the ribbed dome."},{id:17,biome:4,title:"Static-Moth Study",text:"Drifting capacitor orbs feed on stray current. Keep your distance until the Phase-Disruptor can scatter their charge."},{id:18,biome:4,title:"Silt-Stalker Notes",text:"Salvage walkers carry thick front shields, yet every heavy slam vents superheated steam from their rear grille."},{id:19,biome:4,title:"Sanctum Acoustic Lock",text:"The Phase-Disruptor was forged to ring like a cathedral bell \u2014 silencing sentry pylons and splitting fractured bedrock."},{id:20,biome:5,title:"Sub-Station Nine Relay",text:"With the Remote Recall Core fitted, a scout can slip alone through maintenance vents and summon the Mantle once open air is reached."},{id:21,biome:5,title:"Stabilizer Lock Schematic",text:"Three geothermal Stabilizer Locks bind the Warden Array Core. Break all three to drop its outer barrier in the deep shaft."},{id:22,biome:5,title:"Warden Array Override",text:"The Founders left a peaceful key encoded across all twenty-four Archive Tablets: with the complete archive, the Array can be healed rather than broken."},{id:23,biome:5,title:"Last Entry of Architect Lin",text:"Should a child of the valley ever stand before the Prism Core in our ceramic Mantle, know that Quarryvale was built to shelter you."}];class _e{constructor(){this.ctx=null,this.muted=false,this.musicEnabled=true,this.currentBiome=-1,this.bossMode=false,this.stepTimer=0,this.beatIndex=0,this.masterGain=null,this.musicGain=null,this.sfxGain=null}unlock(){if(this.ctx){if(this.ctx.state==="suspended")try{this.ctx.resume()}catch(t){}return}const e=window.AudioContext||window.webkitAudioContext;if(e)try{this.ctx=new e,this.masterGain=this.ctx.createGain(),this.masterGain.gain.value=this.muted?0:.72,this.masterGain.connect(this.ctx.destination),this.musicGain=this.ctx.createGain(),this.musicGain.gain.value=.24,this.musicGain.connect(this.masterGain),this.sfxGain=this.ctx.createGain(),this.sfxGain.gain.value=.52,this.sfxGain.connect(this.masterGain)}catch(t){this.ctx=null}}setMuted(e){this.muted=!!e,this.masterGain&&this.ctx&&this.masterGain.gain.setTargetAtTime(this.muted?0:.72,this.ctx.currentTime,.03)}toggleMute(){return this.setMuted(!this.muted),this.muted}updateMusic(e,t,s){if(!this.ctx||this.muted||!this.musicEnabled||this.ctx.state!=="running"||((t!==this.currentBiome||s!==this.bossMode)&&(this.currentBiome=t,this.bossMode=!!s,this.beatIndex=0,this.stepTimer=.1),this.stepTimer-=e,this.stepTimer>0))return;this.ctx.currentTime;const i=this.beatIndex++;if(this.bossMode){this.stepTimer=.24;const l=[110,110,130.81,98,110,110,146.83,123.47],f=l[i%l.length];this._tone(f,"sawtooth",.19,.14,this.musicGain,520),i%4===0&&this._tone(f*2,"triangle",.32,.1,this.musicGain,1200);return}const o=[[293.66,329.63,392,440,523.25,587.33],[146.83,174.61,196,220,261.63,293.66],[329.63,392,440,493.88,587.33,659.25],[196,220,261.63,293.66,329.63,392],[349.23,392,440,523.25,587.33,698.46],[110,130.81,146.83,164.81,196,220]],a=o[t]||o[0],r=[0,2,4,3,1,5,2,0],n=a[r[i%r.length]];t===0||t===2?(this.stepTimer=.62,this._tone(n,"triangle",.55,.11,this.musicGain,1600),i%4===0&&this._tone(a[0]*.5,"sine",1.4,.1,this.musicGain,400)):t===1||t===5?(this.stepTimer=.48,this._tone(n,"sine",.45,.12,this.musicGain,650),i%2===0&&this._tone(a[0]*.5,"triangle",.42,.08,this.musicGain,300)):(this.stepTimer=.42,this._tone(n,"sine",.36,.1,this.musicGain,1800),i%4===0&&this._tone(a[2]*.5,"triangle",.9,.09,this.musicGain,700))}_tone(e,t,s,i,o,a,r){if(!this.ctx||!o||this.muted)return;const n=this.ctx.currentTime,l=this.ctx.createOscillator(),f=this.ctx.createGain();if(l.type=t,l.frequency.setValueAtTime(e,n),r&&l.frequency.exponentialRampToValueAtTime(Math.max(25,r),n+s),f.gain.setValueAtTime(1e-4,n),f.gain.linearRampToValueAtTime(i,n+Math.min(.02,s*.2)),f.gain.exponentialRampToValueAtTime(1e-4,n+s),a){const u=this.ctx.createBiquadFilter();u.type="lowpass",u.frequency.setValueAtTime(a,n),l.connect(u),u.connect(f)}else l.connect(f);f.connect(o),l.start(n),l.stop(n+s+.02)}_noise(e,t,s){if(!this.ctx||!this.sfxGain||this.muted)return;const i=this.ctx.currentTime,o=Math.max(1,Math.floor(this.ctx.sampleRate*e)),a=this.ctx.createBuffer(1,o,this.ctx.sampleRate),r=a.getChannelData(0);for(let u=0;u<o;u++)r[u]=Math.random()*2-1;const n=this.ctx.createBufferSource();n.buffer=a;const l=this.ctx.createBiquadFilter();l.type="bandpass",l.frequency.setValueAtTime(s||900,i);const f=this.ctx.createGain();f.gain.setValueAtTime(t,i),f.gain.exponentialRampToValueAtTime(1e-4,i+e),n.connect(l),l.connect(f),f.connect(this.sfxGain),n.start(i)}playStep(e){e?(this._tone(92,"triangle",.09,.18,this.sfxGain,260,48),this._noise(.05,.07,420)):this._noise(.035,.06,1600)}playJump(e){e?this._tone(130,"sawtooth",.14,.14,this.sfxGain,540,240):this._tone(240,"triangle",.11,.12,this.sfxGain,1200,460)}playRoll(){this._noise(.11,.11,1100),this._tone(210,"sine",.09,.08,this.sfxGain,800,140)}playSling(){this._noise(.07,.12,2200),this._tone(520,"triangle",.08,.12,this.sfxGain,2e3,290)}playLance(){this._tone(880,"sawtooth",.22,.2,this.sfxGain,2600,260),this._tone(1320,"sine",.16,.14,this.sfxGain,3200,620)}playDisruptor(){this._tone(260,"sine",.42,.28,this.sfxGain,900,58),this._tone(520,"triangle",.34,.16,this.sfxGain,1400,130),this._noise(.22,.12,600)}playThruster(){this._noise(.08,.09,520),this._tone(110,"sawtooth",.08,.06,this.sfxGain,340,130)}playSuitToggle(e){e?(this._tone(180,"triangle",.18,.18,this.sfxGain,900,440),this._tone(440,"sine",.28,.16,this.sfxGain,1800,660)):(this._tone(420,"triangle",.18,.16,this.sfxGain,1100,180),this._noise(.12,.08,1200))}playRecall(){this._tone(330,"sine",.25,.18,this.sfxGain,2e3,880),this._tone(660,"triangle",.32,.14,this.sfxGain,2400,1320)}playLever(){this._tone(220,"square",.09,.12,this.sfxGain,700,340),this._tone(440,"triangle",.14,.14,this.sfxGain,1400,587)}playShatter(){this._noise(.24,.22,850),this._tone(170,"sawtooth",.25,.18,this.sfxGain,600,55)}playConduit(){[440,554.37,659.25,880].forEach((t,s)=>{setTimeout(()=>this._tone(t,"sine",.28,.14,this.sfxGain,2200),s*55)})}playTablet(){[523.25,659.25,783.99,1046.5].forEach((t,s)=>{setTimeout(()=>this._tone(t,"triangle",.32,.14,this.sfxGain,2400),s*65)})}playHit(e){this._noise(e?.14:.08,e?.2:.12,e?520:1200),this._tone(e?120:210,"sawtooth",.12,.16,this.sfxGain,700,62)}playHurt(){this._tone(180,"sawtooth",.22,.22,this.sfxGain,600,75),this._noise(.14,.16,650)}playBossDefeat(){[293.66,369.99,440,587.33,739.99,880].forEach((t,s)=>{setTimeout(()=>this._tone(t,"triangle",.45,.18,this.sfxGain,2400),s*90)})}}function Ie(d){let e=d>>>0;return function(){e|=0,e=e+1831565813|0;let t=Math.imul(e^e>>>15,1|e);return t=t+Math.imul(t^t>>>7,61|t)^t,((t^t>>>14)>>>0)/4294967296}}function D(d,e){return d+","+e}function V(d,e){return e<=1&&d>=0&&d<=5?0:e>=2&&e<=3&&d>=1&&d<=5?1:e<=1&&d>=6&&d<=11?2:e>=2&&e<=3&&d>=6&&d<=11?3:e>=4&&e<=5&&d>=0&&d<=5?4:e>=4&&e<=5&&d>=6&&d<=12?5:-1}const Le={"0,0":"Ridge Watchtower","1,0":"Birch Overlook","2,0":"Moss Archway","3,0":"Sunlit Aqueduct Span","4,0":"Terrace Sundial","5,0":"Eastern Bridgehead","0,1":"Lower Orchard Ruins","1,1":"Collapsed Cistern","2,1":"Vine-Draped Gallery","3,1":"Surveyor Courtyard","4,1":"Foundry Threshold","5,1":"Sunken Hatchway","1,2":"West Crucible","2,2":"Ventilation Duct Alpha","3,2":"Bronze Casting Hall","4,2":"East Routing Switchyard","5,2":"Foundry Lift Shaft","1,3":"Coolant Sump West","2,3":"Conservatory Underpass","3,3":"The Mantle Cradle","4,3":"Slag Trough Crossing","5,3":"Viaduct Service Tunnel","6,0":"High Channel Gate","7,0":"Windward Spillway","8,0":"Wasp Roost Arches","9,0":"Alpine Sluice","10,0":"Vault Antechamber","11,0":"The Aqueduct Vault","6,1":"Waterfall Terrace","7,1":"Lower Aqueduct Span","8,1":"Masonry Buttress","9,1":"Turbine Gallery","10,1":"Viaduct Drop-Shaft","11,1":"East Cistern Alcove","6,2":"Rail-Yard Entry","7,2":"Freight Switchyard","8,2":"Alloy Bulkhead Pass","9,2":"Ore-Car Trestle","10,2":"Signalman Tower","11,2":"Crane Gantry North","6,3":"Lower Trestle Span","7,3":"Sub-Station Hatch","8,3":"Bore-Beetle Tunnel","9,3":"Iron Viaduct Center","10,3":"Crane Approach","11,3":"Viaduct Crane-Core Arena","0,4":"West Conservatory Silo","1,4":"Fern Light-Shaft","2,4":"Dome Entry Rotunda","3,4":"Canopy Glasswalk","4,4":"Moth Atrium","5,4":"Bedrock Fissure Gate","0,5":"Seed-Bank Sanctum","1,5":"Amber Glass Vault","2,5":"Root-Choked Basin","3,5":"Stalker Promenade","4,5":"Irrigation Conduit","5,5":"East Dome Cistern","6,4":"Sub-Station Nine Entry","7,4":"Relay Core Chamber","8,4":"Vent Bypass Alpha","9,4":"Stabilizer Lock I","10,4":"Vent Bypass Beta","11,4":"Stabilizer Lock III","12,4":"Upper Reactor Catwalk","6,5":"Geothermal Sump","7,5":"Deep Coolant Conduit","8,5":"Sentinel Barracks","9,5":"Thermal Manifold","10,5":"Stabilizer Lock II","11,5":"Warden Threshold","12,5":"The Warden Array Core"};const Me={"0,0":0,"2,0":1,"4,1":2,"4,0":3,"3,2":4,"4,2":5,"2,2":6,"1,3":7,"6,0":8,"8,0":9,"10,0":10,"7,1":11,"6,2":12,"8,3":13,"10,2":14,"9,3":15,"2,4":16,"4,4":17,"3,5":18,"1,5":19,"7,4":20,"9,4":21,"11,5":22,"12,4":23};const De=new Set(["0,0","4,1","3,3","5,2","6,1","10,0","6,2","10,3","2,4","1,5","6,4","9,5","11,5"]);function Fe(){const d=[];for(let e=0;e<S;e++){const t=new Uint8Array(B);d.push(t)}return d}function fe(d,e,t,s){t>=0&&t<S&&e>=0&&e<B&&(d[t][e]=s)}function y(d,e,t,s,i,o){for(let a=t;a<t+i;a++)for(let r=e;r<e+s;r++)fe(d,r,a,o)}function Ge(d,e,t){const s=V(d,e),i=D(d,e),o=Ie((d+17)*7919+(e+31)*104729+s*997),a=Fe();y(a,0,0,B,1,T),y(a,0,S-1,B,1,T),y(a,0,0,1,S,T),y(a,B-1,0,1,S,T);const r=t.has(D(d-1,e)),n=t.has(D(d+1,e)),l=t.has(D(d,e-1)),f=t.has(D(d,e+1)),u=V(d-1,e),w=V(d+1,e),v=V(d,e-1),C=V(d,e+1),g=r&&(u===s||d===6&&e===0||d===6&&e===1||d===6&&e===3||d===6&&e===4),L=n&&(w===s||d===5&&e===0||d===5&&e===1||d===5&&e===3||d===5&&e===4),E=l&&(v===s||d===5&&e===2||d===6&&e===2||d===10&&e===2||d===2&&e===4||d===7&&e===4),_=f&&(C===s||d===5&&e===1||d===6&&e===1||d===10&&e===1||d===2&&e===3||d===7&&e===3);g&&y(a,0,9,1,4,G),L&&y(a,B-1,9,1,4,G),E&&y(a,10,0,4,1,G),_&&y(a,10,S-1,4,1,G),y(a,1,S-1,4,1,T),y(a,B-5,S-1,4,1,T);const m={enemies:[],conduit:null,tablet:null,modulePedestal:null,mantleCradle:null,levers:[],stabilizer:null,boss:null,decor:[]},ve=i==="11,3",be=i==="12,5",te=i==="3,3",j=i==="0,0";if(j)y(a,4,10,5,1,p),y(a,12,8,6,1,p),y(a,16,11,4,1,p),y(a,12,6,6,2,Q),m.decor.push({kind:"watchtower",x:3*h,y:13*h});else if(te)y(a,8,12,8,1,T),y(a,5,10,3,1,p),y(a,16,10,3,1,p),m.mantleCradle={x:12*h,y:12*h,requiresLevers:["foundry_1","foundry_2","foundry_3"]};else if(ve)y(a,3,10,4,1,p),y(a,17,10,4,1,p),y(a,9,7,6,1,p),m.boss={id:"crane_core",kind:"crane_core",x:12*h,y:4*h};else if(be)y(a,3,10,4,1,p),y(a,17,10,4,1,p),y(a,6,7,4,1,p),y(a,14,7,4,1,p),m.boss={id:"warden_core",kind:"warden_core",x:12*h,y:5.5*h};else{const P=Math.floor(o()*4);P===0?(y(a,4,10,5,1,p),y(a,10,8,5,1,p),y(a,16,10,5,1,p),y(a,7,5,4,1,p)):P===1?(y(a,5,11,4,2,T),y(a,15,11,4,2,T),y(a,9,9,6,1,p),y(a,4,6,5,1,p),y(a,15,6,5,1,p)):P===2?(y(a,3,10,5,1,p),y(a,15,10,5,1,p),y(a,8,7,8,1,p),y(a,4,4,5,1,p),y(a,15,4,5,1,p)):(y(a,7,10,10,1,p),y(a,3,7,4,1,p),y(a,17,7,4,1,p),y(a,9,4,6,1,p)),(s===1||s===5)&&!_&&o()<.55&&(y(a,7,S-1,10,1,ye),y(a,8,11,3,1,p),y(a,13,11,3,1,p)),F[s].outdoor&&o()<.65&&y(a,9,2,6,5,Q)}if((E||_)&&(y(a,10,1,4,S-2,G),y(a,10,3,4,1,p),y(a,10,6,4,1,p),y(a,10,9,4,1,p),_&&y(a,10,12,4,1,p)),i==="2,2"&&(y(a,14,7,1,5,T),fe(a,14,12,J),y(a,15,7,6,1,T),y(a,15,8,5,5,G),m.levers.push({id:"foundry_2",label:"Foundry Power Breaker II",x:18*h,y:12.5*h,gateId:"mantle_cradle"})),i==="4,2"&&m.levers.push({id:"foundry_1",label:"Foundry Power Breaker I",x:12*h,y:7.5*h,gateId:"mantle_cradle"}),i==="1,3"&&m.levers.push({id:"foundry_3",label:"Foundry Power Breaker III",x:6*h,y:9.5*h,gateId:"mantle_cradle"}),i==="8,4"||i==="10,4"){const P=i==="8,4"?"reactor_gate_a":"reactor_gate_b";y(a,17,1,1,8,T),y(a,17,9,1,4,ue),y(a,14,7,7,1,T),fe(a,17,6,J),y(a,11,9,3,1,p),y(a,14,6,3,1,G),y(a,18,6,3,1,G),m.levers.push({id:P+"_lever",label:"Manual Blast-Gate Breaker",x:19.5*h,y:6.5*h,gateId:P})}if((i==="8,2"||i==="10,3")&&(y(a,15,1,1,8,T),y(a,15,9,1,4,N)),(i==="5,4"||i==="6,4")&&i==="5,4"&&y(a,20,9,1,4,Z),i==="11,0"&&(m.modulePedestal={moduleId:"lance",x:12*h,y:12*h}),i==="0,5"&&(m.modulePedestal={moduleId:"disruptor",x:12*h,y:12*h}),i==="7,4"&&(m.modulePedestal={moduleId:"recall",x:12*h,y:12*h}),i==="9,4"&&(m.stabilizer={id:"stab_1",label:"Stabilizer Lock I",x:12*h,y:7*h}),i==="10,5"&&(m.stabilizer={id:"stab_2",label:"Stabilizer Lock II",x:12*h,y:7*h}),i==="11,4"&&(m.stabilizer={id:"stab_3",label:"Stabilizer Lock III",x:12*h,y:7*h}),De.has(i)){const P=j?7*h:te?4*h:4.5*h;m.conduit={x:P,y:13*h}}if(Me[i]!==void 0){const P=j||i==="12,4"?18*h:(6+Math.floor(o()*11))*h,H=j?10*h:6*h,ie=Math.floor(P/h),z=Math.floor(H/h)+1;y(a,Math.max(2,ie-1),Math.min(11,z),3,1,p),m.tablet={id:Me[i],x:P,y:(Math.min(11,z)-.55)*h}}if(!j&&!te&&!ve&&!be){const H=[["surveyor","surveyor","wasp"],["surveyor","turret","stalker"],["wasp","wasp","surveyor","turret"],["beetle","wasp","turret","stalker"],["moth","stalker","turret","wasp"],["beetle","stalker","moth","turret"]][s]||["surveyor"],ie=s===0?1+(o()<.5?1:0):2+(o()<.45?1:0);for(let z=0;z<ie;z++){const U=H[Math.floor(o()*H.length)],Ae=(5+z*5+Math.floor(o()*3))*h;let se=12*h;(U==="wasp"||U==="moth")&&(se=(4+Math.floor(o()*4))*h),U==="turret"&&(se=(3+Math.floor(o()*4))*h),m.enemies.push({uid:i+"_e"+z,kind:U,x:Math.min((B-4)*h,Math.max(4*h,Ae)),y:se})}}const Pe=s===0||s===4?14:s===2?8:3;for(let P=0;P<Pe;P++){const H=2+Math.floor(o()*(B-4));a[S-1][H]===T&&m.decor.push({kind:"grass",x:H*h+o()*h,y:(S-1)*h,h:10+o()*14,phase:o()*Math.PI*2})}return(s===0||s===2||s===4)&&m.decor.push({kind:"ruin_arch",x:(5+Math.floor(o()*12))*h,y:13*h}),(s===1||s===5)&&m.decor.push({kind:"pipe_column",x:(4+Math.floor(o()*15))*h,y:13*h}),{key:i,gx:d,gy:e,biome:s,title:Le[i]||F[s].short+" Sector "+d+"-"+e,grid:a,open:{L:g,R:L,U:E,D:_},gateId:i==="8,4"?"reactor_gate_a":i==="10,4"?"reactor_gate_b":null,entities:m}}function we(){const d=[];for(let s=0;s<=5;s++)for(let i=0;i<=12;i++)V(i,s)>=0&&d.push([i,s]);const e=new Set(d.map(([s,i])=>D(s,i))),t={};for(const[s,i]of d)t[D(s,i)]=Ge(s,i,e);return{rooms:t,roomList:d.map(([s,i])=>t[D(s,i)]),totalRooms:d.length,startKey:"0,0",mantleStartKey:"3,3"}}const He=1280;const ze=640;class We{constructor(e){this.sound=e||{playStep(){},playJump(){},playRoll(){},playSling(){},playLance(){},playDisruptor(){},playThruster(){},playSuitToggle(){},playRecall(){},playLever(){},playShatter(){},playConduit(){},playTablet(){},playHit(){},playHurt(){},playBossDefeat(){},updateMusic(){}},this.world=we(),this.mode="title",this.endingType=null,this.difficultyId="ranger",this.liveryId="ivory",this.time=0,this.shake=0,this.toast=null,this.resetState("ranger","ivory")}get difficulty(){return le[this.difficultyId]||le.ranger}get maxPower(){return 100+Math.floor(this.collectedTablets.size/4)*10}get currentRoom(){return this.world.rooms[this.roomKey]}resetState(e="ranger",t="ivory"){this.difficultyId=le[e]?e:"ranger",this.liveryId=t||"ivory",this.world=we(),this.roomKey=this.world.startKey,this.visitedRooms=new Set([this.roomKey]),this.collectedTablets=new Set,this.unlockedModules={lance:false,thrusters:false,disruptor:false,recall:false},this.mantleAwakened=false,this.inMantle=false,this.recallReady=true,this.flippedLevers=new Set,this.brokenTiles=new Set,this.brokenStabilizers=new Set,this.defeatedBosses=new Set,this.score=0,this.playTime=0,this.endingType=null,this.checkpoint={roomKey:"0,0",x:7*h,y:12*h},this.parkedMantle={roomKey:this.world.mantleStartKey,x:12*h,y:12*h,facing:1},this.player={x:3.5*h,y:12*h,vx:0,vy:0,w:24,h:36,facing:1,onGround:false,coyote:0,jumpBuf:0,wallDir:0,rollTimer:0,rollCd:0,invuln:0,attackCd:0,disruptorCd:0,suitHold:0,suitAnim:0,suitAnimDir:0,stepTimer:0,thrusterActive:false,thrusterHeat:0,sorenHp:3,sorenMaxHp:3,mantleHp:8,mantleMaxHp:8,power:100,inSolar:false,scarf:Array.from({length:6},()=>({x:140,y:460}))},this.projectiles=[],this.beams=[],this.rings=[],this.particles=[],this.activeEnemies=[],this.activeBoss=null,this.loadRoomEntities()}hasSave(){try{return!!localStorage.getItem(ae)}catch(e){return false}}saveGame(){try{const e={v:1,difficultyId:this.difficultyId,liveryId:this.liveryId,roomKey:this.roomKey,checkpoint:this.checkpoint,visitedRooms:Array.from(this.visitedRooms),collectedTablets:Array.from(this.collectedTablets),unlockedModules:this.unlockedModules,mantleAwakened:this.mantleAwakened,inMantle:this.inMantle,recallReady:this.recallReady,parkedMantle:this.parkedMantle,flippedLevers:Array.from(this.flippedLevers),brokenTiles:Array.from(this.brokenTiles),brokenStabilizers:Array.from(this.brokenStabilizers),defeatedBosses:Array.from(this.defeatedBosses),score:this.score,playTime:this.playTime,player:{x:this.player.x,y:this.player.y,sorenHp:this.player.sorenHp,mantleHp:this.player.mantleHp,power:this.player.power}};return localStorage.setItem(ae,JSON.stringify(e)),true}catch(e){return false}}loadGame(){try{const e=localStorage.getItem(ae);if(!e)return false;const t=JSON.parse(e);return!t||t.v!==1?false:(this.resetState(t.difficultyId||"ranger",t.liveryId||"ivory"),this.roomKey=this.world.rooms[t.roomKey]?t.roomKey:"0,0",this.checkpoint=t.checkpoint||this.checkpoint,this.visitedRooms=new Set(t.visitedRooms||[this.roomKey]),this.collectedTablets=new Set(t.collectedTablets||[]),this.unlockedModules=Object.assign({lance:false,thrusters:false,disruptor:false,recall:false},t.unlockedModules),this.mantleAwakened=!!t.mantleAwakened,this.inMantle=!!t.inMantle,this.recallReady=t.recallReady!==false,t.parkedMantle&&(this.parkedMantle=t.parkedMantle),this.flippedLevers=new Set(t.flippedLevers||[]),this.brokenTiles=new Set(t.brokenTiles||[]),this.brokenStabilizers=new Set(t.brokenStabilizers||[]),this.defeatedBosses=new Set(t.defeatedBosses||[]),this.score=t.score||0,this.playTime=t.playTime||0,t.player&&(this.player.x=t.player.x||this.player.x,this.player.y=t.player.y||this.player.y,this.player.sorenHp=t.player.sorenHp||3,this.player.mantleHp=t.player.mantleHp||8,this.player.power=Math.min(this.maxPower,t.player.power||100)),this._syncPlayerHitbox(),this.loadRoomEntities(),true)}catch(e){return false}}_syncPlayerHitbox(){const e=this.player.h;this.inMantle?(this.player.w=36,this.player.h=58):(this.player.w=24,this.player.h=36),this.player.y+=e-this.player.h}notify(e,t="",s="#3EC8E8",i=3.2){this.toast={text:e,sub:t,timer:i,maxTimer:i,color:s}}isTileSolid(e,t,s,i){if(t<0||t>=B||s<0||s>=S)return false;const o=e.grid[s][t];return o===T?true:o===J?!!i:o===N||o===Z?!this.brokenTiles.has(e.key+":"+t+","+s):o===ue?!(e.gateId&&this.flippedLevers.has(e.gateId+"_lever")):false}isTilePlatform(e,t,s){return t<0||t>=B||s<0||s>=S?false:e.grid[s][t]===p}loadRoomEntities(){const e=this.currentRoom;if(this.projectiles=[],this.beams=[],this.rings=[],this.activeEnemies=e.entities.enemies.map(t=>this._spawnEnemy(t)),this.activeBoss=null,e.entities.boss&&!this.defeatedBosses.has(e.entities.boss.id)){const t=e.entities.boss;t.kind==="crane_core"?this.activeBoss={id:t.id,kind:"crane_core",name:"The Viaduct Crane-Core",x:t.x,y:t.y,anchorX:t.x,anchorY:2.2*h,clawX:t.x,clawY:t.y+70,w:84,h:64,hp:26,maxHp:26,phase:1,timer:1.5,state:"sweep",sweepAngle:0,hitFlash:0}:t.kind==="warden_core"&&(this.activeBoss={id:t.id,kind:"warden_core",name:"The Warden Array Core",x:t.x,y:t.y,w:96,h:96,hp:42,maxHp:42,phase:1,timer:2,rot:0,beamAngle:0,beamActive:false,hitFlash:0,shielded:this.brokenStabilizers.size<3})}}_spawnEnemy(e){const t={surveyor:{w:34,h:24,hp:3,speed:78,armoured:false,flying:false,color:"#C96A3B"},wasp:{w:34,h:26,hp:4,speed:105,armoured:false,flying:true,color:"#D9A441"},beetle:{w:46,h:32,hp:7,speed:145,armoured:true,flying:false,color:"#7D8694"},turret:{w:28,h:28,hp:5,speed:0,armoured:false,flying:true,color:"#9BA4B0"},stalker:{w:42,h:58,hp:9,speed:68,armoured:false,flying:false,color:"#6E7A85"},moth:{w:30,h:30,hp:4,speed:82,armoured:false,flying:true,color:"#7CE8FF"}},s=t[e.kind]||t.surveyor;return{uid:e.uid,kind:e.kind,x:e.x,y:e.y,homeX:e.x,homeY:e.y,vx:s.speed*.6,vy:0,w:s.w,h:s.h,hp:s.hp,maxHp:s.hp,speed:s.speed,armoured:s.armoured,flying:s.flying,facing:-1,alert:false,stunTimer:0,fireCd:1.2+Math.random()*1.1,anim:Math.random()*Math.PI*2,state:"patrol",stateTimer:0,hitFlash:0}}emitParticles(e,t,s,i,o=130,a=.45,r=4){for(let n=0;n<s;n++){const l=Math.random()*Math.PI*2,f=o*(.35+Math.random()*.75);this.particles.push({x:e,y:t,vx:Math.cos(l)*f,vy:Math.sin(l)*f-25,life:a,maxLife:a,color:i,size:r*(.6+Math.random()*.8)})}}step(e,t){if(this.mode!=="play")return;const s=Math.min(.05,e);this.time+=s,this.playTime+=s,this.shake>0&&(this.shake=Math.max(0,this.shake-s*28)),this.toast&&(this.toast.timer-=s,this.toast.timer<=0&&(this.toast=null));const i=this.currentRoom;this.sound.updateMusic(s,i.biome,!!this.activeBoss),this._updatePlayer(s,t,i),this._updateProjectiles(s,i),this._updateBeamsAndRings(s),this._updateEnemies(s,i),this._updateBoss(s,i),this._updateInteractables(s,i),this._updateParticles(s),this._checkRoomTransition()}_updatePlayer(e,t,s){const i=this.player,o=this.difficulty;i.invuln>0&&(i.invuln-=e),i.attackCd>0&&(i.attackCd-=e),i.disruptorCd>0&&(i.disruptorCd-=e),i.rollCd>0&&(i.rollCd-=e),i.suitAnim>0&&(i.suitAnim=Math.max(0,i.suitAnim-e));const a=Math.floor((i.x+i.w*.5)/h),r=Math.floor((i.y+i.h*.5)/h);i.inSolar=r>=0&&r<S&&a>=0&&a<B&&s.grid[r][a]===Q;const n=(i.inSolar?o.solarRate:0)+o.passiveRegen;n>0&&i.power<this.maxPower&&(i.power=Math.min(this.maxPower,i.power+n*e)),t.suitHeld?(i.suitHold+=e,this.inMantle&&i.suitHold>=.36&&i.onGround?(this._exitMantle(),i.suitHold=0):!this.inMantle&&i.suitHold>=.12&&(this._canEnterParkedMantle()?(this._enterMantle(),i.suitHold=0):i.suitHold>=.38&&this.unlockedModules.recall&&(this.tryRemoteRecall(),i.suitHold=0))):i.suitHold=0,t.recallPressed&&!this.inMantle&&this.tryRemoteRecall(),!this.inMantle&&t.rollPressed&&i.rollCd<=0&&i.onGround&&(i.rollTimer=.28,i.rollCd=.65,i.invuln=Math.max(i.invuln,.32),i.vx=i.facing*365,this.sound.playRoll(),this.emitParticles(i.x+i.w*.5,i.y+i.h,6,"#D4C8B4",80,.3,3));const l=(t.right?1:0)-(t.left?1:0),f=this.inMantle?198:248;if(i.rollTimer>0)i.rollTimer-=e;else if(l!==0){i.facing=l;const E=i.onGround?1850:1100;i.vx+=l*E*e,Math.abs(i.vx)>f&&(i.vx=Math.sign(i.vx)*f)}else{const E=i.onGround?1600:320;Math.abs(i.vx)<=E*e?i.vx=0:i.vx-=Math.sign(i.vx)*E*e}t.jumpPressed?i.jumpBuf=.13:i.jumpBuf>0&&(i.jumpBuf-=e),i.onGround?i.coyote=.12:i.coyote>0&&(i.coyote-=e),i.jumpBuf>0&&(i.coyote>0?(i.vy=this.inMantle?-460:-478,i.onGround=false,i.coyote=0,i.jumpBuf=0,this.sound.playJump(this.inMantle),this.emitParticles(i.x+i.w*.5,i.y+i.h,7,"#EFE8D8",95,.32,3.5)):!this.inMantle&&i.wallDir!==0&&(i.vy=-445,i.vx=-i.wallDir*270,i.facing=-i.wallDir,i.jumpBuf=0,this.sound.playJump(false),this.emitParticles(i.x+(i.wallDir>0?i.w:0),i.y+i.h*.5,6,"#D4C8B4",100,.28,3))),i.thrusterActive=false,this.inMantle&&this.unlockedModules.thrusters&&t.jumpHeld&&!i.onGround&&i.vy>-180&&i.power>1&&i.thrusterHeat<96?(i.thrusterActive=true,i.vy-=1760*e,i.vy<-280&&(i.vy=-280),i.power=Math.max(0,i.power-22*o.powerCostMult*e),i.thrusterHeat=Math.min(100,i.thrusterHeat+38*e),Math.random()<.45&&this.particles.push({x:i.x+i.w*.5+(Math.random()-.5)*14,y:i.y+i.h,vx:(Math.random()-.5)*45,vy:140+Math.random()*90,life:.26,maxLife:.26,color:i.thrusterHeat>70?"#F2B441":"#3EC8E8",size:4.5}),Math.floor(this.time*14)!==Math.floor((this.time-e)*14)&&this.sound.playThruster()):i.thrusterHeat=Math.max(0,i.thrusterHeat-(i.onGround?55:28)*e),i.vy=Math.min(ze,i.vy+He*e);const u=i.y;i.x+=i.vx*e,i.wallDir=0,this._resolveX(s,i);const w=t.down&&t.jumpPressed;if(i.y+=i.vy*e,i.onGround=false,this._resolveY(s,i,u,w),!this.inMantle&&!i.onGround&&i.wallDir!==0&&i.vy>-60&&i.vy<180&&l===i.wallDir){const E=Math.floor((i.x+(i.wallDir>0?i.w+3:-3))/h),_=Math.floor(i.y/h),m=Math.floor((i.y+14)/h);!this.isTileSolid(s,E,_,false)&&this.isTileSolid(s,E,m,false)&&(i.y=m*h-i.h-1,i.x+=i.wallDir*8,i.vy=-120,this.emitParticles(i.x+i.w*.5,i.y+i.h,5,"#D4C8B4",70,.25,2.5))}i.onGround&&Math.abs(i.vx)>40&&(i.stepTimer-=e,i.stepTimer<=0&&(i.stepTimer=this.inMantle?.36:.24,this.sound.playStep(this.inMantle)));const v=Math.floor((i.y+i.h-2)/h),C=Math.floor((i.x+i.w*.5)/h);v>=0&&v<S&&C>=0&&C<B&&s.grid[v][C]===ye&&!this.inMantle&&(this._hurtPlayer(1),i.vy=-340),t.firePressed&&i.attackCd<=0&&this._firePrimary(s),t.disruptorPressed&&i.disruptorCd<=0&&this._fireDisruptor(s);const g=i.x+i.w*.5-i.facing*6,L=i.y+12;i.scarf[0].x=g,i.scarf[0].y=L;for(let E=1;E<i.scarf.length;E++){const _=i.scarf[E-1],m=i.scarf[E];m.x+=(_.x-i.facing*5-m.x)*Math.min(1,e*18),m.y+=(_.y+Math.sin(this.time*9+E)*2.2-m.y)*Math.min(1,e*18)}}_resolveX(e,t){const s=Math.floor((t.y+3)/h),i=Math.floor((t.y+t.h-3)/h);if(t.vx>0){const o=Math.floor((t.x+t.w)/h);for(let a=s;a<=i;a++)if(this.isTileSolid(e,o,a,this.inMantle)){t.x=o*h-t.w-.01,t.vx=0,t.wallDir=1;return}}else if(t.vx<0){const o=Math.floor(t.x/h);for(let a=s;a<=i;a++)if(this.isTileSolid(e,o,a,this.inMantle)){t.x=(o+1)*h+.01,t.vx=0,t.wallDir=-1;return}}}_resolveY(e,t,s,i){const o=Math.floor((t.x+3)/h),a=Math.floor((t.x+t.w-3)/h);if(t.vy>=0){const r=Math.floor((t.y+t.h)/h),n=Math.floor((s+t.h-1)/h);for(let l=o;l<=a;l++){if(this.isTileSolid(e,l,r,this.inMantle)){t.y=r*h-t.h,t.vy=0,t.onGround=true;return}if(!i&&this.isTilePlatform(e,l,r)&&n<r){t.y=r*h-t.h,t.vy=0,t.onGround=true;return}}}else{const r=Math.floor(t.y/h);for(let n=o;n<=a;n++)if(this.isTileSolid(e,n,r,this.inMantle)){t.y=(r+1)*h+.01,t.vy=0;return}}}_canEnterParkedMantle(){if(!this.mantleAwakened||this.parkedMantle.roomKey!==this.roomKey)return false;const e=this.player,t=e.x+e.w*.5-this.parkedMantle.x,s=e.y+e.h-this.parkedMantle.y;return Math.abs(t)<58&&Math.abs(s)<52}_enterMantle(){this.inMantle=true,this.player.x=this.parkedMantle.x-18,this.player.y=this.parkedMantle.y-58,this._syncPlayerHitbox(),this.player.suitAnim=.4,this.player.suitAnimDir=1,this.sound.playSuitToggle(true),this.emitParticles(this.player.x+18,this.player.y+28,16,"#3EC8E8",150,.45,4),this.notify("Quarryvale Mantle Engaged","Ceramic shielding & power cell online","#3EC8E8",2.2)}_exitMantle(){this.parkedMantle={roomKey:this.roomKey,x:this.player.x+this.player.w*.5,y:this.player.y+this.player.h,facing:this.player.facing},this.inMantle=false,this._syncPlayerHitbox(),this.player.x+=this.player.facing*12,this.player.suitAnim=.4,this.player.suitAnimDir=-1,this.sound.playSuitToggle(false),this.emitParticles(this.parkedMantle.x,this.parkedMantle.y-26,12,"#F2B441",110,.4,3.5),this.notify("Stepped Out of Mantle","Beacon active on compass & map","#F2B441",2.2)}tryRemoteRecall(){if(!this.unlockedModules.recall)return false;if(!this.recallReady)return this.notify("Recall Recharging","Visit any Recharge Conduit to reset Remote Recall","#F2B441",2.4),false;const e=this.currentRoom,t=Math.floor((this.player.x+this.player.w*.5)/h),s=Math.floor((this.player.y-20)/h);return this.isTileSolid(e,t,s,true)?(this.notify("Clearance Needed","Move into an open chamber to summon the Mantle","#F2B441",2.4),false):(this.parkedMantle={roomKey:this.roomKey,x:this.player.x+this.player.w*.5,y:this.player.y+this.player.h,facing:this.player.facing},this.recallReady=false,this.sound.playRecall(),this.emitParticles(this.parkedMantle.x,this.parkedMantle.y-30,24,"#6EE7B7",190,.55,4.5),this.notify("Mantle Summoned!","Remote Recall Core discharged (reset at Conduit)","#6EE7B7",2.8),true)}_firePrimary(e){const t=this.player,s=this.difficulty,i=t.x+t.w*.5+t.facing*(t.w*.5+4),o=t.y+(this.inMantle?24:15);if(!this.inMantle){t.attackCd=.32,this.projectiles.push({fromPlayer:true,kind:"stone",x:i,y:o,vx:t.facing*430,vy:-75,gravity:340,r:5,damage:1,pierceArmour:false,life:1.1}),this.sound.playSling();return}if(this.unlockedModules.lance&&t.power>=10*s.powerCostMult){t.attackCd=.38,t.power=Math.max(0,t.power-11*s.powerCostMult),t.vx-=t.facing*55,this.shake=Math.max(this.shake,5),this.sound.playLance();let a=i;12*t.facing;for(let l=0;l<520;l+=12){a=i+l*t.facing;const f=Math.floor(a/h),u=Math.floor(o/h);if(f<0||f>=B)break;if((e.grid[u]?e.grid[u][f]:T)===N&&!this.brokenTiles.has(e.key+":"+f+","+u)){for(let v=0;v<S;v++)e.grid[v][f]===N&&(this.brokenTiles.add(e.key+":"+f+","+v),this.emitParticles(f*h+20,v*h+20,12,"#3EC8E8",180,.5,4));this.sound.playShatter(),this.notify("Alloy Bulkhead Shattered","Solar Lance cut through the reinforced seal","#3EC8E8",2.4);break}if(this.isTileSolid(e,f,u,true))break}this.beams.push({x1:i,y1:o,x2:a,y2:o,life:.22,maxLife:.22,color:"#3EC8E8"}),this.emitParticles(a,o,10,"#3EC8E8",150,.35,3.5);const r=Math.min(i,a),n=Math.max(i,a);for(const l of this.activeEnemies)l.x+l.w>=r&&l.x<=n&&l.y<=o+18&&l.y+l.h>=o-18&&this._damageEnemy(l,4,true);if(e.entities.stabilizer&&!this.brokenStabilizers.has(e.entities.stabilizer.id)){const l=e.entities.stabilizer;l.x+24>=r&&l.x-24<=n&&Math.abs(l.y-o)<40&&this._breakStabilizer(l)}if(this.activeBoss){const l=this.activeBoss;l.x+l.w*.5>=r&&l.x-l.w*.5<=n&&Math.abs(l.y-o)<l.h*.65&&this._damageBoss(3.5)}}else t.attackCd=.28,t.power=Math.max(0,t.power-3*s.powerCostMult),this.projectiles.push({fromPlayer:true,kind:"pulse",x:i,y:o,vx:t.facing*520,vy:0,gravity:0,r:6,damage:2,pierceArmour:false,life:.85}),this.sound.playSling()}_fireDisruptor(e){if(!this.inMantle||!this.unlockedModules.disruptor)return;const t=this.player,s=18*this.difficulty.powerCostMult;if(t.power<s){this.notify("Low Power Cell","Recharge at a Solar Terrace or Conduit Node","#F2B441",1.8);return}t.power-=s,t.disruptorCd=.85,this.shake=Math.max(this.shake,7),this.sound.playDisruptor();const i=t.x+t.w*.5,o=t.y+t.h*.5,a=175;this.rings.push({x:i,y:o,r:16,maxR:a,life:.36,maxLife:.36,color:"#A78BFA"});for(let r=0;r<S;r++)for(let n=0;n<B;n++)if(e.grid[r][n]===Z&&!this.brokenTiles.has(e.key+":"+n+","+r)){const l=n*h+20,f=r*h+20;Math.hypot(l-i,f-o)<=a+30&&(this.brokenTiles.add(e.key+":"+n+","+r),this.emitParticles(l,f,12,"#A78BFA",170,.5,4.5),this.sound.playShatter(),this.notify("Bedrock Fractured!","Phase-Disruptor cleared the passage","#A78BFA",2.4))}for(const r of this.activeEnemies)Math.hypot(r.x+r.w*.5-i,r.y+r.h*.5-o)<=a&&(r.kind==="turret"?(r.stunTimer=5,this._damageEnemy(r,3,true)):r.kind==="moth"?this._damageEnemy(r,99,true):(r.stunTimer=Math.max(r.stunTimer,2.2),this._damageEnemy(r,3,true)));if(e.entities.stabilizer&&!this.brokenStabilizers.has(e.entities.stabilizer.id)){const r=e.entities.stabilizer;Math.hypot(r.x-i,r.y-o)<=a&&this._breakStabilizer(r)}this.activeBoss&&Math.hypot(this.activeBoss.x-i,this.activeBoss.y-o)<=a+40&&this._damageBoss(4)}_breakStabilizer(e){this.brokenStabilizers.add(e.id),this.score+=350,this.shake=10,this.sound.playShatter(),this.emitParticles(e.x,e.y,26,"#3EC8E8",210,.65,5);const t=this.brokenStabilizers.size;this.notify(e.label+" Shattered ("+t+"/3)",t>=3?"Warden Array outer barrier disabled!":"Locate remaining Stabilizer Locks in the Deep Reactor","#3EC8E8",3.4)}_damageEnemy(e,t,s){if(!(e.hp<=0)){if(e.armoured&&!s){this.sound.playHit(false),this.emitParticles(e.x+e.w*.5,e.y+e.h*.5,5,"#EFE8D8",90,.22,2.5);return}if(e.kind==="stalker"&&e.state!=="vent"&&!s&&(this.player.x-e.x)*e.facing>0){this.sound.playHit(false),this.emitParticles(e.x+e.w*.5,e.y+20,5,"#CBD5E1",90,.22,2.5);return}e.hp-=t,e.hitFlash=.14,this.sound.playHit(t>=3),this.emitParticles(e.x+e.w*.5,e.y+e.h*.5,8,"#D93E3E",130,.32,3.5),e.hp<=0&&(this.score+=120,this.emitParticles(e.x+e.w*.5,e.y+e.h*.5,16,"#F2B441",180,.5,4.5))}}_damageBoss(e){const t=this.activeBoss;if(!(!t||t.hp<=0)){if(t.shielded){this.sound.playHit(false),this.notify("Barrier Active!","Destroy all 3 Stabilizer Locks ("+this.brokenStabilizers.size+"/3) first","#D93E3E",2.4);return}t.hp-=e,t.hitFlash=.14,this.sound.playHit(true),this.emitParticles(t.x,t.y,10,"#3EC8E8",160,.35,4),t.kind==="warden_core"?t.hp<=t.maxHp*.66&&t.phase===1?(t.phase=2,this.notify("Warden Array \u2014 Stage II","Sentinel wave deployed!","#D93E3E",2.6),this.activeEnemies.push(this._spawnEnemy({uid:"w_moth_1",kind:"moth",x:6*h,y:5*h})),this.activeEnemies.push(this._spawnEnemy({uid:"w_wasp_1",kind:"wasp",x:18*h,y:4*h}))):t.hp<=t.maxHp*.33&&t.phase===2&&(t.phase=3,this.notify("Warden Array \u2014 Stage III","Thermal beam sweep engaged!","#D93E3E",2.6)):t.kind==="crane_core"&&t.hp<=t.maxHp*.5&&t.phase===1&&(t.phase=2,this.notify("Viaduct Crane-Core Overclocked!","Watch for sweeping rail-lasers","#F2B441",2.4)),t.hp<=0&&(this.defeatedBosses.add(t.id),this.score+=t.kind==="warden_core"?2500:1e3,this.shake=14,this.sound.playBossDefeat(),this.emitParticles(t.x,t.y,40,"#F2B441",260,.9,5.5),this.emitParticles(t.x,t.y,30,"#3EC8E8",220,.85,5),t.kind==="crane_core"?(this.activeBoss=null,this.currentRoom.entities.modulePedestal={moduleId:"thrusters",x:12*h,y:12*h},this.notify("Guardian I Defeated!","Claim the Grav-Thruster Boots from the winch cradle","#F2B441",4),this.saveGame()):t.kind==="warden_core"&&(this.activeBoss=null,this.endingType=this.collectedTablets.size>=de.length?"legacy":"peace",this.mode="ending",this.saveGame()))}}_hurtPlayer(e){const t=this.player;if(t.invuln>0)return;const s=Math.max(1,Math.round(e*this.difficulty.damageMult));t.invuln=1.05,this.shake=Math.max(this.shake,7),this.sound.playHurt(),this.emitParticles(t.x+t.w*.5,t.y+t.h*.5,12,"#D93E3E",150,.4,4),this.inMantle?(t.mantleHp=Math.max(0,t.mantleHp-s),t.mantleHp<=0&&this._respawnAtCheckpoint()):(t.sorenHp=Math.max(0,t.sorenHp-s),t.sorenHp<=0&&this._respawnAtCheckpoint())}_respawnAtCheckpoint(){this.roomKey=this.checkpoint.roomKey,this.player.x=this.checkpoint.x,this.player.y=this.checkpoint.y-this.player.h,this.player.vx=0,this.player.vy=0,this.player.sorenHp=this.player.sorenMaxHp,this.player.mantleHp=this.player.mantleMaxHp,this.player.power=this.maxPower,this.player.invuln=1.5,this.recallReady=true,this.loadRoomEntities(),this.notify("Restored at Recharge Conduit","Vitality & Power Cell recharged","#3EC8E8",2.8)}_updateProjectiles(e,t){for(let s=this.projectiles.length-1;s>=0;s--){const i=this.projectiles[s];i.life-=e,i.vy+=(i.gravity||0)*e,i.x+=i.vx*e,i.y+=i.vy*e;const o=Math.floor(i.x/h),a=Math.floor(i.y/h);let r=i.life<=0||i.x<0||i.x>b||i.y<0||i.y>M;if(!r&&this.isTileSolid(t,o,a,false)&&(r=true,this.emitParticles(i.x,i.y,5,i.fromPlayer?"#EFE8D8":"#D93E3E",80,.25,2.5)),!r&&i.fromPlayer){for(const n of t.entities.levers)!this.flippedLevers.has(n.id)&&Math.hypot(i.x-n.x,i.y-n.y)<26&&(this._flipLever(n),r=true);for(const n of this.activeEnemies)if(n.hp>0&&i.x>=n.x&&i.x<=n.x+n.w&&i.y>=n.y&&i.y<=n.y+n.h){i.kind==="stone"&&n.kind==="surveyor"&&(n.stunTimer=2.4),this._damageEnemy(n,i.damage,i.pierceArmour),r=true;break}if(!r&&t.entities.stabilizer&&!this.brokenStabilizers.has(t.entities.stabilizer.id)){const n=t.entities.stabilizer;Math.hypot(i.x-n.x,i.y-n.y)<28&&(this._breakStabilizer(n),r=true)}if(!r&&this.activeBoss){const n=this.activeBoss;Math.abs(i.x-n.x)<n.w*.5&&Math.abs(i.y-n.y)<n.h*.5&&(this._damageBoss(i.damage),r=true)}}else if(!r&&!i.fromPlayer){const n=this.player;i.x>=n.x&&i.x<=n.x+n.w&&i.y>=n.y&&i.y<=n.y+n.h&&(this._hurtPlayer(i.damage||1),r=true)}r&&this.projectiles.splice(s,1)}}_updateBeamsAndRings(e){for(let t=this.beams.length-1;t>=0;t--)this.beams[t].life-=e,this.beams[t].life<=0&&this.beams.splice(t,1);for(let t=this.rings.length-1;t>=0;t--){const s=this.rings[t];s.life-=e,s.r=s.maxR*(1-s.life/s.maxLife),s.life<=0&&this.rings.splice(t,1)}}_updateEnemies(e,t){const s=this.player,i=s.x+s.w*.5,o=s.y+s.h*.5,a=this.difficulty.enemySpeedMult,r=this.inMantle?1:.55;for(let n=this.activeEnemies.length-1;n>=0;n--){const l=this.activeEnemies[n];if(l.hp<=0){this.activeEnemies.splice(n,1);continue}if(l.anim+=e*4.5,l.hitFlash>0&&(l.hitFlash-=e),l.stunTimer>0){l.stunTimer-=e,l.alert=false;continue}const f=l.x+l.w*.5,u=l.y+l.h*.5,w=Math.hypot(i-f,o-u);if(l.alert=w<340*r,l.kind==="surveyor"){l.x+=l.vx*a*e;const v=Math.floor((l.x+(l.vx>0?l.w+4:-4))/h),C=Math.floor((l.y+l.h-4)/h),g=this.isTileSolid(t,v,C+1,false);if((this.isTileSolid(t,v,C,false)||!g)&&(l.vx=-l.vx),l.facing=Math.sign(l.vx)||1,l.fireCd-=e,l.alert&&l.fireCd<=0){l.fireCd=2;const L=i>f?1:-1;this.projectiles.push({fromPlayer:false,kind:"arc",x:f+L*16,y:u,vx:L*240,vy:0,r:5,damage:1,life:1.4})}}else if(l.kind==="wasp"){if(l.x=l.homeX+Math.sin(l.anim*.55)*110,l.y=l.homeY+Math.sin(l.anim*1.1)*34,l.facing=Math.cos(l.anim*.55)>=0?1:-1,l.fireCd-=e,l.alert&&l.fireCd<=0){l.fireCd=2.1;const v=Math.atan2(o-u,i-f);this.projectiles.push({fromPlayer:false,kind:"bolt",x:f,y:u,vx:Math.cos(v)*230,vy:Math.sin(v)*230,r:5,damage:1,life:1.8})}}else if(l.kind==="beetle"){const v=l.alert&&Math.abs(o-u)<60?l.speed*1.55:l.speed*.65;l.alert&&Math.abs(o-u)<60&&(l.facing=i>f?1:-1),l.x+=l.facing*v*a*e;const C=Math.floor((l.x+(l.facing>0?l.w+4:-4))/h),g=Math.floor((l.y+l.h-4)/h);(this.isTileSolid(t,C,g,false)||!this.isTileSolid(t,C,g+1,false))&&(l.facing=-l.facing)}else if(l.kind==="turret"){if(l.fireCd-=e,l.alert&&l.fireCd<=0){l.fireCd=1.85;const v=Math.atan2(o-u,i-f);this.projectiles.push({fromPlayer:false,kind:"laser",x:f,y:u,vx:Math.cos(v)*290,vy:Math.sin(v)*290,r:5,damage:1,life:1.6})}}else if(l.kind==="stalker")l.stateTimer-=e,l.state==="vent"?l.stateTimer<=0&&(l.state="patrol"):l.state==="lunge"?(l.x+=l.facing*l.speed*2.2*a*e,l.stateTimer<=0&&(l.state="vent",l.stateTimer=1.7,this.emitParticles(f-l.facing*16,u,8,"#F2B441",90,.4,3.5))):(l.facing=i>f?1:-1,l.x+=l.facing*l.speed*a*e,l.alert&&w<160&&(l.state="lunge",l.stateTimer=.45)),l.x=Math.max(h+8,Math.min(b-h-l.w-8,l.x));else if(l.kind==="moth")if(l.alert){const v=Math.atan2(o-u,i-f);l.x+=Math.cos(v)*l.speed*a*e,l.y+=Math.sin(v)*l.speed*a*e}else l.x=l.homeX+Math.cos(l.anim*.5)*65,l.y=l.homeY+Math.sin(l.anim*.7)*40;s.x<l.x+l.w&&s.x+s.w>l.x&&s.y<l.y+l.h&&s.y+s.h>l.y&&(l.kind==="moth"&&this.inMantle?(s.power=Math.max(0,s.power-28*e),Math.random()<.25&&this.emitParticles(i,o,2,"#3EC8E8",80,.25,3)):this._hurtPlayer(l.kind==="beetle"||l.kind==="stalker"?2:1))}}_updateBoss(e,t){const s=this.activeBoss;if(!s)return;const i=this.player,o=i.x+i.w*.5,a=i.y+i.h*.5;if(s.hitFlash>0&&(s.hitFlash-=e),s.timer-=e,s.kind==="crane_core"){if(s.sweepAngle+=e*(s.phase===2?1.85:1.25),s.x=b*.5+Math.sin(s.sweepAngle)*230,s.y=3.5*h+Math.cos(s.sweepAngle*1.4)*24,s.clawX=s.x+Math.sin(s.sweepAngle*2)*35,s.clawY=s.y+82+Math.sin(s.sweepAngle*3)*35,s.timer<=0){s.timer=s.phase===2?1.25:1.85;const r=Math.atan2(a-s.y,o-s.x),n=s.phase===2?[-.22,0,.22]:[-.12,.12];for(const l of n)this.projectiles.push({fromPlayer:false,kind:"laser",x:s.x,y:s.y+18,vx:Math.cos(r+l)*270,vy:Math.sin(r+l)*270,r:6,damage:1,life:2.2})}Math.hypot(o-s.clawX,a-s.clawY)<38&&this._hurtPlayer(1)}else if(s.kind==="warden_core"){if(s.shielded=this.brokenStabilizers.size<3,s.rot+=e*(.7+s.phase*.45),s.y=5.4*h+Math.sin(this.time*1.6)*22,s.timer<=0&&!s.shielded){s.timer=s.phase===3?1.05:1.65;const r=s.phase===3?6:4;for(let n=0;n<r;n++){const l=s.rot+n*Math.PI*2/r;this.projectiles.push({fromPlayer:false,kind:"thermal",x:s.x,y:s.y,vx:Math.cos(l)*235,vy:Math.sin(l)*235,r:7,damage:1,life:2.6})}}Math.hypot(o-s.x,a-s.y)<52&&this._hurtPlayer(2)}}_flipLever(e){if(!this.flippedLevers.has(e.id))if(this.flippedLevers.add(e.id),this.score+=150,this.sound.playLever(),this.emitParticles(e.x,e.y,14,"#F2B441",140,.45,3.5),e.gateId==="mantle_cradle"){const t=["foundry_1","foundry_2","foundry_3"].filter(s=>this.flippedLevers.has(s)).length;this.notify(e.label+" Engaged ("+t+"/3)",t>=3?"The Quarryvale Mantle Cradle is now unsealed!":"Locate the remaining Foundry power breakers","#F2B441",3.4)}else this.notify(e.label+" Opened","Blast-gate unlatched for the Mantle","#6EE7B7",2.8)}_updateInteractables(e,t){const s=this.player,i=s.x+s.w*.5,o=s.y+s.h*.5;for(const a of t.entities.levers)!this.flippedLevers.has(a.id)&&Math.hypot(i-a.x,o-a.y)<34&&this._flipLever(a);if(t.entities.conduit){const a=t.entities.conduit;Math.hypot(i-a.x,s.y+s.h-a.y)<42&&(s.power<this.maxPower-.5||s.sorenHp<s.sorenMaxHp||s.mantleHp<s.mantleMaxHp||!this.recallReady||this.checkpoint.roomKey!==t.key)&&(s.power=this.maxPower,s.sorenHp=s.sorenMaxHp,s.mantleHp=s.mantleMaxHp,this.recallReady=true,this.checkpoint={roomKey:t.key,x:a.x,y:a.y},this.saveGame(),this.sound.playConduit(),this.emitParticles(a.x,a.y-24,18,"#3EC8E8",140,.5,4),this.notify("Conduit Node Synced","Power 100% \xB7 Vitality Restored \xB7 Progress Saved","#3EC8E8",2.4))}if(t.entities.tablet&&!this.collectedTablets.has(t.entities.tablet.id)){const a=t.entities.tablet;if(Math.hypot(i-a.x,o-a.y)<36){this.collectedTablets.add(a.id);const r=de[a.id];this.score+=250,this.sound.playTablet(),this.emitParticles(a.x,a.y,18,"#F2B441",160,.55,4);const n=this.collectedTablets.size%4===0?" (+10 Max Power Cell!)":"";this.notify("Archive Tablet "+this.collectedTablets.size+"/24: "+r.title+n,r.text.slice(0,76)+"...","#F2B441",4.2),this.saveGame()}}if(t.entities.mantleCradle&&!this.mantleAwakened){const a=t.entities.mantleCradle,r=a.requiresLevers.every(n=>this.flippedLevers.has(n));if(Math.hypot(i-a.x,s.y+s.h-a.y)<48){if(r)this.mantleAwakened=true,this.parkedMantle={roomKey:t.key,x:a.x,y:a.y,facing:1},this._enterMantle(),this.score+=500,this.saveGame(),this.notify("THE QUARRYVALE MANTLE AWAKENED","Hold E / Suit button to step out for narrow vents","#3EC8E8",4.5);else if(!this.toast){const n=a.requiresLevers.filter(l=>this.flippedLevers.has(l)).length;this.notify("Mantle Cradle Sealed ("+n+"/3 Breakers)","Throw all 3 Foundry Power Breakers on foot to awaken the suit","#F2B441",3)}}}if(t.entities.modulePedestal&&!this.unlockedModules[t.entities.modulePedestal.moduleId]){const a=t.entities.modulePedestal;if(Math.hypot(i-a.x,s.y+s.h-a.y)<44){this.unlockedModules[a.moduleId]=true;const r=ce[a.moduleId];this.score+=600,this.sound.playBossDefeat(),this.emitParticles(a.x,a.y-24,28,r.color,190,.65,4.5),this.notify("Module Installed: "+r.name,r.desc,r.color,4.6),this.saveGame()}}}_updateParticles(e){for(let t=this.particles.length-1;t>=0;t--){const s=this.particles[t];s.life-=e,s.x+=s.vx*e,s.y+=s.vy*e,s.vy+=260*e,s.life<=0&&this.particles.splice(t,1)}}_checkRoomTransition(){const e=this.player,t=this.currentRoom;let s=t.gx,i=t.gy,o=e.x,a=e.y;if(e.x+e.w*.5<4&&t.open.L)s-=1,o=b-h-e.w-4;else if(e.x+e.w*.5>b-4&&t.open.R)s+=1,o=h+4;else if(e.y+e.h*.5<4&&t.open.U)i-=1,a=M-h-e.h-6,e.vy=-320;else if(e.y+e.h*.5>M-4&&t.open.D)i+=1,a=h+6;else return;const r=D(s,i);if(!this.world.rooms[r])return;const n=t.biome;this.roomKey=r,this.visitedRooms.add(r),e.x=o,e.y=a,this.loadRoomEntities();const l=this.currentRoom;l.biome!==n&&this.notify(F[l.biome].name,l.title,F[l.biome].accent,3)}getMantleCompass(){if(this.inMantle||!this.mantleAwakened)return null;const e=this.currentRoom,t=this.world.rooms[this.parkedMantle.roomKey];if(!t)return null;const s=(t.gx-e.gx)*b+(this.parkedMantle.x-(this.player.x+this.player.w*.5)),i=(t.gy-e.gy)*M+(this.parkedMantle.y-(this.player.y+this.player.h*.5)),o=Math.abs(t.gx-e.gx)+Math.abs(t.gy-e.gy);return{angle:Math.atan2(i,s),roomsAway:o,roomTitle:t.title,sameRoom:t.key===e.key}}}class Ke{constructor(e){this.canvas=e,this.ctx=e.getContext("2d",{alpha:false})}resize(){const e=this.canvas.parentElement;if(!e)return;const t=e.getBoundingClientRect(),s=Math.min(window.devicePixelRatio||1,2),i=b/M;let o=t.width,a=t.height;o/a>i?o=a*i:a=o/i,o=Math.max(320,Math.floor(o)),a=Math.max(180,Math.floor(a)),this.canvas.style.width=o+"px",this.canvas.style.height=a+"px";const r=Math.floor(o*s),n=Math.floor(a*s);(this.canvas.width!==r||this.canvas.height!==n)&&(this.canvas.width=r,this.canvas.height=n)}render(e){const t=this.ctx;if(!t)return;const s=this.canvas.width/b,i=this.canvas.height/M;if(t.save(),t.scale(s,i),e.mode==="title"){this._drawTitleScene(t,e.time,e.liveryId),t.restore();return}if(e.mode==="ending"){this._drawEndingScene(t,e.time,e.endingType,e.liveryId),t.restore();return}if(e.shake>.2){const r=(Math.random()-.5)*e.shake,n=(Math.random()-.5)*e.shake;t.translate(r,n)}const o=e.currentRoom,a=F[o.biome]||F[0];this._drawParallaxBackground(t,a,o,e),this._drawDecorBehind(t,o,a,e.time),this._drawTiles(t,o,a,e),this._drawInteractables(t,o,e),!e.inMantle&&e.mantleAwakened&&e.parkedMantle.roomKey===o.key&&this._drawMantle(t,e.parkedMantle.x-18,e.parkedMantle.y-58,36,58,e.parkedMantle.facing,e,true),this._drawPlayer(t,e);for(const r of e.activeEnemies)this._drawEnemy(t,r,e.time);e.activeBoss&&this._drawBoss(t,e.activeBoss,e),this._drawProjectilesAndVfx(t,e),this._drawForegroundGrass(t,o,a,e),a.ambientLight>.05&&this._drawLightingOverlay(t,a,e),this._drawCanvasOverlays(t,e),t.restore()}_drawParallaxBackground(e,t,s,i){const o=i.time,a=(i.player.x/b-.5)*24,r=e.createLinearGradient(0,0,0,M);if(r.addColorStop(0,t.skyTop),r.addColorStop(.55,t.skyMid),r.addColorStop(1,t.skyBot),e.fillStyle=r,e.fillRect(0,0,b,M),e.save(),e.translate(-a*.35,0),t.id===0||t.id===2||t.id===3){e.fillStyle=t.farHill,e.beginPath(),e.moveTo(-60,M);const n=[0,140,290,460,620,790,960,1060],l=[260,165,225,130,210,155,240,260];for(let f=0;f<n.length;f++)e.lineTo(n[f],l[f]);e.lineTo(1060,M),e.closePath(),e.fill(),e.fillStyle="rgba(255,252,244,0.32)";for(let f=0;f<4;f++){const u=(f*270+o*8)%1120-80,w=62+f%2*38;e.beginPath(),e.ellipse(u,w,68,18,0,0,Math.PI*2),e.ellipse(u+34,w-8,44,15,0,0,Math.PI*2),e.fill()}}else if(t.id===4){e.strokeStyle="rgba(210,245,225,0.22)",e.lineWidth=4;for(let n=0;n<6;n++)e.beginPath(),e.arc(n*210,M+40,420,Math.PI,0),e.stroke()}else{e.fillStyle=t.farHill;for(let n=0;n<7;n++)e.fillRect(n*170-20,0,46,M);e.strokeStyle=t.id===5?"rgba(62,200,232,0.18)":"rgba(224,122,66,0.18)",e.lineWidth=3;for(let n=0;n<4;n++)e.beginPath(),e.moveTo(0,120+n*110),e.lineTo(b+60,120+n*110),e.stroke()}e.restore(),e.save(),e.translate(-a*.75,0),e.fillStyle=t.midRuin,e.globalAlpha=.42;for(let n=0;n<5;n++){const l=n*220+20;e.fillRect(l,190,26,370),e.fillRect(l+150,190,26,370),e.beginPath(),e.arc(l+88,220,66,Math.PI,0),e.lineWidth=22,e.strokeStyle=t.midRuin,e.stroke()}if(e.globalAlpha=1,t.id===0||t.id===2){const n=320+s.gx%3*180,l=e.createLinearGradient(n,140,n,M);l.addColorStop(0,"rgba(235,248,255,0.45)"),l.addColorStop(1,"rgba(140,215,240,0.12)"),e.fillStyle=l,e.fillRect(n,140,24,M-140),e.fillStyle="rgba(255,255,255,0.55)";for(let f=0;f<5;f++){const u=150+(o*95+f*78)%(M-170);e.fillRect(n+5+f%3*5,u,3,22)}}e.restore()}_drawDecorBehind(e,t,s,i){for(const o of t.entities.decor)o.kind==="watchtower"?(e.fillStyle="#B7AA96",e.fillRect(o.x-36,o.y-170,72,170),e.fillStyle="#C96A3B",e.beginPath(),e.moveTo(o.x-46,o.y-170),e.lineTo(o.x,o.y-210),e.lineTo(o.x+46,o.y-170),e.closePath(),e.fill(),e.fillStyle="#3A424E",e.fillRect(o.x-10,o.y-135,20,32)):o.kind==="ruin_arch"?(e.save(),e.globalAlpha=.25,e.strokeStyle=s.stoneTop,e.lineWidth=14,e.beginPath(),e.arc(o.x,o.y-40,56,Math.PI,0),e.stroke(),e.restore()):o.kind==="pipe_column"&&(e.fillStyle="rgba(40,48,58,0.45)",e.fillRect(o.x-12,40,24,o.y-40),e.fillStyle=s.accent,e.globalAlpha=.28+Math.sin(i*2.5)*.08,e.fillRect(o.x-3,40,6,o.y-40),e.globalAlpha=1)}_drawTiles(e,t,s,i){const o=i.time;for(let a=0;a<S;a++)for(let r=0;r<B;r++){const n=t.grid[a][r];if(n===0)continue;const l=r*h,f=a*h;if(n===Q){const u=e.createLinearGradient(l,f,l,f+h);u.addColorStop(0,"rgba(255, 245, 200, 0.16)"),u.addColorStop(1,"rgba(62, 200, 232, 0.06)"),e.fillStyle=u,e.fillRect(l,f,h,h)}else if(n===T)e.fillStyle=s.stoneBody,e.fillRect(l,f,h,h),e.fillStyle=s.stoneTop,e.fillRect(l+1,f+1,h-2,6),e.strokeStyle="rgba(20, 24, 30, 0.22)",e.lineWidth=1,e.strokeRect(l+.5,f+.5,h-1,h-1),a>0&&t.grid[a-1][r]!==T&&(e.fillStyle=s.moss,e.fillRect(l,f,h,7),e.beginPath(),e.arc(l+10,f+7,5,0,Math.PI),e.arc(l+26,f+7,6,0,Math.PI),e.fill());else if(n===p)e.fillStyle=s.stoneTop,e.fillRect(l,f,h,11),e.fillStyle=s.moss,e.fillRect(l,f,h,4),e.fillStyle=s.stoneBody,e.fillRect(l+4,f+11,h-8,5);else if(n===ye){const u=e.createLinearGradient(l,f,l,f+h);u.addColorStop(0,"#7CF088"),u.addColorStop(.35,"#2FA85A"),u.addColorStop(1,"#144D32"),e.fillStyle=u;const w=Math.sin(o*4+r*1.1)*2.5;e.fillRect(l,f+4+w,h,h-4-w),e.fillStyle="rgba(220,255,220,0.65)",e.beginPath(),e.arc(l+(o*18+r*13)%32+4,f+12+Math.sin(o*5+r)*4,2.5,0,Math.PI*2),e.fill()}else if(n===J)e.fillStyle="#18202A",e.fillRect(l,f,h,h),e.strokeStyle="#5C8A58",e.lineWidth=3,e.strokeRect(l+2,f+2,h-4,h-4),e.fillStyle="rgba(242,180,65,0.65)",e.font="bold 9px sans-serif",e.textAlign="center",e.fillText("VENT",l+20,f+23);else if(n===N){if(i.brokenTiles.has(t.key+":"+r+","+a))continue;e.fillStyle="#5A6778",e.fillRect(l,f,h,h),e.strokeStyle="#3EC8E8",e.lineWidth=2,e.strokeRect(l+3,f+3,h-6,h-6),e.fillStyle="#3EC8E8",e.fillRect(l+17,f+6,6,h-12)}else if(n===Z){if(i.brokenTiles.has(t.key+":"+r+","+a))continue;e.fillStyle="#4B485C",e.fillRect(l,f,h,h),e.strokeStyle="#A78BFA",e.lineWidth=2,e.beginPath(),e.moveTo(l+6,f+6),e.lineTo(l+20,f+18),e.lineTo(l+14,f+34),e.moveTo(l+20,f+18),e.lineTo(l+34,f+26),e.stroke()}else if(n===ue){if(t.gateId&&i.flippedLevers.has(t.gateId+"_lever"))continue;e.fillStyle="#38414E",e.fillRect(l+6,f,h-12,h),e.fillStyle="#F2B441",e.fillRect(l+14,f+14,12,12)}}}_drawInteractables(e,t,s){const i=s.time;if(t.entities.conduit){const o=t.entities.conduit;e.save(),e.fillStyle="#4C5666",e.fillRect(o.x-18,o.y-52,36,52),e.fillStyle="#EFE8D8",e.fillRect(o.x-12,o.y-46,24,40);const a=.65+Math.sin(i*4)*.35;e.fillStyle="rgba(62,200,232,"+a.toFixed(2)+")",e.fillRect(o.x-6,o.y-40,12,28);const r=e.createRadialGradient(o.x,o.y-28,4,o.x,o.y-28,48);r.addColorStop(0,"rgba(62,200,232,0.35)"),r.addColorStop(1,"rgba(62,200,232,0)"),e.fillStyle=r,e.beginPath(),e.arc(o.x,o.y-28,48,0,Math.PI*2),e.fill(),e.restore()}for(const o of t.entities.levers){const a=s.flippedLevers.has(o.id);e.save(),e.fillStyle="#5B4B3F",e.fillRect(o.x-14,o.y-4,28,12),e.strokeStyle=a?"#6EE7B7":"#F2B441",e.lineWidth=4,e.beginPath(),e.moveTo(o.x,o.y),e.lineTo(o.x+(a?14:-14),o.y-22),e.stroke(),e.fillStyle=a?"#6EE7B7":"#D93E3E",e.beginPath(),e.arc(o.x+(a?14:-14),o.y-22,5.5,0,Math.PI*2),e.fill(),e.restore()}if(t.entities.tablet&&!s.collectedTablets.has(t.entities.tablet.id)){const o=t.entities.tablet,a=Math.sin(i*3.5)*4;e.save(),e.translate(o.x,o.y+a),e.fillStyle="#EFE8D8",e.strokeStyle="#C96A3B",e.lineWidth=2,e.fillRect(-10,-14,20,26),e.strokeRect(-10,-14,20,26),e.fillStyle="#3EC8E8",e.fillRect(-6,-8,12,3),e.fillRect(-6,-2,9,3),e.fillRect(-6,4,11,3),e.restore()}if(t.entities.mantleCradle&&!s.mantleAwakened){const o=t.entities.mantleCradle,a=o.requiresLevers.every(r=>s.flippedLevers.has(r));e.save(),e.fillStyle="#4B3E36",e.fillRect(o.x-36,o.y-10,72,10),this._drawMantle(e,o.x-18,o.y-68,36,58,1,s,true),a||(e.strokeStyle="rgba(242,180,65,0.75)",e.lineWidth=3,e.strokeRect(o.x-32,o.y-76,64,72)),e.restore()}if(t.entities.modulePedestal&&!s.unlockedModules[t.entities.modulePedestal.moduleId]){const o=t.entities.modulePedestal,a=ce[o.moduleId],r=Math.sin(i*4)*5;e.save(),e.fillStyle="#4C5666",e.fillRect(o.x-22,o.y-14,44,14),e.fillStyle=a.color,e.beginPath(),e.arc(o.x,o.y-34+r,13,0,Math.PI*2),e.fill(),e.strokeStyle="#EFE8D8",e.lineWidth=2.5,e.stroke(),e.fillStyle="#EFE8D8",e.font="bold 10px sans-serif",e.textAlign="center",e.fillText(a.short,o.x,o.y-54+r),e.restore()}if(t.entities.stabilizer&&!s.brokenStabilizers.has(t.entities.stabilizer.id)){const o=t.entities.stabilizer;e.save(),e.translate(o.x,o.y),e.rotate(i*1.4),e.strokeStyle="#3EC8E8",e.lineWidth=4,e.strokeRect(-18,-18,36,36),e.fillStyle="#D93E3E",e.beginPath(),e.arc(0,0,10,0,Math.PI*2),e.fill(),e.restore()}}_drawPlayer(e,t){const s=t.player;s.invuln>0&&Math.floor(t.time*18)%2===0?(e.save(),e.globalAlpha=.45):e.save(),t.inMantle?this._drawMantle(e,s.x,s.y,s.w,s.h,s.facing,t,false):this._drawSoren(e,s,t.time),e.restore()}_drawSoren(e,t,s){const i=t.x+t.w*.5,o=t.y+t.h*.5;e.strokeStyle=K.terracottaBronze,e.lineWidth=5,e.lineCap="round",e.lineJoin="round",e.beginPath();for(let r=0;r<t.scarf.length;r++){const n=t.scarf[r];r===0?e.moveTo(n.x,n.y):e.lineTo(n.x,n.y)}e.stroke(),e.save(),e.translate(i,o),t.rollTimer>0&&e.rotate(t.facing*(1-t.rollTimer/.28)*Math.PI*2),e.scale(t.facing,1);const a=t.onGround&&Math.abs(t.vx)>20?Math.sin(s*16)*5:0;e.strokeStyle="#3B322C",e.lineWidth=4,e.beginPath(),e.moveTo(-3,6),e.lineTo(-4-a,17),e.moveTo(3,6),e.lineTo(4+a,17),e.stroke(),e.fillStyle="#4A6E4E",e.beginPath(),e.roundRect?e.roundRect(-8,-6,16,16,4):e.rect(-8,-6,16,16),e.fill(),e.fillStyle=K.terracottaBronze,e.fillRect(-9,-7,18,5),e.fillStyle="#F2D2B6",e.beginPath(),e.arc(0,-12,6.5,0,Math.PI*2),e.fill(),e.fillStyle="#4B362A",e.beginPath(),e.arc(-1,-14,6.8,Math.PI,Math.PI*2.15),e.fill(),e.strokeStyle="#8C5230",e.lineWidth=2.5,e.beginPath(),e.moveTo(5,-2),e.lineTo(11,2),e.stroke(),e.restore()}_drawMantle(e,t,s,i,o,a,r,n){const l=O[r.liveryId]||O.ivory,f=r.player,u=r.time,w=t+i*.5,v=s+o*.5,C=!n&&f.onGround&&Math.abs(f.vx)>15?Math.sin(u*11)*5:0,g=!n&&f.suitAnim>0?f.suitAnim/.4*10:0;e.save(),e.translate(w,v),e.scale(a,1);const L=r.unlockedModules.thrusters;e.fillStyle=l.shade,e.fillRect(-11,8,9,18+C*.4),e.fillRect(2,8,9,18-C*.4),e.fillStyle=l.trim,e.fillRect(-12,23,11,6),e.fillRect(1,23,11,6),L&&(e.fillStyle="#F2B441",e.fillRect(-14,20,5,8),e.fillRect(9,20,5,8),!n&&f.thrusterActive&&(e.fillStyle="#3EC8E8",e.beginPath(),e.moveTo(-11,28),e.lineTo(-8,44+Math.random()*8),e.lineTo(-4,28),e.moveTo(4,28),e.lineTo(7,44+Math.random()*8),e.lineTo(10,28),e.fill())),e.fillStyle=l.primary,e.fillRect(-14,-14,28,25),e.strokeStyle=l.trim,e.lineWidth=2,e.strokeRect(-14,-14,28,25);const E=Math.max(0,Math.min(1,f.power/r.maxPower)),_=f.thrusterHeat>72?"#F2B441":l.accent;e.fillStyle=l.shade,e.fillRect(-17-g*.5,-12,6,20);for(let m=0;m<3;m++)e.fillStyle=E>(m+.2)/3?_:"#2A3340",e.fillRect(-16-g*.5,-9+m*6,4,3.5);if(r.unlockedModules.recall&&(e.strokeStyle="#6EE7B7",e.lineWidth=2.5,e.beginPath(),e.moveTo(-12,-14),e.lineTo(-16,-26),e.stroke(),e.fillStyle=r.recallReady?"#6EE7B7":"#526070",e.beginPath(),e.arc(-16,-27,3.5,0,Math.PI*2),e.fill()),r.unlockedModules.disruptor&&(e.strokeStyle="#A78BFA",e.lineWidth=2.5,e.beginPath(),e.arc(-2,-17,7,Math.PI,0),e.stroke()),e.fillStyle=l.primary,e.beginPath(),e.arc(1,-19,10,0,Math.PI*2),e.fill(),e.strokeStyle=l.trim,e.lineWidth=1.8,e.stroke(),e.fillStyle=n?"#F2B441":l.accent,e.fillRect(3,-22,8,4.5),e.fillStyle=l.primary,e.fillRect(8,-7,11,8),r.unlockedModules.lance&&(e.fillStyle="#3B4858",e.fillRect(15,-8,12,9),e.fillStyle="#3EC8E8",e.fillRect(22,-6,6,5)),e.restore(),n){const m=.4+Math.sin(u*4.5)*.35;e.strokeStyle="rgba(242,180,65,"+m.toFixed(2)+")",e.lineWidth=2,e.beginPath(),e.arc(w,s-8,7+Math.sin(u*4.5)*3,0,Math.PI*2),e.stroke()}}_drawEnemy(e,t,s){const i=t.x+t.w*.5,o=t.y+t.h*.5,a=t.stunTimer>0?"#7C8A99":t.alert?K.sentinelCrimson:K.solarCyan;if(e.save(),e.translate(i,o),t.hitFlash>0&&(e.filter="brightness(1.8)"),t.kind==="surveyor"){e.strokeStyle="#4B5563",e.lineWidth=3;const r=Math.sin(t.anim*2)*4;e.beginPath(),e.moveTo(-10,4),e.lineTo(-16,12+r),e.moveTo(0,4),e.lineTo(0,12-r),e.moveTo(10,4),e.lineTo(16,12+r),e.stroke(),e.fillStyle="#C96A3B",e.beginPath(),e.ellipse(0,0,16,10,0,0,Math.PI*2),e.fill(),e.fillStyle=a,e.beginPath(),e.arc(t.facing*7,-1,4.5,0,Math.PI*2),e.fill()}else if(t.kind==="wasp"){e.fillStyle="rgba(230,245,255,0.5)";const r=Math.sin(s*28)*6;e.beginPath(),e.ellipse(-8,-10+r*.3,12,4,-.3,0,Math.PI*2),e.ellipse(8,-10-r*.3,12,4,.3,0,Math.PI*2),e.fill(),e.fillStyle="#D9A441",e.beginPath(),e.ellipse(0,0,15,10,0,0,Math.PI*2),e.fill(),e.fillStyle=a,e.beginPath(),e.arc(t.facing*6,1,4.5,0,Math.PI*2),e.fill()}else if(t.kind==="beetle")e.fillStyle="#535B68",e.beginPath(),e.arc(0,4,21,Math.PI,0),e.lineTo(21,14),e.lineTo(-21,14),e.closePath(),e.fill(),e.strokeStyle="#EFE8D8",e.lineWidth=2,e.stroke(),e.fillStyle=a,e.fillRect(t.facing*10-3,2,7,5);else if(t.kind==="turret")e.fillStyle="#4B5563",e.fillRect(-13,-13,26,26),e.fillStyle=a,e.beginPath(),e.arc(0,0,7,0,Math.PI*2),e.fill();else if(t.kind==="stalker")e.scale(t.facing,1),e.fillStyle="#586472",e.fillRect(-14,-22,28,36),e.fillStyle="#3B424D",e.fillRect(-10,14,7,15),e.fillRect(3,14,7,15),e.fillStyle="#CBD5E1",e.fillRect(12,-20,7,36),e.fillStyle=t.state==="vent"?"#F2B441":"#2C333D",e.fillRect(-18,-12,6,18),e.fillStyle=a,e.fillRect(2,-16,8,5);else if(t.kind==="moth"){const r=12+Math.sin(s*7)*2.5;e.fillStyle="rgba(62,200,232,0.28)",e.beginPath(),e.arc(0,0,r+6,0,Math.PI*2),e.fill(),e.fillStyle="#EFE8D8",e.beginPath(),e.arc(0,0,r*.65,0,Math.PI*2),e.fill(),e.fillStyle=a,e.beginPath(),e.arc(0,0,4.5,0,Math.PI*2),e.fill()}e.restore()}_drawBoss(e,t,s){const i=s.time;e.save(),t.hitFlash>0&&(e.filter="brightness(1.7)"),t.kind==="crane_core"?(e.fillStyle="#4B505A",e.fillRect(40,42,b-80,14),e.strokeStyle="#C96A3B",e.lineWidth=6,e.beginPath(),e.moveTo(t.x,54),e.lineTo(t.x,t.y),e.lineTo(t.clawX,t.clawY),e.stroke(),e.fillStyle="#6B7280",e.fillRect(t.x-42,t.y-28,84,56),e.strokeStyle="#EFE8D8",e.lineWidth=3,e.strokeRect(t.x-42,t.y-28,84,56),e.fillStyle=K.sentinelCrimson,e.beginPath(),e.arc(t.x,t.y,13,0,Math.PI*2),e.fill(),e.fillStyle="#D98643",e.beginPath(),e.arc(t.clawX,t.clawY,18,Math.PI*.2,Math.PI*1.8),e.fill()):t.kind==="warden_core"&&(e.translate(t.x,t.y),e.save(),e.rotate(t.rot),e.strokeStyle=t.shielded?"#3EC8E8":"#C96A3B",e.lineWidth=5,e.strokeRect(-42,-42,84,84),e.rotate(Math.PI*.25),e.strokeStyle="#EFE8D8",e.lineWidth=3,e.strokeRect(-34,-34,68,68),e.restore(),e.fillStyle=t.shielded?"#3EC8E8":K.sentinelCrimson,e.beginPath(),e.arc(0,0,22+Math.sin(i*6)*3,0,Math.PI*2),e.fill(),t.shielded&&(e.strokeStyle="rgba(62,200,232,0.75)",e.lineWidth=4,e.beginPath(),e.arc(0,0,58,0,Math.PI*2),e.stroke())),e.restore()}_drawProjectilesAndVfx(e,t){for(const s of t.beams){const i=s.life/s.maxLife;e.save(),e.globalCompositeOperation="lighter",e.strokeStyle="rgba(62,200,232,"+(i*.6).toFixed(2)+")",e.lineWidth=14*i,e.beginPath(),e.moveTo(s.x1,s.y1),e.lineTo(s.x2,s.y2),e.stroke(),e.strokeStyle="rgba(255,255,255,"+i.toFixed(2)+")",e.lineWidth=4*i,e.stroke(),e.restore()}for(const s of t.rings){const i=s.life/s.maxLife;e.save(),e.strokeStyle="rgba(167,139,250,"+i.toFixed(2)+")",e.lineWidth=6*i,e.beginPath(),e.arc(s.x,s.y,s.r,0,Math.PI*2),e.stroke(),e.restore()}for(const s of t.projectiles)e.fillStyle=s.fromPlayer?s.kind==="stone"?"#D4C8B4":"#3EC8E8":"#D93E3E",e.beginPath(),e.arc(s.x,s.y,s.r,0,Math.PI*2),e.fill(),s.fromPlayer||(e.fillStyle="#FFF2D6",e.beginPath(),e.arc(s.x,s.y,s.r*.45,0,Math.PI*2),e.fill());for(const s of t.particles){const i=Math.max(0,s.life/s.maxLife);e.fillStyle=s.color,e.globalAlpha=i,e.beginPath(),e.arc(s.x,s.y,s.size*i,0,Math.PI*2),e.fill()}e.globalAlpha=1}_drawForegroundGrass(e,t,s,i){const o=i.player,a=o.x+o.w*.5,r=o.y+o.h,n=i.time;e.strokeStyle=s.moss,e.lineWidth=2.2,e.lineCap="round";for(const l of t.entities.decor){if(l.kind!=="grass")continue;let f=Math.sin(n*2.4+l.phase)*4;const u=Math.hypot(l.x-a,l.y-r);if(u<64){const w=(1-u/64)*(o.thrusterActive?18:9);f+=(l.x>=a?1:-1)*w}e.beginPath(),e.moveTo(l.x,l.y),e.quadraticCurveTo(l.x+f*.5,l.y-l.h*.6,l.x+f,l.y-l.h),e.stroke()}}_drawLightingOverlay(e,t,s){const i=s.player,o=i.x+i.w*.5,a=i.y+i.h*.5,r=e.createRadialGradient(o,a,60,o,a,460);r.addColorStop(0,"rgba(14,18,26,0)"),r.addColorStop(1,"rgba(14,18,26,"+t.ambientLight.toFixed(2)+")"),e.fillStyle=r,e.fillRect(0,0,b,M)}_drawCanvasOverlays(e,t){if(t.activeBoss){const s=t.activeBoss,i=380,o=(b-i)*.5,a=M-36;e.fillStyle="rgba(20,25,34,0.82)",e.fillRect(o-4,a-18,i+8,30),e.fillStyle="#EFE8D8",e.font="bold 11px sans-serif",e.textAlign="center",e.fillText(s.name+(s.shielded?" [SHIELDED \u2014 BREAK 3 LOCKS]":""),b*.5,a-5),e.fillStyle="#2B3340",e.fillRect(o,a,i,8),e.fillStyle=s.shielded?"#3EC8E8":"#D93E3E",e.fillRect(o,a,i*Math.max(0,s.hp/s.maxHp),8)}if(t.toast){const s=Math.min(1,t.toast.timer*2.5);e.save(),e.globalAlpha=s;const i=460,o=(b-i)*.5,a=14;e.fillStyle="rgba(24, 30, 39, 0.88)",e.fillRect(o,a,i,46),e.strokeStyle=t.toast.color,e.lineWidth=2,e.strokeRect(o,a,i,46),e.fillStyle=t.toast.color,e.font="bold 13px sans-serif",e.textAlign="center",e.fillText(t.toast.text,b*.5,a+19),e.fillStyle="#EFE8D8",e.font="11px sans-serif",e.fillText(t.toast.sub,b*.5,a+36),e.restore()}}_drawTitleScene(e,t,s){const i=e.createLinearGradient(0,0,0,M);i.addColorStop(0,"#6CA5CB"),i.addColorStop(.5,"#BFD9E8"),i.addColorStop(1,"#EFE8D8"),e.fillStyle=i,e.fillRect(0,0,b,M),e.fillStyle="#7E9DA3",e.beginPath(),e.moveTo(0,M),e.lineTo(140,210),e.lineTo(310,280),e.lineTo(500,145),e.lineTo(690,250),e.lineTo(860,175),e.lineTo(b,250),e.lineTo(b,M),e.closePath(),e.fill(),e.strokeStyle="#99A396",e.lineWidth=18;for(let a=0;a<6;a++)e.beginPath(),e.arc(a*180+40,340,68,Math.PI,0),e.stroke();e.fillStyle="#5C8A58",e.beginPath(),e.moveTo(0,440),e.quadraticCurveTo(260,380,520,455),e.quadraticCurveTo(760,490,b,415),e.lineTo(b,M),e.lineTo(0,M),e.closePath(),e.fill();const o=O[s]||O.ivory;e.save(),e.translate(760,380+Math.sin(t*2)*3),e.scale(1.8,1.8),e.fillStyle=o.primary,e.fillRect(-14,-14,28,34),e.fillStyle=o.trim,e.fillRect(-15,-14,30,5),e.beginPath(),e.arc(0,-21,10,0,Math.PI*2),e.fillStyle=o.primary,e.fill(),e.fillStyle=o.accent,e.fillRect(-6,-24,12,4),e.restore()}_drawEndingScene(e,t,s,i){const o=s==="legacy",a=e.createLinearGradient(0,0,0,M);if(o?(a.addColorStop(0,"#D97B48"),a.addColorStop(.5,"#F2C57C"),a.addColorStop(1,"#EFE8D8")):(a.addColorStop(0,"#7EB4D6"),a.addColorStop(.55,"#BFD9E8"),a.addColorStop(1,"#E6F0E4")),e.fillStyle=a,e.fillRect(0,0,b,M),e.fillStyle=o?"rgba(255,244,200,0.85)":"rgba(255,255,245,0.7)",e.beginPath(),e.arc(b*.5,190,56,0,Math.PI*2),e.fill(),o){e.fillStyle="rgba(220,250,255,0.55)";for(let n=0;n<4;n++)e.fillRect(150+n*210,230,26,260)}e.fillStyle=o?"#4F9A58":"#5C8A58",e.fillRect(0,410,b,150),e.fillStyle="#6B7280",e.fillRect(190,355,34,55),e.fillStyle="#5C8A58",e.fillRect(188,352,38,12);const r=O[i]||O.ivory;e.fillStyle=r.primary,e.fillRect(720,348,30,62),e.fillStyle=r.accent,e.fillRect(726,358,14,5),e.fillStyle="#4A6E4E",e.fillRect(682,376,16,34),e.fillStyle="#C96A3B",e.fillRect(674+Math.sin(t*3)*3,378,14,5)}}const Te=document.getElementById("game-canvas");const W=new _e;const c=new We(W);const pe=new Ke(Te);const Oe=document.getElementById("overlay-title");const Ve=document.getElementById("overlay-pause");const je=document.getElementById("overlay-map");const Ne=document.getElementById("overlay-ending");const qe=document.getElementById("touch-controls");const x=document.getElementById("act-continue");const Ye=document.getElementById("hud-form-label");const Xe=document.getElementById("hud-pips");const Ue=document.getElementById("hud-power-label");const ke=document.getElementById("hud-power-bar");const Qe=document.getElementById("hud-biome-label");const Je=document.getElementById("hud-room-label");const Se=document.getElementById("hud-beacon-val");const oe={lance:document.getElementById("mod-lance"),thrusters:document.getElementById("mod-thrusters"),disruptor:document.getElementById("mod-disruptor"),recall:document.getElementById("mod-recall")};window.__QUARRYVALE__=c;const k=Object.create(null);const R={left:false,right:false,down:false,jump:false,fire:false,pulse:false,suit:false,roll:false};const I={jump:false,fire:false,pulse:false,roll:false,recall:false};function Ze(){return"ontouchstart"in window||navigator.maxTouchPoints>0}function A(d){Oe.classList.toggle("hidden",d!=="title"),Ve.classList.toggle("hidden",d!=="pause"),je.classList.toggle("hidden",d!=="map"),Ne.classList.toggle("hidden",d!=="ending");const e=d==="play"&&Ze();qe.classList.toggle("hidden",!e)}function ee(d,e){W.unlock(),e&&c.loadGame()?c.mode="play":(c.resetState(d,c.liveryId),c.mode="play",c.notify("Silver-Birch Terraces","Scout east & descend into the Sunken Foundry to awaken the Mantle","#3EC8E8",4)),A("play"),ge()}function me(){c.mode!=="play"&&c.mode!=="pause"||(c.mode="map",$e(),A("map"))}function $e(){const d=document.getElementById("map-grid"),e=document.getElementById("map-summary"),t=document.getElementById("lore-list");e.textContent="Explored: "+c.visitedRooms.size+"/72 \xB7 Archive Tablets: "+c.collectedTablets.size+"/24 \xB7 Stabilizer Locks: "+c.brokenStabilizers.size+"/3";let s="";for(let i=0;i<=5;i++){s+='<div class="map-row">';for(let o=0;o<=12;o++){const a=o+","+i,r=c.world.rooms[a];if(!r){s+='<div class="map-cell empty"></div>';continue}const n=c.visitedRooms.has(a)||c.difficulty.mapHints,l=a===c.roomKey,f=!c.inMantle&&c.mantleAwakened&&c.parkedMantle.roomKey===a;let u="";l?u="\u25CF":f?u="M":r.entities.boss&&!c.defeatedBosses.has(r.entities.boss.id)?u="B":r.entities.modulePedestal&&!c.unlockedModules[r.entities.modulePedestal.moduleId]?u="\u2605":r.entities.mantleCradle&&!c.mantleAwakened?u="M":r.entities.conduit&&(u="+");const w=n?' style="background:'+F[r.biome].mapColor+';"':"",v="map-cell "+(n?"seen":"unseen")+(l?" current":"");s+='<div class="'+v+'"'+w+' title="'+r.title+'">'+(n?u:"")+"</div>"}s+="</div>"}if(d.innerHTML=s,c.collectedTablets.size===0)t.innerHTML='<div class="lore-item">No Archive Tablets discovered yet. Search Quarryvale to unlock Founder lore and +10 Max Power Cell per 4 tablets.</div>';else{let i="";for(const o of Array.from(c.collectedTablets).sort((a,r)=>a-r)){const a=de[o];a&&(i+='<div class="lore-item"><strong>#'+(o+1)+" "+a.title+"</strong> \u2014 "+a.text+"</div>")}t.innerHTML=i}}function ge(){const d=c.player,e=c.currentRoom,t=F[e.biome]||F[0];Ye.textContent=c.inMantle?"Quarryvale Mantle":"Soren \xB7 On Foot";const s=c.inMantle?d.mantleMaxHp:d.sorenMaxHp,i=c.inMantle?d.mantleHp:d.sorenHp;let o="";for(let l=0;l<s;l++){const f=l<i?c.inMantle?"pip on-mantle":"pip on-soren":"pip";o+='<span class="'+f+'"></span>'}Xe.innerHTML=o;const a=c.maxPower,r=Math.max(0,Math.min(100,d.power/a*100));Ue.textContent="Power "+Math.round(d.power)+"/"+a+(d.inSolar?" \u2600":""),ke.style.width=r.toFixed(1)+"%",ke.style.background=d.thrusterHeat>72?"linear-gradient(90deg, #F2B441, #D93E3E)":"linear-gradient(90deg, #3EC8E8, #7FE6F5)",Qe.textContent=t.name,Je.textContent=e.title;for(const l of Object.keys(oe)){const f=!!c.unlockedModules[l];oe[l].classList.toggle("on",f),oe[l].style.background=f?ce[l].color:""}const n=c.getMantleCompass();if(n){const l=["\u2192","\u2198","\u2193","\u2199","\u2190","\u2196","\u2191","\u2197"],f=Math.round((n.angle+Math.PI*2)%(Math.PI*2)/(Math.PI/4))%8;Se.textContent="Mantle "+l[f]+(n.sameRoom?" Here":" "+n.roomsAway+"z")+" \xB7 "+c.collectedTablets.size+"/24"}else Se.textContent="Tablets "+c.collectedTablets.size+"/24 \xB7 "+c.visitedRooms.size+"/72";Te.setAttribute("aria-label",(c.mode==="play"?"Play \xB7 ":c.mode+" \xB7 ")+e.title)}c.hasSave()&&x.classList.remove("hidden");document.getElementById("act-play-wanderer").addEventListener("click",()=>ee("wanderer",false));document.getElementById("act-play-ranger").addEventListener("click",()=>ee("ranger",false));document.getElementById("act-play-ironclad").addEventListener("click",()=>ee("ironclad",false));x.addEventListener("click",()=>ee(c.difficultyId,true));document.querySelectorAll("#livery-row button").forEach(d=>{d.addEventListener("click",()=>{c.liveryId=d.getAttribute("data-livery")||"ivory",document.querySelectorAll("#livery-row button").forEach(e=>e.classList.remove("selected")),d.classList.add("selected")})});document.getElementById("btn-map").addEventListener("click",()=>{c.mode==="map"?(c.mode="play",A("play")):me()});document.getElementById("act-open-map").addEventListener("click",me);document.getElementById("act-close-map").addEventListener("click",()=>{c.mode="play",A("play")});document.getElementById("btn-mute").addEventListener("click",()=>{W.unlock();const d=W.toggleMute();document.getElementById("btn-mute").textContent=d?"Muted":"Audio"});document.getElementById("btn-pause").addEventListener("click",()=>{c.mode==="play"?(c.mode="pause",document.getElementById("pause-status").textContent=c.currentRoom.title+" \xB7 Explored "+c.visitedRooms.size+"/72 \xB7 Score "+c.score,A("pause")):c.mode==="pause"&&(c.mode="play",A("play"))});document.getElementById("act-resume").addEventListener("click",()=>{c.mode="play",A("play")});document.getElementById("act-save").addEventListener("click",()=>{c.saveGame(),c.notify("Progress Saved","Stored in local browser memory","#3EC8E8",2),c.mode="play",A("play")});document.getElementById("act-title").addEventListener("click",()=>{c.mode="title",x.classList.toggle("hidden",!c.hasSave()),A("title")});document.getElementById("act-ending-title").addEventListener("click",()=>{c.mode="title",x.classList.toggle("hidden",!c.hasSave()),A("title")});window.addEventListener("keydown",d=>{W.unlock(),k[d.code]=true,["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(d.code)!==-1&&d.preventDefault(),d.code==="KeyM"&&(c.mode==="play"?me():c.mode==="map"&&(c.mode="play",A("play"))),(d.code==="Escape"||d.code==="KeyP")&&(c.mode==="play"?(c.mode="pause",A("pause")):(c.mode==="pause"||c.mode==="map")&&(c.mode="play",A("play")))});window.addEventListener("keyup",d=>{k[d.code]=false});const Y=document.getElementById("stick-zone");const $=document.getElementById("stick-knob");let q=null;function Ce(d,e){const t=Y.getBoundingClientRect(),s=t.left+t.width*.5,i=t.top+t.height*.5;let o=d-s,a=e-i;const r=38,n=Math.hypot(o,a);n>r&&(o=o/n*r,a=a/n*r),$.style.left=38+o+"px",$.style.top=38+a+"px",R.left=o<-12,R.right=o>12,R.down=a>18}function Be(){q=null,$.style.left="38px",$.style.top="38px",R.left=false,R.right=false,R.down=false}Y.addEventListener("touchstart",d=>{if(d.preventDefault(),W.unlock(),q===null&&d.changedTouches.length>0){const e=d.changedTouches[0];q=e.identifier,Ce(e.clientX,e.clientY)}},{passive:false});Y.addEventListener("touchmove",d=>{d.preventDefault();for(let e=0;e<d.changedTouches.length;e++)d.changedTouches[e].identifier===q&&Ce(d.changedTouches[e].clientX,d.changedTouches[e].clientY)},{passive:false});Y.addEventListener("touchend",d=>{d.preventDefault();for(let e=0;e<d.changedTouches.length;e++)d.changedTouches[e].identifier===q&&Be()},{passive:false});Y.addEventListener("touchcancel",Be);function X(d,e){const t=document.getElementById(d),s=o=>{o.preventDefault(),W.unlock(),R[e]=true,t.classList.add("active")},i=o=>{o.preventDefault(),R[e]=false,t.classList.remove("active")};t.addEventListener("touchstart",s,{passive:false}),t.addEventListener("touchend",i,{passive:false}),t.addEventListener("touchcancel",i,{passive:false})}X("tbtn-jump","jump");X("tbtn-fire","fire");X("tbtn-pulse","pulse");X("tbtn-suit","suit");X("tbtn-roll","roll");function xe(){let d=false,e=false,t=false,s=false,i=false,o=false,a=false,r=false;if(navigator.getGamepads){const C=navigator.getGamepads(),g=C&&C[0];g&&(d=(g.axes[0]||0)<-.35||!!(g.buttons[14]&&g.buttons[14].pressed),e=(g.axes[0]||0)>.35||!!(g.buttons[15]&&g.buttons[15].pressed),t=(g.axes[1]||0)>.45||!!(g.buttons[13]&&g.buttons[13].pressed),s=!!(g.buttons[0]&&g.buttons[0].pressed),i=!!(g.buttons[2]&&g.buttons[2].pressed),o=!!(g.buttons[3]&&g.buttons[3].pressed),a=!!(g.buttons[4]&&g.buttons[4].pressed)||!!(g.buttons[5]&&g.buttons[5].pressed),r=!!(g.buttons[1]&&g.buttons[1].pressed))}const n=!!(k.Space||k.KeyW||k.ArrowUp||R.jump||s),l=!!(k.KeyJ||k.KeyZ||R.fire||i),f=!!(k.KeyK||k.KeyX||R.pulse||o),u=!!(k.ShiftLeft||k.ShiftRight||k.KeyC||R.roll||r),w=!!k.KeyR,v={left:!!(k.KeyA||k.ArrowLeft||R.left||d),right:!!(k.KeyD||k.ArrowRight||R.right||e),down:!!(k.KeyS||k.ArrowDown||R.down||t),jumpHeld:n,jumpPressed:n&&!I.jump,firePressed:l&&!I.fire,disruptorPressed:f&&!I.pulse,rollPressed:u&&!I.roll,suitHeld:!!(k.KeyE||R.suit||a),recallPressed:w&&!I.recall};return I.jump=n,I.fire=l,I.pulse=f,I.roll=u,I.recall=w,v}let Ee=performance.now();let re=0;let ne=0;let he=false;function Re(d){const e=Math.min(.1,(d-Ee)/1e3);if(Ee=d,c.mode==="title"||c.mode==="ending")c.time+=e;else if(c.mode==="play"){he=false,re+=e;const t=1/60;for(;re>=t;)c.step(t,xe()),re-=t;if(ne+=e,ne>=.08&&(ne=0,ge()),c.mode==="ending"&&!he){he=true;const s=c.endingType==="legacy";document.getElementById("ending-title").textContent=s?"The Founders' Legacy (100%)":"Valley at Peace",document.getElementById("ending-body").textContent=s?"Using the complete twenty-four Archive Tablets, Soren reprogrammed the Warden Array Core. Golden-hour waterfalls surge once more across Quarryvale, irrigating the silver-birch orchards in gentle harmony.":"The Warden Array Core powers down into stillness. Across Quarryvale, every excavation sentinel falls silent, becoming moss-draped garden statues watching over a peaceful valley.";const i=Math.floor(c.playTime/60),o=Math.floor(c.playTime%60);document.getElementById("ending-stats").textContent="Score: "+c.score+" \xB7 Zones Explored: "+c.visitedRooms.size+"/72 \xB7 Archive Tablets: "+c.collectedTablets.size+"/24 \xB7 Time: "+i+"m "+o+"s",A("ending")}}pe.render(c),requestAnimationFrame(Re)}window.addEventListener("resize",()=>pe.resize());pe.resize();A("title");ge();requestAnimationFrame(Re);})();
+</script></body>
+</html>
