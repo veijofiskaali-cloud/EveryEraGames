@@ -1,57 +1,57 @@
 {
  "title": {
   "file": "title.m4a",
-  "loopStart": 0.5,
-  "loopLength": 60.95238095238095,
+  "loopStart": 0,
+  "loopLength": 17.560091,
   "bpm": 126.0,
   "bars": 32
  },
  "cup1": {
   "file": "cup1.m4a",
-  "loopStart": 0.5,
-  "loopLength": 58.18775510204082,
+  "loopStart": 0,
+  "loopLength": 27.178571,
   "bpm": 131.987,
   "bars": 32
  },
  "cup2": {
   "file": "cup2.m4a",
-  "loopStart": 0.5,
-  "loopLength": 55.643537414965984,
+  "loopStart": 0,
+  "loopLength": 18.924263,
   "bpm": 138.021,
   "bars": 32
  },
  "cup3": {
   "file": "cup3.m4a",
-  "loopStart": 0.5,
-  "loopLength": 57.30612244897959,
+  "loopStart": 0,
+  "loopLength": 48.0,
   "bpm": 134.017,
   "bars": 32
  },
  "cup4": {
   "file": "cup4.m4a",
-  "loopStart": 0.5,
-  "loopLength": 54.085079365079366,
+  "loopStart": 0,
+  "loopLength": 37.431293,
   "bpm": 141.998,
   "bars": 32
  },
  "finale": {
   "file": "finale.m4a",
-  "loopStart": 0.5,
-  "loopLength": 51.88208616780045,
+  "loopStart": 0,
+  "loopLength": 40.975964,
   "bpm": 148.028,
   "bars": 32
  },
  "garage": {
   "file": "garage.m4a",
-  "loopStart": 0.5,
-  "loopLength": 55.44,
+  "loopStart": 0,
+  "loopLength": 16.834467,
   "bpm": 103.896,
   "bars": 24
  },
  "ending": {
   "file": "ending.m4a",
-  "loopStart": 0.5,
-  "loopLength": 48.0,
+  "loopStart": 0,
+  "loopLength": 23.74966,
   "bpm": 120.0,
   "bars": 24
  }
