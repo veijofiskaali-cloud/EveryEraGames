@@ -1,0 +1,127 @@
+/* Conversation folios (v0.24 polish): a softly rounded frame of layered bronze and dark wood with gilt
+   corner flourishes, dark glass over a faint parchment grain, serif type with room to breathe, speaker
+   portraits under an arch with a bronze name plate, and choices as refined plates. The frame stays put
+   while the page scrolls inside it. Used by conversations, choices, notes and the smith's shop (".folio",
+   set in app.js); the windows open and close with a short rise and fade (none with reduced motion). */
+#modal.folio{max-height:calc(91vh / var(--interface-scale,1));width:min(770px,calc(95vw / var(--interface-scale,1)));--folio-gold:#c9a464;--folio-bronze:#8c6a3e;--folio-ink:#0c0906;display:flex;flex-direction:column;overflow:hidden;padding:0;border-radius:16px;border:1px solid var(--plate-bronze);border-top-color:var(--plate-hi);border-left-color:var(--plate-hi);color:var(--text);
+ background:var(--plate-wood);
+ box-shadow:0 0 0 1px #1a120b,0 0 0 5px #31241a,0 0 0 6px #7e5f38,0 0 0 8px #0b0805,0 26px 90px #000e,inset 0 0 0 3px #110c08,inset 0 0 0 4px #c9a46430,inset 0 1px #c99c5b77,inset 0 0 36px #000c;
+ animation:folio-in .34s cubic-bezier(.2,.85,.3,1) both}
+#modal.folio::before{content:'';position:absolute;inset:7px;border-radius:11px;pointer-events:none;z-index:2;border:1px solid #c9a4641f;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg transform=''%3E%3Cpath d='M2.5 50V20C2.5 10 10 2.5 20 2.5H50' fill='none' stroke='%23c9a464' stroke-width='1.6'/%3E%3Cpath d='M7.5 40V22C7.5 14 14 7.5 22 7.5H40' fill='none' stroke='%237d5d34' stroke-width='1'/%3E%3Cpath d='M13 34c0-9 4-16 11-19 5-2 10-1 13 2-4-1-8 0-10 3-2 3-1 6 2 7-5 2-9-1-9-5' fill='none' stroke='%23c9a464' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M12 12l3.5-5 3.5 5-3.5 5z' transform='rotate(-45 15.5 12)' fill='%23e0c07f'/%3E%3Ccircle cx='50' cy='2.5' r='1.6' fill='%23e0c07f'/%3E%3Ccircle cx='2.5' cy='50' r='1.6' fill='%23e0c07f'/%3E%3C/g%3E%3C/svg%3E") left top/46px 46px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg transform='matrix(-1 0 0 1 56 0)'%3E%3Cpath d='M2.5 50V20C2.5 10 10 2.5 20 2.5H50' fill='none' stroke='%23c9a464' stroke-width='1.6'/%3E%3Cpath d='M7.5 40V22C7.5 14 14 7.5 22 7.5H40' fill='none' stroke='%237d5d34' stroke-width='1'/%3E%3Cpath d='M13 34c0-9 4-16 11-19 5-2 10-1 13 2-4-1-8 0-10 3-2 3-1 6 2 7-5 2-9-1-9-5' fill='none' stroke='%23c9a464' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M12 12l3.5-5 3.5 5-3.5 5z' transform='rotate(-45 15.5 12)' fill='%23e0c07f'/%3E%3Ccircle cx='50' cy='2.5' r='1.6' fill='%23e0c07f'/%3E%3Ccircle cx='2.5' cy='50' r='1.6' fill='%23e0c07f'/%3E%3C/g%3E%3C/svg%3E") right top/46px 46px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg transform='matrix(1 0 0 -1 0 56)'%3E%3Cpath d='M2.5 50V20C2.5 10 10 2.5 20 2.5H50' fill='none' stroke='%23c9a464' stroke-width='1.6'/%3E%3Cpath d='M7.5 40V22C7.5 14 14 7.5 22 7.5H40' fill='none' stroke='%237d5d34' stroke-width='1'/%3E%3Cpath d='M13 34c0-9 4-16 11-19 5-2 10-1 13 2-4-1-8 0-10 3-2 3-1 6 2 7-5 2-9-1-9-5' fill='none' stroke='%23c9a464' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M12 12l3.5-5 3.5 5-3.5 5z' transform='rotate(-45 15.5 12)' fill='%23e0c07f'/%3E%3Ccircle cx='50' cy='2.5' r='1.6' fill='%23e0c07f'/%3E%3Ccircle cx='2.5' cy='50' r='1.6' fill='%23e0c07f'/%3E%3C/g%3E%3C/svg%3E") left bottom/46px 46px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg transform='matrix(-1 0 0 -1 56 56)'%3E%3Cpath d='M2.5 50V20C2.5 10 10 2.5 20 2.5H50' fill='none' stroke='%23c9a464' stroke-width='1.6'/%3E%3Cpath d='M7.5 40V22C7.5 14 14 7.5 22 7.5H40' fill='none' stroke='%237d5d34' stroke-width='1'/%3E%3Cpath d='M13 34c0-9 4-16 11-19 5-2 10-1 13 2-4-1-8 0-10 3-2 3-1 6 2 7-5 2-9-1-9-5' fill='none' stroke='%23c9a464' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M12 12l3.5-5 3.5 5-3.5 5z' transform='rotate(-45 15.5 12)' fill='%23e0c07f'/%3E%3Ccircle cx='50' cy='2.5' r='1.6' fill='%23e0c07f'/%3E%3Ccircle cx='2.5' cy='50' r='1.6' fill='%23e0c07f'/%3E%3C/g%3E%3C/svg%3E") right bottom/46px 46px no-repeat}
+#modal.folio .modal-top{flex:none;position:relative;align-items:center;gap:16px;margin:0;padding:24px 46px 16px;border:0;background:linear-gradient(90deg,transparent,#a5814d88 18%,#d9b77499 50%,#a5814d88 82%,transparent) 50% 100%/calc(100% - 92px) 1px no-repeat}
+#modal.folio .modal-top:after{content:'◆';position:absolute;bottom:-7px;left:50%;translate:-50% 0;font-size:9px;line-height:13px;padding:0 9px;color:#d2ad6b;background:radial-gradient(#1e1712 55%,transparent 72%)}
+#modal.folio .modal-top>div:not(.folio-sigil):not(.folio-speaker){min-width:0;flex:1}
+#modal.folio .modal-top .eyebrow{font:10px/1.5 Georgia,'Palatino Linotype',serif;letter-spacing:.28em;color:#ab8d5f}
+#modal.folio .modal-top h2{font:small-caps 29px/1.15 Georgia,'Palatino Linotype','Book Antiqua',serif;letter-spacing:.04em;color:#efe1c4;text-shadow:0 2px 1px #000,0 0 18px #c9a46422;margin:4px 0 0}
+#modal.folio .modal-top p{font:italic 13px/1.5 Georgia,serif;color:#b8a27e;margin:4px 0 0}
+#modal.folio .close{flex:none;width:36px;height:36px;padding:0;border-radius:50%;color:#e2c995;font:20px/1 Georgia,serif;border:1px solid #a17c48;background:radial-gradient(circle at 50% 35%,#4a3825,#1b140e 70%);box-shadow:inset 0 0 0 2px #0e0a07,inset 0 0 0 3px #c9a46430,0 3px 8px #000a;transition:background .15s,color .15s,box-shadow .15s}
+#modal.folio .close:hover,#modal.folio .close:focus-visible{color:#fff0cc;background:radial-gradient(circle at 50% 35%,#6a4e30,#25190f 70%);box-shadow:inset 0 0 0 2px #0e0a07,inset 0 0 0 3px #e0c07f55,0 0 12px #d9b06a55;outline:none}
+#modal.folio #modal-body{flex:1 1 auto;min-height:0;overflow:auto;padding:20px 46px 30px;scrollbar-color:#7d6242 #15110d;scrollbar-width:thin}
+#modal.folio .dialogue-text{font:17px/1.75 Georgia,'Palatino Linotype','Book Antiqua',serif;color:#e4d8bf;text-shadow:0 1px #0009;max-width:68ch;margin:0 0 6px}
+#modal.folio .note{font:italic 13px/1.6 Georgia,serif;color:#b5a283}
+/* Buttons in a folio: refined bronze plates, rounded, with clear hover and focus. */
+#modal.folio button{border-radius:8px;font-family:Georgia,'Palatino Linotype',serif;color:#e3cfa6;border:1px solid #7f6040;background:linear-gradient(#33281e,#1a140f);box-shadow:inset 0 1px #e0c07f1f,inset 0 0 0 2px #0b0806,0 2px 5px #0007;text-shadow:0 1px #000;transition:background .16s,border-color .16s,box-shadow .16s,color .16s,translate .16s}
+#modal.folio button:hover:not(:disabled){border-color:#c79e5e;color:#fbebc8;background:linear-gradient(#45362688,#251b12),linear-gradient(#3a2d20,#1d1610);box-shadow:inset 0 1px #f0d08a33,inset 0 0 0 2px #0b0806,0 0 14px #c9a46433,0 3px 8px #0008;outline:none}
+#modal.folio button:focus-visible{outline:2px solid #ecc77f;outline-offset:3px;border-color:#d8b06a;box-shadow:inset 0 0 0 2px #0b0806,0 0 0 5px #ecc77f22,0 0 16px #ecc77f44}
+#modal.folio button:active:not(:disabled){translate:0 1px;box-shadow:inset 0 2px 6px #000a,inset 0 0 0 2px #0b0806}
+#modal.folio button.primary{color:#f6dfae;border-color:#c18f52;background:linear-gradient(#6a3c27,#341c12)}
+#modal.folio button.primary:hover:not(:disabled){background:linear-gradient(#80503a,#432717);border-color:#e6b871}
+#modal.folio .tabs button{border-radius:999px;padding:7px 15px;font-size:13px}
+#modal.folio .tabs button.active{color:#f4dcaa;border-color:#c79e5e;background:linear-gradient(#5d3828,#2b1b13);box-shadow:inset 0 0 0 2px #0b0806,0 0 10px #c9a46433}
+#modal.folio .actions{margin-top:18px}
+/* Choices (G.offerChoice) and notes. */
+.folio .choice-options{gap:10px;margin-top:20px}
+#modal.folio .choice-option{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:12px;align-items:center;width:100%;min-height:54px;padding:11px 18px 11px 12px;text-align:left;border-radius:10px;background:radial-gradient(ellipse at 0 50%,#c9a46414,transparent 45%),linear-gradient(100deg,#2f251b,#1a140f 70%)}
+#modal.folio .choice-option:before{content:'';grid-row:1/3;width:22px;height:22px;justify-self:center;rotate:45deg;border-radius:4px;border:1px solid #a7814b;background:radial-gradient(#5b4429,#1a130c 75%);box-shadow:inset 0 0 0 3px #120d08,inset 0 0 0 4px #c9a46455;transition:background .16s,box-shadow .16s}
+#modal.folio .choice-option>span{font:small-caps 17px/1.3 Georgia,serif;letter-spacing:.02em;color:#ead3a3}
+#modal.folio .choice-option>small{grid-column:2;display:block;margin-top:3px;font:italic 12.5px/1.45 Georgia,serif;color:#b5a283}
+#modal.folio .choice-option:hover:not(:disabled){translate:3px 0}
+#modal.folio .choice-option:hover:not(:disabled):before,#modal.folio .choice-option:focus-visible:before{background:radial-gradient(#f3d58f,#9c6f34 70%);box-shadow:inset 0 0 0 3px #3a2817,0 0 10px #e7c47b88}
+#modal.folio .choice-option:disabled{opacity:.48}
+/* The sigil and portrait medallion in a folio's header (choices, notes, the shop). */
+.folio-sigil{flex:none;width:58px;height:58px;border-radius:50%;padding:3px;background:conic-gradient(from 30deg,#6f5130,#d4a862,#7a5a35,#c39a58,#6f5130);box-shadow:0 4px 12px #000c;position:relative}
+.folio-sigil>*{display:block;width:100%;height:100%;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3a2b1d,#0f0b08 75%);box-shadow:inset 0 0 0 2px #120d08,inset 0 0 10px #000}
+.folio-sigil svg{display:block;width:100%;height:100%;margin-top:-3%}.folio-sigil canvas{image-rendering:pixelated;object-fit:cover}
+.folio-speaker{display:flex;flex-direction:column;align-items:center;gap:0;flex:none}
+.folio-speaker .folio-sigil{width:64px;height:64px}
+.folio-nameplate{position:relative;margin-top:-9px;z-index:1;padding:3px 12px 4px;border-radius:6px;white-space:nowrap;font:small-caps 13px/1.2 Georgia,serif;letter-spacing:.04em;color:#f0dcb2;background:linear-gradient(#3a2c1f,#1a130d);border:1px solid #a07a46;border-top-color:#d0a865;box-shadow:inset 0 0 0 2px #0a0705,0 3px 6px #000b}
+/* ---- The conversation itself ---- */
+#modal.conversation-screen,#modal.folio.wide{width:min(980px,calc(96vw / var(--interface-scale,1)));max-height:calc(92vh / var(--interface-scale,1))}
+.conversation-screen .modal-top{align-items:center}
+.conversation-folio{display:grid;grid-template-columns:184px minmax(0,1fr);gap:28px}
+.conversation-speaker{text-align:center;padding:6px 2px 12px;position:relative;align-self:start;animation:folio-part .45s .06s ease-out both}
+.conversation-portrait-frame{width:138px;height:156px;margin:0 auto;padding:5px;position:relative;border-radius:70px 70px 10px 10px/58px 58px 10px 10px;border:2px solid #b08a52;background:#080605;box-shadow:0 0 0 3px #2a1e14,0 0 0 4px #7a5a35,inset 0 0 14px #000,0 10px 22px #000b}
+.conversation-portrait-frame:after{content:'';position:absolute;inset:5px;pointer-events:none;border-radius:64px 64px 6px 6px/52px 52px 6px 6px;box-shadow:inset 0 0 18px #000a,inset 0 0 0 1px #e0c07f30;background:linear-gradient(160deg,#f5cf8424,transparent 38%,#0004)}
+.conversation-portrait,.conversation-monogram{display:block;width:100%;height:100%;border-radius:64px 64px 6px 6px/52px 52px 6px 6px;overflow:hidden}
+.conversation-portrait{image-rendering:pixelated;background:#191711}
+.conversation-monogram{background:radial-gradient(ellipse at 50% 38%,#5d4a3150,transparent 70%),linear-gradient(160deg,#211a13,#0d0b09)}
+.conversation-monogram svg{display:block;width:100%;height:100%}
+.conversation-identity-rule{display:none}
+.conversation-speaker h3{position:relative;z-index:1;display:inline-block;max-width:100%;margin:-14px 0 10px;padding:6px 16px 7px;border-radius:8px;font:small-caps 20px/1.15 Georgia,'Palatino Linotype',serif;letter-spacing:.03em;color:#f1dfb9;text-shadow:0 1px 2px #000;background:linear-gradient(#3d2f21,#1b140e);border:1px solid #a47d48;border-top-color:#d4ab68;box-shadow:inset 0 0 0 2px #0a0705,inset 0 0 0 3px #c9a4642a,0 5px 12px #000c}
+.conversation-speaker h3:before,.conversation-speaker h3:after{content:'';position:absolute;top:50%;width:9px;height:9px;margin-top:-5px;rotate:45deg;border:1px solid #a47d48;background:#1b140e}
+.conversation-speaker h3:before{left:-6px}.conversation-speaker h3:after{right:-6px}
+.conversation-role{font:italic 13px/1.6 Georgia,serif;color:#c3b08e;margin:4px auto 14px;max-width:170px}
+.conversation-place{display:inline-block;padding:3px 12px;border-radius:999px;border:1px solid #7d5f3a66;font:10px/1.6 Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:#ad9670;background:#0000002e}
+.conversation-page{min-width:0;padding-left:28px;position:relative;animation:folio-part .45s .12s ease-out both}
+.conversation-page:before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:linear-gradient(transparent,#a5814d77 15%,#a5814d77 85%,transparent)}
+.conversation-passage{position:relative;padding:22px 28px 20px;outline:none;border-radius:12px;border:1px solid #9a7a4a59;
+ background:radial-gradient(ellipse at 50% 0%,#e0bb7a1f,transparent 75%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .7 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(170deg,#2d251ccc,#1d1813cc);box-shadow:inset 0 0 0 3px #0f0b0855,inset 0 0 24px #0007,0 1px #c9a46428,0 6px 18px #0005}
+.conversation-passage:focus-visible{box-shadow:inset 0 0 0 3px #0f0b0855,inset 0 0 24px #0007,0 0 0 2px #ecc77f66}
+.conversation-passage:before,.conversation-passage:after{position:absolute;color:#c9a46430;font:64px/1 Georgia,serif;pointer-events:none}
+.conversation-passage:before{content:'“';top:6px;left:10px}.conversation-passage:after{content:'”';bottom:-16px;right:14px}
+.conversation-passage>.eyebrow{font:10px/1.5 Georgia,serif;letter-spacing:.26em;color:#ab8d5f}
+.conversation-passage h3{font:small-caps 23px/1.25 Georgia,serif;letter-spacing:.02em;color:#ecd09f;font-weight:normal;margin:4px 0 10px}
+.conversation-screen .dialogue-text{min-height:0;margin:0;max-width:none;color:#e6dac2;font:17px/1.78 Georgia,'Palatino Linotype','Book Antiqua',serif}
+.conversation-screen .dialogue-text p{margin:0 0 12px}.conversation-screen .dialogue-text p:last-child{margin-bottom:0}
+.conversation-screen .dialogue-text p:first-child:first-letter{font-size:1.55em;line-height:1;color:#e2bf7c;text-shadow:0 2px 0 #000,0 0 12px #c9a46444}
+.conversation-choice-group{margin-top:18px}
+.conversation-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;padding-bottom:8px;background:linear-gradient(90deg,#a5814d77,transparent) 0 100%/100% 1px no-repeat}
+.conversation-section-heading h4{margin:0;color:#d4b98e;font:small-caps 18px/1.3 Georgia,serif;letter-spacing:.03em}
+.conversation-section-heading h4:before{content:'❖';font-size:11px;color:#a98450;margin-right:8px;vertical-align:2px}
+.conversation-section-heading>span{color:#94846b;font:italic 12px/1.5 Georgia,serif}
+.conversation-screen .dialogue-options{display:grid;gap:9px}
+.conversation-subjects .dialogue-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+#modal.conversation-screen .dialogue-options button{display:flex;align-items:center;gap:12px;position:relative;text-align:left;min-width:0;min-height:52px;padding:11px 16px 11px 12px;border-radius:10px;border:1px solid #7a5d3c;color:#e5d4b0;font:15px/1.45 Georgia,serif;background:radial-gradient(ellipse at 0 50%,#c9a46412,transparent 45%),linear-gradient(100deg,#30261c,#1a140f 72%)}
+.conversation-screen .dialogue-options button:before{content:none}
+#modal.conversation-screen .dialogue-options button:hover:not(:disabled){translate:3px 0;color:#fbeccb}
+.conversation-option-mark{flex:0 0 28px;height:28px;display:grid;place-items:center;border-radius:50%;font:15px/1 Georgia,serif;color:#e0bd7b;border:1px solid #9c7744;background:radial-gradient(#4d3a25,#17110b 75%);box-shadow:inset 0 0 0 2px #110c08;transition:background .16s,color .16s,box-shadow .16s}
+.conversation-option:hover:not(:disabled) .conversation-option-mark,.conversation-option:focus-visible .conversation-option-mark{color:#2a1b0c;background:radial-gradient(#f6dc9c,#b4823f 75%);box-shadow:inset 0 0 0 2px #3a2817,0 0 10px #e7c47b88}
+.conversation-option-copy{min-width:0;flex:1;display:block}
+.conversation-option-copy strong{display:block;font:small-caps 17px/1.25 Georgia,serif;font-weight:normal;letter-spacing:.02em;color:#e8c98f;margin-bottom:3px}
+.conversation-option-label{display:block}
+.conversation-screen .dialogue-options small{display:block;margin:4px 0 0;color:#b3a283;font:italic 12.5px/1.45 Georgia,serif}
+#modal.conversation-screen .conversation-option.heard{border-color:#5e4a33;background:linear-gradient(100deg,#251e17,#16120e 72%)}
+.conversation-option.heard .conversation-option-mark{color:#9c8a6c;border-color:#6a553a}
+.conversation-heard{align-self:start;color:#a89776;font:italic 11px/1.5 Georgia,serif;margin-top:2px;white-space:nowrap;padding:0 8px;border-radius:999px;border:1px solid #6a553a66}
+.conversation-subjects .conversation-option{flex-wrap:wrap;row-gap:4px}
+.conversation-subjects .conversation-heard{margin-left:40px}
+.conversation-subjects .conversation-option-label{font-size:13px;color:#c2b398}
+.conversation-footer{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:22px;padding-top:16px;background:linear-gradient(90deg,transparent,#a5814d66 20%,#a5814d66 80%,transparent) 0 0/100% 1px no-repeat}
+.conversation-footer>span{font:italic 13px/1.5 Georgia,serif;color:#a8936f}
+#modal.folio .conversation-leave{font:small-caps 15px/1.4 Georgia,serif;letter-spacing:.03em;padding:9px 20px;border-radius:999px;white-space:nowrap}
+/* Shop body inside a folio: cards keep the plate styles, with softer corners. */
+#modal.folio .card{border-radius:10px}
+#modal.folio .shop-note{margin:4px 0 14px}
+/* ---- Motion ---- */
+@keyframes folio-in{from{opacity:0;transform:translateY(14px) scale(.965)}to{opacity:1;transform:none}}
+@keyframes folio-out{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes folio-part{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes folio-scrim-in{from{opacity:0}}
+@keyframes folio-scrim-out{to{opacity:0}}
+#modal-layer:has(#modal.folio) .modal-scrim{animation:folio-scrim-in .3s ease-out}
+#modal-layer.closing{pointer-events:none}
+#modal-layer.closing .modal-scrim{animation:folio-scrim-out .2s ease-in forwards}
+#modal.folio.folio-out{animation:folio-out .2s ease-in forwards}
+/* ---- Smaller screens ---- */
+@media(max-height:640px){#modal.folio .modal-top{padding:16px 42px 12px}#modal.folio .modal-top h2{font-size:24px}#modal.folio #modal-body{padding:16px 42px 26px}.conversation-portrait-frame{width:118px;height:132px}.conversation-folio{grid-template-columns:160px minmax(0,1fr);gap:22px}.conversation-passage{padding:18px 22px 16px}.conversation-screen .dialogue-text{font-size:16px;line-height:1.7}.conversation-choice-group{margin-top:16px}#modal.folio .modal-top .folio-sigil{width:48px;height:48px}.folio-speaker .folio-sigil{width:52px;height:52px}}
+@media(max-width:720px){#modal.folio .modal-top{padding:18px 34px 12px}#modal.folio #modal-body{padding:16px 30px 24px}.conversation-folio{grid-template-columns:130px minmax(0,1fr);gap:18px}.conversation-page{padding-left:18px}.conversation-portrait-frame{width:108px;height:122px}.conversation-speaker h3{font-size:17px;padding:5px 11px}.conversation-role{font-size:12px}.conversation-passage{padding:18px}.conversation-screen .dialogue-text{font-size:16px;line-height:1.7}.conversation-subjects .dialogue-options{grid-template-columns:1fr}.conversation-section-heading>span{display:none}.conversation-passage h3{font-size:21px}}
+@media(max-height:500px){#modal.folio{max-height:calc(96vh / var(--interface-scale,1));border-radius:12px}#modal.folio::before{inset:5px;border-radius:9px;background-size:32px 32px}#modal.folio .modal-top{padding:10px 30px 8px}#modal.folio .modal-top h2{font-size:20px}#modal.folio .modal-top .eyebrow{font-size:8px}#modal.folio .modal-top .folio-sigil,#modal.folio .folio-speaker .folio-sigil{width:38px;height:38px}#modal.folio .folio-nameplate{font-size:11px}#modal.folio #modal-body{padding:10px 28px 18px}#modal.folio .close{width:30px;height:30px}.conversation-folio{grid-template-columns:112px minmax(0,1fr);gap:14px}.conversation-portrait-frame{width:92px;height:102px}.conversation-speaker h3{font-size:15px}.conversation-role{font-size:11px;margin-bottom:8px}.conversation-passage{padding:12px 16px}.conversation-passage h3{font-size:18px;margin-bottom:8px}.conversation-screen .dialogue-text{font-size:14px;line-height:1.6}#modal.conversation-screen .dialogue-options button{min-height:42px;padding:7px 10px;font-size:13px}.conversation-option-copy strong{font-size:15px}.conversation-choice-group{margin-top:12px}.conversation-footer{margin-top:12px;padding-top:10px}#modal.folio .choice-option{min-height:44px;padding:7px 12px 7px 8px}#modal.folio .choice-option>span{font-size:15px}#modal.folio .dialogue-text{font-size:15px;line-height:1.6}}
+@media(max-width:500px){#modal.folio{width:calc(96vw / var(--interface-scale,1));max-height:calc(94vh / var(--interface-scale,1))}#modal.folio::before{background-size:30px 30px}#modal.folio .modal-top{padding:14px 24px 10px}#modal.folio .modal-top h2{font-size:22px}#modal.folio #modal-body{padding:14px 18px 22px}.conversation-folio{display:block}.conversation-speaker{min-height:100px;padding:0 0 14px 104px;text-align:left;margin-bottom:14px;background:linear-gradient(90deg,#a5814d55,transparent) 0 100%/100% 1px no-repeat}.conversation-portrait-frame{position:absolute;left:2px;top:0;width:82px;height:92px;margin:0}.conversation-speaker h3{margin:2px 0 6px;font-size:17px}.conversation-role{max-width:none;margin:0 0 7px;font-size:12px;line-height:1.4}.conversation-place{font-size:8px;letter-spacing:.08em}.conversation-page{padding:0}.conversation-page:before{display:none}.conversation-passage{padding:16px}.conversation-screen .dialogue-text{font-size:16px;line-height:1.7}.conversation-footer>span{font-size:11px;max-width:145px}.conversation-leave{font-size:13px;padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){#modal.folio,#modal.folio.folio-out,.conversation-speaker,.conversation-page,#modal-layer:has(#modal.folio) .modal-scrim,#modal-layer.closing .modal-scrim{animation:none}#modal.folio button,#modal.folio .choice-option:before,.conversation-option-mark{transition:none}#modal.folio button:hover:not(:disabled),#modal.folio .choice-option:hover:not(:disabled){translate:none}}
+/* v0.24 polish: the way out of a long conversation stays in view while the words and
+   choices scroll under it (not on a phone held sideways: the page is too low, and the
+   round close button is always there), and on low screens the passage takes less room. */
+@media(min-height:501px) and (max-height:800px){.conversation-footer{position:sticky;bottom:-30px;z-index:3;margin:16px 0 -30px;padding:11px 0 15px;background:linear-gradient(90deg,transparent,#a5814d66 20%,#a5814d66 80%,transparent) 0 0/100% 1px no-repeat,linear-gradient(#1a130f,#15100c)}}
+@media(min-height:501px) and (max-height:640px){.conversation-footer{bottom:-26px;margin-bottom:-26px;padding:9px 0 12px}}
+@media(max-height:640px){.conversation-passage .eyebrow,.conversation-passage::before{display:none}.conversation-passage h3{margin-top:0}.conversation-screen .dialogue-text{line-height:1.55}}

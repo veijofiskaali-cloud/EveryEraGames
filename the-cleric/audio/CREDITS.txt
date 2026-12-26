@@ -1,0 +1,725 @@
+The Cleric: recorded audio credits
+===================================
+
+Sound effects (audio/sfx/)
+--------------------------
+From packs by Kenney (www.kenney.nl), released under Creative Commons Zero (CC0):
+  - Impact Sounds: footstep_*, impact*
+  - RPG Audio: doorOpen_*, metalLatch, metalClick, creak*, handleCoins*, bookFlip*, cloth*
+  - Music Jingles: jingles_PIZZI*
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+Attribution is not required; it is given here with thanks.
+
+Music (audio/music/)
+--------------------
+All from OpenGameArt.org, used under Creative Commons Zero (CC0). Tracks offered
+under several licences are used under their CC0 option.
+  village.ogg    "Town Theme RPG" by cynicmusic, arranged with an original
+                 second movement for The Cleric (tools/make-village-score.js)
+                 https://opengameart.org/content/town-theme-rpg
+  inn.mp3        "Medieval: The Old Tower Inn" by RandomMind (silence trimmed)
+                 https://opengameart.org/content/medieval-the-old-tower-inn
+  forest.mp3     "Dark Forest Theme" by cynicmusic
+                 https://opengameart.org/content/dark-forest-theme
+  crypt.ogg      "Dungeon Ambience" by yd (silence trimmed)
+                 https://opengameart.org/content/dungeon-ambience
+  monastery.ogg  "Evil temple Ambiance loop" by Brandon Morris (re-encoded smaller)
+                 https://opengameart.org/content/evil-temple-ambiance-loop
+  water.ogg      "Tragic ambient main menu" by brandon75689 (silence trimmed)
+                 https://opengameart.org/content/tragic-ambient-main-menu
+  pass.ogg       "Snowfall" (looped version) by Kistol
+                 https://opengameart.org/content/snowfall
+  sanctum.mp3    "Fantasy: Lament for a Warrior's Soul" by RandomMind (silence trimmed)
+                 https://opengameart.org/content/fantasy-lament-for-a-warriors-soul
+  combat.mp3     "Battle Theme A" by cynicmusic
+                 https://opengameart.org/content/battle-theme-a
+  boss.ogg       "Epic Boss Battle" by Juhani Junkala (SubspaceAudio), re-encoded from WAV
+                 https://opengameart.org/content/boss-battle-music
+
+All other sounds are generated in code (audio.js); the generated music still
+plays wherever no recorded track is set, or if a track cannot load.
+
+Additional recorded audio (v0.21 "Bells and Voices", wired in audio-library.js)
+-------------------------------------------------------------------------------
+CC-BY (attribution required):
+  ERH — “choir a.wav” — CC-BY 4.0 — https://freesound.org/people/ERH/sounds/29593/
+  ERH — “angels.wav” — CC-BY 4.0 — https://freesound.org/people/ERH/sounds/29589/
+  ERH — “choir c.wav” — CC-BY 4.0 — https://freesound.org/people/ERH/sounds/29594/
+
+CC0 1.0 (attribution is not required; given with thanks):
+  Audeption — “Church bell.wav” — https://freesound.org/s/425172/
+  BenDrain — “Footsteps_Mud_Single_03.wav” — https://freesound.org/s/488082/
+  BenDrain — “Footsteps_Mud_Single_01.wav” — https://freesound.org/s/488077/
+  Bird_man — “Sword Clash.wav” — https://freesound.org/s/275159/
+  BonnyOrbit — “Organ in church.wav” — https://freesound.org/s/442541/
+  BrainClaim — “Dark Choir Singing” — https://freesound.org/s/273804/
+  Brandon Morris — music_hearing — https://opengameart.org/content/town-in-ruins-loop
+  BranndyBottle — “grasswalking_step2.wav” — https://freesound.org/s/464690/
+  BranndyBottle — “grasswalking_step1.wav” — https://freesound.org/s/464691/
+  BrassKnucklesFilms — “Bone Crunch Fast.wav” — https://freesound.org/s/192146/
+  Breviceps — “Opening the sarcophagus” — https://freesound.org/s/457529/
+  Breviceps — “Thud / Falling on wooden floor / Snapping, breaking neck” — https://freesound.org/s/447922/
+  Breviceps — “Wooden Thud (Mono)” — https://freesound.org/s/449955/
+  Breviceps — “Step into water puddle / wade” — https://freesound.org/s/450621/
+  Breviceps — “Zombie gargles” — https://freesound.org/s/445983/
+  CogFireStudios — “Hit Impact Sword 3” — https://freesound.org/s/547042/
+  CogFireStudios — “Hit Impact Sword 2” — https://freesound.org/s/547036/
+  Dokuta_Gerovv — “amb_forest_night.wav” — https://freesound.org/s/662095/
+  Elmer_Tom — “Gregorian Chant in a Church in spain” — https://freesound.org/s/787598/
+  Empiremonkey — “block3.wav” — https://freesound.org/s/616493/
+  Fyodore — “whispers and screams” — https://freesound.org/s/211872/
+  GiocoSound — “Footstep_Wood_Toe_1.wav” — https://freesound.org/s/421153/
+  GiocoSound — “Footstep_Wood_Heel_3.wav” — https://freesound.org/s/421148/
+  GiocoSound — “Footstep_Wood_Toe_3.wav” — https://freesound.org/s/421140/
+  Grubzyy — “A_Dungeon_Ambience_Loop.wav” — https://freesound.org/s/422720/
+  HMTSCCSound — “bec low bell solo.wav” — https://freesound.org/s/554655/
+  JarredGibb — “Church Clock Strikes 1.wav” — https://freesound.org/s/219047/
+  JarredGibb — “Church Clock Strikes 2.wav” — https://freesound.org/s/219051/
+  Joao_Janz — “Wood Floor Classic Shoe Footstep 1_10” — https://freesound.org/s/504020/
+  Joao_Janz — “Wood Floor Soft Barefoot Footstep 1_1” — https://freesound.org/s/504009/
+  Joao_Janz — “Small Water Splash 1_1” — https://freesound.org/s/478705/
+  JoelAudio — “DRAGON_ROAR.wav” — https://freesound.org/s/85568/
+  Jofae — “Swing Woosh” — https://freesound.org/s/389590/
+  JohnBuhr — “Sword_Clash (7).wav” — https://freesound.org/s/326868/
+  Jummit — “Soft UI Button Click” — https://freesound.org/s/528561/
+  Kastenfrosch — “GotItem.mp3” — https://freesound.org/s/162467/
+  Kastenfrosch — “gotItem.mp3” — https://freesound.org/s/162476/
+  LadyCailin — “Deep Bell.wav” — https://freesound.org/s/62964/
+  LadyCailin — “Deep Bell A Sharp.wav” — https://freesound.org/s/62963/
+  LampEight — “Door Open Close Heavy Wooden Hard Loud Creak Seal Theatre” — https://freesound.org/s/402465/
+  LilMati — “Attack Blocked.wav” — https://freesound.org/s/523760/
+  LilMati — “Page Turn 01” — https://freesound.org/s/397548/
+  LilMati — “Demonic Anger, Dark Spell” — https://freesound.org/s/527636/
+  LilMati — “Step On Dirt” — https://freesound.org/s/370367/
+  MKzing — “Bell with Crows” — https://freesound.org/s/474266/
+  Mafon2 — “Wooden Creak” — https://freesound.org/s/377552/
+  Mrthenoronha — “Pulling Chain.wav” — https://freesound.org/s/405417/
+  NeoSpica — “Table Smash” — https://freesound.org/s/434146/
+  Nox_Sound — “Ambiance_Atmosphere_Cave_Loop_Stereo.ogg” — https://freesound.org/s/553080/
+  OverlookHotelRecords — “Opening Antique Trunk - Latches and Opening.wav” — https://freesound.org/s/271378/
+  OwlStorm — “Grassy Footstep 2” — https://freesound.org/s/151229/
+  Q.K. — “Crows_01.wav” — https://freesound.org/s/56233/
+  Q.K. — “Crows_02.wav” — https://freesound.org/s/56234/
+  RaspberryTickle — “Creepy Whispering” — https://freesound.org/s/234044/
+  Reitanna — “blowing out candle.wav” — https://freesound.org/s/242867/
+  RomanKolachnik — “Footsteps_03.wav” — https://freesound.org/s/672200/
+  Rubaoliva — “Heavy_Rain_Loop.wav” — https://freesound.org/s/624645/
+  Rudmer_Rotteveel — “Wood Creak Single V3” — https://freesound.org/s/502511/
+  Rudmer_Rotteveel — “Wood Creak Single V1” — https://freesound.org/s/502505/
+  RutgerMuller — “Haunting Music 1.wav” — https://freesound.org/s/51243/
+  SoundsAreGr8 — “Footstep on wood” — https://freesound.org/s/340983/
+  StarNinjas — music_castle — https://opengameart.org/content/abandoned-castle-music-loop
+  The_Frisbee_of_Peace — “Pouch of Gold Coins, Pick up.wav” — https://freesound.org/s/575575/
+  The_Frisbee_of_Peace — “Gold Coins X2 Drop on a Heep of Others.wav” — https://freesound.org/s/575574/
+  The_Frisbee_of_Peace — “Gold Coins, Handling or Rummaging Through_01.wav” — https://freesound.org/s/575566/
+  The_Frisbee_of_Peace — “Single Gold Coin Drop on Others.wav” — https://freesound.org/s/575577/
+  ThomEvans — “Short eerie chorus” — https://freesound.org/s/437475/
+  Umplix — music_cathedral — https://opengameart.org/content/cathedral-0
+  Under7dude — “Zombie 1” — https://freesound.org/s/163440/
+  Under7dude — “Zombie 2” — https://freesound.org/s/163439/
+  Vrymaa — “Rope - Quick snatch” — https://freesound.org/s/802697/
+  WasabiWielder — “Clothes Rustling 1” — https://freesound.org/s/334219/
+  WebbFilmsUK — “Hand Bell.wav” — https://freesound.org/s/200318/
+  ZHRØ — “Medieval various music.mp3” — https://freesound.org/s/623427/
+  aerror — “campfire.wav” — https://freesound.org/s/350757/
+  afleetingspeck — “Haunting Sequence in G# or Ab.wav” — https://freesound.org/s/166748/
+  ani_music — “Tubular Bell of Death” — https://freesound.org/s/165331/
+  ani_music — “Steel chain hard clicking” — https://freesound.org/s/167916/
+  awrmacd — “Orchestral Suspense Loop 1” — https://freesound.org/s/387223/
+  bbrocer — “Man Blowing Candle Out.wav” — https://freesound.org/s/382667/
+  beardalaxy — music_tolls_ritual — https://opengameart.org/content/catacombs-chanting-loop
+  billy_magnum — “drip.mp3” — https://freesound.org/s/23163/
+  burning-mir — “Action music loop with dark ambient drones” — https://freesound.org/s/155139/
+  cabled_mess — “Footstep in the snow_04 [RAW]” — https://freesound.org/s/384424/
+  cabled_mess — “Footstep in the snow_01 [RAW]” — https://freesound.org/s/384423/
+  cabled_mess — “Footstep in the snow_02 [RAW]” — https://freesound.org/s/384422/
+  cabled_mess — “Footstep in the snow_03 [RAW]” — https://freesound.org/s/384421/
+  cesisco (César da Rocha) — music_choir_2 — https://opengameart.org/content/fantasy-choir-3-orchestral-pieces
+  coffeemakessounds — “step_water” — https://freesound.org/s/849638/
+  colorsCrimsonTears — “Block - [Rpg] 1” — https://freesound.org/s/641896/
+  colorsCrimsonTears — “Block - [Rpg] 2” — https://freesound.org/s/641895/
+  colorsCrimsonTears — “Heal - Rpg” — https://freesound.org/s/562292/
+  daytripper — “TollBell.wav” — https://freesound.org/s/73678/
+  deleted_user_958643 — “Raven call.wav” — https://freesound.org/s/328846/
+  dsp9000 — “Old Church Bell.wav” — https://freesound.org/s/76405/
+  edschaefer — “ChurchBellKonstanz.wav” — https://freesound.org/s/341866/
+  egomassive — “Chain.ogg” — https://freesound.org/s/536737/
+  egomassive — “Smash.ogg” — https://freesound.org/s/536777/
+  epicdude959 — “Creepy Ghost Scream” — https://freesound.org/s/352508/
+  flarn2006 — “Large bell ringing” — https://freesound.org/s/147913/
+  florianreichelt — “fire crackles” — https://freesound.org/s/563766/
+  florianreichelt — “Strong Wind” — https://freesound.org/s/459981/
+  frasbr — “Dragon Roar” — https://freesound.org/s/145729/
+  goulven — “Dark Ambient Loop” — https://freesound.org/s/371277/
+  hello_flowers — “Sword.wav” — https://freesound.org/s/37596/
+  hjohnl — “Final angelic sound.wav” — https://freesound.org/s/61521/
+  husky70 — “Echo Chime Chime.mp3” — https://freesound.org/s/161316/
+  iampagan — “Droplets in a cave” — https://freesound.org/s/177031/
+  iwanPlays — “Bricks/Stones/Rocks/Gravel Falling” — https://freesound.org/s/567249/
+  kgeshev — “BELL.wav” — https://freesound.org/s/378799/
+  kyles — “door metal big heavy close kinda slam thud echo offmic.wav” — https://freesound.org/s/406197/
+  loudernoises — “Sword Clash” — https://freesound.org/s/334169/
+  magnuswaker — “Pound of Flesh 1” — https://freesound.org/s/522091/
+  magnuswaker — “Pound of Flesh 2” — https://freesound.org/s/528263/
+  magnuswaker — “Pound of Flesh 3” — https://freesound.org/s/530117/
+  magnuswaker — “Punch Hard 2” — https://freesound.org/s/524956/
+  magnuswaker — “Meaty Splosh” — https://freesound.org/s/528834/
+  martian — “foley cloth rustle.wav” — https://freesound.org/s/19291/
+  metrostock99 — “CHAIN & LOCK ON FENCE SOUND.wav” — https://freesound.org/s/345070/
+  mffm — “Chains Rattling.wav” — https://freesound.org/s/235960/
+  minituffy — “Wet Pineapple Break.wav” — https://freesound.org/s/385963/
+  mistersherlock — “Halloween - Graveyard At Night Howling Wind.mp3” — https://freesound.org/s/159509/
+  mitchanary — “Foot_mud_sand_2.wav” — https://freesound.org/s/505146/
+  mitchanary — “Foot_mud_sand_1.wav” — https://freesound.org/s/505160/
+  nanity05 — “Zombie” — https://freesound.org/s/193759/
+  newagesoup — “GLEAM-GLOW-SFX-CHIME.wav” — https://freesound.org/s/351408/
+  nicholasdaryl — “Footstep_Walk_HardSurface_6.wav” — https://freesound.org/s/563473/
+  nick121087 — “Demonic Woman Scream.wav” — https://freesound.org/s/333832/
+  nigelcoop — “crow.wav” — https://freesound.org/s/75162/
+  odilonmarcenaro — “enkhuizen catholic church.wav” — https://freesound.org/s/120833/
+  pagancow — “dorm door opening.wav” — https://freesound.org/s/15419/
+  pagancow — “dorm door close.wav” — https://freesound.org/s/15418/
+  partheeban — “turnPage.mp3” — https://freesound.org/s/457767/
+  phonoflora — “200912_01 Woodbridge Tidemill. (edited).WAV” — https://freesound.org/s/535013/
+  punisherman — “Grunt.wav” — https://freesound.org/s/370036/
+  quadraslayer — “Monster Roar 2.wav” — https://freesound.org/s/398908/
+  qubodup — “Fire Magic” — https://freesound.org/s/442872/
+  qubodup — “Fire Magic Spell Sound Effect” — https://freesound.org/s/159725/
+  qubodup — “Sword Hit” — https://freesound.org/s/442769/
+  qubodup — “Level Up” — https://freesound.org/s/442943/
+  qubodup — “Whoosh” — https://freesound.org/s/60013/
+  qubodup — “Swosh Sword Swing” — https://freesound.org/s/59992/
+  qubodup — “swosh-22.flac” — https://freesound.org/s/60009/
+  qubodup — “Swipe Whoosh” — https://freesound.org/s/60007/
+  rozhkovkirill — “water wheel mill in the forest 3” — https://freesound.org/s/724850/
+  samarobryn — “Crackling Fire” — https://freesound.org/s/414767/
+  samuelcable — “Slosh A.wav” — https://freesound.org/s/393494/
+  sgossner — “Footstep on Stone” — https://freesound.org/s/197778/
+  sgossner — “Footstep on Stone 2” — https://freesound.org/s/197779/
+  sgossner — “Footstep on Stone 3” — https://freesound.org/s/197780/
+  sgossner — “Footstep on Stone 4” — https://freesound.org/s/197781/
+  shelbyshark — “HorrorCaveAmbience.mp3” — https://freesound.org/s/512513/
+  sleepCircle — “wind.ogg” — https://freesound.org/s/22331/
+  soundrecorder7 — “Light Rain” — https://freesound.org/s/167034/
+  spookymodem — “Chest Opening.wav” — https://freesound.org/s/202092/
+  spookymodem — “Goblin Death.wav” — https://freesound.org/s/249813/
+  spookymodem — “Waving Torch.wav” — https://freesound.org/s/249809/
+  spookymodem — “Falling Bones.wav” — https://freesound.org/s/202091/
+  spookymodem — “Magic Smite.wav” — https://freesound.org/s/249819/
+  spookymodem — “Falling Rock.wav” — https://freesound.org/s/202098/
+  spookymodem — “Rattling Bones.wav” — https://freesound.org/s/202102/
+  squashy555 — “foreboding wind.wav” — https://freesound.org/s/397947/
+  ssierra1202 — “ropes” — https://freesound.org/s/391946/
+  ssierra1202 — “chest openning crack” — https://freesound.org/s/391947/
+  steprock — “Treasure Chest Open” — https://freesound.org/s/771164/
+  tullio — “Gregorian choir & organ in Rome” — https://freesound.org/s/780488/
+  velcronator — “Sword Impact” — https://freesound.org/s/733887/
+  yatoimtop — “PageTurn.wav” — https://freesound.org/s/346835/
+  yd — music_city — https://opengameart.org/content/emptycity-background-music
+
+Supplement (sources the block above does not name, and a file index)
+--------------------------------------------------------------------
+CC0 1.0 (attribution is not required; given with thanks):
+  igroglaz — “Old Church Bell (no noise)” — https://freesound.org/s/633208/
+    used for sfx/bell_toll_clean_01.ogg and, pitch-shifted (−7 … +6 semitones),
+    for the eight Tolls notes sfx/bell_note_{dark,iron,lent,falling,psalm,ward,quick,dissonance}_01.ogg
+  cesisco (César da Rocha) — “Fantasy Choir 1” and “Fantasy Choir 3” (same page as
+    “Fantasy Choir 2” above) — https://opengameart.org/content/fantasy-choir-3-orchestral-pieces
+
+Licences: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+          CC-BY 4.0 https://creativecommons.org/licenses/by/4.0/
+All v0.21 files are processed (trimmed, loudness-normalised, Ogg Vorbis) from the
+originals; the eight bell-notes are also pitch-shifted. ERH's three choir swells
+(CC-BY 4.0) are trimmed and normalised; no other change was made to them.
+v0.24: sfx/quest_done_01.ogg (the quest-complete stinger) is a new work built from
+3.0–6.0 s of ERH's “choir a.wav” (CC-BY 4.0, https://freesound.org/s/29593/ —
+trimmed, high-passed, faded, mixed under bells and organ with hall reverb), with
+igroglaz's “Old Church Bell (no noise)” (CC0) retuned to D and struck three times,
+and 17.8–21.0 s of BonnyOrbit's “Organ in church.wav” (CC0, low-passed); see
+tools/make-quest-stinger.js. The stinger is shared under CC-BY 4.0 with that
+attribution.
+
+File index (file — author — source — licence):
+  music/music_castle_01.ogg — StarNinjas — https://opengameart.org/content/abandoned-castle-music-loop — CC0 1.0
+  music/music_cathedral_01.ogg — Umplix — https://opengameart.org/content/cathedral-0 — CC0 1.0
+  music/music_choir_2_01.ogg — cesisco (César da Rocha) — https://opengameart.org/content/fantasy-choir-3-orchestral-pieces — CC0 1.0
+  music/music_choir_3_01.ogg — cesisco (César da Rocha) — https://opengameart.org/content/fantasy-choir-3-orchestral-pieces — CC0 1.0
+  music/music_city_01.ogg — yd — https://opengameart.org/content/emptycity-background-music — CC0 1.0
+  music/music_dark_action_01.ogg — burning-mir — https://freesound.org/s/155139/ — CC0 1.0
+  music/music_dark_choir_01.ogg — BrainClaim — https://freesound.org/s/273804/ — CC0 1.0
+  music/music_gregorian_rome_01.ogg — tullio — https://freesound.org/s/780488/ — CC0 1.0
+  music/music_haunting_01.ogg — RutgerMuller — https://freesound.org/s/51243/ — CC0 1.0
+  music/music_haunting_seq_01.ogg — afleetingspeck — https://freesound.org/s/166748/ — CC0 1.0
+  music/music_hearing_01.ogg — Brandon Morris — https://opengameart.org/content/town-in-ruins-loop — CC0 1.0
+  music/music_medieval_01.ogg — ZHRØ — https://freesound.org/s/623427/ — CC0 1.0
+  music/music_suspense_01.ogg — awrmacd — https://freesound.org/s/387223/ — CC0 1.0
+  music/music_title_01.ogg — cesisco (César da Rocha) — https://opengameart.org/content/fantasy-choir-3-orchestral-pieces — CC0 1.0
+  music/music_hallowmere_01.ogg — v0.25 music of the Hallowmere, arranged for The Cleric (tools/make-hallowmere-audio.js) from three CC0 works already in this pack: BrainClaim, music_dark_choir_01 (https://freesound.org/s/273804/); LadyCailin, bell_deep_01 (https://freesound.org/s/62964/), lowered, low-passed and echoed as a bell under water; iampagan, amb_drip_cave_01 (https://freesound.org/s/177031/) — CC0 1.0
+  music/music_title_02.ogg — v0.24 title and creation score, arranged for The Cleric (tools/make-title-score.js) from three CC0 works: cesisco (César da Rocha), “Fantasy Choir 1” and “Fantasy Choir 3” (the latter lowered two semitones) — https://opengameart.org/content/fantasy-choir-3-orchestral-pieces — and daytripper, “TollBell.wav” (two distant strokes) — https://freesound.org/s/73678/ — re-sequenced, filtered, hall reverb added, loop tail folded into the head, loudness-levelled, Ogg Vorbis q3 — CC0 1.0
+  music/music_tolls_ritual_01.ogg — beardalaxy — https://opengameart.org/content/catacombs-chanting-loop — CC0 1.0
+  sfx/amb_bell_crows_01.ogg — MKzing — https://freesound.org/s/474266/ — CC0 1.0
+  sfx/amb_cave_01.ogg — Nox_Sound — https://freesound.org/s/553080/ — CC0 1.0
+  sfx/amb_crow_01.ogg — nigelcoop — https://freesound.org/s/75162/ — CC0 1.0
+  sfx/amb_crows_01.ogg — Q.K. — https://freesound.org/s/56233/ — CC0 1.0
+  sfx/amb_crows_02.ogg — Q.K. — https://freesound.org/s/56234/ — CC0 1.0
+  sfx/amb_crypt_01.ogg — Grubzyy — https://freesound.org/s/422720/ — CC0 1.0
+  sfx/amb_crypt_horror_01.ogg — shelbyshark — https://freesound.org/s/512513/ — CC0 1.0
+  sfx/amb_dark_01.ogg — goulven — https://freesound.org/s/371277/ — CC0 1.0
+  sfx/amb_drip_cave_01.ogg — iampagan — https://freesound.org/s/177031/ — CC0 1.0
+  sfx/amb_fire_01.ogg — florianreichelt — https://freesound.org/s/563766/ — CC0 1.0
+  sfx/amb_fire_02.ogg — aerror — https://freesound.org/s/350757/ — CC0 1.0
+  sfx/amb_fire_crackle_01.ogg — samarobryn — https://freesound.org/s/414767/ — CC0 1.0
+  sfx/amb_forest_night_01.ogg — Dokuta_Gerovv — https://freesound.org/s/662095/ — CC0 1.0
+  sfx/amb_graveyard_01.ogg — mistersherlock — https://freesound.org/s/159509/ — CC0 1.0
+  sfx/amb_mill_01.ogg — phonoflora — https://freesound.org/s/535013/ — CC0 1.0
+  sfx/amb_mill_wheel_01.ogg — rozhkovkirill — https://freesound.org/s/724850/ — CC0 1.0
+  sfx/amb_mere_01.ogg — v0.25 ambience of the Hallowmere, mixed for The Cleric (tools/make-hallowmere-audio.js) from two CC0 works already in this pack: sleepCircle, amb_wind_01 (https://freesound.org/s/22331/) and iampagan, amb_drip_cave_01 (https://freesound.org/s/177031/) — CC0 1.0
+  sfx/amb_monastery_organ_01.ogg — BonnyOrbit — https://freesound.org/s/442541/ — CC0 1.0
+  sfx/amb_rain_01.ogg — soundrecorder7 — https://freesound.org/s/167034/ — CC0 1.0
+  sfx/amb_rain_heavy_01.ogg — Rubaoliva — https://freesound.org/s/624645/ — CC0 1.0
+  sfx/amb_raven_01.ogg — deleted_user_958643 — https://freesound.org/s/328846/ — CC0 1.0
+  sfx/amb_wind_01.ogg — sleepCircle — https://freesound.org/s/22331/ — CC0 1.0
+  sfx/amb_wind_foreboding_01.ogg — squashy555 — https://freesound.org/s/397947/ — CC0 1.0
+  sfx/amb_wind_strong_01.ogg — florianreichelt — https://freesound.org/s/459981/ — CC0 1.0
+  sfx/bell_clock_strike_1_01.ogg — JarredGibb — https://freesound.org/s/219047/ — CC0 1.0
+  sfx/bell_clock_strike_2_01.ogg — JarredGibb — https://freesound.org/s/219051/ — CC0 1.0
+  sfx/bell_deep_01.ogg — LadyCailin — https://freesound.org/s/62964/ — CC0 1.0
+  sfx/bell_deep_asharp_01.ogg — LadyCailin — https://freesound.org/s/62963/ — CC0 1.0
+  sfx/bell_enkhuizen_01.ogg — odilonmarcenaro — https://freesound.org/s/120833/ — CC0 1.0
+  sfx/bell_hand_01.ogg — WebbFilmsUK — https://freesound.org/s/200318/ — CC0 1.0
+  sfx/bell_low_solo_01.ogg — HMTSCCSound — https://freesound.org/s/554655/ — CC0 1.0
+  sfx/bell_note_dark_01.ogg — igroglaz — https://freesound.org/s/633208/ — CC0 1.0
+  sfx/bell_note_dissonance_01.ogg — igroglaz — https://freesound.org/s/633208/ — CC0 1.0
+  sfx/bell_note_falling_01.ogg — igroglaz — https://freesound.org/s/633208/ — CC0 1.0
+  sfx/bell_note_iron_01.ogg — igroglaz — https://freesound.org/s/633208/ — CC0 1.0
+  sfx/bell_note_lent_01.ogg — igroglaz — https://freesound.org/s/633208/ — CC0 1.0
+  sfx/bell_note_psalm_01.ogg — igroglaz — https://freesound.org/s/633208/ — CC0 1.0
+  sfx/bell_note_quick_01.ogg — igroglaz — https://freesound.org/s/633208/ — CC0 1.0
+  sfx/bell_note_ward_01.ogg — igroglaz — https://freesound.org/s/633208/ — CC0 1.0
+  sfx/bell_peal_church_01.ogg — Audeption — https://freesound.org/s/425172/ — CC0 1.0
+  sfx/bell_peal_konstanz_01.ogg — edschaefer — https://freesound.org/s/341866/ — CC0 1.0
+  sfx/bell_peal_large_01.ogg — flarn2006 — https://freesound.org/s/147913/ — CC0 1.0
+  sfx/bell_rope_chain_01.ogg — Mrthenoronha — https://freesound.org/s/405417/ — CC0 1.0
+  sfx/bell_rope_creak_01.ogg — ssierra1202 — https://freesound.org/s/391946/ — CC0 1.0
+  sfx/bell_rope_pull_01.ogg — Vrymaa — https://freesound.org/s/802697/ — CC0 1.0
+  sfx/bell_strike_mid_01.ogg — kgeshev — https://freesound.org/s/378799/ — CC0 1.0
+  sfx/bell_toll_clean_01.ogg — igroglaz — https://freesound.org/s/633208/ — CC0 1.0
+  sfx/bell_toll_deep_01.ogg — daytripper — https://freesound.org/s/73678/ — CC0 1.0
+  sfx/bell_toll_great_01.ogg — dsp9000 — https://freesound.org/s/76405/ — CC0 1.0
+  sfx/bell_tubular_death_01.ogg — ani_music — https://freesound.org/s/165331/ — CC0 1.0
+  sfx/blast_01.ogg — qubodup — https://freesound.org/s/442872/ — CC0 1.0
+  sfx/blood_01.ogg — qubodup — https://freesound.org/s/159725/ — CC0 1.0
+  sfx/chain_01.ogg — egomassive — https://freesound.org/s/536737/ — CC0 1.0
+  sfx/chain_02.ogg — ani_music — https://freesound.org/s/167916/ — CC0 1.0
+  sfx/chain_03.ogg — mffm — https://freesound.org/s/235960/ — CC0 1.0
+  sfx/chant_01.ogg — Elmer_Tom — https://freesound.org/s/787598/ — CC0 1.0
+  sfx/chant_swell_01.ogg — ThomEvans — https://freesound.org/s/437475/ — CC0 1.0
+  sfx/chest_01.ogg — spookymodem — https://freesound.org/s/202092/ — CC0 1.0
+  sfx/chest_02.ogg — steprock — https://freesound.org/s/771164/ — CC0 1.0
+  sfx/chest_03.ogg — ssierra1202 — https://freesound.org/s/391947/ — CC0 1.0
+  sfx/chest_04.ogg — OverlookHotelRecords — https://freesound.org/s/271378/ — CC0 1.0
+  sfx/choir_a_01.ogg — ERH — https://freesound.org/s/29593/ — CC-BY 4.0
+  sfx/choir_angels_01.ogg — ERH — https://freesound.org/s/29589/ — CC-BY 4.0
+  sfx/choir_c_01.ogg — ERH — https://freesound.org/s/29594/ — CC-BY 4.0
+  sfx/coffin_01.ogg — Breviceps — https://freesound.org/s/457529/ — CC0 1.0
+  sfx/creak_01.ogg — Mafon2 — https://freesound.org/s/377552/ — CC0 1.0
+  sfx/creak_02.ogg — Rudmer_Rotteveel — https://freesound.org/s/502511/ — CC0 1.0
+  sfx/creak_03.ogg — Rudmer_Rotteveel — https://freesound.org/s/502505/ — CC0 1.0
+  sfx/death_01.ogg — spookymodem — https://freesound.org/s/249813/ — CC0 1.0
+  sfx/discover_01.ogg — Kastenfrosch — https://freesound.org/s/162467/ — CC0 1.0
+  sfx/door_01.ogg — pagancow — https://freesound.org/s/15419/ — CC0 1.0
+  sfx/door_02.ogg — LampEight — https://freesound.org/s/402465/ — CC0 1.0
+  sfx/door_close_01.ogg — pagancow — https://freesound.org/s/15418/ — CC0 1.0
+  sfx/door_close_02.ogg — kyles — https://freesound.org/s/406197/ — CC0 1.0
+  sfx/drip_01.ogg — billy_magnum — https://freesound.org/s/23163/ — CC0 1.0
+  sfx/ember_01.ogg — spookymodem — https://freesound.org/s/249809/ — CC0 1.0
+  sfx/gear_01.ogg — metrostock99 — https://freesound.org/s/345070/ — CC0 1.0
+  sfx/guard_01.ogg — martian — https://freesound.org/s/19291/ — CC0 1.0
+  sfx/guard_02.ogg — WasabiWielder — https://freesound.org/s/334219/ — CC0 1.0
+  sfx/guardhit_01.ogg — colorsCrimsonTears — https://freesound.org/s/641896/ — CC0 1.0
+  sfx/guardhit_02.ogg — colorsCrimsonTears — https://freesound.org/s/641895/ — CC0 1.0
+  sfx/guardhit_03.ogg — LilMati — https://freesound.org/s/523760/ — CC0 1.0
+  sfx/gutter_01.ogg — Reitanna — https://freesound.org/s/242867/ — CC0 1.0
+  sfx/gutter_02.ogg — bbrocer — https://freesound.org/s/382667/ — CC0 1.0
+  sfx/heal_01.ogg — colorsCrimsonTears — https://freesound.org/s/562292/ — CC0 1.0
+  sfx/healstart_01.ogg — newagesoup — https://freesound.org/s/351408/ — CC0 1.0
+  sfx/hurt_01.ogg — punisherman — https://freesound.org/s/370036/ — CC0 1.0
+  sfx/impact_bone_01.ogg — BrassKnucklesFilms — https://freesound.org/s/192146/ — CC0 1.0
+  sfx/impact_bone_02.ogg — Breviceps — https://freesound.org/s/447922/ — CC0 1.0
+  sfx/impact_bone_03.ogg — spookymodem — https://freesound.org/s/202091/ — CC0 1.0
+  sfx/impact_bone_04.ogg — minituffy — https://freesound.org/s/385963/ — CC0 1.0
+  sfx/impact_flesh_01.ogg — magnuswaker — https://freesound.org/s/522091/ — CC0 1.0
+  sfx/impact_flesh_02.ogg — magnuswaker — https://freesound.org/s/528263/ — CC0 1.0
+  sfx/impact_flesh_03.ogg — magnuswaker — https://freesound.org/s/530117/ — CC0 1.0
+  sfx/impact_flesh_04.ogg — magnuswaker — https://freesound.org/s/524956/ — CC0 1.0
+  sfx/impact_flesh_wet_01.ogg — magnuswaker — https://freesound.org/s/528834/ — CC0 1.0
+  sfx/impact_metal_01.ogg — hello_flowers — https://freesound.org/s/37596/ — CC0 1.0
+  sfx/impact_metal_02.ogg — CogFireStudios — https://freesound.org/s/547042/ — CC0 1.0
+  sfx/impact_metal_03.ogg — qubodup — https://freesound.org/s/442769/ — CC0 1.0
+  sfx/impact_metal_04.ogg — velcronator — https://freesound.org/s/733887/ — CC0 1.0
+  sfx/impact_metal_05.ogg — CogFireStudios — https://freesound.org/s/547036/ — CC0 1.0
+  sfx/impact_wood_01.ogg — Breviceps — https://freesound.org/s/449955/ — CC0 1.0
+  sfx/impact_wood_02.ogg — egomassive — https://freesound.org/s/536777/ — CC0 1.0
+  sfx/impact_wood_03.ogg — NeoSpica — https://freesound.org/s/434146/ — CC0 1.0
+  sfx/level_01.ogg — qubodup — https://freesound.org/s/442943/ — CC0 1.0
+  sfx/light_01.ogg — spookymodem — https://freesound.org/s/249819/ — CC0 1.0
+  sfx/loot_01.ogg — The_Frisbee_of_Peace — https://freesound.org/s/575575/ — CC0 1.0
+  sfx/loot_02.ogg — The_Frisbee_of_Peace — https://freesound.org/s/575574/ — CC0 1.0
+  sfx/loot_03.ogg — The_Frisbee_of_Peace — https://freesound.org/s/575566/ — CC0 1.0
+  sfx/loot_04.ogg — The_Frisbee_of_Peace — https://freesound.org/s/575577/ — CC0 1.0
+  sfx/nature_01.ogg — husky70 — https://freesound.org/s/161316/ — CC0 1.0
+  sfx/paper_01.ogg — LilMati — https://freesound.org/s/397548/ — CC0 1.0
+  sfx/paper_02.ogg — yatoimtop — https://freesound.org/s/346835/ — CC0 1.0
+  sfx/paper_03.ogg — partheeban — https://freesound.org/s/457767/ — CC0 1.0
+  sfx/parry_01.ogg — loudernoises — https://freesound.org/s/334169/ — CC0 1.0
+  sfx/parry_02.ogg — Bird_man — https://freesound.org/s/275159/ — CC0 1.0
+  sfx/parry_03.ogg — JohnBuhr — https://freesound.org/s/326868/ — CC0 1.0
+  sfx/parry_04.ogg — Empiremonkey — https://freesound.org/s/616493/ — CC0 1.0
+  sfx/quest_01.ogg — Kastenfrosch — https://freesound.org/s/162476/ — CC0 1.0
+  sfx/quest_done_01.ogg — v0.24 quest-complete stinger, arranged for The Cleric (tools/make-quest-stinger.js) from ERH, “choir a.wav” — https://freesound.org/s/29593/ — CC-BY 4.0 (trimmed, high-passed, faded, mixed); igroglaz, “Old Church Bell (no noise)” — https://freesound.org/s/633208/ — CC0 1.0 (retuned to D, three strokes); BonnyOrbit, “Organ in church.wav” — https://freesound.org/s/442541/ — CC0 1.0 (excerpt, low-passed); hall reverb, levelled, Ogg Vorbis q4 — CC-BY 4.0
+  sfx/rally_01.ogg — hjohnl — https://freesound.org/s/61521/ — CC0 1.0
+  sfx/shadow_01.ogg — LilMati — https://freesound.org/s/527636/ — CC0 1.0
+  sfx/step_earth_01.ogg — LilMati — https://freesound.org/s/370367/ — CC0 1.0
+  sfx/step_earth_02.ogg — BranndyBottle — https://freesound.org/s/464690/ — CC0 1.0
+  sfx/step_earth_03.ogg — BranndyBottle — https://freesound.org/s/464691/ — CC0 1.0
+  sfx/step_earth_04.ogg — OwlStorm — https://freesound.org/s/151229/ — CC0 1.0
+  sfx/step_mud_01.ogg — BenDrain — https://freesound.org/s/488082/ — CC0 1.0
+  sfx/step_mud_02.ogg — BenDrain — https://freesound.org/s/488077/ — CC0 1.0
+  sfx/step_mud_03.ogg — mitchanary — https://freesound.org/s/505146/ — CC0 1.0
+  sfx/step_mud_04.ogg — mitchanary — https://freesound.org/s/505160/ — CC0 1.0
+  sfx/step_snow_01.ogg — cabled_mess — https://freesound.org/s/384424/ — CC0 1.0
+  sfx/step_snow_02.ogg — cabled_mess — https://freesound.org/s/384423/ — CC0 1.0
+  sfx/step_snow_03.ogg — cabled_mess — https://freesound.org/s/384422/ — CC0 1.0
+  sfx/step_snow_04.ogg — cabled_mess — https://freesound.org/s/384421/ — CC0 1.0
+  sfx/step_stone_01.ogg — sgossner — https://freesound.org/s/197778/ — CC0 1.0
+  sfx/step_stone_02.ogg — sgossner — https://freesound.org/s/197779/ — CC0 1.0
+  sfx/step_stone_03.ogg — sgossner — https://freesound.org/s/197780/ — CC0 1.0
+  sfx/step_stone_04.ogg — sgossner — https://freesound.org/s/197781/ — CC0 1.0
+  sfx/step_stone_05.ogg — nicholasdaryl — https://freesound.org/s/563473/ — CC0 1.0
+  sfx/step_water_01.ogg — samuelcable — https://freesound.org/s/393494/ — CC0 1.0
+  sfx/step_water_02.ogg — Breviceps — https://freesound.org/s/450621/ — CC0 1.0
+  sfx/step_water_03.ogg — coffeemakessounds — https://freesound.org/s/849638/ — CC0 1.0
+  sfx/step_water_04.ogg — RomanKolachnik — https://freesound.org/s/672200/ — CC0 1.0
+  sfx/step_wood_01.ogg — GiocoSound — https://freesound.org/s/421153/ — CC0 1.0
+  sfx/step_wood_02.ogg — GiocoSound — https://freesound.org/s/421148/ — CC0 1.0
+  sfx/step_wood_03.ogg — GiocoSound — https://freesound.org/s/421140/ — CC0 1.0
+  sfx/step_wood_04.ogg — Joao_Janz — https://freesound.org/s/504020/ — CC0 1.0
+  sfx/step_wood_05.ogg — SoundsAreGr8 — https://freesound.org/s/340983/ — CC0 1.0
+  sfx/step_wood_06.ogg — Joao_Janz — https://freesound.org/s/504009/ — CC0 1.0
+  sfx/stone_01.ogg — spookymodem — https://freesound.org/s/202098/ — CC0 1.0
+  sfx/stone_02.ogg — iwanPlays — https://freesound.org/s/567249/ — CC0 1.0
+  sfx/swing_01.ogg — qubodup — https://freesound.org/s/60013/ — CC0 1.0
+  sfx/swing_02.ogg — qubodup — https://freesound.org/s/59992/ — CC0 1.0
+  sfx/swing_03.ogg — qubodup — https://freesound.org/s/60009/ — CC0 1.0
+  sfx/swing_04.ogg — Jofae — https://freesound.org/s/389590/ — CC0 1.0
+  sfx/swing_heavy_01.ogg — qubodup — https://freesound.org/s/60007/ — CC0 1.0
+  sfx/ui_01.ogg — Jummit — https://freesound.org/s/528561/ — CC0 1.0
+  sfx/vocal_boss_01.ogg — JoelAudio — https://freesound.org/s/85568/ — CC0 1.0
+  sfx/vocal_boss_02.ogg — quadraslayer — https://freesound.org/s/398908/ — CC0 1.0
+  sfx/vocal_boss_03.ogg — frasbr — https://freesound.org/s/145729/ — CC0 1.0
+  sfx/vocal_ghoul_01.ogg — Under7dude — https://freesound.org/s/163440/ — CC0 1.0
+  sfx/vocal_ghoul_02.ogg — Under7dude — https://freesound.org/s/163439/ — CC0 1.0
+  sfx/vocal_ghoul_03.ogg — Breviceps — https://freesound.org/s/445983/ — CC0 1.0
+  sfx/vocal_ghoul_04.ogg — nanity05 — https://freesound.org/s/193759/ — CC0 1.0
+  sfx/vocal_skeleton_01.ogg — spookymodem — https://freesound.org/s/202102/ — CC0 1.0
+  sfx/vocal_skeleton_fall_01.ogg — spookymodem — https://freesound.org/s/202091/ — CC0 1.0
+  sfx/vocal_wraith_01.ogg — epicdude959 — https://freesound.org/s/352508/ — CC0 1.0
+  sfx/vocal_wraith_02.ogg — RaspberryTickle — https://freesound.org/s/234044/ — CC0 1.0
+  sfx/vocal_wraith_03.ogg — Fyodore — https://freesound.org/s/211872/ — CC0 1.0
+  sfx/vocal_wraith_scream_01.ogg — nick121087 — https://freesound.org/s/333832/ — CC0 1.0
+  sfx/water_01.ogg — Joao_Janz — https://freesound.org/s/478705/ — CC0 1.0
+
+
+================================================================
+v0.22 Voices of the Guardians: boss voices and the v0.21 gaps
+================================================================
+
+All CC0 1.0 (public domain dedication), from OpenGameArt.org. The licence field
+was checked on every page. Changes made to every file: trimmed of leading and
+trailing silence, mixed to mono, peak normalised to -1 dBFS, re-encoded as Ogg
+Vorbis (q3); four long takes were cut to one call (noted per file). The game then
+plays them at a fixed pitch per boss, some through a low-pass, stacked with
+earlier pack sounds (dist/boss-sounds.js).
+
+Sources:
+  rubberduck, "80 CC0 RPG SFX" — https://opengameart.org/content/80-cc0-rpg-sfx — CC0 1.0
+  rubberduck, "80 CC0 creture SFX #2" — https://opengameart.org/content/80-cc0-creture-sfx-2 — CC0 1.0
+  rubberduck, "80 CC0 creature SFX" — https://opengameart.org/content/80-cc0-creature-sfx — CC0 1.0
+  trazzz123, "CC0 Deep Monster Roar" — https://opengameart.org/content/cc0-deep-monster-roar — CC0 1.0
+  Darsycho, "Big scary troll sounds" — https://opengameart.org/content/big-scary-troll-sounds — CC0 1.0
+  Darsycho, "Monster snarls" — https://opengameart.org/content/monster-snarls — CC0 1.0
+  pauliuw, "Monster or beast sounds" — https://opengameart.org/content/monster-or-beast-sounds — CC0 1.0
+  Ogrebane, "Monster Sound Effects Pack" — https://opengameart.org/content/monster-sound-effects-pack — CC0 1.0
+  Ogrebane, "Monster Sound Pack, Volume 1" — https://opengameart.org/content/monster-sound-pack-volume-1 — CC0 1.0
+  StarNinjas, "16 Monster Growls" — https://opengameart.org/content/16-monster-growls — CC0 1.0
+  qubodup, "Ghost Monster Voice Moaning & Growling" — https://opengameart.org/content/ghost-monster-voice-moaning-growling — CC0 1.0
+  qubodup, "Ghost breath" — https://opengameart.org/content/ghost-breath — CC0 1.0
+  antumdeluge, "Evil Laugh" — https://opengameart.org/content/evil-laugh — CC0 1.0
+  qubodup, "Earth Element Magic Spell" — https://opengameart.org/content/earth-element-magic-spell — CC0 1.0
+
+Also reused (already in this folder): Kenney "RPG Audio" cloth1/cloth3 (CC0) for
+`cancel`.
+
+Index (file — author — source — original file — changes):
+  sfx/boss_roar_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — creature_roar_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_roar_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — creature_roar_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_roar_03.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — creature_roar_03.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_roar_04.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — roar_04.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_roar_05.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — roar_05.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_roar_06.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — roar_06.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_roar_07.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — roar_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_deep_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — monster_04.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_deep_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — monster_07.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_deep_03.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — monster_12.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_deep_04.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — monster_20.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_sandworm_01.ogg — trazzz123 — https://opengameart.org/content/cc0-deep-monster-roar — monster_roar.wav — cut 0-3.4 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_troll_01.ogg — Darsycho — https://opengameart.org/content/big-scary-troll-sounds — troll-roars_0.ogg — cut 0-1.17 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_troll_02.ogg — Darsycho — https://opengameart.org/content/big-scary-troll-sounds — troll-roars_0.ogg — cut 1.86-2.96 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_troll_03.ogg — Darsycho — https://opengameart.org/content/big-scary-troll-sounds — troll-roars_0.ogg — cut 3.6-4.78 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_troll_04.ogg — Darsycho — https://opengameart.org/content/big-scary-troll-sounds — troll-roars_0.ogg — cut 5.34-6.45 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_snarl_01.ogg — Darsycho — https://opengameart.org/content/monster-snarls — monster-snarl-attack.ogg — cut 0-1.22 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_snarl_02.ogg — Darsycho — https://opengameart.org/content/monster-snarls — monster-snarl-attack.ogg — cut 1.6-2.92 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_snarl_03.ogg — Darsycho — https://opengameart.org/content/monster-snarls — monster-snarl-attack.ogg — cut 3.28-4.2 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_growl_01.ogg — pauliuw — https://opengameart.org/content/monster-or-beast-sounds — Beast Growl 2.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_growl_02.ogg — pauliuw — https://opengameart.org/content/monster-or-beast-sounds — Beast Growl 3.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_growl_03.ogg — pauliuw — https://opengameart.org/content/monster-or-beast-sounds — Beast Growl 4.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_demon_01.ogg — pauliuw — https://opengameart.org/content/monster-or-beast-sounds — Demon Call One Voice.wav — cut 0-3.5 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_demon_02.ogg — pauliuw — https://opengameart.org/content/monster-or-beast-sounds — Demon Growl.wav — cut 0-3.0 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_beast_die_01.ogg — pauliuw — https://opengameart.org/content/monster-or-beast-sounds — Dieing Beast.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_spirit_01.ogg — pauliuw — https://opengameart.org/content/monster-or-beast-sounds — Spirit Shout.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_ogre_01.ogg — Ogrebane — https://opengameart.org/content/monster-sound-effects-pack — monster-1.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_ogre_02.ogg — Ogrebane — https://opengameart.org/content/monster-sound-effects-pack — monster-4.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_ogre_03.ogg — Ogrebane — https://opengameart.org/content/monster-sound-effects-pack — monster-6.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_ogre_04.ogg — Ogrebane — https://opengameart.org/content/monster-sound-effects-pack — monster-8.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_ogre_05.ogg — Ogrebane — https://opengameart.org/content/monster-sound-effects-pack — monster-9.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_ogre_06.ogg — Ogrebane — https://opengameart.org/content/monster-sound-pack-volume-1 — Monster-1.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_ogre_07.ogg — Ogrebane — https://opengameart.org/content/monster-sound-pack-volume-1 — Monster-2.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_ogre_08.ogg — Ogrebane — https://opengameart.org/content/monster-sound-pack-volume-1 — Monster-3.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_ogre_09.ogg — Ogrebane — https://opengameart.org/content/monster-sound-pack-volume-1 — monster-14.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_mouth_01.ogg — StarNinjas — https://opengameart.org/content/16-monster-growls — monster.2.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_mouth_02.ogg — StarNinjas — https://opengameart.org/content/16-monster-growls — monster.3.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_mouth_03.ogg — StarNinjas — https://opengameart.org/content/16-monster-growls — monster.4.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_mouth_04.ogg — StarNinjas — https://opengameart.org/content/16-monster-growls — monster.5.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_mouth_05.ogg — StarNinjas — https://opengameart.org/content/16-monster-growls — monster.9.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_moan_01.ogg — qubodup — https://opengameart.org/content/ghost-monster-voice-moaning-growling — qubodup-GhostMoan01.wav — cut 0-3.0 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_moan_02.ogg — qubodup — https://opengameart.org/content/ghost-monster-voice-moaning-growling — qubodup-GhostMoan02.wav — cut 0-3.0 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_moan_03.ogg — qubodup — https://opengameart.org/content/ghost-monster-voice-moaning-growling — qubodup-GhostMoan03.wav — cut 0-3.0 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_moan_04.ogg — qubodup — https://opengameart.org/content/ghost-monster-voice-moaning-growling — qubodup-GhostMoan04.wav — cut 0-3.0 s, trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_moan_05.ogg — qubodup — https://opengameart.org/content/ghost-monster-voice-moaning-growling — qubodup-GhostMoan05.wav — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_breath_01.ogg — qubodup — https://opengameart.org/content/ghost-breath — ghostbreath.flac — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_grunt_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — grunt_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_grunt_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — grunt_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_grunt_03.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — grunt_03.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_grunt_04.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — grunt_04.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_grunt_05.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — grunt_05.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_grunt_06.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — grunt_06.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_grunt_07.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — grunt_07.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_grunt_08.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — grunt_08.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_grunt_09.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — grunt_09.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_hurt_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — hurt_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_hurt_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — hurt_03.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_hurt_03.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — hurt_04.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_hurt_04.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — hurt_05.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_hurt_05.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — creature_hurt_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_hurt_06.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — creature_hurt_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_die_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — die_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_die_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — die_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_die_03.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — die_03.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_die_04.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — die_04.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_die_05.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — creature_die_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_human_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — human_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_human_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — human_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_human_03.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — human_03.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_human_04.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — human_04.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_human_05.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — human_05.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_human_06.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — human_06.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_human_07.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — human_07.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_human_08.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — human_08.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_burble_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — burble_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_burble_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — burble_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_slime_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — slime_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_slime_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — slime_03.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_slime_03.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — creature_slime_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_slime_04.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — creature_slime_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_stomp_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — stomp_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_attack_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — attack_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_attack_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — attack_03.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_attack_03.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — attack_04.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_laugh_01.ogg — antumdeluge — https://opengameart.org/content/evil-laugh — laugh-evil-1_0.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_trollish_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — troll_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_trollish_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — troll_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_trollish_03.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — troll_03.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_weird_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — weird_04.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_weird_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — weird_05.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_weird_03.ogg — rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2 — weird_09.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_howl_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — howl.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_scream_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — scream_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_scream_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-creature-sfx — scream_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_fire_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — spell_fire_03.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/boss_fire_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — spell_fire_04.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/roots_01.ogg — qubodup — https://opengameart.org/content/earth-element-magic-spell — Earth Element Magic Spell_3.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/sealer_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — spell_01.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/sealer_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — spell_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/sealbreak_01.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — lock_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/sealbreak_02.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — metal_02.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+  sfx/sealbreak_03.ogg — rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx — metal_03.ogg — trimmed of silence, mono, peak normalised to -1 dBFS, Ogg Vorbis q3
+
+v0.24 spell and ability sounds (sfx/spell_<kind>_01..03.ogg)
+-------------------------------------------------------------
+New works arranged for The Cleric by tools/make-spell-sfx.js: layered from the files
+listed under each (all already in dist/audio and credited above), retuned by
+resampling, filtered, with synth voices (thump, whoosh, shimmer, additive organ) and a
+hall reverb, faded, levelled, Ogg Vorbis q1. A kind whose sources include one of ERH’s
+choirs (choir_a_01, choir_angels_01, choir_c_01; CC-BY 4.0) is shared under CC-BY 4.0
+with that attribution: ERH, “choir a.wav” https://freesound.org/s/29593/, “angels.wav”
+https://freesound.org/s/29589/, “choir c.wav” https://freesound.org/s/29594/. The
+others are CC0 1.0. Table: docs/v24-spell-sfx.md. Catalogue: docs/audio-pack/v24-sources.json.
+  sfx/spell_melee_fast_01..03.ogg — Fast strike — CC0 1.0
+      impactBell_heavy_000–004: Kenney, Impact Sounds (www.kenney.nl)
+      swing_01–04: qubodup https://freesound.org/s/60013/ /59992/ /60009/, Jofae https://freesound.org/s/389590/
+  sfx/spell_melee_power_01..03.ogg — Power strike — CC0 1.0
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      impactBell_heavy_000–004: Kenney, Impact Sounds (www.kenney.nl)
+      impactPlate_heavy_000–004: Kenney, Impact Sounds
+      swing_heavy_01: qubodup https://freesound.org/s/60007/
+  sfx/spell_melee_stun_01..03.ogg — Stun — CC0 1.0
+      bell_hand_01: WebbFilmsUK https://freesound.org/s/200318/
+      parry_01–03: loudernoises https://freesound.org/s/334169/, Bird_man /275159/, JohnBuhr /326868/
+      swing_01–04: qubodup https://freesound.org/s/60013/ /59992/ /60009/, Jofae https://freesound.org/s/389590/
+  sfx/spell_melee_sweep_01..03.ogg — Sweep — CC-BY 4.0
+      choir_a_01: ERH https://freesound.org/s/29593/
+      impactPlate_medium_000–004: Kenney, Impact Sounds
+      swing_01–04: qubodup https://freesound.org/s/60013/ /59992/ /60009/, Jofae https://freesound.org/s/389590/
+      swing_heavy_01: qubodup https://freesound.org/s/60007/
+  sfx/spell_melee_whirlwind_01..03.ogg — Whirlwind — CC-BY 4.0
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      choir_a_01: ERH https://freesound.org/s/29593/
+      impactBell_heavy_000–004: Kenney, Impact Sounds (www.kenney.nl)
+      impactPunch_heavy_000–004: Kenney, Impact Sounds
+      swing_01–04: qubodup https://freesound.org/s/60013/ /59992/ /60009/, Jofae https://freesound.org/s/389590/
+  sfx/spell_guard_01..03.ogg — Guard (raised) — CC0 1.0
+      guard_01: martian https://freesound.org/s/19291/
+      metalLatch: Kenney, RPG Audio
+  sfx/spell_guardhit_01..03.ogg — Guard (a blow blocked) — CC0 1.0
+      impactBell_heavy_000–004: Kenney, Impact Sounds (www.kenney.nl)
+      impactPlate_heavy_000–004: Kenney, Impact Sounds
+  sfx/spell_parry_01..03.ogg — Perfect guard — CC-BY 4.0
+      bell_hand_01: WebbFilmsUK https://freesound.org/s/200318/
+      choir_angels_01: ERH https://freesound.org/s/29589/
+      impactBell_heavy_000–004: Kenney, Impact Sounds (www.kenney.nl)
+      parry_01–03: loudernoises https://freesound.org/s/334169/, Bird_man /275159/, JohnBuhr /326868/
+  sfx/spell_healstart_01..03.ogg — Mend (the prayer begins) — CC-BY 4.0
+      amb_monastery_organ_01: BonnyOrbit https://freesound.org/s/442541/
+      choir_c_01: ERH https://freesound.org/s/29594/
+      healstart_01: newagesoup https://freesound.org/s/351408/
+  sfx/spell_heal_01..03.ogg — Mend (the prayer is answered) — CC-BY 4.0
+      amb_monastery_organ_01: BonnyOrbit https://freesound.org/s/442541/
+      bell_hand_01: WebbFilmsUK https://freesound.org/s/200318/
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      choir_a_01: ERH https://freesound.org/s/29593/
+  sfx/spell_light_01..03.ogg — Rebuke (Light, first prayer) — CC-BY 4.0
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      choir_angels_01: ERH https://freesound.org/s/29589/
+      impactBell_heavy_000–004: Kenney, Impact Sounds (www.kenney.nl)
+      light_01: spookymodem https://freesound.org/s/249819/
+  sfx/spell_blood_01..03.ogg — Siphon (Blood, first prayer) — CC-BY 4.0
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      blood_01: qubodup https://freesound.org/s/159725/
+      choir_a_01: ERH https://freesound.org/s/29593/
+      impact_flesh_wet_01: magnuswaker https://freesound.org/s/528834/
+  sfx/spell_nature_01..03.ogg — Entangle (Nature, first prayer) — CC0 1.0
+      creak_01–03: Mafon2 https://freesound.org/s/377552/, Rudmer_Rotteveel /502511/ /502505/
+      impact_wood_01–03: Breviceps https://freesound.org/s/449955/, egomassive /536777/, NeoSpica /434146/
+      nature_01: husky70 https://freesound.org/s/161316/
+      roots_01: qubodup https://opengameart.org/content/earth-element-magic-spell
+  sfx/spell_shadow_01..03.ogg — Unveil (Shadow, first prayer) — CC0 1.0
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      chant_swell_01: ThomEvans https://freesound.org/s/437475/
+      shadow_01: LilMati https://freesound.org/s/527636/
+  sfx/spell_rite_light_01..03.ogg — Consecrate (Light, second prayer) — CC-BY 4.0
+      amb_monastery_organ_01: BonnyOrbit https://freesound.org/s/442541/
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      choir_a_01: ERH https://freesound.org/s/29593/
+      impactPlate_heavy_000–004: Kenney, Impact Sounds
+      impactPunch_heavy_000–004: Kenney, Impact Sounds
+  sfx/spell_rite_blood_01..03.ogg — Blood Rite (Blood, second prayer) — CC-BY 4.0
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      bell_tubular_death_01: ani_music https://freesound.org/s/165331/
+      choir_a_01: ERH https://freesound.org/s/29593/
+      sealer_01–02: rubberduck https://opengameart.org/content/80-cc0-rpg-sfx
+  sfx/spell_rite_nature_01..03.ogg — Wild Grove (Nature, second prayer) — CC-BY 4.0
+      choir_c_01: ERH https://freesound.org/s/29594/
+      creak_01–03: Mafon2 https://freesound.org/s/377552/, Rudmer_Rotteveel /502511/ /502505/
+      impact_wood_01–03: Breviceps https://freesound.org/s/449955/, egomassive /536777/, NeoSpica /434146/
+      nature_01: husky70 https://freesound.org/s/161316/
+      roots_01: qubodup https://opengameart.org/content/earth-element-magic-spell
+  sfx/spell_rite_shadow_01..03.ogg — False Sanctuary (Shadow, second prayer) — CC0 1.0
+      bell_deep_01: LadyCailin https://freesound.org/s/62964/
+      chant_swell_01: ThomEvans https://freesound.org/s/437475/
+      shadow_01: LilMati https://freesound.org/s/527636/
+  sfx/spell_verse_01..03.ogg — Litany verse rises — CC0 1.0
+      bell_hand_01: WebbFilmsUK https://freesound.org/s/200318/
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+  sfx/spell_technique_lesser_01..03.ogg — Technique performed (Lesser) — CC0 1.0
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      impactBell_heavy_000–004: Kenney, Impact Sounds (www.kenney.nl)
+  sfx/spell_technique_greater_01..03.ogg — Technique performed (Greater) — CC-BY 4.0
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      choir_a_01: ERH https://freesound.org/s/29593/
+  sfx/spell_technique_grand_01..03.ogg — Technique performed (Grand) — CC-BY 4.0
+      amb_monastery_organ_01: BonnyOrbit https://freesound.org/s/442541/
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      choir_angels_01: ERH https://freesound.org/s/29589/
+      impactPlate_heavy_000–004: Kenney, Impact Sounds
+  sfx/spell_canticle_01..03.ogg — Canticle performed — CC-BY 4.0
+      amb_monastery_organ_01: BonnyOrbit https://freesound.org/s/442541/
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      bell_toll_great_01: dsp9000 https://freesound.org/s/76405/
+      choir_a_01: ERH https://freesound.org/s/29593/
+      choir_angels_01: ERH https://freesound.org/s/29589/
+  sfx/spell_amen_01..03.ogg — Amen (litany ends; Gloria, Divine Office, Litany of Saints) — CC-BY 4.0
+      amb_monastery_organ_01: BonnyOrbit https://freesound.org/s/442541/
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      choir_a_01: ERH https://freesound.org/s/29593/
+      choir_c_01: ERH https://freesound.org/s/29594/
+  sfx/spell_burst_01..03.ogg — Holy burst (Matins, Requiem, Harvest Bell, Te Deum, Great Peal) — CC-BY 4.0
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      blast_01: qubodup https://freesound.org/s/442872/
+      choir_angels_01: ERH https://freesound.org/s/29589/
+      impactBell_heavy_000–004: Kenney, Impact Sounds (www.kenney.nl)
+  sfx/spell_rally_01..03.ogg — Unbroken Vigil (canticle ward) — CC-BY 4.0
+      bell_toll_clean_01: igroglaz https://freesound.org/s/633208/
+      choir_a_01: ERH https://freesound.org/s/29593/
+      impactPlate_heavy_000–004: Kenney, Impact Sounds
+      rally_01: hjohnl https://freesound.org/s/61521/
+
+Loot feedback
+  sfx/drop_common_01.ogg, drop_magic_01.ogg, drop_rare_01.ogg, drop_relic_01.ogg,
+  gold_drop_01..03.ogg, gold_pickup_01..03.ogg and kill_thud_01..02.ogg
+      Original synthesis for The Cleric, generated by tools/make-loot-sfx.js.
+  Drop flight reuses sfx/swing_02.ogg at reduced volume (credited above).
+
+THE UNDERTOLL — original synthesis by The Cleric (tools/make-undertoll-audio.js)
+  sfx/amb_ut_ossuary_01.ogg — air through bone niches
+  sfx/amb_ut_cisterns_01.ogg — moving underground water
+  sfx/amb_ut_caverns_01.ogg — trickling earth and low ground noise
+  sfx/amb_ut_casting_01.ogg — furnace air and a low bell hum
+  sfx/amb_ut_call_ossuary_drip.ogg — one distant drip
+  sfx/amb_ut_call_ossuary_chain.ogg — a chain shifting in the dark
+  sfx/amb_ut_call_cisterns_gate.ogg — a sluice gate groaning
+  sfx/amb_ut_call_cisterns_drop.ogg — water drops echoing through the cistern
+  sfx/amb_ut_call_caverns_roots.ogg — roots creaking underground
+  sfx/amb_ut_call_caverns_tremor.ogg — a deep tremor
+  sfx/amb_ut_call_casting_hammer.ogg — a distant hammer on bronze
+  sfx/amb_ut_call_casting_draft.ogg — a surge of furnace air
+  sfx/sanctuary_01.ogg — three chapel bells for the return to Bellhollow
+
+v0.28 guardian dialogue
+-----------------------
+All lines were generated locally with Chatterbox TTS (Resemble AI, MIT), default voice, processed.
+The v0.29 masters use FFmpeg gain and peak limiting to match the voice median (about -17 LUFS).
+  sfx/speech_warden_intro.ogg, sfx/speech_warden_death.ogg — Grave Warden
+  sfx/speech_ut_sexton_intro.ogg, sfx/speech_ut_sexton_death.ogg — Sexton
+  sfx/speech_ut_sluice_mother_intro.ogg, sfx/speech_ut_sluice_mother_death.ogg — Sluice-Mother
+  sfx/speech_ut_rootbound_bishop_intro.ogg, sfx/speech_ut_rootbound_bishop_death.ogg — Rootbound Bishop
+  sfx/speech_ut_unrung_intro.ogg, sfx/speech_ut_unrung_death.ogg — The Unrung

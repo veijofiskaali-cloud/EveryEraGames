@@ -1,0 +1,826 @@
+/* v0.23 The Vestry: the character sheet, the Reliquary of Vows, tabbed settings,
+   the creation screen and the HUD. Dark wood, bronze and gold; serif headings.
+   Rarity colours follow C.LOOT_COLORS (art.js). */
+:root{
+ --r-common:#b9ab8c;--r-uncommon:#86b27a;--r-rare:#7fb0de;--r-relic:#e2b85e;
+ --bronze:#9a7448;--bronze-hi:#c99c5b;--wood:#1d1510;--wood-2:#2c2017;--ink-2:#0c0907
+}
+.rarity-common{--rarity:var(--r-common)}.rarity-uncommon{--rarity:var(--r-uncommon)}.rarity-rare{--rarity:var(--r-rare)}.rarity-relic{--rarity:var(--r-relic)}
+
+/* ------------------------------------------------------------------ HUD */
+.topbar .brand{display:none}
+#vitals-frame{display:flex;align-items:center;gap:9px;padding:6px 10px 6px 6px;min-width:250px;border:1px solid #8a6b43;border-top-color:#b48d54;background:var(--plate-wood);box-shadow:var(--plate-bevel),inset 0 0 0 2px var(--plate-ink),0 3px 10px #0009;pointer-events:auto}
+#vitals-frame .pause-mini{width:34px;height:34px;padding:0;display:grid;place-items:center;font:11px/1 var(--plate-serif);letter-spacing:-.1em;color:#e0c08a;border:1px solid #8f6d42;border-radius:50%;background:var(--plate-iron);box-shadow:var(--plate-bevel),inset 0 0 0 2px #0b0805}
+.vbars{display:grid;gap:3px;flex:1;min-width:0}
+.vbar{position:relative;height:15px;border:1px solid #6d5233;background:var(--plate-well);box-shadow:var(--plate-recess);overflow:hidden}
+.vbar i{position:absolute;inset:0 auto 0 0;width:100%;transition:width .15s}
+.vbar.hp i{background:var(--vital-blood)}
+.vbar.faith i{background:var(--vital-faith)}
+.vbar span{position:absolute;inset:0;display:grid;place-items:center;font:11px/1 Georgia,serif;color:#f2e6cf;text-shadow:0 1px 2px #000,0 0 3px #000;letter-spacing:.04em}
+.vlevel{display:flex;align-items:center;gap:7px;font:11px/1.3 Georgia,serif;letter-spacing:.08em;color:#d8bd8b}
+.vlevel #vb-name{letter-spacing:.04em;color:#bfa985;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+.vxp{flex:1;height:3px;background:var(--plate-well);border:1px solid #57442b;min-width:40px}.vxp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6b4625,var(--plate-accent))}
+#vitals-frame.low .vbar.hp{border-color:#d0594b;animation:vestry-pulse 1.1s ease-in-out infinite}
+@keyframes vestry-pulse{50%{box-shadow:inset 0 1px 4px #000,0 0 9px #c0453a}}
+.bottom-hud .vital{display:none}
+#journey-progress{display:none}
+/* Quest tracker */
+.quest-card{padding-right:30px}
+.quest-fold{position:absolute;top:6px;right:6px;width:22px!important;height:22px;padding:0!important;margin:0!important;display:grid!important;place-items:center;font:12px/1 Georgia,serif!important;text-align:center!important;color:#d9bb86;border-color:#6d5536;background:#1a150f}
+.quest-card.folded{padding-bottom:8px}
+.quest-card.folded p,.quest-card.folded>button:not(.quest-fold),.quest-card.folded #save-status{display:none!important}
+.quest-card.folded strong{font-size:14px;margin-bottom:0}
+/* Round minimap */
+#mini-panel{text-align:center;background:none;border:0;box-shadow:none;padding:0;width:170px}
+.mini-ring{position:relative;width:150px;height:150px;margin:0 auto;border-radius:50%;padding:5px;background:radial-gradient(ellipse at 18% 0%,#c99c5b 0 1px,transparent 1px) 0 0/19px 13px,var(--plate-grain),conic-gradient(from -65deg,#9a7448,#422a1b,#241910,#68452a,#9a7448);box-shadow:inset 0 1px var(--plate-hi),inset 0 -1px var(--plate-ink),inset 0 0 0 2px #322116,0 5px 18px #000c}
+.mini-ring::before {
+  content:'';position:absolute;inset:1px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from -1deg,#1c130d 0 1deg,#9a7448a0 1deg 1.8deg,transparent 2.4deg 30deg);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));
+}
+.mini-ring:after{content:'';position:absolute;inset:5px;border-radius:50%;box-shadow:inset 0 0 0 1px #8f663c,inset 0 0 0 2px #0a0705,inset 0 0 9px #0009;pointer-events:none}
+#mini-map{width:100%!important;height:100%!important;border-radius:50%;opacity:1}
+#mini-area{display:block;margin-top:6px;font:small-caps 13px/1.2 Georgia,serif;letter-spacing:.06em;color:#ead3a6;text-shadow:0 1px 3px #000,0 0 6px #000}
+#region-label{display:block;font:10px/1.4 Georgia,serif;color:#c3ae8b;text-shadow:0 1px 2px #000}
+#mini-gold{display:block;font:10px/1.4 Georgia,serif;letter-spacing:.08em;color:#e5c375;text-shadow:0 1px 2px #000}
+#mini-gold:before{content:'◉ ';color:#c59a45}
+#mini-panel button{margin-top:5px;font-size:11px;background:var(--plate-body);border-color:#6d5536;box-shadow:var(--plate-bevel)}
+/* Foe plate */
+#foe-plate{position:absolute;top:86px;left:50%;transform:translateX(-50%);width:min(330px,44vw);text-align:center;pointer-events:none;text-shadow:0 1px 3px #000}
+.foe-head{display:flex;justify-content:center;align-items:baseline;gap:8px}
+#foe-rank{font:10px var(--plate-serif);letter-spacing:.2em;color:#a48d67}
+#foe-plate.elite #foe-rank{color:#e2b85e}
+#foe-name{font:small-caps 16px/1.2 Georgia,serif;font-weight:normal;letter-spacing:.06em;color:#eadbc0}
+.foe-bar{height:6px;margin:4px 0 3px;border:1px solid var(--plate-bronze);background:var(--plate-well);box-shadow:var(--plate-recess)}
+.foe-bar i{display:block;height:100%;background:var(--vital-blood);transition:width .12s}
+.foe-traits{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 9px;font:10px/1.35 Georgia,serif;color:#cbb898}
+.foe-traits .trait-resist{color:#d39a86}.foe-traits .trait-weak{color:#a8c98f}.foe-traits .trait-trait{color:#c8b48f;font-style:italic}
+#bossbar .foe-traits{margin-top:3px}
+/* Phials */
+.prayer-slots{align-items:stretch}
+.phial-slots{display:flex;gap:4px;margin-left:6px;padding-left:8px;border-left:1px solid #6a5435}
+.phial-slot{position:relative;width:48px;height:66px;padding:0!important;border-radius:18px 18px 3px 3px;border:1px solid #8c6c42;background:var(--plate-well);box-shadow:var(--plate-recess),0 2px 6px #000a;overflow:hidden}
+.phial-slot kbd{position:absolute;left:4px;top:5px;font:10px/1 var(--plate-serif);border:0;padding:0;z-index:2;color:#b9a784}
+.phial-slot small{position:absolute;bottom:0;left:0;right:0;font:11px/15px var(--plate-serif);color:var(--text);z-index:2;background:var(--plate-body);border-top:1px solid #634929}
+
+.water{--phial-light:#b8432f;--phial-dark:#3a0a0c;--atlas-x:57.142857%;--bottle-width:54%}
+.oil{--phial-light:#4f6aa8;--phial-dark:#0e1630;--atlas-x:71.428571%;--bottle-width:65%}
+.phial-count{position:absolute;right:2px;top:2px;z-index:3;min-width:17px;height:17px;border-radius:2px;background:var(--plate-body);color:var(--text);font:bold 13px/17px var(--plate-serif);text-align:center;box-shadow:var(--plate-bevel),0 1px 3px #000}
+.phial-cd{position:absolute;bottom:0;left:0;right:0;height:0;background:linear-gradient(#934627 1px,#090705dc 1px);pointer-events:none;z-index:1}
+.phial-slot.empty .phial-count{background:var(--plate-iron);color:#d5c6aa}
+.touch-buttons{grid-template-columns:repeat(4,47px)!important}
+.touch-phial{position:relative;overflow:hidden;border-radius:50%!important}
+.touch-phial .phial-count{right:0;top:0}
+
+/* ------------------------------------------------------------------ the character sheet */
+#modal.vestry-screen .character-tabs button{min-width:112px}
+.vestry-lit,.paper-doll.vestry-lit{position:relative}
+.paper-doll.vestry-lit{background:radial-gradient(ellipse at 33% 7%,#89715124,transparent 58%),linear-gradient(90deg,transparent,#09080790 22%,#09080790 78%,transparent)}
+.paper-doll.vestry-lit:before{background:var(--stone-niche)}
+.vestry-pedestal{position:absolute;left:50%;bottom:6px;width:210px;height:44px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#5d4a36,#2b2119 55%,#120d09 75%);box-shadow:0 0 0 3px #4c3a26,0 0 0 4px #b28a5133,0 10px 24px #000,inset 0 4px 8px #0008;z-index:0}
+.vestry-pedestal:before{content:'';position:absolute;left:12%;right:12%;top:7px;height:13px;border-radius:50%;background:radial-gradient(ellipse,#0009,transparent 70%)}
+.vestry-lit .equipment-figure{z-index:1;filter:drop-shadow(0 6px 8px #000a)}
+/* Forge badges */
+.forge-badge{position:absolute;right:-3px;bottom:0;padding:0 4px;font:bold 10px/14px var(--plate-serif);color:#1b1209;background:linear-gradient(#f1d38f,#c39246);border:1px solid #3b2a17;border-radius:7px;box-shadow:0 1px 2px #000;z-index:3}
+/* The bag */
+.equipment-section-heading .bag-tools{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.bag-tools button{font:11px Georgia,serif!important;padding:4px 9px!important;border:1px solid #70573b!important;background:linear-gradient(#30271e,#17120e)!important;color:#d0bb94}
+.bag-tools button.active{border-color:#c7914f!important;color:#f0d29c;background:linear-gradient(#5a2f22,#2a150f)!important}
+.vestry-screen .satchel-grid{grid-template-columns:repeat(auto-fill,minmax(max(64px,calc((100% - 35px) / 8)),1fr));max-height:252px;gap:5px}
+.vestry-screen .satchel-item,.satchel-cell-empty{height:auto;aspect-ratio:1;padding:3px!important}
+.vestry-screen .satchel-item{justify-content:center;min-height:64px;padding:0!important}
+.vestry-screen .satchel-item .satchel-item-name{display:none}
+.vestry-screen .satchel-item .forge-badge{right:2px;bottom:2px}
+.vestry-screen .satchel-item:is(:hover,.selected){outline:1px solid #f0c77d;outline-offset:1px}
+.satchel-cell-empty{display:block;border:1px solid #2f2418;background:linear-gradient(140deg,#15110d,#0b0907);box-shadow:inset 0 0 8px #000}
+.lock-mark,.better-mark,.salvage-mark{position:absolute;top:2px;font:10px/1 Georgia,serif;text-shadow:0 1px 2px #000}
+.lock-mark{left:4px;color:#e0b664}
+.better-mark{right:2px;width:14px;height:14px;display:grid;place-items:center;border-radius:50%;background:#100e0b}
+.better-mark::before{content:'';width:12px;height:12px;background:#9fd17f;clip-path:polygon(5% 62%,50% 22%,95% 62%,80% 78%,50% 50%,20% 78%)}
+.salvage-mark{inset:0;display:grid;place-items:center;font-size:30px;color:#e8664f;background:#2a0d0a88}
+.satchel-grid.salvaging .satchel-item.locked{opacity:.45}
+.salvage-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-8px 0 12px;padding:8px;border:1px solid #7b4b31;background:linear-gradient(#2a160f,#150b08)}
+.salvage-bar>span{flex:1;font:12px Georgia,serif;color:#e2b98b}
+.salvage-bar button{font:11px Georgia,serif;padding:5px 10px}
+/* Tooltips */
+.vestry-tooltip{position:fixed;z-index:60;width:270px;padding:11px 12px;pointer-events:none;border:1px solid #9a7448;border-top-color:#c99c5b;background:var(--plate-studs),var(--plate-wood);box-shadow:var(--plate-bevel),inset 0 0 0 2px #0b0704,0 5px 16px #000d;font:12px/1.45 Georgia,serif;color:#d9c7a7}
+.tt-head.with-icon{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center}
+.tt-head strong{display:block;font:16px/1.25 Georgia,serif;color:var(--rarity,#ead0a0);text-shadow:0 1px #000}
+.tt-head div>span{display:block;font:10px/1.5 Georgia,serif;font-variant:small-caps;letter-spacing:.06em;color:#b09572}
+.vestry-tooltip p{margin:6px 0;font:11px/1.5 var(--plate-serif);color:#b6a587}
+.tt-icon{display:block;width:56px;height:56px}
+.tt-worn{display:flex;align-items:center;gap:6px;margin:4px 0 2px;border-bottom:1px solid #7b5b3555;padding-bottom:3px}
+.tt-worn small{font:10px var(--plate-serif);color:#a48c67}
+.tt-worn-icon{width:32px;height:32px;flex:none}
+.tt-row{display:grid;grid-template-columns:1fr 48px 46px;gap:6px;padding:2px 0;font:11px Georgia,serif}
+.tt-row strong{text-align:right;font-weight:normal;color:#ecdcbd}.tt-row em{text-align:right;font-style:normal}
+.tt-row em.better{color:#9fd17f}.tt-row em.worse{color:#e18c76}
+.tt-lock,.tt-better{display:block;margin-top:5px;font:10px var(--plate-serif)}.tt-lock{color:#e0b664}.tt-better{color:#9fd17f}
+/* Appearance */
+.appearance-workspace{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:26px;align-items:start}
+.appearance-stage{position:relative;height:470px;background:var(--stone-niche);border:1px solid #5e4630;box-shadow:inset 0 0 40px #000}
+.appearance-stage .vestry-lit{position:absolute;inset:0}
+.appearance-stage .equipment-figure{top:8px;width:290px;height:430px}
+.look-controls{display:grid;gap:14px;margin-top:12px}
+.look-group .eyebrow,.look-slider .eyebrow,.pilgrim-name .eyebrow,.pilgrim-background .eyebrow{display:block;margin-bottom:6px;color:#c39d63}
+.dye-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dye-swatch{display:flex!important;align-items:center;gap:8px;padding:6px 8px!important;font:12px Georgia,serif!important;text-align:left;color:#cdb998;background:var(--plate-well)!important;border-color:#5e4630!important;box-shadow:var(--plate-recess)}
+.dye-swatch i{width:18px;height:18px;flex-shrink:0;border-radius:50%;border:1px solid #0009;background:radial-gradient(circle at 35% 30%,#efe1c2,#b49c74 55%,#6e5a3d)}
+.dye-swatch.active{border-color:#e0b46a!important;color:#f3dcae;background:var(--plate-body)!important;box-shadow:var(--plate-bevel)}
+.look-ends{display:flex;align-items:center;gap:10px}.look-ends small{font:10px Georgia,serif;color:#a99474;white-space:nowrap}
+.look-ends input,.vestry-slider input{flex:1;accent-color:#d1a764}
+/* v0.24 shade pass: the Shade slider is the skin tone; its track shows the range. */
+.look-ends input.skin-range{-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;border:1px solid #5a4630;background:linear-gradient(90deg,#5c3c2a,#7c543a 17%,#a37555 34%,#cd9e7b 50%,#e8c2a8 75%,#fadec6)}
+.look-ends input.skin-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:18px;border-radius:3px;background:#d1a764;border:1px solid #2a1d10;box-shadow:0 1px 2px #000a;cursor:pointer}
+.look-ends input.skin-range::-moz-range-thumb{width:14px;height:18px;border-radius:3px;background:#d1a764;border:1px solid #2a1d10;cursor:pointer}
+.pill{font:12px Georgia,serif!important;padding:6px 14px!important;border-radius:16px!important;color:#cdb998;border-color:#6b5032!important;background:linear-gradient(#2c2119,#150f0b)!important}
+.pill.active{color:#1a1209!important;border-color:#f0cd86!important;background:linear-gradient(#f1d08b,#c4914a)!important;text-shadow:none!important}
+.pilgrim-name>div{display:flex;gap:6px}.pilgrim-name input,.creation-foot input{flex:1;min-width:0;padding:8px 10px;font:15px Georgia,serif;color:#f0e2c6;background:#0d0a08;border:1px solid #6f5536;box-shadow:inset 0 1px 4px #000}
+.pilgrim-name button{font:12px Georgia,serif;padding:7px 12px}.name-note{display:block;min-height:16px;margin-top:4px;font:11px var(--plate-serif)}
+.pilgrim-background{margin-top:6px;padding:12px;border:1px solid #5a4330;background:#130e0b}.pilgrim-background h4{margin:0 0 4px;font:17px Georgia,serif;color:#e3c592}.pilgrim-background p{margin:0;font:italic 12px/1.6 Georgia,serif;color:#b9a687}
+/* Stats */
+.stat-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat-group{padding:12px;border:1px solid #6b4f32;background:linear-gradient(150deg,#241a12,#110c09);box-shadow:inset 0 0 0 2px #0a0705}
+.stat-group h4{margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #8a674055;font:small-caps 18px Georgia,serif;color:#e2c38f}
+.stat-row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #4a372533;font:12px Georgia,serif;color:#bda98a}
+.stat-row small{font:10px var(--plate-serif);color:#8f7b5f}.stat-row strong{font-weight:normal;color:#eedcb9;text-align:right}
+
+/* ------------------------------------------------------------------ the Reliquary of Vows */
+.tree-top{display:flex;align-items:center;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+.tree-points{display:flex;gap:14px;font:13px Georgia,serif;color:#cdb38a}.tree-points b{font:22px Georgia,serif;color:#f0cf8c;margin-right:3px}
+.tree-hint{flex:1;font:11px/1.35 var(--plate-serif);color:#ac9877}
+.tree-actions{display:flex;gap:6px}.tree-actions button{font:12px Georgia,serif;padding:6px 14px}
+.tree-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px}
+.tree-pane{position:relative;height:min(calc(58vh / var(--hud-scale,1)),540px);min-height:150px;overflow:hidden;cursor:grab;touch-action:none;border:1px solid #6d5133;background:radial-gradient(circle at 50% 50%,#3a2a1a55,transparent 55%),repeating-radial-gradient(circle at 50% 50%,#ffffff03 0 2px,transparent 2px 34px),linear-gradient(#120d0a,#0a0806);box-shadow:inset 0 0 0 2px #080604,inset 0 0 60px #000}
+.tree-pane:active{cursor:grabbing}
+.tree-world {
+  position:absolute;left:0;top:0;transform-origin:0 0;
+  /* The tree measures its pane and pans in viewport pixels. */
+  zoom:calc(1 / var(--hud-scale, 1));
+  --tree-caption-floor:10.5px;
+}
+.tree-lines{position:absolute;inset:0;overflow:visible}
+.tree-lines line{stroke-width:4;stroke-linecap:round}
+/* v0.24 fix pass: the tree's nodes. Each node is a point (its ring's centre); ring, rank
+   chip and name hang from it at the sizes the layout model uses (C.SKILL_GEOMETRY). */
+.tree-lines .edge-locked{stroke:#3a2d20}.tree-lines .edge-open{stroke:#c79a55;stroke-dasharray:2 7}.tree-lines .edge-learned{stroke:#e2b665;filter:drop-shadow(0 0 4px #e0a54a88)}
+.tree-node{position:absolute;width:0!important;height:0!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0;background:none!important;border:0!important;box-shadow:none!important;outline:0;overflow:visible;cursor:pointer;z-index:2;transform:none!important}
+.node-ring{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2);box-sizing:border-box;border-radius:50%;display:grid;place-items:center;border:3px solid #4a3826;background:radial-gradient(circle at 40% 35%,#30251b,#120d09 72%);box-shadow:0 0 0 2px #0c0806,0 0 0 3px #6a503255,0 4px 10px #000}
+.node-glyph{font:24px/1 Georgia,'DejaVu Sans',serif;color:#6e5d47}
+.node-rank{position:absolute;left:0;top:var(--r);transform:translate(-50%,-50%);box-sizing:border-box;padding:0 6px;min-width:34px;font:bold 12px/1.1 var(--plate-serif);font-size:max(12px,calc(var(--tree-caption-floor) * var(--hud-scale, 1) / var(--tree-zoom, 1)));text-align:center;white-space:nowrap;color:#d9c39c;background:var(--plate-well);border:1px solid #5e4630;border-radius:8px;z-index:1}
+.node-name{position:absolute;left:0;top:calc(var(--r) + max(9px,calc(8px * var(--hud-scale, 1) / var(--tree-zoom, 1))));transform:translateX(-50%);width:var(--lw);font:12px/1.08 Georgia,serif;font-size:max(12px,calc(var(--tree-caption-floor) * var(--hud-scale, 1) / var(--tree-zoom, 1)));color:#baaa8d;text-align:center;white-space:normal;text-shadow:0 1px 2px #000,0 0 4px #000}
+/* Learned: lit. */
+.tree-node.state-learned .node-ring{border-color:#e0b062;background:radial-gradient(circle at 40% 35%,#7a5528,#2a1a0c 75%);box-shadow:0 0 0 2px #0c0806,0 0 16px #e0a04a77,0 4px 10px #000}
+.tree-node.state-learned .node-glyph{color:#ffe0a0;text-shadow:0 0 8px #f1b35e}
+.tree-node.state-learned .node-name{color:#f0d9ab}
+.tree-node.state-learned .node-rank{background:var(--plate-body);color:var(--text);border-color:#c99c5b;box-shadow:var(--plate-bevel)}
+/* Available: a bright outline; it pulses when a point can be spent on it here and now. */
+.tree-node.state-available .node-ring{border-color:#f3d18a;box-shadow:0 0 0 2px #0c0806,0 0 0 4px #f3d18a44,0 4px 10px #000}
+.tree-node.state-available .node-glyph{color:#e6c88f}.tree-node.state-available .node-name{color:#e3cfa6}
+.tree-node.state-available .node-rank{border-color:#c79a55;color:#f0d9ab}
+.tree-node.can-spend .node-ring{animation:vestry-ready 1.6s ease-in-out infinite}
+@keyframes vestry-ready{50%{box-shadow:0 0 0 2px #0c0806,0 0 0 6px #f3d18a77,0 0 22px #f0b65acc,0 4px 10px #000}}
+/* Locked: dim. */
+.tree-node.state-locked .node-ring{filter:saturate(.25) brightness(.7);border-color:#33281d}
+.tree-node.state-locked .node-glyph{color:#4d4233}
+.tree-node.state-locked .node-name{color:#a3947b}
+.tree-node.state-locked .node-rank{color:#ad9b7d;border-color:#51412d;background:#100c08}
+.tree-node.grandfathered .node-rank{border-style:dashed}
+.tree-node.kind-root .node-ring{border-width:4px;border-color:#e4b86a;background:radial-gradient(circle at 40% 35%,#7b5427,#2a1909 72%)}
+.tree-node.kind-root .node-glyph{font-size:34px;color:#ffe2a4}
+.tree-node.kind-attribute .node-ring{border-radius:12px;transform:rotate(45deg) scale(.92)}.tree-node.kind-attribute .node-glyph{transform:rotate(-45deg)}
+.tree-node.kind-talent .node-ring,.tree-node.kind-refinement .node-ring{border-style:double;border-width:4px}
+.tree-node.active-god .node-ring{box-shadow:0 0 0 2px #0c0806,0 0 0 5px #e2b85e66,0 0 18px #e2b85e66}
+.tree-node.selected .node-ring{outline:2px solid #f6dc9f;outline-offset:3px}
+.tree-node:focus-visible .node-ring{outline:2px dashed #f6dc9f;outline-offset:5px}
+.tree-node:hover .node-ring{border-color:#f0c77d}
+.tree-branch{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;font:14px/1.2 Georgia,serif;font-size:max(14px,calc(var(--tree-caption-floor) * var(--hud-scale, 1) / var(--tree-zoom, 1)));letter-spacing:.05em;white-space:nowrap;color:#bc985f;text-shadow:0 2px 3px #000}
+@media (min-width: 1101px) and (min-height: 641px) {
+  .tree-world { --tree-caption-floor:11px }
+  /* The layout has already chosen the line breaks for each name. */
+  .node-name { width:max-content;white-space:nowrap }
+}
+.tree-points span.ready b{color:#ffe2a4;text-shadow:0 0 10px #f0b65a}.tree-points small{align-self:center;font:11px var(--plate-serif);color:#8d7a5f}
+.tree-detail .detail-rank.detail-state-learned{color:#f0cf8c}.tree-detail .detail-rank.detail-state-available{color:#f3d18a}.tree-detail .detail-rank.detail-state-locked{color:#8f806a}
+.tree-detail .detail-effect{font:13px/1.45 Georgia,serif;color:#ead3a6}
+.tree-detail .detail-req{list-style:none;margin:6px 0;padding:0;font:11px/1.6 var(--plate-serif)}.tree-detail .detail-req .met{color:#a8c98f}.tree-detail .detail-req .unmet{color:#d99a7f}
+.tree-detail{padding:14px;border:1px solid #7c5c37;background:radial-gradient(ellipse at 20% 0,#72533121,transparent 70%),linear-gradient(135deg,#211914,#110d0a);box-shadow:inset 0 0 0 3px #100b08;max-height:min(calc(58vh / var(--hud-scale,1)),540px);overflow:auto}
+.tree-detail h4{margin:4px 0 2px;font:22px/1.2 Georgia,serif;color:#ecd1a0}
+.detail-rank{font:12px Georgia,serif;color:#d9b56f;margin-bottom:8px}
+.tree-detail p{font:12px/1.6 var(--plate-serif);color:#bba98b;margin:6px 0}
+.tree-detail .detail-lock{color:#d99a7f}.tree-detail .detail-note{color:#a99474;font-size:11px}.tree-detail .detail-reward{color:#a8c98f}
+.detail-actions{display:grid;gap:6px;margin-top:10px}
+.detail-actions button{font:12px Georgia,serif;padding:8px 12px}
+.detail-actions .technique-choice{text-align:left;margin:0}
+.detail-actions .technique-choice span{display:block}.detail-actions .technique-choice small{display:block;font:10px/1.45 var(--plate-serif);color:#a8977a}
+
+/* ------------------------------------------------------------------ settings */
+#modal.vestry-settings-window{width:min(1040px,calc(96vw / var(--interface-scale,1)));border:3px solid #6d5436;border-top-color:var(--plate-hi);background:var(--plate-wood);box-shadow:var(--plate-frame)}
+.vestry-settings-window .modal-top h2{font:small-caps 30px/1.15 Georgia,serif;letter-spacing:.04em;color:#eee0c4}
+.vestry-settings-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #88704b4a}
+.vestry-tabs{display:flex;gap:5px;flex-wrap:wrap}
+.vestry-tabs button,.vestry-settings-actions button{font:small-caps 15px Georgia,serif;letter-spacing:.04em;padding:8px 16px;border:1px solid #685036;color:#baa78a;background:linear-gradient(#2e241b,#18130f)}
+.vestry-tabs button.active{color:#f0d8aa;border-color:#b38b4f;background:linear-gradient(#5b3526,#2a1a14)}
+.vestry-settings-actions{display:flex;gap:6px}
+.vestry-settings-actions .primary{color:var(--plate-accent);background:var(--plate-studs),var(--plate-body);border-color:var(--plate-hi);box-shadow:var(--plate-bevel)}
+.vestry-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vestry-panel{padding:14px 16px;border:1px solid #5f4831;background:var(--plate-wood);box-shadow:var(--plate-recess)}
+.vestry-panel h4{margin:0 0 10px;font:13px Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#c59f63}
+.vestry-slider{display:block;margin:0 0 12px}
+.vestry-slider>span{display:flex;justify-content:space-between;font:13px Georgia,serif;color:#dcc8a6;margin-bottom:3px}
+.vestry-slider output{font:11px var(--plate-serif);color:#c9a768}
+.vestry-slider input{width:100%}
+.vestry-pills{margin:4px 0 10px}.vestry-pills .eyebrow{display:block;margin-bottom:6px;color:#c39d63}.vestry-pills>div{display:flex;gap:6px;flex-wrap:wrap}
+.vestry-note{display:block;margin:4px 0 12px;font:11px/1.55 var(--plate-serif);color:#a39073}
+.vestry-check{display:flex;gap:9px;align-items:center;margin:8px 0;font:13px Georgia,serif;color:#d2bf9f}
+.vestry-check input,.vestry-switch input{accent-color:#d1a764;width:17px;height:17px}
+.vestry-previews{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.slot-toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.slot-toggle{font:12px Georgia,serif!important;padding:8px 6px!important;border-radius:18px!important;color:#9f8c70;border-color:#4e3c2a!important;background:#120d0a!important}
+.slot-toggle.on{color:#e8cf9c;border-color:#c39552!important;background:linear-gradient(#2d2117,#18110c)!important}
+.loot-carry{margin-top:16px!important}
+.vestry-switch{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #6b5032;background:var(--plate-well);box-shadow:var(--plate-recess)}
+.vestry-switch strong{display:block;font:14px Georgia,serif;font-weight:normal;color:#e6cd9c}.vestry-switch small{display:block;font:11px var(--plate-serif)}
+.vestry-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vestry-guide section{padding:10px 13px;border-left:2px solid #9a7448;background:linear-gradient(90deg,#1f1812,transparent)}
+.vestry-guide h4{margin:0 0 3px;font:small-caps 17px Georgia,serif;color:#e2c38f}.vestry-guide p{margin:0;font:12px/1.6 var(--plate-serif);color:#bba98b}
+.vestry-keys{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.vestry-key{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid #3f2f2133;font:12px Georgia,serif;color:#cdb998}
+.vestry-save-actions{display:flex;gap:6px;flex-wrap:wrap}.vestry-save-actions button{font:12px Georgia,serif;padding:7px 12px}
+
+/* ------------------------------------------------------------------ creation (v0.24 layout) */
+/* One centred group, at most 1120 px wide: origins | the lit figure with the name
+   and the buttons under it | appearance. The figure takes the height. */
+.creation-screen{position:absolute;inset:0;z-index:30;display:grid;grid-template-rows:auto minmax(0,1fr);background:radial-gradient(ellipse 32% 64% at 50% 32%,#4a352466,transparent 74%),var(--plate-grain),linear-gradient(#0a0705,#1d1510 66%,#110c09);color:#e6d6b7}
+.creation-top{display:flex;align-items:center;gap:18px;width:100%;max-width:1120px;box-sizing:border-box;margin:0 auto;padding:12px 20px 10px;border-bottom:1px solid #6b513355}
+.creation-top h2{margin:0;font:small-caps 26px Georgia,serif;letter-spacing:.2em;color:#eadbbe}
+.creation-top .eyebrow{margin-left:auto}
+.creation-back{font:12px Georgia,serif;padding:6px 14px;border-radius:16px}
+.creation-body{display:grid;grid-template-columns:minmax(220px,270px) minmax(300px,1fr) minmax(250px,310px);gap:18px;width:100%;max-width:1120px;box-sizing:border-box;margin:0 auto;padding:14px 20px 16px;min-height:0;overflow:auto;align-items:center}
+.creation-panel{align-self:center;padding:14px 16px;background:var(--plate-wood);border:1px solid #5e4630aa;border-radius:6px;box-shadow:var(--plate-bevel),inset 0 0 0 3px #110c08,0 8px 20px #000a;border-color:var(--plate-bronze)}
+.creation-panel>.eyebrow{display:block;color:#c39d63;margin-bottom:4px}
+.background-list{display:grid;gap:6px;margin:8px 0 10px}
+.background-choice{text-align:left;padding:9px 12px!important;font:small-caps 16px Georgia,serif!important;letter-spacing:.06em;color:#bba98b;border-color:#5b442d!important;background:var(--plate-body)!important;box-shadow:var(--plate-bevel)}
+.background-choice.active{color:#f0d39c;border-color:#e0b46a!important;background:var(--plate-studs),var(--plate-body)!important;box-shadow:var(--plate-bevel),0 3px 6px #000b}
+.background-blurb{font:italic 13px/1.6 Georgia,serif;color:#c9b693;margin:0 0 8px}
+.background-gift{font:11px var(--plate-serif);color:#a8c98f}
+.creation-look .look-controls{margin:8px 0 0}
+.creation-center{display:flex;flex-direction:column;align-items:center;min-height:0;height:100%;max-height:900px;align-self:stretch}
+.creation-stage{position:relative;flex:1 1 auto;width:100%;min-height:300px}
+.creation-stage .vestry-lit{position:absolute;inset:0}
+.creation-stage .equipment-figure{top:0;width:auto;height:calc(100% - 14px);aspect-ratio:1/2;max-width:100%}
+.creation-stage .vestry-pedestal{bottom:0}
+.creation-foot{display:grid;grid-template-columns:1fr;gap:6px;width:100%;max-width:400px;padding:10px 0 0;flex:0 0 auto}
+.creation-foot label{display:flex;align-items:center;gap:10px}
+.creation-foot label .eyebrow{color:#c39d63}
+.creation-note{font:italic 12px Georgia,serif;color:#b39e7c;text-align:center;min-height:1.2em}
+.creation-actions{display:flex;gap:8px}
+.creation-random{font:12px Georgia,serif;padding:8px 14px;border-radius:18px;flex:0 0 auto}
+.creation-go{flex:1;font:small-caps 15px Georgia,serif;letter-spacing:.12em;padding:10px 20px;border-radius:22px}
+.creation-go:disabled{opacity:.45}
+@media(min-height:900px){.creation-top h2{font-size:30px}.creation-body{padding-top:24px}.creation-panel{padding:18px 20px}}
+
+/* ------------------------------------------------------------------ smaller screens */
+@media(max-width:1050px){.stat-groups{grid-template-columns:repeat(2,minmax(0,1fr))}.tree-layout{grid-template-columns:minmax(0,1fr) 230px}}
+@media(max-width:900px){
+ #vitals-frame{min-width:200px;padding:4px 8px 4px 4px}#vitals-frame .pause-mini{width:28px;height:28px}
+ .vbar{height:13px}.vbar span{font-size:9px}
+ .mini-ring{width:112px;height:112px}#mini-panel{width:126px}
+ .appearance-workspace{grid-template-columns:1fr}.appearance-stage{height:340px}.appearance-stage .equipment-figure{height:320px;width:220px}
+ .vestry-columns{grid-template-columns:1fr}.vestry-guide{grid-template-columns:1fr}
+ .creation-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.creation-center{grid-row:1/3;grid-column:2;max-height:none}
+}
+@media(max-width:700px){.tree-layout{grid-template-columns:1fr}.tree-detail{max-height:none}.stat-groups{grid-template-columns:1fr}.dye-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* A short desktop window (1024 x 576 and similar): a smaller sheet header, so the skill tree keeps its height. */
+@media(max-height:640px) and (min-width:601px){
+ #modal.vestry-screen{max-height:94vh;padding-top:14px;padding-bottom:14px}
+ .character-screen .modal-top{margin-bottom:6px;padding-bottom:6px}.character-screen .modal-top h2{font-size:20px}.character-screen .modal-top p{display:none}
+ .character-navigation{margin-bottom:8px}.tree-top{margin-bottom:6px}.tree-hint{visibility:hidden}
+}
+/* Phone held sideways (844 x 390 and similar) */
+@media(max-height:500px) and (min-width:601px){
+ .topbar{height:46px;padding:0 10px}.location strong{font-size:14px}.location span{font-size:7px}
+ #vitals-frame{min-width:190px;gap:6px;padding:3px 6px 3px 3px}#vitals-frame .pause-mini{width:24px;height:24px;font-size:9px}
+ .vbar{height:11px}.vbar span{font-size:8px}.vlevel{font-size:7px}
+ .topbar nav button{padding:4px 7px;font-size:10px}.topbar nav kbd{display:none}
+ .quest-card{top:52px!important;left:8px;width:180px!important;padding:6px 26px 6px 9px}
+ .quest-card strong{font-size:12px!important}.quest-card p{font-size:9px!important;-webkit-line-clamp:2!important}.quest-card>button{padding:3px 6px!important;font-size:9px!important;margin-top:3px}
+ #mini-panel{top:50px!important;right:6px;width:96px}.mini-ring{width:78px;height:78px;padding:3px}#mini-area{font-size:10px;margin-top:2px}#region-label{display:none}#mini-gold{font-size:9px}#mini-panel button{display:none}
+ #foe-plate{top:50px;width:min(260px,34vw)}#foe-name{font-size:12px}
+ .phial-slot{width:40px;height:48px}.phial-slot small{line-height:13px}
+ #modal.vestry-screen,#modal.vestry-settings-window{padding:12px 14px;max-height:96vh}
+ .character-screen .modal-top{margin-bottom:6px;padding-bottom:6px}.character-screen .modal-top h2,.vestry-settings-window .modal-top h2{font-size:20px}
+ .character-screen .modal-top p,.vestry-settings-window .modal-top p{display:none}
+ .character-navigation{margin-bottom:8px}.character-tabs button,#modal.vestry-screen .character-tabs button{min-width:0;padding:5px 10px;font-size:12px}
+ .tree-pane{height:62vh}.tree-detail{max-height:62vh}.tree-hint{display:none}.tree-layout{grid-template-columns:minmax(0,1fr) 210px}
+ .tree-detail h4{font-size:17px}.tree-detail p{font-size:11px}
+ .paper-doll{height:330px}.equipment-figure{height:320px;width:220px}.anatomy-slot{height:58px;width:92px;grid-template-columns:36px minmax(0,1fr);grid-template-rows:13px 1fr;padding:3px 4px!important}.anatomy-icon{width:34px;height:34px}.anatomy-item{font-size:9px;line-height:1.15}
+ .slot-weapon,.slot-body{top:64px}.slot-hands,.slot-offhand{top:126px}.slot-ring,.slot-legs{top:188px}.slot-boots,.slot-ring2{top:250px}
+ .appearance-stage{height:290px}.appearance-stage .equipment-figure{height:270px;width:180px}
+ .vestry-settings-top{margin-bottom:8px;padding-bottom:8px}.vestry-tabs button,.vestry-settings-actions button{padding:5px 10px;font-size:13px}
+ .creation-top{padding:6px 14px}.creation-top h2{font-size:18px}.creation-body{padding:8px 14px;gap:12px}.creation-foot{padding:6px 0 0}.creation-stage{min-height:200px}.creation-center{height:calc(100vh - 60px)}.creation-panel{padding:8px 10px}
+ .background-blurb{font-size:11px}.background-choice{padding:6px 10px!important;font-size:13px!important}
+}
+@media(prefers-reduced-motion:reduce){.tree-node.can-spend .node-ring,#vitals-frame.low .vbar.hp{animation:none}}
+
+/* ------------------------------------------------------------------ v0.23 review fixes */
+/* Badges sit in the slot's corner, not over its name. */
+.anatomy-slot .forge-badge{right:4px;top:4px;bottom:auto}
+.look-controls{margin-bottom:14px}
+
+/* Toasts: below the foe plate and boss bar, at most three at once. */
+#toast-stack{top:150px}
+#toast-stack .toast:nth-last-child(n+4){display:none}
+@media(min-width:1280px) and (min-height:641px){
+ /* Anchor the notices beside the boss bar's top and stack them downward. */
+ #toast-stack{top:90px;left:calc(50% + 244px);width:clamp(150px,calc(50% - 451px),250px);transform:none;display:flex;flex-direction:column;gap:4px;max-height:220px}
+ #toast-stack .toast{display:flex;flex-direction:column;min-height:0;padding:3px 7px;line-height:14px;overflow-wrap:anywhere}
+ #toast-stack .toast strong{flex:none;font-size:14px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #toast-stack .toast-body{min-height:0;overflow:auto;pointer-events:auto}
+ #toast-stack .toast-older:not(:last-child) .toast-body{display:none}
+}
+@media(max-height:500px){
+ #toast-stack{top:auto;bottom:118px;width:min(380px,60vw)}
+ #toast-stack .toast{padding:5px 10px;font-size:10px}#toast-stack .toast strong{font-size:12px}
+ #toast-stack .toast:nth-last-child(n+2){display:none}
+}
+/* Touch, phone held sideways: stick bottom left, buttons bottom right, the strikes between. */
+@media(max-height:500px) and (min-width:601px){
+ body.touch #joystick{left:12px;bottom:12px;width:92px;height:92px}
+ body.touch #joystick i{left:28px;top:28px}
+ body.touch .touch-buttons{right:10px;bottom:10px;gap:5px;grid-template-columns:repeat(4,42px)!important}
+ body.touch .touch-buttons button{width:42px;height:38px}
+ body.touch .bottom-hud{left:calc(50% - 30px);padding:4px 8px 2px;bottom:2px}
+ body.touch .hotbar{width:300px}
+ body.touch #melee-hint,body.touch .loadout-name,body.touch .controls-hint{display:none}
+ body.touch .melee-slot{width:56px;height:44px}
+ body.touch .prayer-slots .slot{height:32px;width:52px}
+ body.touch .phial-slots{display:none}
+ body.touch #growth-ready{font-size:10px;padding:3px 8px}
+ body.touch .quest-card{width:170px!important}
+}
+/* Phone held upright: one column; the figure first. */
+@media(max-width:600px){
+ .creation-body{display:flex;flex-direction:column;align-items:stretch;padding:10px 14px}
+ .creation-center{grid-row:auto!important;grid-column:auto!important;order:-1;height:auto;max-height:none;flex:0 0 auto}
+ .creation-panel{flex:0 0 auto}
+ .creation-stage{flex:0 0 auto;height:52vh;min-height:250px}
+ .creation-top .eyebrow{display:none}
+ .creation-foot{max-width:none}
+ #vitals-frame{min-width:0;flex:1;max-width:210px}.topbar nav button{padding:5px 7px;font-size:10px}
+ #foe-plate{top:64px;width:70vw}
+ .tree-pane{height:60vh}
+ .vestry-tabs button,.vestry-settings-actions button{padding:5px 9px;font-size:12px}
+ .slot-toggles{grid-template-columns:repeat(2,minmax(0,1fr))}.vestry-keys{grid-template-columns:1fr}
+}
+/* The litany panel: a gothic plaque under the minimap (litany-view.js). Count in an arched window that
+   fills with light towards the next verse; diamonds for verses reached; the sill drains with the time
+   left for the next blow. */
+#litany-panel{position:absolute;top:calc(100% + 10px);right:2px;width:150px;height:136px;pointer-events:none;transform-origin:top right;--lp-col:#cdbb98;opacity:0;visibility:hidden;translate:10px 0;filter:saturate(.6);transition:opacity .9s ease-in,translate .9s ease-in,filter .9s,visibility 0s .9s;text-align:center;color:var(--lp-col)}
+#litany-panel.on{opacity:1;visibility:visible;translate:0 0;filter:none;transition:opacity .22s ease-out,translate .22s ease-out,filter .3s,visibility 0s}
+#litany-panel:before{content:'';position:absolute;left:12px;right:12px;top:14px;height:92px;border-radius:50% 50% 30% 30%;background:radial-gradient(ellipse at 50% 60%,var(--lp-col),transparent 68%);opacity:0;transition:opacity .4s}
+#litany-panel[data-verse="1"]:before{opacity:.16}#litany-panel[data-verse="2"]:before{opacity:.24}#litany-panel[data-verse="3"]:before{opacity:.32;animation:lp-breathe 2.4s ease-in-out infinite}#litany-panel[data-verse="4"]:before{opacity:.42;animation:lp-breathe 1.9s ease-in-out infinite}#litany-panel[data-verse="5"]:before{opacity:.55;animation:lp-breathe 1.4s ease-in-out infinite}
+#litany-panel:after{content:'';position:absolute;left:50%;top:60px;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:2px solid var(--lp-col);box-shadow:0 0 18px var(--lp-col),inset 0 0 12px var(--lp-col);opacity:0}
+#litany-panel.lp-rise{animation:lp-rise .7s cubic-bezier(.2,.9,.3,1.2)}
+#litany-panel.lp-rise:after{animation:lp-flare .8s ease-out}
+#litany-panel.lp-falter{animation:lp-falter .45s ease-out}
+.lp-frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 7px #000d) drop-shadow(0 0 1px #000)}
+.lp-plate{fill:url(#lp-wood);stroke:url(#lp-gold);stroke-width:2.4}
+.lp-inner{fill:none;stroke:#5d4226;stroke-width:1}
+.lp-window-back{fill:#090604}
+.lp-fill{fill:url(#lp-light);transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .35s cubic-bezier(.3,.8,.4,1)}
+#lp-light stop{stop-color:var(--lp-col)}
+.lp-window-edge{fill:none;stroke:url(#lp-gold);stroke-width:1.6}
+.lp-flourish{fill:none;stroke:#a5814d;stroke-width:1.2;stroke-linecap:round}
+.lp-finial{fill:none;stroke:url(#lp-gold);stroke-width:2.6;stroke-linecap:round}
+.lp-stud{fill:#d3ab66}
+.lp-num{position:absolute;left:30px;right:30px;top:38px;font:600 40px/1 Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums;color:var(--lp-col);text-shadow:0 2px 0 #000,0 0 14px #000,0 0 10px color-mix(in srgb,var(--lp-col) 45%,transparent);letter-spacing:-.01em;white-space:nowrap}
+.lp-num.lp-tick{animation:lp-tick .3s ease-out}
+.lp-sill{position:absolute;left:28px;right:28px;top:96px;height:3px;background:#0a0705;box-shadow:0 0 0 1px #4d3720}
+.lp-sill i{position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--lp-col) 18%,#fff4d6 50%,var(--lp-col) 82%,transparent);transform-origin:50% 50%;will-change:transform}
+.lp-label{position:absolute;left:14px;right:14px;top:104px;font:small-caps 600 12px/1 Georgia,serif;letter-spacing:.22em;color:var(--lp-col);text-shadow:0 1px 2px #000;white-space:nowrap}
+.lp-verses{position:absolute;left:0;right:0;top:120px;display:flex;justify-content:center;gap:8px}
+.lp-verses i{width:6px;height:6px;rotate:45deg;border:1px solid #8a6a3e;background:#120d08;transition:background .3s,box-shadow .3s}
+.lp-verses i.lit{background:var(--lp-col);border-color:#f3dca5;box-shadow:0 0 6px var(--lp-col)}
+#litany-panel.lp-amen .lp-label{color:#fff2cf;text-shadow:0 0 10px var(--lp-col),0 1px 2px #000}
+#litany-panel.lp-broken{filter:grayscale(.8) brightness(.8)}
+#litany-panel.lp-broken .lp-label{color:#c98b78}
+@keyframes lp-tick{0%{scale:1.22;filter:brightness(1.6)}100%{scale:1;filter:none}}
+@keyframes lp-rise{0%{scale:1}30%{scale:1.12}100%{scale:1}}
+@keyframes lp-flare{0%{opacity:.95;transform:scale(.45)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes lp-falter{0%,100%{translate:0 0}20%{translate:-5px 0}45%{translate:4px 0}70%{translate:-2px 0}}
+@keyframes lp-breathe{50%{opacity:.18}}
+@media(max-width:900px){#litany-panel{transform:scale(.86)}}
+@media(max-height:640px) and (min-width:601px){#litany-panel{transform:scale(.86)}}
+@media(max-height:500px){#litany-panel{top:calc(100% + 6px);transform:scale(.7)}}
+@media(max-width:600px){#litany-panel{transform:scale(.68)}}
+@media(prefers-reduced-motion:reduce){#litany-panel,#litany-panel.on{transition:opacity .2s,visibility 0s .2s;translate:0 0}#litany-panel.on{transition:opacity .2s}#litany-panel:before,#litany-panel.lp-rise,#litany-panel.lp-rise:after,#litany-panel.lp-falter,.lp-num.lp-tick{animation:none}.lp-fill{transition:none}}
+
+/* ---- v0.24 critical review: HUD legibility, touch targets and phones (UI-02, UI-03, UI-04) ---- */
+/* UI-04: the area name and gold under the map are read against the world: a soft backing. */
+#mini-area,#region-label,#mini-gold{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;padding:1px 9px;border-radius:2px;background:var(--plate-well);box-shadow:var(--plate-recess)}
+#mini-area{margin-top:6px}
+.mini-ring{cursor:pointer}
+@media(max-height:600px) and (min-width:601px){}
+
+/* UI-03: touch targets. Fingers get at least 34 px on the bar, the task card, tabs and lists. */
+body.touch .topbar nav button{min-height:34px;min-width:40px}
+body.touch #vitals-frame .pause-mini{width:34px;height:34px;font-size:11px}
+body.touch .quest-fold{width:32px!important;height:32px}
+body.touch .quest-card{padding-right:42px}
+body.touch .quest-card button:not(.quest-fold){min-height:34px}
+body.touch #mini-panel button{min-height:34px}
+body.touch #modal .tabs button,body.touch #modal .vestry-tabs button,body.touch #modal .vestry-settings-actions button,body.touch #modal .character-tabs button,body.touch #modal .tree-actions button,body.touch #modal .actions button,body.touch #modal .pill,
+body.touch #modal .landmark-routes button,body.touch #modal .satchel-filters button,body.touch #modal .bag-tools button,body.touch #modal .card button{min-height:34px}
+body.touch #modal input[type=range]{min-height:30px}
+
+/* UI-02: on touch the prayer row (Mend, the two prayers, Guard, phials) is on the touch buttons
+   already. Without its copy the strikes fit, and the stick and buttons drop into the space. */
+body.touch .prayer-slots,body.touch #melee-hint,body.touch .loadout-name,body.touch .controls-hint{display:none}
+body.touch .melee-slot kbd{display:none}
+@media(max-height:500px) and (min-width:601px){
+ body.touch .bottom-hud{bottom:4px;padding:4px 8px}
+ body.touch .melee-slot{height:46px}
+}
+/* Phone held upright. */
+@media(max-width:600px){
+ body.touch .bottom-hud{bottom:4px;padding:4px 6px;gap:0}
+ body.touch .vital{display:none}
+ body.touch .hotbar{width:min(336px,calc(100vw - 14px));max-width:none}
+ body.touch .melee-slot{height:50px}
+
+ body.touch #joystick{bottom:74px;left:14px}
+ body.touch .touch-buttons{bottom:74px;right:10px}
+ /* The prompt sits above the touch buttons, not under them. */
+ body.touch #interact-hint{top:auto;bottom:182px;transform:translateX(-50%);max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+ body.touch #captions{top:auto;bottom:226px;transform:translateX(-50%)}
+ /* The top: bars left, three buttons right; the level on one line. */
+ body.touch .topbar{padding:0 8px;gap:6px}
+ body.touch #vitals-frame{margin-top:0;transform:none}
+ body.touch .vlevel{white-space:nowrap}
+ body.touch .vlevel #vb-name{display:none}
+ body.touch .topbar nav{gap:4px}
+ body.touch .topbar nav button{padding:4px 7px;min-width:36px}
+ /* The task card and the map take less of the view. */
+ body.touch .quest-card{width:min(186px,50vw)!important;max-height:none}
+ body.touch .quest-card p{font-size:10px;margin-bottom:5px}
+ body.touch .quest-card strong{font-size:15px}
+ body.touch .quest-card [data-action="requests"]{display:none}
+ body.touch #region-label,body.touch #mini-gold{display:none}
+}
+body.touch #modal #modal-body button:not(.tree-node){min-height:34px}
+body.touch #modal input[type=checkbox]{width:30px;height:30px}
+/* v0.27: the boss bar's traits row is a div too; keep the health-bar box off it so the set-piece line and traits stack cleanly. */
+#bossbar>div.foe-traits{height:auto;border:0;background:none;margin:3px 0 0}
+
+/* Painted atlas. Each background position selects one of the 8 × 2 square tiles. */
+.hud-icon,.phial-glass::before,.touch-buttons :is([data-touch="attack"],[data-touch="heal"],[data-touch="guard"])::before {
+  background-image:url('assets/hud-icons-v28.png');
+  background-size:800% 200%;
+  background-position:var(--atlas-x,0%) var(--atlas-y,0%);
+  background-repeat:no-repeat;
+}
+[data-melee="power"],[data-icon="power"] {--atlas-x:14.285714%}
+[data-melee="stun"],[data-icon="stun"] {--atlas-x:28.571429%}
+[data-melee="sweep"],[data-icon="sweep"] {--atlas-x:42.857143%}
+[data-melee="whirlwind"],[data-icon="whirlwind"] {--atlas-x:57.142857%}
+[data-action="heal"],[data-icon="mend"],[data-touch="heal"] {--atlas-x:71.428571%}
+[data-action="guard"],[data-icon="guard"],[data-touch="guard"] {--atlas-x:85.714286%}
+[data-domain="consecrate"],[data-icon="consecrate"] {--atlas-x:100%}
+:is([data-domain="light"],[data-icon="light"]) {--atlas-x:0%;--atlas-y:100%}
+:is([data-domain="blood"],[data-icon="blood"]) {--atlas-x:14.285714%;--atlas-y:100%}
+:is([data-domain="nature"],[data-icon="nature"]) {--atlas-x:28.571429%;--atlas-y:100%}
+:is([data-domain="shadow"],[data-icon="shadow"]) {--atlas-x:42.857143%;--atlas-y:100%}
+.tree-node.state-locked .node-glyph {--atlas-x:85.714286%;--atlas-y:100%;filter:brightness(.7)}
+.node-ring .node-glyph {
+  width:72%;height:72%;border-radius:24%;
+  box-shadow:inset 0 0 5px #0a0705,0 1px 3px #000b;
+}
+.tree-node .node-ring {border-color:#6e5338;background:var(--plate-iron)}
+
+.bottom-hud::before,.bottom-hud::after {
+  content:'';position:absolute;inset:4px auto 4px 3px;width:10px;
+  pointer-events:none;z-index:-1;
+  background:var(--plate-ironwork),var(--plate-iron);
+  border:1px solid #6d4d33;border-top-color:#b08251;
+  box-shadow:var(--plate-bevel),inset 0 -3px #0a0705;
+}
+.bottom-hud::after {left:auto;right:3px}
+.bottom-hud,.topbar {isolation:isolate}
+.slot {
+  --icon-size:34px;
+  background:var(--plate-studs),var(--plate-well);
+  box-shadow:var(--plate-recess);
+  border-color:#5a5f60;
+  border-top-color:#786851;
+}
+.melee-slot,.prayer-slots .slot {--icon-size:48px}
+.slot::after {
+  content:'';position:absolute;inset:2px;pointer-events:none;
+  background:linear-gradient(112deg,#9a7448a0 33%,#21170e 36% 52%,transparent 55%) left bottom/7px 4px no-repeat,
+    linear-gradient(137deg,#b38a5bba 33%,#3b2b1d 36% 53%,transparent 56%) right top/7px 4px no-repeat;
+}
+.slot .hud-icon {
+  position:absolute;display:block;left:50%;top:2px;translate:-50% 0;
+  width:var(--icon-size);height:var(--icon-size);border-radius:11%;
+  box-shadow:inset 0 0 0 1px #7761466e,inset 0 0 5px #0a0705,0 1px 4px #000a;
+}
+.slot small {
+  position:absolute;bottom:2px;left:2px;right:2px;z-index:2;
+  color:var(--text);font:11px/1.15 var(--plate-serif);
+  letter-spacing:0;white-space:normal;overflow-wrap:anywhere;
+  text-shadow:0 1px #000,0 0 3px #000;
+}
+.slot kbd,.melee-time {
+  background:var(--plate-iron);box-shadow:0 1px 2px #000c;
+  border-radius:1px;color:var(--text);line-height:1.2;padding:0 2px;
+}
+.melee-time:empty {display:none}
+.slot:hover:not(:disabled) {
+  background:var(--plate-studs),var(--plate-iron);
+  box-shadow:var(--plate-bevel);border-color:#ae8958;
+}
+.slot:active:not(:disabled),.slot.striking {
+  background:var(--plate-studs),var(--plate-well);
+  box-shadow:var(--plate-recess),inset 0 0 10px #9a5d363a;
+  border-color:#bd9262;
+}
+.prayer-slots [data-action="guard"][aria-pressed="true"],
+.touch-buttons [data-touch="guard"][aria-pressed="true"] {
+  background:var(--plate-studs),linear-gradient(155deg,#a775432a,#97603b1d),var(--plate-well);
+  box-shadow:inset 0 0 0 2px #ad7547,inset 0 3px 9px #24170db3;
+  border-color:#e1b572 #ab7d4d #ab7d4d;
+}
+.prayer-slots .slot .hud-icon,.touch-buttons [data-touch="heal"]::before {
+  filter:brightness(1.22) sepia(.85) saturate(1.36);
+}
+.prayer-slots [data-action="guard"] .hud-icon,.touch-buttons [data-touch="guard"]::before {
+  filter:brightness(1.36) sepia(.85) saturate(1.36);
+  box-shadow:inset 0 0 0 1px #886541,inset 0 0 5px #0a0705,0 1px 4px #000a;
+}
+@media(min-width:1101px) and (min-height:641px) {
+  .hotbar {width:420px}
+  .prayer-slots {gap:4px}
+  .melee-slots .slot,.prayer-slots .slot {flex:none;width:72px;height:80px;--icon-size:40px}
+  .melee-slots .slot .hud-icon,.prayer-slots .slot .hud-icon {top:13px}
+  .melee-slots .slot small,.prayer-slots .slot small {
+    display:grid;place-items:center;text-align:center;min-height:22px;font-size:11px;line-height:11px
+  }
+  .melee-slots .slot kbd,.prayer-slots .slot kbd {top:1px;font-size:10px;line-height:11px}
+  .slot:is([data-action="attack"],[data-action="guard"]) kbd {
+    left:3px;letter-spacing:-.04em;line-height:10px;padding-inline:1px
+  }
+  .phial-slot kbd {font-style:italic}
+  .prayer-slots .phial-slot {height:80px}
+}
+@media(min-width:1600px) and (min-height:641px) {
+  .melee-slots .slot,.prayer-slots .slot,.prayer-slots .phial-slot {height:72px}
+  .melee-slots .slot,.prayer-slots .slot {--icon-size:36px}
+  .prayer-slots .phial-slot {min-width:calc(44px / var(--interface-scale,1))}
+  .bottom-hud .controls-hint {margin-top:4px}
+  .bottom-hud :is(.loadout-name,#melee-hint,.controls-hint,.slot small,.phial-slot small) {
+    font-size:max(11px,calc(13px / var(--interface-scale,1)))
+  }
+  .bottom-hud :is(.slot kbd,.melee-time,.phial-slot kbd) {
+    font-size:max(10px,calc(13px / var(--interface-scale,1)))
+  }
+  .bottom-hud .phial-count {font-size:max(13px,calc(13px / var(--interface-scale,1)))}
+}
+.dialogue-text.death-note {min-height:0;margin-bottom:0}
+.melee-slot:disabled .hud-icon {filter:brightness(.7) saturate(.72)}
+.melee-slot:disabled:has(.melee-time:not(:empty)) .hud-icon {filter:none}
+.slot i,.phial-cd {z-index:1}
+
+/* The existing cooldown height drives the angle. A linear wipe stays available
+   in browsers without CSS division of lengths. */
+@property --socket-height {
+  syntax:"<length>";
+  inherits:true;
+  initial-value:1px;
+}
+@supports (opacity:calc(1px / 1px)) {
+  .slot,.phial-slot,.touch-phial {container-type:size}
+  :is(.slot,.phial-slot,.touch-phial) > i {
+    --socket-height:100cqh;
+    container-type:size;
+    top:0;bottom:auto;
+    background:transparent;
+  }
+  :is(.slot,.phial-slot,.touch-phial) > i:not([style="height: 0%;"])::before {
+    --sweep:calc(clamp(0,100cqh / max(1px,var(--socket-height)),1) * 1turn);
+    content:'';position:absolute;inset:0 0 auto;height:calc(var(--socket-height) + 4px);
+    background:conic-gradient(#090705dc 0deg,max(0deg,var(--sweep) - 3deg),#944628 var(--sweep),transparent var(--sweep));
+  }
+}
+
+.vbar i {box-shadow:inset -1px 0 #0a0705,inset 0 -1px #0a0705}
+.vbar i::before {
+  content:'';position:absolute;inset:2px 0 1px auto;width:7px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#e1c4a044 66%,#150e19bc 92%);
+  border-radius:0 40% 40% 0;
+}
+.vbar i::after {
+  content:'';position:absolute;inset:1px 1px auto;height:2px;
+  background:linear-gradient(95deg,transparent 16%,#eacda23b 45%,#eacda26c 50%,transparent 62%) 100% 0/240% 100%;
+  animation:glass-gloss 7s ease-in-out infinite;
+}
+@keyframes glass-gloss {0%,15%{background-position:100% 0}72%,100%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce) {.vbar i::after{animation:none}}
+.vbar span {color:var(--text);text-shadow:0 1px 1px #000,1px 0 #000,-1px 0 #000}
+
+.phial-glass {
+  --atlas-y:100%;
+  position:absolute;left:50%;top:calc(50% - 2px);translate:-50% -50%;
+  display:block;width:min(100%,40px);aspect-ratio:1;
+  background:none;
+}
+.phial-slot .phial-glass {top:calc(50% - 7px)}
+@media(max-height:600px) {
+  .phial-slot .phial-glass {width:min(100%,34px)}
+}
+.phial-glass::before {
+  content:'';position:absolute;inset:0;border-radius:33%;
+  filter:saturate(.08) brightness(.68);
+  box-shadow:inset 0 0 5px #0a0705;
+}
+.phial-glass::after {
+  content:'';position:absolute;inset:21% 53% 37% 23%;pointer-events:none;
+  background:linear-gradient(112deg,transparent 32%,#e0d2b37a 36% 40%,transparent 45%) no-repeat;
+  border-radius:58% 19% 34% 50%;
+}
+.phial-liquid {
+  position:absolute;bottom:10%;left:50%;translate:-50% 0;
+  height:calc(var(--phial-level,0) * 37%);width:var(--bottle-width);
+  border-radius:35% 35% 45% 45% / 12% 12% 55% 55%;
+  background:linear-gradient(112deg,transparent 17%,#e9dabb3d 25%,transparent 29%),
+    radial-gradient(ellipse at 74% 84%,var(--phial-light),transparent 72%),
+    linear-gradient(var(--phial-light) 0 1px,var(--phial-dark) 2px);
+  opacity:.9;
+}
+.empty .phial-liquid {visibility:hidden}
+.empty .phial-glass::before {filter:saturate(0) brightness(.57)}
+.phial-count {outline:1px solid #815d3c;outline-offset:-1px}
+.touch-buttons button {background:var(--plate-iron);box-shadow:var(--plate-bevel)}
+.touch-buttons :is([data-touch="attack"],[data-touch="heal"],[data-touch="guard"]) {font-size:0}
+.touch-buttons :is([data-touch="attack"],[data-touch="heal"],[data-touch="guard"])::before {
+  content:'';display:block;width:34px;height:34px;margin:auto;border-radius:23%;
+  box-shadow:inset 0 0 4px #0a0705;
+}
+@media(max-height:600px) and (min-width:601px) {
+  .melee-slot,.prayer-slots .slot {--icon-size:37px}
+  .prayer-slots .slot {--icon-size:26px}
+}
+@media(max-width:600px) {
+  .melee-slot {--icon-size:41px}
+  .prayer-slots .slot {--icon-size:28px}
+  .slot small {font-size:10px}
+}
+
+/* Storage errors must stay actionable above the HUD and pause window. */
+#save-warning:not([hidden]) {
+  position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 10000;
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: 95vw;
+  padding: 6px 12px; color: #ffe2af; background: #351912; border: 1px solid #d5a35b;
+  box-shadow: 0 3px 14px #000b; font: bold 15px Georgia, serif;
+}
+#save-warning button { white-space: nowrap; }
+
+.map-legend { display: flex; flex-wrap: wrap; gap: 5px 15px; margin-bottom: 8px; color: #ead7aa; font-size: 14px; }
+.map-legend span::before {
+  content: ''; display: inline-block; margin-right: 6px; width: 8px; height: 8px;
+  background: var(--ink); outline: 1px solid #0a0705;
+}
+.map-legend .map-player::before { width: 10px; height: 10px; border-radius: 50%; }
+.map-legend .map-purse::before { transform: rotate(45deg); background: #342317; border: 2px solid var(--ink); }
+
+/* Use the same prayer emblems on touch and desktop. */
+.touch-buttons :is([data-touch="skill1"],[data-touch="skill2"])::before {
+  content: ''; display: block; width: 32px; height: 32px; margin: auto;
+  background: url('assets/hud-icons-v28.png') var(--atlas-x) var(--atlas-y,0%) / 800% 200% no-repeat;
+}
+.touch-buttons [data-touch="interact"] { font: bold 13px var(--plate-serif); }
+
+/* At 720p keep the painted sockets at full size in one row. */
+@media (min-width: 1150px) and (min-height: 641px) and (max-height: 760px) {
+  body:not(.touch) .bottom-hud { padding: 8px 18px; }
+  body:not(.touch) .hotbar {
+    display: grid; width: max-content; grid-template-columns: auto auto;
+    align-items: center; gap: 5px 12px;
+  }
+  body:not(.touch) .hotbar :is(.loadout-name, #melee-hint) { display: none; }
+  body:not(.touch) .hotbar .controls-hint {
+    display: block; grid-area: 2 / 1 / 3 / 3; margin: 0;
+    font-size: 13px; line-height: 22px; color: #dec99e;
+  }
+  body:not(.touch) .hotbar:has(#growth-ready:not([hidden])) .controls-hint {
+    justify-self: start; max-width: 560px; white-space: normal; line-height: 16px;
+  }
+  body:not(.touch) #growth-ready {
+    grid-area: 2 / 2; justify-self: end; margin: 0; padding: 4px 10px; font-size: 13px;
+  }
+  body:not(.touch) .hotbar .slot kbd { font-size: 11px; }
+}
+@media (max-height: 760px) {
+  .vestry-screen .satchel-cell-empty { display: none; }
+  .vestry-screen .satchel-grid { min-height: 0; max-height: 150px; }
+  .vestry-screen .satchel-empty { padding: 10px; }
+  .vestry-screen .item-inspector {
+    display: flex; flex-direction: column; min-height: 0; padding: 12px;
+  }
+  .vestry-screen .inspector-icon { width: 52px; height: 52px; }
+  .vestry-screen .inspector-heading { order: -3; }
+  .vestry-screen .ring-targets { order: -2; }
+  .vestry-screen .inspector-actions { order: -1; margin: 8px 0; gap: 6px; }
+  .vestry-screen .inspector-description { margin: 5px 0; }
+}
+
+/* UI audit 12/2026: the tooltip lives on <body>, outside the zoomed HUD and windows,
+   so it takes the same interface scale itself (vestry-view.js divides its position). */
+.vestry-tooltip{zoom:calc(var(--hud-scale,1) * var(--ui-scale,1))}
+/* Review F13: an add's plate beneath an active boss bar is a compact secondary row. */
+#foe-plate.under-boss{width:min(260px,40vw);opacity:.92}
+#foe-plate.under-boss .foe-head{font-size:12px}
+#foe-plate.under-boss .foe-bar{height:4px;margin:2px 0}
+/* Review r1 #9: on a phone a boss fight owns the top of the screen. The task card
+   and the minimap step aside (they return when the fight ends), the trait lines
+   (resists, weaknesses) are left to the character sheet and the bestiary, and the
+   add's plate is a single compact row under the bar. */
+body.touch.boss-fight .quest-card,body.touch.boss-fight #mini-panel{display:none}
+body.touch.boss-fight #bossbar .foe-traits,body.touch.boss-fight #foe-plate .foe-traits{display:none}
+body.touch.boss-fight #bossbar{left:50%;width:min(460px,calc(100vw - 24px))}
+@media(max-height:500px){
+  body.touch.boss-fight #bossbar{top:52px}
+  body.touch.boss-fight #captions{top:auto;bottom:98px;transform:translate(-50%,0)}
+  body.touch.boss-fight #interact-hint{top:auto;bottom:128px;transform:translate(-50%,0)}
+}
+#toast-stack .toast.toast-compact .toast-body{display:none}
+/* Review F26: a failed start is stated where the player is looking. */
+.creation-note.creation-error{color:#f0b9a2;font-style:normal}
+/* Review F15: a phone held sideways kept level, vitality and task text at 7-9 px,
+   smaller still at a reduced interface size. These are the readable minimums,
+   divided by the interface zoom when it shrinks, so the drawn size never falls
+   below them. Secondary labels (region, map button) are already hidden here. */
+@media(max-height:500px) and (min-width:601px){
+ #hud{--text-floor:calc(1px / min(1, var(--ui-scale, 1)))}
+ .location span{font-size:calc(9 * var(--text-floor))}
+ .vbar{height:13px}.vbar span{font-size:calc(10 * var(--text-floor));line-height:13px}
+ .vlevel{font-size:calc(9 * var(--text-floor))}
+ .quest-card p{font-size:calc(10.5 * var(--text-floor))!important}
+ .quest-card>button{font-size:calc(10 * var(--text-floor))!important}
+ #mini-gold{font-size:calc(10 * var(--text-floor))}
+}
+
+/* ------------------------------------------------------------------ polish round 2 */
+/* The world's cursor says what a click does: the mace for a foe, a hand for people and things. */
+#world[data-over=use]{cursor:pointer}
+#world[data-over=foe]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 36 34'%3E%3Cg transform='matrix(-1 0 0 1 36 0)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 27 24 12m-4-3 7 7 5-5-7-7-5 5Z' stroke='%23120b06' stroke-width='6'/%3E%3Cpath d='M20 9l7 7 5-5-7-7Z' fill='%236b2a1e'/%3E%3Cpath d='M9 27 24 12m-4-3 7 7 5-5-7-7-5 5Z' stroke='%23f0c987' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E") 9 9,crosshair}
+/* Under 30% vitality: a slow red beat at the screen's edges, under every panel. */
+#hud::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at 50% 50%,transparent 56%,#5c0d0a66 80%,#7a120ca8)}
+#hud.peril::before{opacity:var(--peril,.7);animation:peril-beat 1.5s ease-in-out infinite}
+@keyframes peril-beat{50%{opacity:calc(var(--peril,.7)*.6)}}
+/* A redrawn window does not rise again. */
+#modal.folio.settled{animation:none}
+/* A message said again counts instead of stacking. */
+.toast-times:empty{display:none}
+.toast-times{display:inline-block;margin-left:9px;padding:0 7px;border-radius:9px;font-size:.78em;background:#0009;color:#f3d9ab}
+.toast.bump{animation:toast-bump .18s ease-out}
+@keyframes toast-bump{40%{scale:1.025}}
+/* The title: whose journey "Continue" opens. */
+.title-menu #title-save{margin:-5px 2px 3px;font:italic 13px/1.5 Georgia,'Palatino Linotype',serif;color:#cdb98d;text-shadow:0 1px 3px #000}
+.title-menu #title-save.warning{margin:0 2px 4px;color:#e2a58f}
+.journal-empty{padding:22px 4px}
+/* A piece of equipment in the forge and the chest: icon in its rarity frame, name, numbers. */
+.piece-head,.stash-row{display:flex;align-items:center;gap:13px;min-width:0}
+.piece-icon{position:relative;flex:none;width:54px;height:54px;display:grid;place-items:center;border-radius:6px;border:1px solid color-mix(in srgb,var(--rarity,#b9ab8c) 70%,#1a120b);background:radial-gradient(circle at 50% 38%,#4a3723,#130d09 78%);box-shadow:inset 0 0 0 2px #0b0806,inset 0 0 14px #000a}
+.piece-icon>svg{width:84%;height:84%;display:block;filter:drop-shadow(0 2px 2px #000)}
+.piece-title{display:grid;gap:3px;min-width:0;text-align:left}
+.piece-title strong{font:17px/1.25 Georgia,'Palatino Linotype',serif;overflow-wrap:anywhere}
+.piece-title .tier-common,.tier-common{color:#ded5bc}
+/* One colour per rarity everywhere: names in windows match their frames and the labels on the ground. */
+.tier-uncommon{color:var(--r-uncommon)}.tier-rare{color:var(--r-rare)}.tier-relic{color:var(--r-relic)}
+.piece-title small{font:italic 12px/1.4 Georgia,serif;color:#ab987a}
+#modal.folio .piece-card{display:flex;flex-direction:column;height:100%;padding:15px 16px;border-radius:10px;border:1px solid color-mix(in srgb,var(--rarity,#b9ab8c) 45%,#2a1f15);background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--rarity,#b9ab8c) 9%,transparent),transparent 55%),linear-gradient(150deg,#241b14,#15100c)}
+#modal.folio .piece-card .piece-desc{margin:11px 0 10px;font:13px/1.55 Georgia,serif;color:#bfae90}
+.piece-stats{list-style:none;margin:0;padding:9px 0 0;border-top:1px solid #7f604040;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:3px 18px;font:13px/1.5 Georgia,serif}
+.piece-stats li{display:flex;gap:7px;align-items:baseline;white-space:nowrap}
+.piece-stats span{color:#ab987a;margin-right:auto}.piece-stats b{font-weight:normal;color:#eddcb9}
+.piece-stats em{font-style:normal;font-size:12px;min-width:34px;text-align:right}
+.piece-stats .better{color:#9fd17f}.piece-stats .worse{color:#e18c76}
+#modal.folio .piece-card .piece-against{display:block;margin:6px 0 0;font:italic 12px/1.4 Georgia,serif;color:#968363}
+#modal.folio .piece-card .actions{margin-top:auto;padding-top:13px;justify-content:flex-end;align-items:center;gap:7px}
+#modal.folio .piece-card .actions button{font-size:13px;padding:8px 13px}
+#modal.folio .piece-card button:disabled{opacity:.5}
+.piece-lacks,.piece-limit{flex:1 1 100%;text-align:right;font:italic 12px/1.4 Georgia,serif;color:#d79a83}
+.piece-limit{flex:1;text-align:left;color:#b9a47d}
+#modal.folio .shop-note{display:flex;align-items:center;gap:14px;min-height:36px;margin:12px 0}
+#modal.folio .shop-note.done{color:#ecd19a}
+#modal.folio .shop-note button{font-style:normal;padding:6px 14px}
+#modal.folio .stash-columns h3{font:small-caps 19px/1.3 Georgia,serif;color:#e6cc98;margin:0 0 10px}
+#modal.folio .stash-columns{gap:26px}
+#modal.folio .stash-row{width:100%;padding:8px 14px 8px 9px}
+.stash-row .piece-icon{width:42px;height:42px}.stash-row .piece-title strong{font-size:15px}
+.stash-verb{margin-left:auto;padding-left:10px;font:small-caps 14px Georgia,serif;color:#c9a464}
+/* The dead and the last night keep the same quiet page. */
+#modal.folio .ending-copy{font:17px/1.75 Georgia,'Palatino Linotype',serif}
+@media(max-width:720px){#modal.folio .piece-card{padding:12px}.piece-stats{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.toast.bump,#hud.peril::before{animation:none}}

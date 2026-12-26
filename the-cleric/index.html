@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141313"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="The Cleric"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><title>The Cleric | Bellhollow</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141313'/%3E%3Cpath d='M16 5v22M9 12h14' stroke='%23d8b56f' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E"><meta name="description" content="An isometric action RPG about faith, forbidden powers and a village worth saving."><style id="boot-style">html,body{margin:0;background:#0b0908}#loading{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:radial-gradient(ellipse at 50% 42%,#2a1b10 0%,#140e0a 38%,#070505 78%);color:#d9c59a;font-family:Georgia,'Times New Roman',serif;opacity:1;transition:opacity .7s ease;overflow:hidden;pointer-events:auto}#loading[hidden]{display:none}#loading.fading{opacity:0;pointer-events:none}#loading .ld-glow{position:absolute;left:50%;top:44%;width:70vmin;height:70vmin;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#e9a54a2e,#c0702012 45%,transparent 70%);animation:ld-flicker 2.3s infinite alternate ease-in-out;pointer-events:none}#loading svg.ld-window{width:min(34vmin,240px);height:auto;filter:drop-shadow(0 0 18px #00000099);position:relative}#loading .ld-title{font-size:clamp(13px,3.2vmin,22px);letter-spacing:.42em;color:#cdb27a;margin:0;padding-left:.42em;text-shadow:0 0 12px #e0a04a44}#loading .ld-rule{position:relative;width:min(46vmin,330px);height:9px}#loading .ld-rule:before{content:'';position:absolute;left:6px;right:6px;top:4px;height:1px;background:#5b4428}#loading .ld-rule i{position:absolute;left:6px;top:3px;height:3px;width:0;max-width:calc(100% - 12px);background:linear-gradient(90deg,#8a5a24,#f0c472);box-shadow:0 0 8px #f0b45a99;transition:width .25s ease-out}#loading .ld-rule b{position:absolute;top:0;width:9px;height:9px;transform:rotate(45deg) scale(.7);background:#a7803f}#loading .ld-rule b.l{left:-3px}#loading .ld-rule b.r{right:-3px}#loading .ld-status{font-style:italic;font-size:clamp(12px,2.4vmin,15px);color:#bfa982;min-height:1.3em;margin:0}#loading .ld-count{font:clamp(11px,1.6vmin,12px) system-ui,sans-serif;letter-spacing:.18em;color:#b8a07a;margin:0;text-transform:uppercase}#loading .flame{transform-box:fill-box;transform-origin:50% 100%;animation:ld-flame 1.1s infinite alternate ease-in-out;opacity:0;transition:opacity .4s}#loading .lit .flame{opacity:1}#loading .candle:nth-child(2n) .flame{animation-duration:.9s;animation-delay:-.3s}#loading .candle:nth-child(3n) .flame{animation-duration:1.3s;animation-delay:-.6s}#loading .lit .halo{opacity:.55}#loading .halo{opacity:0;transition:opacity .6s}@keyframes ld-flame{0%{transform:scale(1,1) skewX(-3deg)}50%{transform:scale(.92,1.08) skewX(2deg)}100%{transform:scale(1.04,.94) skewX(-1deg)}}@keyframes ld-flicker{0%{opacity:.75}40%{opacity:1}70%{opacity:.82}100%{opacity:.95}}@media (prefers-reduced-motion:reduce){#loading .flame,#loading .ld-glow{animation:none}}</style><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="equipment.css"><link rel="stylesheet" href="dialogue-view.css"><link rel="stylesheet" href="vestry.css">
+<link rel="stylesheet" href="tablet.css"><link rel="stylesheet" href="plates.css"><!-- ios12:styles --><script id="ios12-styles">(function(){var L=/[?&]ios12=1(&|$)/.test(location.search);try{new Function('var a={b:1};a.b||=2;return a?.b??1')}catch(e){L=true};if(!L)return;var s=["style.css","equipment.css","dialogue-view.css","vestry.css","tablet.css","plates.css"].map(function(f){return '<'+'link rel="stylesheet" href="ios12/'+f+'">'}).join('');document.write(s+'<'+'link rel="stylesheet" href="ios12/boot-style.css">');var n=document.querySelectorAll('link[rel="stylesheet"]');for(var i=0;i<n.length;i++){var h=n[i].getAttribute('href');if(h.indexOf('ios12/')!==0)n[i].parentNode.removeChild(n[i])}})();</script><!-- /ios12:styles --></head>
+<body>
+<div id="loading" role="progressbar" aria-label="Loading The Cleric" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ld-glow"></div><svg class="ld-window" viewBox="0 0 200 270" aria-hidden="true"><defs><linearGradient id="ld-molten" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c2"/><stop offset=".18" stop-color="#f3c066"/><stop offset=".6" stop-color="#c8782a"/><stop offset="1" stop-color="#6e3510"/></linearGradient><radialGradient id="ld-halo"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffb04a00"/></radialGradient><linearGradient id="ld-flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".5" stop-color="#ffc45a"/><stop offset="1" stop-color="#e0661c"/></linearGradient><radialGradient id="ld-glass" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#3a2614"/><stop offset="1" stop-color="#120c09"/></radialGradient><clipPath id="ld-arch"><path d="M24 250V118C24 62 62 28 100 12C138 28 176 62 176 118V250Z"/></clipPath><clipPath id="ld-bellclip"><path d="M100 98C87 98 81 107 80 123C79 147 75 166 63 184C59 190 60 196 67 197H133C140 196 141 190 137 184C125 166 121 147 120 123C119 107 113 98 100 98Z"/></clipPath></defs><path d="M24 250V118C24 62 62 28 100 12C138 28 176 62 176 118V250Z" fill="url(#ld-glass)"/><g clip-path="url(#ld-arch)" opacity=".8"><path d="M24 118H62V190H24Z" fill="#5a1616"/><path d="M138 118H176V190H138Z" fill="#14264a"/><path d="M24 190H62V250H24Z" fill="#163a26"/><path d="M138 190H176V250H138Z" fill="#5a1616"/><path d="M62 210H138V250H62Z" fill="#2c1d0c"/><circle cx="100" cy="64" r="22" fill="#14264a"/><path d="M100 42V86M78 64H122M84 48L116 80M116 48L84 80" stroke="#5a1616" stroke-width="6" opacity=".7"/></g><g clip-path="url(#ld-arch)" fill="none" stroke="#070504" stroke-width="2.4"><path d="M62 92V250M138 92V250M24 118H62M138 118H176M24 190H62M138 190H176M62 210H138M24 154L62 190M62 154L24 190M138 154L176 190M176 154L138 190"/><circle cx="100" cy="64" r="22"/></g><path d="M24 250V118C24 62 62 28 100 12C138 28 176 62 176 118V250" fill="none" stroke="#a7803f" stroke-width="3"/><path d="M18 250V117C18 57 58 20 100 4C142 20 182 57 182 117V250" fill="none" stroke="#5b4428" stroke-width="1.5"/><path d="M94 98V90H106V98" fill="none" stroke="#a7803f" stroke-width="3"/><path d="M100 98C87 98 81 107 80 123C79 147 75 166 63 184C59 190 60 196 67 197H133C140 196 141 190 137 184C125 166 121 147 120 123C119 107 113 98 100 98Z" fill="#2b1c0f"/><g clip-path="url(#ld-bellclip)"><rect id="ld-fill" x="55" y="198" width="90" height="0" fill="url(#ld-molten)"/><rect id="ld-crest" x="55" y="198" width="90" height="2" fill="#fff4cf" opacity=".85"/></g><path d="M100 98C87 98 81 107 80 123C79 147 75 166 63 184C59 190 60 196 67 197H133C140 196 141 190 137 184C125 166 121 147 120 123C119 107 113 98 100 98Z" fill="none" stroke="#c49a52" stroke-width="2.2"/><path d="M86 120C86 112 90 106 96 104" fill="none" stroke="#f3dca0" stroke-width="1.5" opacity=".5"/><circle id="ld-clapper" cx="100" cy="205" r="5.5" fill="#6b4a22" stroke="#c49a52" stroke-width="1.5"/><rect x="14" y="250" width="172" height="10" rx="2" fill="#3a2a1a" stroke="#6b5232"/><g class="candle" transform="translate(40 0)"><ellipse class="halo" cx="0" cy="227" rx="9" ry="11" fill="url(#ld-halo)"/><rect x="-3.5" y="234" width="7" height="16" rx="1.2" fill="#d8c8a6"/><rect x="-3.5" y="234" width="2" height="16" fill="#f1e6cc" opacity=".5"/><path class="flame" d="M0 221 C3.2 226 3.4 231 0 233 C-3.4 231 -3.2 226 0 221Z" fill="url(#ld-flame)"/></g><g class="candle" transform="translate(60 0)"><ellipse class="halo" cx="0" cy="223" rx="9" ry="11" fill="url(#ld-halo)"/><rect x="-3.5" y="230" width="7" height="20" rx="1.2" fill="#d8c8a6"/><rect x="-3.5" y="230" width="2" height="20" fill="#f1e6cc" opacity=".5"/><path class="flame" d="M0 217 C3.2 222 3.4 227 0 229 C-3.4 227 -3.2 222 0 217Z" fill="url(#ld-flame)"/></g><g class="candle" transform="translate(80 0)"><ellipse class="halo" cx="0" cy="229" rx="9" ry="11" fill="url(#ld-halo)"/><rect x="-3.5" y="236" width="7" height="14" rx="1.2" fill="#d8c8a6"/><rect x="-3.5" y="236" width="2" height="14" fill="#f1e6cc" opacity=".5"/><path class="flame" d="M0 223 C3.2 228 3.4 233 0 235 C-3.4 233 -3.2 228 0 223Z" fill="url(#ld-flame)"/></g><g class="candle" transform="translate(100 0)"><ellipse class="halo" cx="0" cy="221" rx="9" ry="11" fill="url(#ld-halo)"/><rect x="-3.5" y="228" width="7" height="22" rx="1.2" fill="#d8c8a6"/><rect x="-3.5" y="228" width="2" height="22" fill="#f1e6cc" opacity=".5"/><path class="flame" d="M0 215 C3.2 220 3.4 225 0 227 C-3.4 225 -3.2 220 0 215Z" fill="url(#ld-flame)"/></g><g class="candle" transform="translate(120 0)"><ellipse class="halo" cx="0" cy="228" rx="9" ry="11" fill="url(#ld-halo)"/><rect x="-3.5" y="235" width="7" height="15" rx="1.2" fill="#d8c8a6"/><rect x="-3.5" y="235" width="2" height="15" fill="#f1e6cc" opacity=".5"/><path class="flame" d="M0 222 C3.2 227 3.4 232 0 234 C-3.4 232 -3.2 227 0 222Z" fill="url(#ld-flame)"/></g><g class="candle" transform="translate(140 0)"><ellipse class="halo" cx="0" cy="224" rx="9" ry="11" fill="url(#ld-halo)"/><rect x="-3.5" y="231" width="7" height="19" rx="1.2" fill="#d8c8a6"/><rect x="-3.5" y="231" width="2" height="19" fill="#f1e6cc" opacity=".5"/><path class="flame" d="M0 218 C3.2 223 3.4 228 0 230 C-3.4 228 -3.2 223 0 218Z" fill="url(#ld-flame)"/></g><g class="candle" transform="translate(160 0)"><ellipse class="halo" cx="0" cy="230" rx="9" ry="11" fill="url(#ld-halo)"/><rect x="-3.5" y="237" width="7" height="13" rx="1.2" fill="#d8c8a6"/><rect x="-3.5" y="237" width="2" height="13" fill="#f1e6cc" opacity=".5"/><path class="flame" d="M0 224 C3.2 229 3.4 234 0 236 C-3.4 234 -3.2 229 0 224Z" fill="url(#ld-flame)"/></g></svg><p class="ld-title">THE CLERIC</p><div class="ld-rule"><b class="l"></b><i></i><b class="r"></b></div><p class="ld-status">Lighting the candles…</p><p class="ld-count"></p></div>
+<script id="boot-loader">
+(function (w, d) {
+  'use strict';
+  // v0.24 boot loader: real progress while the page's scripts, the big images
+  // arrive. The sound system streams music on reveal. tests-loading.js runs this very script.
+  var SCRIPTS = 123,
+    IMAGES = 'title.png equipment-figure-v08.png hud-icons-v28.png hero-walk-v05.png people-v02.png cast-v24.png buildings-v02.png props-v02.png village-idle-v16.png villagers-v04.png rocks-v07.png hero-combat-v05.png combat-v04.png chest-closed-v18.png indoor-exits-v18.png equipment-icons-v25.png monster-walk-v05.png monsters-v02.png boss-walk-v05.png corpse-beasts-v18.png corpses-v18.png relic-shelf-v18.png'.split(' ').map(function (f) {
+      return 'assets/' + f;
+    }),
+    WEIGHT = { script: 1, image: 4, audio: 4 },
+    MIN_MS = 900,
+    FADE_MS = 700,
+    STALL_MS = 60000,
+    LINES = [
+      [0, 'Lighting the candles…'],
+      [0.25, 'Trimming the wicks…'],
+      [0.5, 'Polishing the bell…'],
+      [0.75, 'Ringing the bell…'],
+      [0.97, 'Opening the chapel doors…']
+    ];
+  /** Counts finished items by kind; progress is weighted and only grows. */
+  function Tracker(weights) {
+    this.weights = weights || WEIGHT;
+    this.items = {};
+    this.order = [];
+    this.shown = 0;
+  }
+  Tracker.prototype.add = function (key, kind) {
+    if (this.items[key]) return false;
+    this.items[key] = { kind: kind, done: false, ok: false };
+    this.order.push(key);
+    return true;
+  };
+  /** Marks `key` finished (loaded or failed); unknown or repeated keys change nothing. */
+  Tracker.prototype.finish = function (key, ok) {
+    var it = this.items[key];
+    if (!it || it.done) return false;
+    it.done = true;
+    it.ok = ok !== false;
+    return true;
+  };
+  /** Finishes the first unfinished item of a kind (scripts are counted, not named). */
+  Tracker.prototype.finishNext = function (kind, ok) {
+    for (var i = 0; i < this.order.length; i++) {
+      var it = this.items[this.order[i]];
+      if (it.kind === kind && !it.done) return this.finish(this.order[i], ok);
+    }
+    return false;
+  };
+  Tracker.prototype.count = function (kind) {
+    var c = { done: 0, total: 0, failed: 0 };
+    for (var k in this.items) {
+      var it = this.items[k];
+      if (kind && it.kind !== kind) continue;
+      c.total++;
+      if (it.done) c.done++;
+      if (it.done && !it.ok) c.failed++;
+    }
+    return c;
+  };
+  Tracker.prototype.complete = function () {
+    var c = this.count();
+    return c.total > 0 && c.done === c.total;
+  };
+  /** 0..1; reaches 1 only when every item has finished, and never goes back. */
+  Tracker.prototype.progress = function () {
+    var all = 0,
+      done = 0;
+    for (var k in this.items) {
+      var it = this.items[k],
+        wt = this.weights[it.kind] || 1;
+      all += wt;
+      if (it.done) done += wt;
+    }
+    var real = all ? done / all : 0;
+    if (!this.complete()) real = Math.min(real, 0.999);
+    this.shown = Math.max(this.shown, real);
+    return this.shown;
+  };
+  function line(p) {
+    var text = LINES[0][1];
+    for (var i = 0; i < LINES.length; i++) if (p >= LINES[i][0]) text = LINES[i][1];
+    return text;
+  }
+
+  var t = new Tracker(),
+    started = Date.now(),
+    root = d.getElementById('loading'),
+    appReady = null,
+    revealed = false,
+    q = function (s) {
+      return root && root.querySelector(s);
+    };
+  var i;
+  for (i = 0; i < SCRIPTS; i++) t.add('script#' + i, 'script');
+  t.add(IMAGES[0], 'image');
+  var background = new Tracker(), waiting = {};
+  IMAGES.slice(1).forEach(function (url) {
+    background.add(url, 'image');
+    waiting[url] = [];
+  });
+  var failed = false;
+  function startupError(file) {
+    if (failed || revealed || !root) return;
+    failed = true;
+    root.setAttribute('role', 'alert');
+    root.textContent = 'Could not start The Cleric (' + file + '). ' + (w.webkit && w.webkit.messageHandlers || w.navigator && w.navigator.standalone ?
+      'Close the game and open it again.' : 'Extract the complete ZIP and try again.');
+    var retry = d.createElement('button');
+    retry.textContent = 'Retry';
+    retry.onclick = function () { w.location.reload(); };
+    root.appendChild(retry);
+  }
+  // Arm before the external scripts. A missing entry point never calls ready.
+  setTimeout(function () {
+    if (!appReady) startupError('app.js did not initialize');
+    else reveal(true);
+  }, STALL_MS);
+  w.addEventListener('error', function (e) {
+    if (!appReady && e.filename) startupError(e.filename.split('/').pop());
+  });
+
+  function draw() {
+    if (!root) return;
+    var p = t.progress(),
+      pct = Math.floor(p * 100),
+      fill = q('#ld-fill'),
+      crest = q('#ld-crest'),
+      bar = q('.ld-rule i'),
+      st = q('.ld-status'),
+      ct = q('.ld-count'),
+      candles = root.querySelectorAll ? root.querySelectorAll('.candle') : [];
+    // The bell fills with molten light from the lip (y 198) to the crown (y 98).
+    var top = 198 - p * 100;
+    if (fill) {
+      fill.setAttribute('y', top.toFixed(1));
+      fill.setAttribute('height', (198 - top).toFixed(1));
+    }
+    if (crest) crest.setAttribute('y', (top - 1).toFixed(1));
+    if (bar) bar.style.width = 'calc((100% - 12px) * ' + p.toFixed(3) + ')';
+    for (var c = 0; c < candles.length; c++)
+      candles[c].classList.toggle('lit', p >= (c + 1) / (candles.length + 1) || t.complete());
+    if (st) st.textContent = line(p);
+    var s = t.count('script'),
+      im = t.count('image');
+    if (ct)
+      ct.textContent =
+        pct + '% · scripts ' + s.done + '/' + s.total + ' · art ' + im.done + '/' + im.total;
+    if (root.setAttribute) root.setAttribute('aria-valuenow', String(pct));
+    maybeReveal();
+  }
+  function reveal(force) {
+    if (failed || revealed || !root) return;
+    revealed = true;
+    if (force) {
+      var st = q('.ld-status');
+      if (st) st.textContent = 'Some candles would not light; the chapel opens all the same.';
+    }
+    root.classList.add('fading');
+    if (appReady) appReady();
+    setTimeout(loadBatch, 0);
+    setTimeout(function () {
+      root.hidden = true;
+      root.classList.remove('fading');
+    }, FADE_MS);
+  }
+  function maybeReveal() {
+    if (!appReady || revealed || !t.complete()) return;
+    var wait = MIN_MS - (Date.now() - started);
+    if (wait > 0) setTimeout(maybeReveal, wait);
+    else reveal(false);
+  }
+
+  // Script load/error events do not bubble, but a capturing listener on the
+  // document sees them (a load event's path stops at the document, not window).
+  var onScript = function (e) {
+    var el = e.target;
+    if (!el || el.tagName !== 'SCRIPT' || !el.src) return;
+    if (el.__clericCounted) return;
+    el.__clericCounted = true;
+    t.finishNext('script', e.type === 'load');
+    if (e.type === 'error') startupError(el.src.split('/').pop().split(/[?#]/)[0]);
+    draw();
+  };
+  d.addEventListener('load', onScript, true);
+  d.addEventListener('error', onScript, true);
+  // The real number of scripts, once the page is parsed.
+  d.addEventListener('DOMContentLoaded', function () {
+    var n = d.querySelectorAll('script[src]').length,
+      have = t.count('script').total;
+    for (var k = have; k < n; k++) t.add('script#' + k, 'script');
+    for (var j = n; j < have; j++) t.finish('script#' + j, true);
+    draw();
+  });
+  // The title has a separate progress bar. Start village sheets first,
+  // then interiors and monsters, sharing requests with the actual painters.
+  function requestImage(url, done) {
+    var consumers = waiting[url] || [];
+    delete waiting[url];
+    if (typeof Image !== 'function') return done(false);
+    var img = consumers.shift() || new Image();
+    var loaded = img.onload, failed = img.onerror;
+    img.onload = function (e) {
+      done(true);
+      if (loaded) loaded.call(img, e);
+    };
+    img.onerror = function (e) {
+      done(false);
+      if (failed) failed.call(img, e);
+    };
+    img.src = url;
+    consumers.forEach(function (other) { other.src = url; });
+  }
+  var nextImage = 1;
+  function loadBatch() {
+    var batch = IMAGES.slice(nextImage, nextImage + 5), pending = batch.length;
+    if (!pending) return;
+    nextImage += pending;
+    // A stalled sheet must not block later batches.
+    function advance() {
+      if (!pending) return;
+      pending = 0;
+      setTimeout(loadBatch, 0);
+    }
+    setTimeout(advance, 3000);
+    batch.forEach(function (url) {
+      requestImage(url, function (ok) {
+        if (!background.finish(url, ok) || !pending) return;
+        if (pending === 1) advance();
+        else pending--;
+      });
+    });
+  }
+  requestImage(IMAGES[0], function (ok) {
+    t.finish(IMAGES[0], ok);
+    draw();
+  });
+  w.ClericBoot = {
+    Tracker: Tracker,
+    tracker: t,
+    background: background,
+    deferArt: function (img, url) {
+      if (!waiting[url]) return false;
+      waiting[url].push(img);
+      return true;
+    },
+    line: line,
+    MIN_MS: MIN_MS,
+    /** app.js calls this when it has set up the title; `cb` runs as the loader fades. */
+    ready: function (cb) {
+      appReady = function () {
+        try {
+          cb && cb();
+        } catch (e) {
+          setTimeout(function () {
+            throw e;
+          });
+        }
+      };
+      draw();
+    },
+    revealed: function () {
+      return revealed;
+    }
+  };
+  draw();
+})(window, document);
+</script>
+<main id="game-root">
+ <canvas id="world" aria-label="The Cleric game world"></canvas>
+ <div id="hud" hidden>
+  <header class="topbar"><div id="vitals-frame"><button class="pause-mini" data-action="pause" title="Pause (Esc)" aria-label="Pause">❚❚</button><div class="vbars"><div class="vbar hp" title="Vitality"><i id="vb-hp"></i><span id="vb-hp-text">100 / 100</span></div><div class="vbar faith" title="Devotion"><i id="vb-faith"></i><span id="vb-faith-text">100 / 100</span></div><div class="vlevel"><span id="vb-level">LEVEL 1</span><span class="vxp"><i id="vb-xp"></i></span><span id="vb-name"></span></div></div></div><div class="location"><span id="chapter">ACT I · THE SILENT CHAPEL</span><strong id="area-name">Bellhollow</strong></div><nav><button data-action="journal" title="Journal (J)">Journal <kbd>J</kbd></button><button data-action="inventory" title="Character (I)">Character <kbd>I</kbd></button><button data-action="skills" title="Skills (K)">Skills <kbd>K</kbd></button><button data-action="settings" title="Settings">⚙</button></nav></header>
+  <aside class="quest-card"><button class="quest-fold" data-action="quest-fold" aria-expanded="true" title="Fold the task">▾</button><span class="eyebrow">YOUR TASK</span><strong id="quest-name"></strong><p id="quest-hint"></p><button id="quest-guide" data-action="navigate">Follow the trail <kbd>G</kbd></button><button id="village-directory" data-action="directory">Village directory</button><button data-action="requests">Village requests</button><span id="save-status">Saved on this device</span></aside>
+  <aside id="mini-panel"><div class="mini-ring"><canvas id="mini-map" width="160" height="160"></canvas></div><strong id="mini-area"></strong><small id="region-label"></small><span id="mini-gold"></span><button data-action="map">Map & routes <kbd>Tab</kbd></button></aside><div id="bossbar" hidden><span id="boss-name"></span><div><i id="boss-health"></i></div><small id="boss-hint"></small><div id="boss-traits" class="foe-traits"></div></div><div id="foe-plate" hidden><div class="foe-head"><span id="foe-rank">FOE</span><strong id="foe-name"></strong></div><div class="foe-bar"><i id="foe-health"></i></div><div id="foe-traits" class="foe-traits"></div></div>
+  <div id="interact-hint" hidden><kbd>E</kbd><span></span></div>
+  <div id="toast-stack" aria-live="polite"></div><div id="captions" aria-live="polite"></div>
+  <div class="bottom-hud"><div class="vital health"><div class="orb"><i id="hp-fill"></i><span id="hp-number">100</span></div><div><span>VITALITY</span><small id="hp-max">100 / 100</small></div></div><div class="hotbar"><div class="loadout-name" id="loadout-name">AUREN · PALADIN</div><div class="slots melee-slots" aria-label="Mace attacks"><button data-action="attack" data-melee="fast" class="slot melee-slot"><kbd>F / LMB</kbd><span class="hud-icon" aria-hidden="true"></span><small>Fast</small><i id="cd-attack"></i><span class="melee-time" aria-hidden="true"></span></button><button data-action="power" data-melee="power" class="slot melee-slot"><kbd>R</kbd><span class="hud-icon" aria-hidden="true"></span><small>Power</small><i id="cd-power"></i><span class="melee-time" aria-hidden="true"></span></button><button data-action="stun" data-melee="stun" class="slot melee-slot"><kbd>T</kbd><span class="hud-icon" aria-hidden="true"></span><small>Stun</small><i id="cd-stun"></i><span class="melee-time" aria-hidden="true"></span></button><button data-action="sweep" data-melee="sweep" class="slot melee-slot"><kbd>C</kbd><span class="hud-icon" aria-hidden="true"></span><small>Sweep</small><i id="cd-sweep"></i><span class="melee-time" aria-hidden="true"></span></button><button data-action="whirlwind" data-melee="whirlwind" class="slot melee-slot"><kbd>V</kbd><span class="hud-icon" aria-hidden="true"></span><small>Whirlwind</small><i id="cd-whirlwind"></i><span class="melee-time" aria-hidden="true"></span></button></div><div id="melee-hint">Power breaks armour · Stun interrupts · Sweep clears a path</div><div class="slots prayer-slots" aria-label="Prayers and guard"><button data-action="heal" class="slot"><kbd>Q</kbd><span class="hud-icon" aria-hidden="true"></span><small>Mend</small><i id="cd-heal"></i></button><button data-action="skill1" class="slot"><kbd>1</kbd><span class="hud-icon" id="skill1-icon" data-domain="light" aria-hidden="true"></span><small id="skill1-name">Rebuke</small><i id="cd-skill1"></i></button><button data-action="skill2" class="slot"><kbd>2</kbd><span class="hud-icon" id="skill2-icon" data-domain="consecrate" aria-hidden="true"></span><small id="skill2-name">Consecrate</small><i id="cd-skill2"></i></button><button data-action="guard" class="slot"><kbd>SPACE</kbd><span class="hud-icon" aria-hidden="true"></span><small>Guard</small></button><div class="phial-slots" aria-label="Phials"><button data-action="phial1" class="phial-slot water" title="Phial of holy water: restores 30% vitality"><kbd>Key 3</kbd><span class="phial-glass hud-icon" aria-hidden="true"><span class="phial-liquid"></span></span><b class="phial-count" data-phial="water">2</b><i class="phial-cd"></i><small>Water</small></button><button data-action="phial2" class="phial-slot oil" title="Votive oil: restores 35% devotion"><kbd>Key 4</kbd><span class="phial-glass hud-icon" aria-hidden="true"><span class="phial-liquid"></span></span><b class="phial-count" data-phial="oil">0</b><i class="phial-cd"></i><small>Oil</small></button></div></div><div id="journey-progress"><span id="journey-level">LEVEL 1</span><span class="xp-track"><i id="journey-xp"></i></span><span id="journey-gold">0 GOLD</span></div><button id="growth-ready" data-action="development" hidden>Develop your character</button><div class="controls-hint">Click / WASD move · Hold F to strike · Space guard · E interact</div></div><div class="vital faith"><div><span>DEVOTION</span><small id="faith-max">100 / 100</small></div><div class="orb"><i id="faith-fill"></i><span id="faith-number">100</span></div></div></div>
+  <div id="touch-controls"><div id="joystick"><i></i></div><div class="touch-buttons"><button data-touch="guard" aria-label="Guard">Guard</button><button data-touch="interact">Use</button><button data-touch="skill1"><i class="tcd" id="tcd-skill1"></i></button><button data-touch="skill2"><i class="tcd" id="tcd-skill2"></i></button><button data-touch="heal" aria-label="Mend"><i class="tcd" id="tcd-heal"></i></button><button data-touch="phial1" class="touch-phial water" aria-label="Holy water"><span class="phial-glass hud-icon" aria-hidden="true"><span class="phial-liquid"></span></span><b class="phial-count" data-phial="water">2</b><i class="phial-cd"></i></button><button data-touch="phial2" class="touch-phial oil" aria-label="Votive oil"><span class="phial-glass hud-icon" aria-hidden="true"><span class="phial-liquid"></span></span><b class="phial-count" data-phial="oil">0</b><i class="phial-cd"></i></button><button data-touch="power" class="touch-strike" data-icon="power" aria-label="Power strike"><i class="tcd" id="tcd-power"></i><b class="tcd-time" aria-hidden="true"></b></button><button data-touch="stun" class="touch-strike" data-icon="stun" aria-label="Stun"><i class="tcd" id="tcd-stun"></i><b class="tcd-time" aria-hidden="true"></b></button><button data-touch="sweep" class="touch-strike" data-icon="sweep" aria-label="Sweep"><i class="tcd" id="tcd-sweep"></i><b class="tcd-time" aria-hidden="true"></b></button><button data-touch="whirlwind" class="touch-strike" data-icon="whirlwind" aria-label="Whirlwind"><i class="tcd" id="tcd-whirlwind"></i><b class="tcd-time" aria-hidden="true"></b></button><button class="touch-attack" data-touch="attack" aria-label="Strike">⚒</button></div></div>
+ </div>
+ <section id="title-screen"><div class="title-bg"></div><div class="title-shade"></div><div class="title-content"><div class="title-ornament">✧</div><p class="eyebrow">A VILLAGE BOUND BY A BROKEN COVENANT</p><h1>THE<br><span>CLERIC</span></h1><p class="title-copy">The bell rings. The gods fall silent.<br>Bring your faith. Borrow forbidden power.<br>Beyond the roads, a buried city returns.</p><div class="title-menu"><button id="continue" class="primary" hidden>Continue your journey <span>→</span></button><small id="title-save" hidden></small><button id="new-game" class="primary">Begin the pilgrimage <span>→</span></button><div style="display:flex;gap:6px"><button id="title-settings" style="flex:1">Settings & controls</button><button id="title-prologue" title="Watch the opening prologue again">Prologue</button><button id="title-credits">Credits</button></div><button id="title-unlock" hidden><b>Unlock the full game</b><small id="title-trial">Free to try: Bellhollow and the Cemetery Crypt</small></button></div><p class="title-foot">ISOMETRIC ACTION RPG <span>✧</span> CHAPTERS I–IV</p></div><div class="title-bottom"><span>THE BELLHOLLOW COVENANT</span><span>v0.34 · The Undertoll</span></div></section>
+ <section id="modal-layer" hidden><div class="modal-scrim"></div><div id="modal" role="dialog" aria-modal="true" tabindex="-1"></div></section>
+</main>
+<!-- ios12:scripts --><script id="ios12-scripts">(function(){var L=/[?&]ios12=1(&|$)/.test(location.search);try{new Function('var a={b:1};a.b||=2;return a?.b??1')}catch(e){L=true};var q=String.fromCharCode(34),t=function(s){return "<"+"script src="+q+s+q+"><"+"/script>"};if(L)document.write(t("ios12/ios12-bootstrap.js"));var a=["country-entrance-art.js","content.js","touch.js","maps.js","navigation.js","audio-format.js","audio.js","audio-library.js","core.js","dialogue.js","expansion.js","world.js","settlements.js","journeys.js","campaign.js","loot.js","progression.js","adventures.js","village-layout.js","lore.js","afterbell-world.js","afterbell.js","story-world.js","unburied-world.js","unburied-dungeons-world.js","hallowmere-world.js","dungeon-v1.js","dungeons.js","dungeon-dressing.js","story.js","story-dialogue.js","unburied-dungeons.js","unburied-story.js","unburied-sidequests.js","ub-mechanics.js","hallowmere-story.js","boss-voices.js","world-rebalance.js","bestiary.js","monster-voices.js","hallowmere-foes.js","activities.js","melee-flow.js","dungeon-finds.js","wilds-dressing.js","hazards.js","road-events.js","litany.js","hearing.js","ledger.js","tolls.js","penances.js","penance-voices.js","balance.js","boss-sounds.js","vestry.js","look-art.js","plates.js","prop-materials.js","render.js","sprites.js","actor-anchors.js","cast.js","art.js","relic-shelf-art.js","chest-coffin-art.js","stairway.js","indoor-exit-art.js","combat-fx.js","terrain.js","graveyard.js","world-coherence.js","signposts.js","vegetation.js","floor.js","environment-art.js","biomes.js","world-backdrop.js","vegetation-art.js","tree-art.js","activities-view.js","melee-flow-view.js","bestiary-view.js","dungeon-finds-view.js","hazards-view.js","road-events-view.js","litany-view.js","ledger-view.js","tolls-view.js","penances-view.js","village-art.js","equipment-view.js","story-presentation.js","unburied-presentation.js","unburied-dungeons-view.js","npc-motion.js","village-props-polish.js","village-altar-polish.js","waymark-art.js","graveyard-art.js","world-coherence-art.js","dungeon-art.js","unburied-dungeon-art.js","hallowmere-art.js","wilds-dressing-art.js","objective-visibility.js","vestry-view.js","afterbell-art.js","hallowmere-sites.js","identify.js","identify-view.js","loot-feel.js","undertoll.js","undertoll-art.js","setpiece.js","setpiece-view.js","atmosphere.js","bell-of-return.js","unlock.js","credits.js","prologue.js","intro-cinematic.js","app.js"];for(var i=0;i<a.length;i++)document.write(t((L?"ios12/":"")+a[i]));})();</script><!-- /ios12:scripts --><noscript class="ios12-src"><script src="country-entrance-art.js"></script>
+<script src="content.js"></script><script src="touch.js"></script><script src="maps.js"></script><script src="navigation.js"></script><script src="audio-format.js"></script><script src="audio.js"></script><script src="audio-library.js"></script><script src="core.js"></script><script src="dialogue.js"></script><script src="expansion.js"></script><script src="world.js"></script><script src="settlements.js"></script><script src="journeys.js"></script><script src="campaign.js"></script><script src="loot.js"></script><script src="progression.js"></script><script src="adventures.js"></script><script src="village-layout.js"></script><script src="lore.js"></script><script src="afterbell-world.js"></script><script src="afterbell.js"></script><script src="story-world.js"></script><script src="unburied-world.js"></script><script src="unburied-dungeons-world.js"></script><script src="hallowmere-world.js"></script><script src="dungeon-v1.js"></script><script src="dungeons.js"></script><script src="dungeon-dressing.js"></script><script src="story.js"></script><script src="story-dialogue.js"></script><script src="unburied-dungeons.js"></script><script src="unburied-story.js"></script><script src="unburied-sidequests.js"></script><script src="ub-mechanics.js"></script><script src="hallowmere-story.js"></script><script src="boss-voices.js"></script><script src="world-rebalance.js"></script><script src="bestiary.js"></script><script src="monster-voices.js"></script><script src="hallowmere-foes.js"></script><script src="activities.js"></script><script src="melee-flow.js"></script><script src="dungeon-finds.js"></script><script src="wilds-dressing.js"></script><script src="hazards.js"></script><script src="road-events.js"></script><script src="litany.js"></script><script src="hearing.js"></script><script src="ledger.js"></script><script src="tolls.js"></script><script src="penances.js"></script><script src="penance-voices.js"></script><script src="balance.js"></script><script src="boss-sounds.js"></script><script src="vestry.js"></script><script src="look-art.js"></script><script src="plates.js"></script><script src="prop-materials.js"></script><script src="render.js"></script><script src="sprites.js"></script><script src="actor-anchors.js"></script><script src="cast.js"></script><script src="art.js"></script><script src="relic-shelf-art.js"></script><script src="chest-coffin-art.js"></script><script src="stairway.js"></script><script src="indoor-exit-art.js"></script><script src="combat-fx.js"></script><script src="terrain.js"></script><script src="graveyard.js"></script><script src="world-coherence.js"></script><script src="signposts.js"></script><script src="vegetation.js"></script><script src="floor.js"></script><script src="environment-art.js"></script><script src="biomes.js"></script><script src="world-backdrop.js"></script><script src="vegetation-art.js"></script><script src="tree-art.js"></script><script src="activities-view.js"></script><script src="melee-flow-view.js"></script><script src="bestiary-view.js"></script><script src="dungeon-finds-view.js"></script><script src="hazards-view.js"></script><script src="road-events-view.js"></script><script src="litany-view.js"></script><script src="ledger-view.js"></script><script src="tolls-view.js"></script><script src="penances-view.js"></script><script src="village-art.js"></script><script src="equipment-view.js"></script><script src="story-presentation.js"></script><script src="unburied-presentation.js"></script><script src="unburied-dungeons-view.js"></script><script src="npc-motion.js"></script><script src="village-props-polish.js"></script><script src="village-altar-polish.js"></script><script src="waymark-art.js"></script><script src="graveyard-art.js"></script><script src="world-coherence-art.js"></script><script src="dungeon-art.js"></script><script src="unburied-dungeon-art.js"></script><script src="hallowmere-art.js"></script><script src="wilds-dressing-art.js"></script><script src="objective-visibility.js"></script><script src="vestry-view.js"></script><script src="afterbell-art.js"></script><script src="hallowmere-sites.js"></script><script src="identify.js"></script><script src="identify-view.js"></script><script src="loot-feel.js"></script><script src="undertoll.js"></script><script src="undertoll-art.js"></script><script src="setpiece.js"></script><script src="setpiece-view.js"></script><script src="atmosphere.js"></script><script src="bell-of-return.js"></script><script src="unlock.js"></script><script src="credits.js"></script><script src="prologue.js"></script><script src="intro-cinematic.js"></script><script src="app.js"></script></noscript><!-- /ios12-src -->
+</body></html>

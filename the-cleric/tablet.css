@@ -1,0 +1,403 @@
+/* v0.35 iPad. Touch rules for every size, then the tablet layout (body.touch.tablet:
+   app.js sets it from C.isTablet, touch.js). The fight is under the thumbs: a stick on
+   the left, the great mace in the right corner with two rings of buttons round it.
+   Same wood, iron and bronze as plates.css; the emblems are hud-icons-v28.png. */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+body.touch { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+body.touch :is(input, textarea) { -webkit-user-select: text; user-select: text; }
+body.touch :is(button, a, label, input, select, .mini-ring, #interact-hint) { touch-action: manipulation; }
+/* Safari zooms the page into any field drawn smaller than this. */
+body.touch input:not([type=range]):not([type=checkbox]) { font-size: 16px; }
+/* A finger leaves :hover behind on what it last touched. */
+body.touch .touch-buttons button { outline: none; -webkit-user-select: none; user-select: none; }
+
+/* The resting time of a prayer or strike, on every touch layout. */
+.touch-buttons button { position: relative; overflow: hidden; }
+.touch-buttons .tcd {
+  position: absolute; inset: auto 0 0; height: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(#944628 0 2px, #090705c9 2px);
+}
+.touch-buttons .tcd-time {
+  position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none;
+  font: bold 21px/1 var(--plate-serif); color: #f6e4bd; text-shadow: 0 0 4px #000, 0 1px 2px #000;
+}
+.touch-buttons .tcd-time:empty { display: none; }
+/* Phones keep the strike row at the bottom; the ring buttons are the tablet's. */
+.touch-buttons .touch-strike { display: none; }
+
+/* An in-game question or notice (app.js notice()). */
+dialog.notice {
+  max-width: min(520px, 88vw); padding: 26px 30px 22px; color: #eadbbd;
+  background: var(--plate-wood); border: 3px solid #6d5436; border-top-color: var(--plate-hi);
+  box-shadow: var(--plate-frame, 0 14px 50px #000c); font: 17px/1.55 var(--plate-serif);
+}
+dialog.notice::backdrop { background: #070d09b8; }
+dialog.notice p { margin: 0 0 20px; white-space: pre-line; max-height: 52vh; overflow: auto; }
+dialog.notice .actions { display: flex; justify-content: flex-end; gap: 12px; }
+dialog.notice button {
+  min-width: 104px; min-height: 46px; border: 1px solid #685036; color: #d8c39d;
+  background: linear-gradient(#2e241b, #18130f); font: 16px var(--plate-serif);
+}
+dialog.notice button.primary { background: linear-gradient(#633725, #321b12); border-color: #bc8950; color: #f0d2a0; }
+
+/* The cover over a world whose painted sheets are still on their way (app.js awaitArt). */
+#art-veil {
+  position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse 60% 50% at 50% 46%, #2b1d12, #0a0705 78%); transition: opacity .4s;
+}
+#art-veil.lifting { opacity: 0; pointer-events: none; }
+#art-veil svg { width: 116px; height: 130px; }
+#art-veil p { margin: 6px 0 16px; font: italic 18px var(--plate-serif); color: #d6b98a; }
+#art-veil i { width: min(240px, 50vw); height: 5px; border: 1px solid #7c5c38; background: #0a0705; }
+#art-veil b { display: block; width: 0; height: 100%; background: linear-gradient(#f3c066, #a5632a); }
+
+/* ---------------------------------------------------------------- safe areas */
+body.touch #hud {
+  --in-t: calc(var(--safe-t) / var(--interface-scale, 1));
+  --in-r: calc(var(--safe-r) / var(--interface-scale, 1));
+  --in-b: calc(var(--safe-b) / var(--interface-scale, 1));
+  --in-l: calc(var(--safe-l) / var(--interface-scale, 1));
+}
+body.touch #modal-layer {
+  padding: calc(14px + var(--safe-t)) calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l));
+}
+body.touch .title-bottom { padding-bottom: var(--safe-b); }
+body.touch .title-content { padding-left: var(--safe-l); }
+body.touch .creation-screen { padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); }
+body.touch #save-warning:not([hidden]) { top: calc(8px + var(--safe-t)); }
+
+/* ================================================================ the tablet */
+body.touch.tablet { --hud-scale: var(--tablet-scale, 1); }
+
+/* ---- the left thumb ---- */
+body.touch.tablet #joystick {
+  left: calc(26px + var(--in-l)); bottom: calc(26px + var(--in-b)); width: 148px; height: 148px;
+  border: 2px solid #9a7448; opacity: .82; z-index: 2;
+  background: radial-gradient(circle, #0a070566 0 34%, #1d151099 35% 66%, #33251acc 67% 100%);
+  box-shadow: inset 0 0 0 3px #0a0705, inset 0 0 0 4px #b08a5066, inset 0 3px 14px #000c, 0 4px 14px #0009;
+}
+/* Four bronze studs at the compass points. */
+body.touch.tablet #joystick::before {
+  content: ''; position: absolute; inset: 8px; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(circle, #d1a764 0 2.5px, #0a0705 3px 4px, transparent 4.5px) 50% 0 / 12px 12px no-repeat,
+    radial-gradient(circle, #d1a764 0 2.5px, #0a0705 3px 4px, transparent 4.5px) 50% 100% / 12px 12px no-repeat,
+    radial-gradient(circle, #d1a764 0 2.5px, #0a0705 3px 4px, transparent 4.5px) 0 50% / 12px 12px no-repeat,
+    radial-gradient(circle, #d1a764 0 2.5px, #0a0705 3px 4px, transparent 4.5px) 100% 50% / 12px 12px no-repeat;
+}
+body.touch.tablet #joystick.held { opacity: 1; }
+body.touch.tablet #joystick i {
+  left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  border: 1px solid #c99c5b;
+  background: radial-gradient(circle at 38% 30%, #8d6c43, #4c351f 58%, #2a1c11);
+  box-shadow: inset 0 0 0 3px #1a110b, inset 0 0 0 4px #b08a5088, 0 4px 9px #000b;
+}
+
+/* ---- the right thumb ---- */
+body.touch.tablet .touch-buttons {
+  /* The corner the ring fills (the renderer keeps name plates out of it). The great mace
+     is 84 from both edges; every button is placed from its middle, at --x and --y. */
+  --ring: 320px; --mace: 84px;
+  position: absolute; display: block; width: var(--ring); height: var(--ring); pointer-events: none;
+  right: var(--in-r); bottom: var(--in-b); left: auto; top: auto;
+}
+body.touch.tablet .touch-buttons button {
+  --d: 62px;
+  position: absolute; display: grid; place-items: center; padding: 0;
+  left: calc(var(--ring) - var(--mace) - var(--x) * 1px); top: calc(var(--ring) - var(--mace) - var(--y) * 1px); width: var(--d); pointer-events: auto; height: var(--d);
+  transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid #8a6b43; border-top-color: #c99c5b;
+  background: var(--plate-iron);
+  box-shadow: inset 0 0 0 2px #0a0705, inset 0 0 0 3px #b08a5055, 0 3px 9px #000a;
+}
+body.touch.tablet .touch-buttons button:active,
+body.touch.tablet .touch-buttons button.striking,
+body.touch.tablet .touch-buttons [data-touch=guard][aria-pressed=true] {
+  border-color: #f0d083; box-shadow: inset 0 0 0 2px #0a0705, inset 0 0 14px #d1a76488, 0 0 12px #d1a76455;
+}
+body.touch.tablet .touch-buttons button::before {
+  content: ''; display: block; box-sizing: border-box; margin: 0; border-radius: 50%;
+  width: calc(var(--d) - 12px); height: calc(var(--d) - 12px);
+  background: url('assets/hud-icons-v28.png') var(--atlas-x, 0%) var(--atlas-y, 0%) / 800% 200% no-repeat;
+  box-shadow: inset 0 0 6px #0a0705;
+}
+body.touch.tablet .touch-buttons .touch-phial::before { content: none; }
+body.touch.tablet .touch-buttons [data-touch=interact] { display: none; }
+body.touch.tablet .touch-buttons .touch-strike { display: grid; }
+/* Inner ring, 118 from the mace: what a fight needs at once. */
+body.touch.tablet .touch-buttons [data-touch=attack] { --d: 112px; --x: 0; --y: 0; }
+body.touch.tablet .touch-buttons [data-touch=guard] { --d: 70px; --x: 117; --y: -24; }
+body.touch.tablet .touch-buttons [data-touch=power] { --d: 66px; --x: 106; --y: 52; }
+body.touch.tablet .touch-buttons [data-touch=stun] { --d: 66px; --x: 51; --y: 106; }
+body.touch.tablet .touch-buttons [data-touch=sweep] { --d: 66px; --x: -24; --y: 116; }
+/* Outer ring, 196 from the mace: prayers low, phials high. */
+body.touch.tablet .touch-buttons [data-touch=heal] { --x: 195; --y: -17; }
+body.touch.tablet .touch-buttons [data-touch=skill1] { --x: 189; --y: 51; }
+body.touch.tablet .touch-buttons [data-touch=skill2] { --x: 161; --y: 112; }
+body.touch.tablet .touch-buttons [data-touch=whirlwind] { --x: 112; --y: 161; }
+body.touch.tablet .touch-buttons [data-touch=phial1] { --x: 51; --y: 189; }
+body.touch.tablet .touch-buttons [data-touch=phial2] { --x: -17; --y: 195; }
+body.touch.tablet .touch-phial { overflow: visible; }
+body.touch.tablet .touch-phial .phial-glass { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; translate: none; transform: translate(-50%, -50%); }
+body.touch.tablet .touch-phial .phial-count {
+  right: -3px; top: -3px; left: auto; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px;
+  display: grid; place-items: center; font: bold 14px/1 var(--plate-serif); z-index: 3;
+}
+body.touch.tablet .touch-phial .phial-cd { border-radius: 50%; }
+body.touch.tablet .touch-phial.empty { filter: saturate(.3) brightness(.7); }
+
+/* The strike bar moves into the ring; only the call to spend a new level stays, over the stick. */
+body.touch.tablet .bottom-hud {
+  left: calc(26px + var(--in-l)); right: auto; bottom: calc(190px + var(--in-b)); transform: none;
+  width: auto; min-width: 0; padding: 0; background: none; border: 0; box-shadow: none; display: block;
+}
+body.touch.tablet .bottom-hud::before, body.touch.tablet .bottom-hud::after { content: none; }
+body.touch.tablet .bottom-hud > .vital,
+body.touch.tablet .hotbar > :not(#growth-ready) { display: none; }
+body.touch.tablet .hotbar { display: block; width: auto; min-width: 0; max-width: none; }
+/* Nothing in a window is set smaller than a hand-held screen can carry. */
+body.touch.tablet .equipment-section-heading > span,
+body.touch.tablet #foe-rank, body.touch.tablet #foe-traits, body.touch.tablet #modal .eyebrow,
+body.touch.tablet #modal h4, body.touch.tablet .anatomy-slot .anatomy-name,
+body.touch.tablet :is(.coverage-part, .coverage-key, .satchel-item-name, .equipped-notice, .inspector-actions small), body.touch.tablet .floor-heading,
+body.touch.tablet .conversation-place { font-size: 12px; }
+body.touch.tablet #growth-ready { min-height: 44px; margin: 0; padding: 8px 16px; font-size: 14px; }
+
+/* What lies in reach: a wide plate between the thumbs, itself the button. */
+body.touch.tablet #interact-hint:not([hidden]) {
+  top: auto; bottom: calc(26px + var(--in-b)); left: calc(194px + var(--in-l)); right: calc(326px + var(--in-r));
+  transform: none; width: fit-content; max-width: none; min-height: 58px; margin: 0 auto; padding: 8px 24px 8px 14px;
+  display: flex; align-items: center; justify-content: center; gap: 4px; pointer-events: auto;
+  font-size: 17px; line-height: 1.25; white-space: normal;
+}
+body.touch.tablet #interact-hint kbd { flex: none; font-size: 14px; padding: 8px 11px 7px; border-radius: 3px; }
+body.touch.tablet #captions {
+  top: auto; bottom: calc(102px + var(--in-b)); left: calc(194px + var(--in-l)); right: calc(326px + var(--in-r));
+  transform: none; width: fit-content; max-width: none; margin: 0 auto; font-size: 16px; text-align: center;
+}
+body.touch.tablet #captions:empty { display: none; }
+
+/* ---- the top of the screen ---- */
+body.touch.tablet .topbar {
+  height: calc(74px + var(--in-t)); padding: var(--in-t) calc(18px + var(--in-r)) 0 calc(18px + var(--in-l)); gap: 12px;
+}
+body.touch.tablet #vitals-frame { min-width: 252px; margin-top: 0; transform: none; }
+body.touch.tablet #vitals-frame .pause-mini { width: 46px; height: 46px; font-size: 14px; }
+body.touch.tablet .vbar { height: 17px; }
+body.touch.tablet .vbar span { font-size: 13px; line-height: 15px; }
+body.touch.tablet .vlevel { font-size: 13px; }
+body.touch.tablet .topbar nav { gap: 8px; }
+body.touch.tablet .topbar nav button { min-height: 46px; min-width: 52px; padding: 8px 14px; font-size: 15px; }
+body.touch.tablet .topbar nav kbd { display: none; }
+body.touch.tablet .location span { font-size: 12px; }
+body.touch.tablet .quest-card {
+  top: calc(88px + var(--in-t)); left: calc(18px + var(--in-l)); width: 252px !important; max-height: none; padding: 13px 52px 14px 16px;
+}
+body.touch.tablet .quest-card .eyebrow { font-size: 12px; }
+body.touch.tablet .quest-card strong { font-size: 19px; line-height: 1.25; }
+body.touch.tablet .quest-card p { font-size: 14px; line-height: 1.45; margin: 5px -36px 10px 0; }
+body.touch.tablet .quest-card :is(#quest-guide, #village-directory, button:not(.quest-fold)) { min-height: 44px; margin: 5px -36px 0 0; padding: 6px 12px; width: calc(100% + 36px); font: 15px var(--plate-serif); color: #d8c39d; text-align: left; }
+body.touch.tablet .quest-card #save-status { font-size: 12px; }
+body.touch.tablet .quest-fold { width: 44px !important; height: 44px; font-size: 16px; right: 3px; top: 3px; }
+body.touch.tablet #mini-panel { top: calc(86px + var(--in-t)) !important; right: calc(16px + var(--in-r)); width: 176px; }
+body.touch.tablet .mini-ring { width: 150px; height: 150px; cursor: pointer; }
+body.touch.tablet #mini-area { font-size: 15px; }
+body.touch.tablet #region-label, body.touch.tablet #mini-gold { font-size: 13px; }
+body.touch.tablet #mini-panel button { min-height: 44px; padding: 6px 14px; font-size: 14px; }
+body.touch.tablet #mini-panel button kbd { display: none; }
+body.touch.tablet #bossbar { top: calc(84px + var(--in-t)); }
+body.touch.tablet #boss-name { font-size: 20px; }
+body.touch.tablet #boss-hint { font-size: 14px; }
+body.touch.tablet #foe-plate { top: calc(86px + var(--in-t)); }
+body.touch.tablet #foe-name { font-size: 16px; }
+body.touch.tablet .foe-traits { font-size: 12px; }
+body.touch.tablet #toast-stack { top: calc(156px + var(--in-t)); bottom: auto; left: 50%; transform: translateX(-50%); width: min(360px, calc(100% - 500px)); }
+body.touch.tablet #toast-stack .toast { padding: 10px 18px 11px; font-size: 14px; line-height: 1.4; }
+body.touch.tablet #toast-stack .toast strong { font-size: 17px; line-height: 1.35; white-space: normal; }
+/* The litany stands beside the map: under it, the phials would cover its count. */
+@media (min-width: 901px) {
+  body.touch.tablet:not(.boss-fight) #litany-panel { top: 0; right: calc(100% + 10px); transform: scale(.86); }
+}
+/* A boss fight owns the top; the task card and the map return when it ends (vestry.css). */
+body.touch.tablet.boss-fight #bossbar { left: 50%; width: min(520px, calc(100% - 60px)); }
+@media (max-width: 900px) {
+  /* Upright: the foe's plate and the notices share the lane between the card and the map. */
+  body.touch.tablet:not(.boss-fight) #foe-plate,
+  body.touch.tablet:not(.boss-fight) #toast-stack {
+    left: calc(284px + var(--in-l)); right: calc(204px + var(--in-r)); width: auto; transform: none;
+  }
+  body.touch.tablet:not(.boss-fight) #toast-stack { top: calc(190px + var(--in-t)); }
+  body.touch.tablet #toast-stack .toast { padding: 8px 12px; }
+  body.touch.tablet.boss-fight #toast-stack { top: calc(200px + var(--in-t)); width: min(420px, calc(100% - 80px)); }
+  body.touch.tablet .topbar nav button { padding: 8px 9px; min-width: 46px; font-size: 14px; }
+  body.touch.tablet .topbar .location { display: none; }
+  body.touch.tablet .creation-body { grid-template-rows: auto 1fr; }
+}
+body.touch.tablet #modal .carried-panel .equipment-section-heading { flex-wrap: wrap; gap: 6px 12px; }
+body.touch.tablet #modal .equipment-section-heading h3 { white-space: nowrap; }
+
+/* ---- windows ---- */
+body.touch.tablet #modal { font-size: 15px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+body.touch.tablet #modal .close { width: 48px; height: 48px; font-size: 25px; }
+body.touch.tablet #modal .modal-top p { font-size: 14px; }
+body.touch.tablet #modal .eyebrow { font-size: 12px; }
+body.touch.tablet #modal #modal-body button:not(.tree-node):not(.satchel-item):not(.anatomy-slot):not(.look-swatch) { min-height: 46px; font-size: max(14px, 1em); }
+body.touch.tablet #modal :is(.tabs, .vestry-tabs, .character-tabs, .satchel-filters, .bag-tools, .vestry-settings-actions, .tree-actions, .landmark-routes) button { min-height: 46px; padding-inline: 15px; font-size: 14px; }
+body.touch.tablet #modal :is(p, .note, small, .card p, li, .item-stats, .detail-row, .vestry-note, .request-reward) { font-size: max(13px, 1em); }
+body.touch.tablet #modal .dialogue-text { font-size: 17px; line-height: 1.65; }
+body.touch.tablet #modal .conversation-option { min-height: 54px; }
+body.touch.tablet #modal .conversation-option small { font-size: 13px; }
+body.touch.tablet #modal .conversation-section-heading span { font-size: 13px; }
+body.touch.tablet #modal .conversation-heard { font-size: 12px; }
+body.touch.tablet #modal input[type=range] { min-height: 44px; }
+body.touch.tablet #modal input[type=checkbox] { width: 30px; height: 30px; }
+body.touch.tablet #modal .vestry-check { min-height: 46px; }
+body.touch.tablet #modal .satchel-item { min-width: 58px; min-height: 58px; }
+body.touch.tablet #modal :is(.satchel-context, .coverage-summary, .coverage-key, .satchel-item-name, .anatomy-name, .anatomy-item, .comparison-heading) { font-size: 12px; }
+body.touch.tablet #modal :is(.comparison-stat, .inspector-description) { font-size: 14px; }
+body.touch.tablet #modal .valley-routes > strong { font-size: 13px; }
+body.touch.tablet #modal :is(.valley-routes > small, .valley-route) { font-size: 13px; }
+body.touch.tablet #modal .valley-route button { min-height: 44px; font-size: 13px; padding: 6px 12px; }
+body.touch.tablet #modal .map-tools { font-size: 14px; }
+body.touch.tablet #modal kbd { display: none; }
+body.touch.tablet #modal output { font-size: 14px; }
+body.touch.tablet #modal .pill { font-size: 14px; padding-inline: 18px; }
+body.touch #modal input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; }
+
+/* ---- title and creation ---- */
+body.touch.tablet .title-menu button { min-height: 52px; font-size: 16px; }
+body.touch.tablet .title-menu > div { flex-wrap: wrap; }
+body.touch.tablet .title-menu > div button { flex: 1 1 auto !important; }
+body.touch.tablet #title-settings { flex-basis: 100% !important; }
+body.touch.tablet .title-copy { font-size: 18px; }
+body.touch.tablet .title-content .eyebrow, body.touch.tablet .title-foot { font-size: 12px; }
+body.touch.tablet .title-bottom { font-size: 12px; }
+body.touch.tablet .title-menu #title-save { font-size: 15px; }
+body.touch.tablet .creation-screen { font-size: 15px; }
+body.touch.tablet .creation-screen button { min-height: 44px; font-size: 14px; }
+body.touch.tablet .creation-go { min-height: 50px; font-size: 17px; }
+body.touch.tablet .creation-screen :is(.creation-note, .background-blurb, .background-gift) { font-size: 15px; }
+body.touch.tablet .creation-screen .eyebrow { font-size: 13px; }
+body.touch.tablet .creation-screen small { font-size: 13px; }
+body.touch.tablet .creation-screen input[type=range] { min-height: 44px; }
+body.touch.tablet input.skin-range { padding: 16px 0; background-clip: content-box; border: 0; }
+body.touch.tablet .creation-foot input { min-height: 46px; }
+body.touch.tablet .creation-screen :is(.dye-row, .look-controls) button { font-size: 14px !important; }
+body.touch.tablet .background-choice { min-height: 50px; font-size: 18px !important; }
+@media (min-width: 901px) {
+  body.touch.tablet .creation-body { grid-template-columns: 290px minmax(280px, 1fr) 350px; max-width: 1240px; }
+  body.touch.tablet .creation-top { max-width: 1240px; }
+}
+/* ---- the prologue: its film and its cards ---- */
+body.touch :is(#intro-cine, #prologue) button { min-height: 46px; padding: 12px 20px; font-size: 16px; }
+body.touch :is(#intro-cine, #prologue) kbd { display: none; }
+body.touch #intro-cine .ic-top { top: calc(max(14px, 2.2vh) + var(--safe-t)); right: calc(max(14px, 2vw) + var(--safe-r)); }
+body.touch #prologue .pl-top { top: calc(max(14px, 2vh) + var(--safe-t)); }
+body.touch #intro-cine .ic-hint { display: none; }
+@media (prefers-reduced-motion: reduce) { body.touch #hud.peril::before { animation: none; } }
+
+/* ==== Round 2 (docs/IPAD-FABLE-REVIEW.md) ==== */
+/* ---- Free to Try: the unlock window, the grown-up's question, the title's line ---- */
+#modal.unlock-window .unlock-list { margin: 10px 0 14px; padding: 0; list-style: none; display: grid; gap: 8px; }
+#modal.unlock-window .unlock-list li {
+  position: relative; padding: 9px 14px 9px 36px; font: 16px/1.45 var(--plate-serif); color: #eadbbd;
+  background: var(--plate-well); border: 1px solid #5b4530; box-shadow: inset 0 1px #c99c5b22;
+}
+#modal.unlock-window .unlock-list li::before {
+  content: ''; position: absolute; left: 14px; top: 50%; width: 8px; height: 8px; background: var(--plate-accent);
+  transform: translateY(-50%) rotate(45deg); box-shadow: 0 0 0 1px #0a0705;
+}
+#modal.unlock-window .dialogue-text { min-height: 0; }
+#modal.unlock-window #modal-body p.unlock-terms { margin: 0; font: italic 15px/1.55 var(--plate-serif); color: #cdb98d; }
+#modal.unlock-window #modal-body p.unlock-status {
+  margin: 14px 0 0; padding: 10px 14px; font: 15px/1.5 var(--plate-serif); color: #f0d9a8;
+  border-left: 3px solid var(--plate-accent); background: #0a070588;
+}
+#modal.unlock-window .unlock-status[hidden], #modal.unlock-window .unlock-status:empty { display: none; }
+#modal.unlock-window .actions { align-items: stretch; }
+#modal.unlock-window .actions button { min-height: 48px; padding: 10px 18px; font-size: 16px; }
+#modal.unlock-window #modal-body p.gate-words {
+  margin: 12px 0 6px; text-align: center; font: small-caps 26px/1.3 var(--plate-serif); letter-spacing: .06em; color: #f0d9a8;
+}
+#modal.unlock-window #modal-body p.gate-typed {
+  margin: 0 auto 4px; width: 150px; padding: 8px 0; text-align: center; font: bold 28px/1 var(--plate-serif); letter-spacing: .2em;
+  color: #f6e4bd; background: var(--plate-well); border: 1px solid #6d5436; box-shadow: inset 0 2px 6px #000a;
+}
+#modal.unlock-window .gate-pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 8px; justify-content: center; margin-top: 14px; }
+#modal.unlock-window .gate-pad button { min-height: 56px; font: bold 22px/1 var(--plate-serif); }
+#modal.unlock-window .gate-pad button:last-child { grid-column: 2; }
+#modal.unlock-window .gate-pad button:nth-last-child(2) { grid-column: 1; grid-row: 4; }
+#title-unlock b { display: block; font: inherit; }
+#title-unlock #title-trial { display: block; margin-top: 4px; font: italic 13px/1.35 Georgia, 'Palatino Linotype', serif; letter-spacing: 0; text-transform: none; font-variant: normal; color: #cdb98d; }
+#title-unlock[hidden] { display: none; }
+#title-screen.trial .title-foot { display: none; }
+body.touch.tablet #title-unlock #title-trial { font-size: 14px; }
+@media (max-height: 800px) { #title-screen.trial .title-ornament { display: none; } }
+.vestry-purchase { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+
+/* ---- sliders a finger can take hold of, in the game's bronze ---- */
+body.touch input[type=range]:not(.skin-range) { -webkit-appearance: none; appearance: none; background: transparent; }
+body.touch input[type=range]:not(.skin-range)::-webkit-slider-runnable-track {
+  height: 8px; border-radius: 4px; border: 1px solid #0a0705;
+  background: linear-gradient(#17110c, #2b2017); box-shadow: inset 0 1px 2px #000c, 0 1px #c99c5b33;
+}
+body.touch input[type=range]:not(.skin-range)::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 50%;
+  border: 2px solid #5b4022; background: radial-gradient(circle at 35% 30%, #f1d08c, #c0914b 55%, #7c5626);
+  box-shadow: 0 2px 5px #000c, inset 0 0 0 1px #f6e4bd55;
+}
+body.touch input.skin-range::-webkit-slider-thumb { width: 22px; height: 30px; }
+
+/* ---- credits and the stopped-play notice wear the game's frame ---- */
+dialog.credits, dialog.stopped {
+  color: #eadbbd; background: var(--plate-wood); border: 3px solid #6d5436; border-top-color: var(--plate-hi);
+  box-shadow: var(--plate-frame, 0 14px 50px #000c); font: 15px/1.6 var(--plate-serif);
+}
+dialog.credits { width: min(86vw, 760px); padding: 22px 26px; }
+dialog.credits::backdrop, dialog.stopped::backdrop { background: #070d09c4; }
+dialog.credits .credits-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; border-bottom: 1px solid #6d543688; padding-bottom: 12px; }
+dialog.credits h2 { margin: 0; font: small-caps 26px/1.2 var(--plate-serif); letter-spacing: .05em; color: #f0d9a8; }
+dialog.credits .credits-top button, dialog.stopped button {
+  min-width: 96px; min-height: 46px; padding: 8px 18px; font: 16px var(--plate-serif); color: var(--plate-text);
+  background: var(--plate-iron); border: 1px solid #8a6b43; box-shadow: var(--plate-bevel);
+}
+dialog.credits .credits-body { max-height: 66vh; overflow: auto; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; padding-right: 8px; -webkit-overflow-scrolling: touch; }
+dialog.credits h3 { margin: 18px 0 6px; font: small-caps 18px/1.3 var(--plate-serif); letter-spacing: .05em; color: var(--plate-accent); }
+dialog.credits h3:first-child { margin-top: 2px; }
+dialog.credits p { margin: 0 0 3px; }
+dialog.credits small { display: block; margin: 0 0 10px; padding-left: 12px; border-left: 2px solid #6d543688; font-size: 12px; line-height: 1.5; color: #b79d77; }
+dialog.stopped { max-width: min(500px, 88vw); padding: 26px 30px 22px; font-size: 17px; }
+dialog.stopped button { display: block; margin: 20px 0 0 auto; background: linear-gradient(#633725, #321b12); border-color: #bc8950; color: #f0d2a0; }
+
+/* ---- an upright tablet gives the map its width; the routes follow below it ---- */
+@media (orientation: portrait) {
+  body.touch.tablet .map-layout { grid-template-columns: 1fr; gap: 14px; }
+  body.touch.tablet .map-layout .map-canvas { max-height: 46vh; }
+  body.touch.tablet .map-tools .landmark-routes { grid-template-columns: 1fr 1fr; gap: 6px; }
+}
+
+/* ---- the ring says what a button is the first times it is used, and shows what a lesson names ---- */
+#ring-name {
+  position: absolute; right: calc(var(--in-r, 12px) + 12px); bottom: calc(var(--in-b, 12px) + 318px); z-index: 4;
+  padding: 7px 14px; max-width: 300px; pointer-events: none; text-align: right;
+  color: #f0d9a8; background: var(--plate-wood); border: 1px solid #8a6b43; border-top-color: var(--plate-hi);
+  box-shadow: 0 3px 10px #000c; font: 15px/1.35 var(--plate-serif); opacity: 0; transition: opacity .25s;
+}
+#ring-name.shown { opacity: 1; }
+#ring-name b { display: block; font: small-caps bold 16px/1.2 var(--plate-serif); letter-spacing: .05em; color: #f6e4bd; }
+body:not(.touch.tablet) #ring-name { display: none; }
+body.touch.tablet .touch-buttons button.taught { border-color: #f6dc9a; animation: ring-taught 1.1s ease-in-out infinite; }
+@keyframes ring-taught {
+  0%, 100% { box-shadow: inset 0 0 0 2px #0a0705, inset 0 0 10px #d1a76466, 0 0 0 0 #f0d08388; }
+  50% { box-shadow: inset 0 0 0 2px #0a0705, inset 0 0 16px #f0d083aa, 0 0 0 9px #f0d08300; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.touch.tablet .touch-buttons button.taught { animation: none; box-shadow: inset 0 0 0 2px #0a0705, inset 0 0 16px #f0d083aa, 0 0 12px #f0d08388; }
+  #ring-name { transition: none; }
+}
