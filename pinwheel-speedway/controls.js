@@ -17,6 +17,15 @@
       ".racing #touch .b-left,.racing #touch .b-right,.racing #touch .b-left-p1,.racing #touch .b-right-p1,.racing #touch .b-left-p2,.racing #touch .b-right-p2,.racing #touch .tc.stick{display:none!important}" +
       ".racing.wheelon #touch .b-brake{right:calc(5.3rem + env(safe-area-inset-right))}" +
       ".portrait.racing.wheelon #touch .b-brake{right:calc(6.3rem + env(safe-area-inset-right))}" +
+      "#wheelui .mb{position:absolute;pointer-events:auto;touch-action:none;cursor:pointer;width:3.2rem;height:3.2rem;border-radius:50%;background:#1B2130;border:.18rem solid #F4F1EA;box-shadow:0 .18rem 0 #0b0d12;color:#F4C542;font-family:'Rubik','Inter',sans-serif;font-weight:800;font-size:1.7rem;line-height:2.9rem;text-align:center;-webkit-user-select:none;user-select:none}" +
+      "#wheelui .mb.open{background:#F4C542;color:#1B2130}" +
+      "#wheelui .mm{position:absolute;pointer-events:auto;touch-action:none;display:none;background:rgba(18,21,28,.96);border:.16rem solid #F4F1EA;border-radius:.7rem;padding:.45rem;box-shadow:0 .25rem 0 #0b0d12;font-family:'Rubik','Inter',sans-serif;color:#F4F1EA;-webkit-user-select:none;user-select:none}" +
+      "#wheelui .mm h4{margin:.1rem .3rem .4rem;font-size:.85rem;letter-spacing:.05em;color:#F4C542}" +
+      "#wheelui .mm .ti{display:block;margin:.22rem 0;padding:.42rem .6rem;border-radius:.45rem;background:#262E40;border:.1rem solid #3A455C;font-weight:700;font-size:.86rem;white-space:nowrap;cursor:pointer}" +
+      "#wheelui .mm .ti.on{background:#F4C542;color:#1B2130;border-color:#F4C542}" +
+      "#wheelui .mm.cols{width:22rem}" +
+      "#wheelui .mm.cols .ti{display:inline-block;width:46%;margin:.18rem 1%;vertical-align:top;box-sizing:border-box;padding:.34rem .5rem}" +
+      "#wheelui .mm.cols h4{margin:.05rem .3rem .2rem}" +
       "" +
       "" +
       "" +
@@ -99,6 +108,7 @@
         }
       }
     }
+    buildMusic();
   }
   function ang(w, x, y){ return Math.atan2(y - w.cy, x - w.cx) * 180 / Math.PI; }
   function center(w){ var b = w.el.getBoundingClientRect(); w.cx = b.left + b.width / 2; w.cy = b.top + b.height / 2; w.rad = b.width / 2; }
@@ -151,6 +161,9 @@
     var used = false;
     for (var i = 0; i < e.changedTouches.length; i++) {
       var t = e.changedTouches[i], w = findWheel(t.target), r = findRev(t.target);
+      var mt0 = musicTarget(t.target);
+      if (mt0) { pressTarget = mt0; used = true; continue; }
+      if (menuOpen) { showMenu(false); }
       if (w && w.id === null) { grab(w, t.clientX, t.clientY, t.identifier, false); used = true; }
       else if (r) { r.ids[t.identifier] = true; revOn(r, true); used = true; }
     }
@@ -167,12 +180,16 @@
   function onTouchEnd(e){
     for (var i = 0; i < e.changedTouches.length; i++) {
       var id = e.changedTouches[i].identifier, w = wheelByTouch(id);
+      if (pressTarget) { var mt1 = musicTarget(e.changedTouches[i].target) || musicTarget(document.elementFromPoint(e.changedTouches[i].clientX, e.changedTouches[i].clientY)); if (mt1 && mt1.kind === pressTarget.kind) musicActivate(pressTarget.kind === "item" ? mt1 : pressTarget); pressTarget = null; }
       if (w) release(w);
       for (var j = 0; j < revs.length; j++) if (revs[j].ids[id]) { delete revs[j].ids[id]; revOn(revs[j], revHeld(revs[j])); }
     }
   }
   function onMouseDown(e){
     if (e.button !== 0) return;
+    var mt2 = musicTarget(e.target);
+    if (mt2) { pressTune = mt2; e.preventDefault(); e.stopPropagation(); return; }
+    if (menuOpen) showMenu(false);
     var w = findWheel(e.target), r = findRev(e.target);
     if (w) { grab(w, e.clientX, e.clientY, "m", true); e.preventDefault(); }
     else if (r) { r.mouse = true; revOn(r, true); e.preventDefault(); }
@@ -180,7 +197,8 @@
   function onMouseMove(e){
     for (var i = 0; i < wheels.length; i++) if (wheels[i].mouse) drag(wheels[i], e.clientX, e.clientY);
   }
-  function onMouseUp(){
+  function onMouseUp(e){
+    if (pressTune) { var mt3 = e && e.target ? musicTarget(e.target) : null; if (!mt3 || mt3.kind === pressTune.kind) musicActivate(mt3 && mt3.kind === "item" ? mt3 : pressTune); pressTune = null; }
     for (var i = 0; i < wheels.length; i++) if (wheels[i].mouse) release(wheels[i]);
     for (var j = 0; j < revs.length; j++) if (revs[j].mouse) { revs[j].mouse = false; revOn(revs[j], revHeld(revs[j])); }
   }
@@ -206,6 +224,7 @@
       if (on) { var n = window.__pw.sess.players === 2 ? 2 : 1; build(n); }
       else { for (var k = 0; k < wheels.length; k++) { release(wheels[k]); setDeg(wheels[k], 0); st.active[k] = false; } for (var m = 0; m < revs.length; m++) { revs[m].mouse = false; revs[m].ids = {}; revOn(revs[m], false); } }
     }
+    musicTick(on);
     if (!on) return;
     for (var i = 0; i < wheels.length; i++) {
       var w = wheels[i];
@@ -230,12 +249,134 @@
       }
     }
   }
+
+  // ---- Soundtrack switcher (♪ button in the HUD) ----
+  var TUNES = [
+    { id: "", name: "Circuit music (auto)" },
+    { id: "title", name: "Aurora Ride" },
+    { id: "cup1", name: "Race Song" },
+    { id: "cup2", name: "Japanese Gaming" },
+    { id: "cup3", name: "Cyber Race" },
+    { id: "cup4", name: "Sport News" },
+    { id: "finale", name: "164 BPM" },
+    { id: "garage", name: "Retro Funk" },
+    { id: "ending", name: "8-bit Racing" }
+  ];
+  var tune = window.__pwTune = window.__pwTune || { pick: "" };
+  try { var savedPick = window.localStorage.getItem("pw_tune"); if (savedPick !== null) { for (var ti0 = 0; ti0 < TUNES.length; ti0++) if (TUNES[ti0].id === savedPick) tune.pick = savedPick; } } catch (e0) {}
+  var mbtn = null, menu = null, menuOpen = false, musicShown = false, pressTarget = null, pressTune = null;
+  function buildMusic(){
+    mbtn = document.createElement("div"); mbtn.className = "mb"; mbtn.id = "pwMusicBtn";
+    mbtn.setAttribute("role", "button"); mbtn.setAttribute("aria-label", "Music");
+    mbtn.appendChild(document.createTextNode("\u266A"));
+    root.appendChild(mbtn);
+    menu = document.createElement("div"); menu.className = "mm"; menu.id = "pwMusicMenu";
+    var h = document.createElement("h4"); h.appendChild(document.createTextNode("MUSIC")); menu.appendChild(h);
+    for (var i = 0; i < TUNES.length; i++) {
+      var it = document.createElement("div"); it.className = "ti"; it.setAttribute("data-tune", TUNES[i].id);
+      it.appendChild(document.createTextNode(TUNES[i].name)); menu.appendChild(it);
+    }
+    root.appendChild(menu);
+  }
+  function tuneName(id){ for (var i = 0; i < TUNES.length; i++) if (TUNES[i].id === id) return TUNES[i].name; return id; }
+  var cols = false;
+  function refreshMenu(){
+    if (!menu) return;
+    var items = menu.querySelectorAll(".ti");
+    var now = window.__pwMusic && window.__pwMusic.now ? window.__pwMusic.now() : "";
+    for (var i = 0; i < items.length; i++) {
+      var id = items[i].getAttribute("data-tune");
+      var on = tune.pick ? id === tune.pick : id === "";
+      items[i].className = on ? "ti on" : "ti";
+      var label = TUNES[i].name;
+      if (id === "" && !tune.pick && now && !cols) label = TUNES[i].name.replace(" (auto)", "") + ": " + tuneName(now);
+      items[i].textContent = label;
+    }
+  }
+  function layoutMusic(){
+    if (!mbtn) return;
+    var W = window.innerWidth;
+    var pb = document.querySelector("#hud .pausebtn");
+    var size = Math.round(px(3.2));
+    mbtn.style.width = mbtn.style.height = size + "px";
+    mbtn.style.lineHeight = Math.round(size * 0.9) + "px";
+    mbtn.style.fontSize = Math.round(size * 0.52) + "px";
+    var left, top;
+    if (pb && pb.getBoundingClientRect().width > 0) {
+      var b = pb.getBoundingClientRect();
+      left = b.right + 8; top = b.top + b.height / 2 - size / 2;
+      if (left + size > W - 4) { left = b.left - size - 8; }
+    } else { left = W - size - 12; top = 8; }
+    mbtn.style.left = Math.round(left) + "px"; mbtn.style.top = Math.round(Math.max(4, top)) + "px";
+    var H = window.innerHeight;
+    var mtop = Math.max(4, top) + size + 8;
+    cols = H - mtop < 9 * 34 + 40;
+    menu.className = cols ? "mm cols" : "mm";
+    if (menuOpen) refreshMenu();
+    var mw = menu.offsetWidth || 200, mh = menu.offsetHeight || 300;
+    var ml = left + size / 2 - mw / 2;
+    if (ml + mw > W - 6) ml = W - mw - 6; if (ml < 6) ml = 6;
+    menu.style.left = Math.round(ml) + "px";
+    menu.style.top = Math.round(Math.max(4, top) + size + 8) + "px";
+  }
+  function showMenu(on){
+    menuOpen = !!on;
+    if (menu) menu.style.display = menuOpen ? "block" : "none";
+    if (mbtn) mbtn.className = menuOpen ? "mb open" : "mb";
+    if (menuOpen) { refreshMenu(); layoutMusic(); }
+  }
+  function chooseTune(id){
+    tune.pick = id || "";
+    try { window.localStorage.setItem("pw_tune", tune.pick); } catch (e1) {}
+    var M = window.__pwMusic;
+    if (M && M.play) {
+      var base = window.__pwTuneBase;
+      var target = tune.pick || base || "";
+      window.__pwTuneUi = true;
+      if (target && target !== M.now()) M.play(target);
+      else if (target && tune.pick) { /* already playing it */ }
+      window.__pwTuneUi = false;
+      window.__pwTuneBase = base;
+    }
+    tune.last = M && M.now ? M.now() : "";
+    refreshMenu();
+    showMenu(false);
+  }
+  function musicTarget(t){
+    if (!t) return null;
+    if (mbtn && (t === mbtn || mbtn.contains(t))) return { kind: "btn" };
+    if (menu && menuOpen && (t === menu || menu.contains(t))) {
+      var el = t;
+      while (el && el !== menu && !(el.getAttribute && el.getAttribute("data-tune") !== null)) el = el.parentNode;
+      if (el && el !== menu) return { kind: "item", id: el.getAttribute("data-tune") };
+      return { kind: "menu" };
+    }
+    return null;
+  }
+  function musicActivate(tg){
+    if (!tg) return;
+    if (tg.kind === "btn") showMenu(!menuOpen);
+    else if (tg.kind === "item") chooseTune(tg.id);
+  }
+  function musicTick(on){
+    if (!mbtn) return;
+    if (on !== musicShown) {
+      musicShown = on;
+      mbtn.style.display = on ? "block" : "none";
+      if (!on) showMenu(false);
+      if (on) layoutMusic();
+    } else if (on && menuOpen) {
+      layoutMusic();
+    }
+  }
+
   function init(){
     var app = document.getElementById("app");
     if (!app || !window.__pw) { setTimeout(init, 120); return; }
     css();
     root = document.createElement("div"); root.id = "wheelui";
     app.appendChild(root);
+    buildMusic();
     root.addEventListener("touchstart", onTouchStart, { passive: false });
     window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("touchend", onTouchEnd, { passive: false });
@@ -244,8 +385,8 @@
     window.addEventListener("mousemove", onMouseMove);
     window.addEventListener("mouseup", onMouseUp);
     window.addEventListener("blur", onMouseUp);
-    window.addEventListener("resize", function(){ if (shown) layout(); });
-    window.addEventListener("orientationchange", function(){ setTimeout(function(){ if (shown) layout(); }, 250); });
+    window.addEventListener("resize", function(){ if (shown) { layout(); layoutMusic(); } });
+    window.addEventListener("orientationchange", function(){ setTimeout(function(){ if (shown) { layout(); layoutMusic(); } }, 250); });
     requestAnimationFrame(tick);
 
   // Mouse support for the existing GAS / DRIFT pedals (they listen to touch events only).
