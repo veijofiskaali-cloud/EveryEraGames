@@ -3,7 +3,11 @@
 | Files | Origin | Licence |
 |---|---|---|
 | All images under `assets/` | Made for Prismbat (sources in `art-src/`) | Original (made for the game) |
-| All audio under `assets/audio/` | Synthesized for Prismbat by `tools/audio/` | Original (made for the game) |
+| `assets/audio/sfx/` | Synthesized for Prismbat by `tools/audio/` | Original (made for the game) |
+| `assets/audio/music/title.mp3`, `ending.mp3` | "Harmonious Serenade" by ViraMiller, https://freesound.org/s/744334/ (trimmed, looped, loudness-normalized) | CC BY 4.0 |
+| `assets/audio/music/wing1.mp3` – `wing3.mp3` | "shoreline healing" by wkalmar, https://freesound.org/s/755797/ (trimmed, looped, loudness-normalized) | CC0 1.0 |
+| `assets/audio/music/wing4.mp3` – `wing6.mp3` | "Warm Hug" by mellotrix9898, https://freesound.org/s/771838/ (trimmed, looped, loudness-normalized) | CC0 1.0 |
+| `assets/audio/music/boss.mp3` | "Gentle Landscapes" by ViraMiller, https://freesound.org/s/743842/ (trimmed, looped, loudness-normalized) | CC BY 4.0 |
 | `fonts/CinzelDecorative-Bold.*` | Cinzel Decorative, Natanael Gama, via Google Fonts (https://fonts.google.com/specimen/Cinzel+Decorative) | SIL Open Font License 1.1 |
 | `fonts/PlusJakartaSans-*.*` | Plus Jakarta Sans, Tokotype, via Google Fonts (https://fonts.google.com/specimen/Plus+Jakarta+Sans) | SIL Open Font License 1.1 |
 | `fonts/SpaceMono-Bold.*` | Space Mono, Colophon Foundry, via Google Fonts (https://fonts.google.com/specimen/Space+Mono) | SIL Open Font License 1.1 |

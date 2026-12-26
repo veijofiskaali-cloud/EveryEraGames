@@ -2,84 +2,48 @@
  "music": {
   "title": {
    "file": "music/title.mp3",
-   "loopStart": 0.3,
-   "period": 53.333333333333336,
-   "bpm": 72,
-   "key": "D major",
-   "bars": 16,
-   "beatsPerBar": 4
+   "loopStart": 0,
+   "period": 109.978
   },
   "wing1": {
    "file": "music/wing1.mp3",
-   "loopStart": 0.3,
-   "period": 45.0,
-   "bpm": 96,
-   "key": "F major (3/4)",
-   "bars": 24,
-   "beatsPerBar": 3
+   "loopStart": 0,
+   "period": 131.868
   },
   "wing2": {
    "file": "music/wing2.mp3",
-   "loopStart": 0.3,
-   "period": 51.42857142857143,
-   "bpm": 112,
-   "key": "A major",
-   "bars": 24,
-   "beatsPerBar": 4
+   "loopStart": 0,
+   "period": 131.868
   },
   "wing3": {
    "file": "music/wing3.mp3",
-   "loopStart": 0.3,
-   "period": 43.636371882086166,
-   "bpm": 88,
-   "key": "Eb major",
-   "bars": 16,
-   "beatsPerBar": 4
+   "loopStart": 0,
+   "period": 131.868
   },
   "wing4": {
    "file": "music/wing4.mp3",
-   "loopStart": 0.3,
-   "period": 46.15385487528345,
-   "bpm": 104,
-   "key": "E major",
-   "bars": 20,
-   "beatsPerBar": 4
+   "loopStart": 0,
+   "period": 96.995
   },
   "wing5": {
    "file": "music/wing5.mp3",
-   "loopStart": 0.3,
-   "period": 45.714285714285715,
-   "bpm": 84,
-   "key": "G dorian",
-   "bars": 16,
-   "beatsPerBar": 4
+   "loopStart": 0,
+   "period": 96.995
   },
   "wing6": {
    "file": "music/wing6.mp3",
-   "loopStart": 0.3,
-   "period": 49.65517006802721,
-   "bpm": 116,
-   "key": "C major",
-   "bars": 24,
-   "beatsPerBar": 4
+   "loopStart": 0,
+   "period": 96.995
   },
   "boss": {
    "file": "music/boss.mp3",
-   "loopStart": 0.3,
-   "period": 43.636371882086166,
-   "bpm": 132,
-   "key": "E minor",
-   "bars": 24,
-   "beatsPerBar": 4
+   "loopStart": 0,
+   "period": 61.39
   },
   "ending": {
    "file": "music/ending.mp3",
-   "loopStart": 0.3,
-   "period": 48.0,
-   "bpm": 80,
-   "key": "Bb major",
-   "bars": 16,
-   "beatsPerBar": 4
+   "loopStart": 0,
+   "period": 109.978
   }
  },
  "sfx": {
