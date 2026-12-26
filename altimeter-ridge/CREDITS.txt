@@ -1,7 +1,7 @@
 ALTIMETER RIDGE - credits and licences
 
-Game design, code, illustration, animation, music and sound effects
-  Original work made for this game. All sprites, terrain, backdrops, portraits, UI art, music and sound
+Game design, code, illustration, animation and sound effects
+  Original work made for this game. All sprites, terrain, backdrops, portraits, UI art and sound
   effects under assets/ were created for Altimeter Ridge (sources in art-src/ and audio-src/).
   Characters, places and story (Clara Lindqvist, Joonas Peltola, Commander Viktor Vane, the Wren-IV,
   the Alder-Vale Republic, the Iron-Toll Directorate, High-Weir Citadel) are original.
@@ -13,8 +13,20 @@ Assets
   assets/portraits/*.png      character portraits                  original (made for the game)
   assets/overlays/*.png       weather overlays                     original (made for the game)
   assets/ui/*.png, icons/*    menu art, logo, app icons            original (made for the game)
-  assets/audio/music/*        music (MP3 + AAC)                    original (made for the game)
+  assets/audio/music/*        music (MP3 + AAC)                    Freesound tracks, see Music below
+  assets/audio/music/sting_*  short stingers                       original (made for the game)
   assets/audio/sfx/*          sound effects (MP3 + AAC)            original (made for the game)
+
+Music (assets/audio/music/, from Freesound; trimmed, looped with a crossfade and loudness-normalised)
+  title          "Orchestral Loop 2" by Ncone - CC0 1.0 - https://freesound.org/s/755409/
+  hangar         "Adventure theme #2" by BloodPixelHero - CC BY 4.0 - https://freesound.org/s/611603/
+  s1, s2         "Adventure theme" by BloodPixelHero - CC BY 4.0 - https://freesound.org/s/611463/
+  s3, s4         "Epic Finale (loop)" by X3nus - CC BY 4.0 - https://freesound.org/s/449935/
+  s5, s6         "Blessed Hall" by SunixMuz - CC BY 4.0 - https://freesound.org/s/767837/
+  s7, s8         "First Battle" by ManuelGraf - CC BY 4.0 - https://freesound.org/s/808501/
+  boss           "ww2_1945_action_loop" by X3nus - CC BY 4.0 - https://freesound.org/s/565185/
+  ending         "It's time for an adventure" by AwaziXosh - CC0 1.0 - https://freesound.org/s/566208/
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/   CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
 Fonts
   Bitter (Bold) - Copyright The Bitter Project Authors - SIL Open Font License 1.1
