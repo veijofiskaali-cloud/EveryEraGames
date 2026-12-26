@@ -1063,9 +1063,19 @@
       return clean;
     };
     input.oninput = check;
+    // Enter in the name field only finishes typing: it closes the iPad keyboard
+    // and never starts the pilgrimage (that is the "Walk to Bellhollow" button).
+    input.setAttribute('enterkeyhint', 'done');
     input.onkeydown = e => {
       e.stopPropagation();
-      if (e.key === 'Enter' && check()) go.click();
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+        input.blur();
+      }
+    };
+    input.onkeyup = e => {
+      e.stopPropagation();
+      if (e.key === 'Enter' || e.keyCode === 13) e.preventDefault();
     };
     root.querySelector('.creation-random').onclick = () => {
       sound?.play?.('ui');

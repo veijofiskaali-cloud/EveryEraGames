@@ -797,9 +797,17 @@
       return clean;
     };
     input.oninput = check;
+    input.setAttribute("enterkeyhint", "done");
     input.onkeydown = (e) => {
       e.stopPropagation();
-      if (e.key === "Enter" && check()) go.click();
+      if (e.key === "Enter" || e.keyCode === 13) {
+        e.preventDefault();
+        input.blur();
+      }
+    };
+    input.onkeyup = (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter" || e.keyCode === 13) e.preventDefault();
     };
     root.querySelector(".creation-random").onclick = () => {
       var _a3;

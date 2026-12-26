@@ -718,6 +718,10 @@
     closeModal();
     if (!((_a = C.VestryView) == null ? void 0 : _a.creation)) return start(false);
     $("#title-screen").hidden = true;
+    if (!started) {
+      if (sound.scene) sound.scene("title");
+      kickTitleTrack();
+    }
     C.VestryView.creation({
       button,
       sound,
@@ -2520,11 +2524,26 @@
     sound.apply(titleSettings());
     sound.init();
     (_a = sound.scene) == null ? void 0 : _a.call(sound, "title");
+    kickTitleTrack();
     const woke = (_b2 = sound.wake) == null ? void 0 : _b2.call(sound);
     Promise.resolve(woke).then(() => {
       var _a2, _b3;
       if (titleRunning() && !((_b3 = (_a2 = sound._track) == null ? void 0 : _a2.el) == null ? void 0 : _b3.paused)) disarmTitle();
     });
+  }
+  function kickTitleTrack() {
+    try {
+      const t = sound._track;
+      if (t && t.el && t.el.paused && sound.settings && sound.settings.master > 0 && sound.settings.music > 0) {
+        t.wanted = true;
+        const p = t.el.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+      if (sound.ctx && sound.ctx.state !== "running" && sound.ctx.resume) {
+        const r = sound.ctx.resume();
+        if (r && r.catch) r.catch(function () {});
+      }
+    } catch (e) {}
   }
   function titleGesture() {
     if (started) return disarmTitle();
@@ -2735,6 +2754,7 @@
       fingers = true;
       renderer.lootPointer = null;
       worldTouch = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+      worldPointerAt = Date.now();
       return;
     }
     fingers = false;
@@ -2815,6 +2835,8 @@
       game.attack();
     }
   }
+  let stickPointerAt = 0,
+    worldPointerAt = 0;
   let joyId = null, joyBase = null;
   const stick = $("#joystick");
   function takeStick(e, at) {
@@ -2841,6 +2863,7 @@
     if (!game || game.paused) return;
     fingers = true;
     stick.setPointerCapture(e.pointerId);
+    stickPointerAt = Date.now();
     takeStick(e);
     setJoy(e);
   });
@@ -2851,6 +2874,172 @@
     stick.addEventListener(type, (e) => {
       if (e.pointerId === joyId) dropStick();
     });
+
+  // iPad / iOS 12: drive the movement circle, the world and the touch buttons straight
+  // from TouchEvents as well. iOS before 13 has no PointerEvents (the ios12 build
+  // synthesises them), iOS ignores `touch-action` before 13, and a touch the browser
+  // claims for scrolling ends in touchcancel. Handling touches here, with
+  // preventDefault, keeps the page still and the controls working either way.
+  (function touchControls() {
+    if (typeof window.TouchEvent === 'undefined' && !('ontouchstart' in window)) return;
+    const OPT = { passive: false };
+    const find = (list, id) => {
+      for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+      return null;
+    };
+    const stop = e => {
+      if (e.cancelable) e.preventDefault();
+    };
+    // ---- movement circle
+    let stickTouch = null;
+    const pointerTookStick = () => stick.classList.contains('held') && Date.now() - stickPointerAt < 1500;
+    stick.addEventListener(
+      'touchstart',
+      e => {
+        stop(e);
+        if (!game || game.paused || stickTouch !== null) return;
+        const t = e.changedTouches[0];
+        if (!t) return;
+        if (pointerTookStick()) return;
+        stickTouch = t.identifier;
+        fingers = true;
+        takeStick(t, null);
+        setJoy(t);
+      },
+      OPT
+    );
+    stick.addEventListener(
+      'touchmove',
+      e => {
+        stop(e);
+        if (stickTouch === null) return;
+        const t = find(e.changedTouches, stickTouch) || find(e.touches, stickTouch);
+        if (t) setJoy(t);
+      },
+      OPT
+    );
+    const stickEnd = e => {
+      if (stickTouch === null || !find(e.changedTouches, stickTouch)) return;
+      stickTouch = null;
+      dropStick();
+    };
+    stick.addEventListener('touchend', stickEnd, OPT);
+    stick.addEventListener('touchcancel', stickEnd, OPT);
+    // A finger that leaves the circle still steers until it lifts.
+    window.addEventListener(
+      'touchmove',
+      e => {
+        if (stickTouch === null) return;
+        const t = find(e.changedTouches, stickTouch);
+        if (t) setJoy(t);
+      },
+      { passive: true }
+    );
+    const stickWindowEnd = e => {
+      if (stickTouch !== null && find(e.changedTouches, stickTouch)) {
+        stickTouch = null;
+        dropStick();
+      }
+    };
+    window.addEventListener('touchend', stickWindowEnd, { passive: true });
+    window.addEventListener('touchcancel', stickWindowEnd, { passive: true });
+
+    // ---- world: a still tap walks / uses, a drag on the left raises the stick
+    let worldFinger = null;
+    canvas.addEventListener(
+      'touchstart',
+      e => {
+        stop(e);
+        if (!game || game.paused) return;
+        sound.init();
+        useTouch();
+        fingers = true;
+        if (renderer) renderer.lootPointer = null;
+        const t = e.changedTouches[0];
+        if (!t || worldFinger) return;
+        if (worldTouch && Date.now() - worldPointerAt < 1500) return;
+        worldFinger = { id: t.identifier, x: t.clientX, y: t.clientY, t: e.timeStamp, stick: false };
+      },
+      OPT
+    );
+    canvas.addEventListener(
+      'touchmove',
+      e => {
+        stop(e);
+        const from = worldFinger;
+        if (!from || !game || game.paused) return;
+        const t = find(e.changedTouches, from.id);
+        if (!t) return;
+        if (from.stick) return setJoy(t);
+        if (stickTouch !== null || joyId !== null) return;
+        if (from.x > window.innerWidth * 0.45 || Math.hypot(t.clientX - from.x, t.clientY - from.y) <= C.TAP.slip) return;
+        from.stick = true;
+        takeStick(t, from);
+        setJoy(t);
+      },
+      OPT
+    );
+    const worldEnd = e => {
+      const from = worldFinger;
+      if (!from) return;
+      const t = find(e.changedTouches, from.id);
+      if (!t) return;
+      worldFinger = null;
+      if (from.stick) return dropStick();
+      if (
+        e.type === 'touchend' &&
+        game &&
+        !game.paused &&
+        C.isTap &&
+        C.isTap(from, { x: t.clientX, y: t.clientY, t: e.timeStamp })
+      )
+        tapWorld(t.clientX, t.clientY);
+    };
+    canvas.addEventListener('touchend', worldEnd, OPT);
+    canvas.addEventListener('touchcancel', worldEnd, OPT);
+
+    // ---- touch buttons (strike, guard, prayers...)
+    for (const b of document.querySelectorAll('[data-touch]')) {
+      let id = null,
+        pressedAt = 0;
+      const release = () => {
+        id = null;
+        if (b.dataset.touch === 'attack') {
+          touchAttack = false;
+          maceLets();
+        }
+        if (b.dataset.touch === 'guard') touchGuard = false;
+      };
+      b.addEventListener(
+        'touchstart',
+        e => {
+          stop(e);
+          if (id !== null) return;
+          const t = e.changedTouches[0];
+          id = t ? t.identifier : 0;
+          pressedAt = Date.now();
+          if (b.__pointerAt && Date.now() - b.__pointerAt < 1500) { id = null; return; }
+          fingers = true;
+          sound.init();
+          const a = b.dataset.touch;
+          if (typeof nameRing === 'function') nameRing(a, b);
+          if (a === 'attack') {
+            touchAttack = true;
+            maceSteps();
+          } else if (a === 'guard') touchGuard = true;
+          else action(a);
+        },
+        OPT
+      );
+      const end = e => {
+        if (id === null) return;
+        if (e.changedTouches && e.changedTouches.length && !find(e.changedTouches, id)) return;
+        release();
+      };
+      b.addEventListener('touchend', end, OPT);
+      b.addEventListener('touchcancel', end, OPT);
+    }
+  })();
   function setJoy(e) {
     if (!joyBase || (game == null ? void 0 : game.paused)) return;
     const { reach, zoom } = joyBase, x = e.clientX - joyBase.x, y = e.clientY - joyBase.y, l = Math.hypot(x, y) || 1, m = Math.min(reach, l);
@@ -2935,6 +3124,7 @@
       e.preventDefault();
       b.setPointerCapture(e.pointerId);
       fingers = true;
+      b.__pointerAt = Date.now();
       sound.init();
       let a = b.dataset.touch;
       nameRing(a, b);

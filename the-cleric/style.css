@@ -94,3 +94,9 @@ body.touch { --hud-scale: 1 }
   .shop-buy .shop-item{grid-template-columns:52px minmax(0,1fr)}
   .shop-buy .shop-item-icon{width:48px;height:48px}
 }
+/* iPad: the game window never scrolls, pans or rubber-bands while playing. */
+html,body{overflow:hidden;position:fixed;width:100%;height:100%;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body.touch{touch-action:none}
+body.touch #world,body.touch #joystick,body.touch #touch-controls,body.touch .touch-buttons button{touch-action:none}
+body.touch #modal,body.touch #modal *,body.touch .creation-body,body.touch #prologue,body.touch #title-screen{touch-action:pan-y}
+body.touch input,body.touch textarea{-webkit-user-select:text;user-select:text;touch-action:manipulation}
