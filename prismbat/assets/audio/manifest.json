@@ -44,6 +44,16 @@
    "file": "music/ending.mp3",
    "loopStart": 0,
    "period": 109.978
+  },
+  "extra1": {
+   "file": "music/extra1.mp3",
+   "loopStart": 0,
+   "period": 68.0
+  },
+  "extra2": {
+   "file": "music/extra2.mp3",
+   "loopStart": 0,
+   "period": 127.157
   }
  },
  "sfx": {
