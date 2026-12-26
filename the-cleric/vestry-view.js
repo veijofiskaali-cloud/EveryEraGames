@@ -1076,17 +1076,34 @@
     go.onclick = () => {
       const name = check();
       if (!name) return;
+      C.lastStartError = null;
       // Review F26: the screen stays until the journey has really begun. If the
       // start fails, the choices are kept and the player can try again or go back.
       const failed = () => {
         root.hidden = false;
+        // The prologue drops the preview image on iOS 12. Put the pilgrim back if the road fails.
+        paint();
         note.textContent = 'The road could not be opened. Your choices are kept; try again, or go back.';
         note.classList.add('creation-error');
+        let detail = root.querySelector('.creation-error-detail');
+        const err = C.lastStartError;
+        const text = err ? String(err.name ? err.name + ': ' : '') + String(err.message || err) : '';
+        if (text) {
+          if (!detail) {
+            detail = document.createElement('small');
+            detail.className = 'creation-error-detail';
+            detail.style.cssText = 'display:block;margin-top:4px;font-size:11px;line-height:1.3;color:#9a8b72;opacity:.85;word-break:break-word';
+            note.parentNode.insertBefore(detail, note.nextSibling);
+          }
+          detail.textContent = text.slice(0, 180);
+        } else if (detail) detail.remove();
         go.focus?.();
       };
       // 'pending': the prologue plays first and calls ok/fail once the start is known.
       let settled = false;
-      const outcome = done(
+      let outcome;
+      try {
+        outcome = done(
         { name, background, look },
         {
           ok: () => {
@@ -1099,6 +1116,10 @@
           }
         }
       );
+      } catch (err) {
+        C.lastStartError = err;
+        return failed();
+      }
       if (outcome === false) return failed();
       if (outcome === 'pending') {
         if (!settled) root.hidden = true;

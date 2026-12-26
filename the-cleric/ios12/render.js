@@ -33,6 +33,19 @@
     constructor(canvas, game) {
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d", { alpha: false });
+      if (!this.ctx && globalThis.__ios12) {
+        try {
+          for (const c of document.querySelectorAll("canvas")) {
+            if (c !== canvas && c.id !== "world" && c.width * c.height > 256 * 256) {
+              c.width = 1;
+              c.height = 1;
+            }
+          }
+        } catch {
+        }
+        this.ctx = canvas.getContext("2d", { alpha: false });
+      }
+      if (!this.ctx) throw new Error("The world canvas could not be created.");
       this.g = game;
       this.W = 1100;
       this.H = 650;

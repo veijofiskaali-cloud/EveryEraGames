@@ -137,6 +137,73 @@ window.__ios12GapRules = [["#prologue .pl-top","10px","10px"],["#prologue .pl-do
     } catch (e) { return img; }
   };
 
+  // Promise.prototype.finally: present since Safari 11.1, but a missing method
+  // aborts both the intro film and sound loading, and the start then fails.
+  if (w.Promise && !Promise.prototype.finally) {
+    Promise.prototype.finally = function (fn) {
+      var P = this.constructor;
+      return this.then(
+        function (v) { return P.resolve(fn()).then(function () { return v; }); },
+        function (e) { return P.resolve(fn()).then(function () { throw e; }); }
+      );
+    };
+  }
+  // Array findLast / findLastIndex arrived in Safari 15.4. The intro film uses findLast.
+  def(Array.prototype, 'findLast', function (fn, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (fn.call(t, this[i], i, this)) return this[i];
+  });
+  def(Array.prototype, 'findLastIndex', function (fn, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (fn.call(t, this[i], i, this)) return i;
+    return -1;
+  });
+
+  // Safari 12.0 ignores the SVG2 href attribute on <image> and only loads xlink:href.
+  (function () {
+    var XLINK = 'http://www.w3.org/1999/xlink';
+    var SVGNS = 'http://www.w3.org/2000/svg';
+    function sync(el) {
+      if (!el || el.nodeType !== 1) return;
+      if (el.namespaceURI !== SVGNS) return;
+      var name = String(el.localName || el.nodeName || '').toLowerCase();
+      if (name !== 'image' && name !== 'use') return;
+      if (!el.hasAttribute('href')) {
+        if (el.hasAttributeNS && el.hasAttributeNS(XLINK, 'href')) el.removeAttributeNS(XLINK, 'href');
+        return;
+      }
+      var href = el.getAttribute('href');
+      if (el.getAttributeNS(XLINK, 'href') !== href) el.setAttributeNS(XLINK, 'xlink:href', href);
+    }
+    function scan(root) {
+      if (!root) return;
+      sync(root);
+      if (!root.querySelectorAll) return;
+      var list = root.querySelectorAll('image, use');
+      for (var i = 0; i < list.length; i++) sync(list[i]);
+    }
+    var sa = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (n, v) {
+      sa.call(this, n, v);
+      if (n === 'href') sync(this);
+    };
+    if (w.MutationObserver) {
+      var obs = new MutationObserver(function (recs) {
+        for (var i = 0; i < recs.length; i++) {
+          var rec = recs[i];
+          if (rec.type === 'attributes') sync(rec.target);
+          var added = rec.addedNodes;
+          if (added) for (var j = 0; j < added.length; j++) scan(added[j]);
+        }
+      });
+      var start = function () {
+        if (!d.documentElement) return;
+        obs.observe(d.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+        scan(d.documentElement);
+      };
+      if (d.documentElement) start();
+      else d.addEventListener('DOMContentLoaded', start);
+    }
+  })();
+
   // Canvas roundRect: Safari before 16.
   if (w.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
     CanvasRenderingContext2D.prototype.roundRect = function (x, y, cw, ch, radii) {

@@ -783,7 +783,10 @@
       if (!prepare(FIGURE) || s.failed) return FIGURE.file;
       const can = render(FIGURE, look);
       if (!can) return FIGURE.file;
-      const url = await new Promise(ok => can.toBlob(b => ok(b ? URL.createObjectURL(b) : can.toDataURL()), 'image/png'));
+      // Safari 12 can fail to paint a blob: URL inside an SVG <image>. A PNG data URL is reliable there.
+      const url = globalThis.__ios12
+        ? can.toDataURL('image/png')
+        : await new Promise(ok => can.toBlob(b => ok(b ? URL.createObjectURL(b) : can.toDataURL()), 'image/png'));
       figureUrls.set(key, url);
       // Keep a few recent looks; let older ones go.
       while (figureUrls.size > 6) {

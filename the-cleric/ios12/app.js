@@ -164,7 +164,8 @@
       const p = candidate.player;
       if (![p.x, p.y, p.hp, p.faith, candidate.maxHP(), candidate.maxFaith(), candidate.damage(), candidate.armor()].every(Number.isFinite) || !C.validateSave(C.saveData(candidate))) return null;
       return { candidate, items: C.ITEMS, raw };
-    } catch {
+    } catch (err) {
+      C.lastStartError = err;
       return null;
     } finally {
       C.ITEMS = registry;
@@ -591,6 +592,7 @@
     var _a, _b2, _c2, _d2, _e, _f, _g, _h, _i, _j;
     const result = imported != null ? imported : load ? readSave() : trial();
     if (!result) {
+      if (!C.lastStartError) C.lastStartError = new Error("The new journey could not be prepared.");
       updateContinue(null);
       return false;
     }
@@ -601,6 +603,7 @@
       if (!started) $("#title-screen").hidden = false;
       return false;
     }
+    C.lastStartError = null;
     const old = { game, renderer, items: C.ITEMS, pendingBackup, nextBackup, expectedPrimary, conflict };
     try {
       C.ITEMS = result.items;
@@ -612,9 +615,13 @@
       if (choice) game.createPilgrim(choice);
       renderer = new C.Renderer($("#world"), game);
       refresh();
-      sound.init();
-      sound.apply(game.settings);
-      (_a = sound.prepare) == null ? void 0 : _a.call(sound, game);
+      try {
+        sound.init();
+        sound.apply(game.settings);
+        (_a = sound.prepare) == null ? void 0 : _a.call(sound, game);
+      } catch (soundErr) {
+        C.lastSoundError = soundErr;
+      }
       pendingBackup = !load || !!imported;
       nextBackup = 0;
       if (imported) writeSave(snapshot());
@@ -622,7 +629,8 @@
         expectedPrimary = result.primary;
         conflict = false;
       }
-    } catch {
+    } catch (err) {
+      C.lastStartError = err;
       if (renderer !== old.renderer) (_b2 = renderer == null ? void 0 : renderer.disposeTerrain) == null ? void 0 : _b2.call(renderer);
       const stale = conflict;
       ({ game, renderer, items: C.ITEMS, pendingBackup, nextBackup, expectedPrimary, conflict } = old);

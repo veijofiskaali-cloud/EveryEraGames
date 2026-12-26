@@ -811,27 +811,47 @@
     go.onclick = () => {
       const name = check();
       if (!name) return;
+      C.lastStartError = null;
       const failed = () => {
         var _a3;
         root.hidden = false;
+        paint();
         note.textContent = "The road could not be opened. Your choices are kept; try again, or go back.";
         note.classList.add("creation-error");
+        let detail = root.querySelector(".creation-error-detail");
+        const err = C.lastStartError;
+        const text = err ? String(err.name ? err.name + ": " : "") + String(err.message || err) : "";
+        if (text) {
+          if (!detail) {
+            detail = document.createElement("small");
+            detail.className = "creation-error-detail";
+            detail.style.cssText = "display:block;margin-top:4px;font-size:11px;line-height:1.3;color:#9a8b72;opacity:.85;word-break:break-word";
+            note.parentNode.insertBefore(detail, note.nextSibling);
+          }
+          detail.textContent = text.slice(0, 180);
+        } else if (detail) detail.remove();
         (_a3 = go.focus) == null ? void 0 : _a3.call(go);
       };
       let settled = false;
-      const outcome = done(
-        { name, background, look },
-        {
-          ok: () => {
-            settled = true;
-            root.remove();
-          },
-          fail: () => {
-            settled = true;
-            failed();
+      let outcome;
+      try {
+        outcome = done(
+          { name, background, look },
+          {
+            ok: () => {
+              settled = true;
+              root.remove();
+            },
+            fail: () => {
+              settled = true;
+              failed();
+            }
           }
-        }
-      );
+        );
+      } catch (err) {
+        C.lastStartError = err;
+        return failed();
+      }
       if (outcome === false) return failed();
       if (outcome === "pending") {
         if (!settled) root.hidden = true;

@@ -176,7 +176,8 @@
       if (![p.x, p.y, p.hp, p.faith, candidate.maxHP(), candidate.maxFaith(), candidate.damage(), candidate.armor()].every(Number.isFinite) ||
           !C.validateSave(C.saveData(candidate))) return null;
       return { candidate, items: C.ITEMS, raw };
-    } catch {
+    } catch (err) {
+      C.lastStartError = err;
       return null;
     } finally {
       C.ITEMS = registry;
@@ -678,6 +679,7 @@
   function start(load = false, imported, choice) {
     const result = imported ?? (load ? readSave() : trial());
     if (!result) {
+      if (!C.lastStartError) C.lastStartError = new Error('The new journey could not be prepared.');
       updateContinue(null);
       return false;
     }
@@ -688,6 +690,7 @@
       if (!started) $('#title-screen').hidden = false;
       return false;
     }
+    C.lastStartError = null;
     const old = { game, renderer, items: C.ITEMS, pendingBackup, nextBackup, expectedPrimary, conflict };
     try {
       C.ITEMS = result.items;
@@ -699,9 +702,14 @@
       if (choice) game.createPilgrim(choice);
       renderer = new C.Renderer($('#world'), game);
       refresh();
-      sound.init();
-      sound.apply(game.settings);
-      sound.prepare?.(game);
+      // Sound is optional: a failure while preparing audio must not refuse the road.
+      try {
+        sound.init();
+        sound.apply(game.settings);
+        sound.prepare?.(game);
+      } catch (soundErr) {
+        C.lastSoundError = soundErr;
+      }
       pendingBackup = !load || !!imported;
       nextBackup = 0;
       if (imported) writeSave(snapshot());
@@ -709,7 +717,8 @@
         expectedPrimary = result.primary;
         conflict = false;
       }
-    } catch {
+    } catch (err) {
+      C.lastStartError = err;
       if (renderer !== old.renderer) renderer?.disposeTerrain?.();
       const stale = conflict;
       ({ game, renderer, items: C.ITEMS, pendingBackup, nextBackup, expectedPrimary, conflict } = old);

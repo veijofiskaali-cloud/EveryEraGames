@@ -558,7 +558,7 @@
       if (!prepare(FIGURE) || s.failed) return FIGURE.file;
       const can = render(FIGURE, look);
       if (!can) return FIGURE.file;
-      const url = await new Promise((ok) => can.toBlob((b) => ok(b ? URL.createObjectURL(b) : can.toDataURL()), "image/png"));
+      const url = globalThis.__ios12 ? can.toDataURL("image/png") : await new Promise((ok) => can.toBlob((b) => ok(b ? URL.createObjectURL(b) : can.toDataURL()), "image/png"));
       figureUrls.set(key, url);
       while (figureUrls.size > 6) {
         const [old, u] = figureUrls.entries().next().value;
