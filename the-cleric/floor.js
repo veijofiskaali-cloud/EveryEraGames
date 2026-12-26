@@ -47,7 +47,7 @@
       ? new URL('terrain-worker.js', document.currentScript.src).href
       : 'terrain-worker.js';
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-  const targetStep = r => r.terrainWorker && r.g.settings?.quality === 'high' ? 1 : 2;
+  const targetStep = r => r.terrainWorker && r.g.settings?.quality === 'high' && !globalThis.__ios12 ? 1 : 2;
   const nextStep = (r, canvas) => canvas._terrainReady && targetStep(r) === 1 ? 1 : 2;
   function releaseChunk(canvas) {
     if (canvas._underlay) {

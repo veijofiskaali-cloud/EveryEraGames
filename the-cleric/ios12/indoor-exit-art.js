@@ -5,10 +5,11 @@
   if (!C.Renderer) return;
   if (!C.Stairway && typeof require === "function") require("./stairway.js");
   const R = C.Renderer.prototype, drawObject = R.object, oldLabelAnchor = R.labelAnchor;
-  const source = typeof Image === "function" ? new Image() : null;
+  let source = typeof Image === "function" ? new Image() : null;
   let ready = false;
   if (source) {
     source.onload = () => {
+      if (globalThis.__ios12 && globalThis.__ios12Shrink) source = globalThis.__ios12Shrink(source);
       ready = true;
     };
     if (!((_b = (_a = globalThis.ClericBoot) == null ? void 0 : _a.deferArt) == null ? void 0 : _b.call(_a, source, "assets/indoor-exits-v18.png"))) source.src = "assets/indoor-exits-v18.png";

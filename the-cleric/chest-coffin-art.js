@@ -8,14 +8,16 @@
   const R = C.Renderer.prototype,
     drawObject = R.object,
     drawProp = R.prop;
-  const closed = new Image(),
+  let closed = new Image(),
     props = new Image();
   let chestReady = false,
     propsReady = false;
   closed.onload = () => {
+    if (globalThis.__ios12 && globalThis.__ios12Shrink) closed = globalThis.__ios12Shrink(closed);
     chestReady = true;
   };
   props.onload = () => {
+    if (globalThis.__ios12 && globalThis.__ios12Shrink) props = globalThis.__ios12Shrink(props);
     propsReady = true;
   };
   if (!globalThis.ClericBoot?.deferArt?.(closed, 'assets/chest-closed-v18.png')) closed.src = 'assets/chest-closed-v18.png';

@@ -197,6 +197,7 @@
   if (typeof Image !== 'undefined') {
     rockImage = new Image();
     rockImage.onload = () => {
+      if (globalThis.__ios12 && globalThis.__ios12Shrink) rockImage = globalThis.__ios12Shrink(rockImage);
       rocksReady = true;
     };
     if (!globalThis.ClericBoot?.deferArt?.(rockImage, 'assets/rocks-v07.png')) rockImage.src = 'assets/rocks-v07.png';

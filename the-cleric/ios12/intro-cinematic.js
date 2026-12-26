@@ -346,10 +346,10 @@
       return r.blob();
     });
   }
-  function preload(tl, ms = 8e3) {
+  function preload(tl, ms = 8e3, stillsToo = true) {
     const a = cinematicAssets(tl), ids = [...new Set(tl.shots.map((s) => s.still))];
     const all = Promise.all([
-      Promise.all(ids.map((id, i) => loadImage(a.stills[i]).then((img) => [id, img]))),
+      stillsToo ? Promise.all(ids.map((id, i) => loadImage(a.stills[i]).then((img) => [id, img]))) : Promise.resolve([]),
       Promise.all(tl.audio.map((x) => loadAudio(x.file).then((blob) => [x.file, blob])))
     ]);
     let timer;
@@ -392,7 +392,7 @@
       shown = { sub: null, chapter: null, title: null };
     }
     function size() {
-      const dpr = render ? 1 : Math.min(2, globalThis.devicePixelRatio || 1), w = Math.max(1, d.clientWidth || globalThis.innerWidth || 1280), h = Math.max(1, d.clientHeight || globalThis.innerHeight || 720);
+      const dpr = render || globalThis.__ios12 ? 1 : Math.min(2, globalThis.devicePixelRatio || 1), w = Math.max(1, d.clientWidth || globalThis.innerWidth || 1280), h = Math.max(1, d.clientHeight || globalThis.innerHeight || 720);
       if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
       if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
       return { w, h, dpr };
@@ -401,6 +401,7 @@
       var _a3;
       lastT = t;
       const f = cinematicFrame(tl, t, { reduced }), { w, h, dpr } = size();
+      if (lazy) wantStills(f.layers || []);
       if (ctx) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         paintCinematic(ctx, f, images, w, h, { reduced });
@@ -512,9 +513,9 @@
           images = {};
           blobs = {};
           try {
-            if (can) {
-              can.width = 0;
-              can.height = 0;
+            if (canvas) {
+              canvas.width = 0;
+              canvas.height = 0;
             }
           } catch {
           }
@@ -609,7 +610,54 @@
       draw(ms);
       return true;
     };
-    preload(tl, render ? 3e4 : opts.timeout || 8e3).then(
+    const lazy = !!globalThis.__ios12 && !render;
+    const stillIds = [...new Set(tl.shots.map((s) => s.still))];
+    const wanted = /* @__PURE__ */ new Set(), loadingStill = /* @__PURE__ */ new Set();
+    function releaseStill(id) {
+      const img = images[id];
+      if (!img) return;
+      try {
+        img.width = 0;
+        img.height = 0;
+      } catch {
+      }
+      try {
+        img.src = "";
+      } catch {
+      }
+      delete images[id];
+    }
+    function wantStills(layers) {
+      if (!lazy || run.done) return;
+      const keep = new Set(layers.map((l) => l.still));
+      const last = layers.length ? stillIds.indexOf(layers[layers.length - 1].still) : -1;
+      if (last >= 0 && stillIds[last + 1]) keep.add(stillIds[last + 1]);
+      if (!layers.length && stillIds[0]) keep.add(stillIds[0]);
+      for (const id of keep) {
+        wanted.add(id);
+        if (images[id] || loadingStill.has(id)) continue;
+        loadingStill.add(id);
+        loadImage(BASE + STILLS[id]).then((img) => {
+          loadingStill.delete(id);
+          if (run.done || !wanted.has(id)) {
+            try {
+              img.src = "";
+            } catch {
+            }
+            return;
+          }
+          images[id] = img;
+        }, () => {
+          loadingStill.delete(id);
+        });
+      }
+      for (const id of Object.keys(images)) if (!keep.has(id)) {
+        wanted.delete(id);
+        releaseStill(id);
+      }
+      for (const id of [...wanted]) if (!keep.has(id)) wanted.delete(id);
+    }
+    preload(tl, render ? 3e4 : opts.timeout || 8e3, !lazy).then(
       ([imgs, files]) => {
         var _a3;
         if (run.done) return;

@@ -184,10 +184,11 @@
   }
 
   // The painted sarcophagus from the same sheet used by chest-coffin-art.js.
-  const atlas = typeof Image === 'function' ? new Image() : null;
+  let atlas = typeof Image === 'function' ? new Image() : null;
   let atlasReady = false;
   if (atlas) {
     atlas.onload = () => {
+      if (globalThis.__ios12 && globalThis.__ios12Shrink) atlas = globalThis.__ios12Shrink(atlas);
       atlasReady = true;
     };
     if (!globalThis.ClericBoot?.deferArt?.(atlas, 'assets/props-v02.png')) atlas.src = 'assets/props-v02.png';

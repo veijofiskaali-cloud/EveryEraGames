@@ -145,10 +145,11 @@
     c.ellipse(bx + 3, by - radius * 0.9, radius * 0.2, radius * 0.38, -0.5, 0, Math.PI * 2);
     c.stroke();
   }
-  const atlas = typeof Image === "function" ? new Image() : null;
+  let atlas = typeof Image === "function" ? new Image() : null;
   let atlasReady = false;
   if (atlas) {
     atlas.onload = () => {
+      if (globalThis.__ios12 && globalThis.__ios12Shrink) atlas = globalThis.__ios12Shrink(atlas);
       atlasReady = true;
     };
     if (!((_b = (_a = globalThis.ClericBoot) == null ? void 0 : _a.deferArt) == null ? void 0 : _b.call(_a, atlas, "assets/props-v02.png"))) atlas.src = "assets/props-v02.png";

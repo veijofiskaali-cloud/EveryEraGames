@@ -1006,7 +1006,19 @@
       paint = () => {
         stage.innerHTML = litFigure(figureOf, look);
         C.LookArt?.dress(stage);
+        fitFigure();
       };
+    // Safari 12 has no aspect-ratio: the preview figure (width:auto, height set) collapsed
+    // to zero width there. Give it half its height, as the 1:2 aspect ratio would.
+    const fitFigure = () => {
+      if (!globalThis.__ios12) return;
+      const fig = stage.querySelector('.equipment-figure');
+      if (!fig) return;
+      fig.style.width = '';
+      const h = fig.getBoundingClientRect().height;
+      if (h > 0) fig.style.width = Math.round(h / 2) + 'px';
+    };
+    if (globalThis.__ios12) globalThis.addEventListener?.('resize', () => setTimeout(fitFigure, 60));
     const controls = lookControls(
       root.querySelector('.look-controls'),
       look,
@@ -1090,6 +1102,10 @@
       if (outcome === false) return failed();
       if (outcome === 'pending') {
         if (!settled) root.hidden = true;
+        // Low-memory iPads: drop the preview's decoded figure while the prologue plays.
+        if (globalThis.__ios12 && !settled) {
+          for (const im of root.querySelectorAll('image')) { try { im.setAttribute('href', ''); } catch {} }
+        }
         return;
       }
       root.remove();

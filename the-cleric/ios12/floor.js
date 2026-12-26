@@ -42,7 +42,7 @@
   const now = () => typeof performance !== "undefined" ? performance.now() : Date.now();
   const targetStep = (r) => {
     var _a2;
-    return r.terrainWorker && ((_a2 = r.g.settings) == null ? void 0 : _a2.quality) === "high" ? 1 : 2;
+    return r.terrainWorker && ((_a2 = r.g.settings) == null ? void 0 : _a2.quality) === "high" && !globalThis.__ios12 ? 1 : 2;
   };
   const nextStep = (r, canvas) => canvas._terrainReady && targetStep(r) === 1 ? 1 : 2;
   function releaseChunk(canvas) {

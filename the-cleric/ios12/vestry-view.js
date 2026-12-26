@@ -735,7 +735,7 @@
     (_k = (_j = captions == null ? void 0 : captions.style) == null ? void 0 : _j.setProperty) == null ? void 0 : _k.call(_j, "bottom", Math.max(226, top + 54) + "px");
   }
   function creation({ button, done, cancel, sound }) {
-    var _a2, _b2;
+    var _a2, _b2, _c;
     (_a2 = document.querySelector("#creation-screen")) == null ? void 0 : _a2.remove();
     const root = el("section", "creation-screen");
     root.id = "creation-screen";
@@ -748,7 +748,17 @@
       var _a3;
       stage.innerHTML = litFigure(figureOf, look);
       (_a3 = C.LookArt) == null ? void 0 : _a3.dress(stage);
+      fitFigure();
     };
+    const fitFigure = () => {
+      if (!globalThis.__ios12) return;
+      const fig = stage.querySelector(".equipment-figure");
+      if (!fig) return;
+      fig.style.width = "";
+      const h = fig.getBoundingClientRect().height;
+      if (h > 0) fig.style.width = Math.round(h / 2) + "px";
+    };
+    if (globalThis.__ios12) (_b2 = globalThis.addEventListener) == null ? void 0 : _b2.call(globalThis, "resize", () => setTimeout(fitFigure, 60));
     const controls = lookControls(
       root.querySelector(".look-controls"),
       look,
@@ -825,6 +835,14 @@
       if (outcome === false) return failed();
       if (outcome === "pending") {
         if (!settled) root.hidden = true;
+        if (globalThis.__ios12 && !settled) {
+          for (const im of root.querySelectorAll("image")) {
+            try {
+              im.setAttribute("href", "");
+            } catch {
+            }
+          }
+        }
         return;
       }
       root.remove();
@@ -833,7 +851,7 @@
       root.remove();
       cancel == null ? void 0 : cancel();
     };
-    if (!((_b2 = C.touching) == null ? void 0 : _b2.call(C))) setTimeout(() => input.focus(), 30);
+    if (!((_c = C.touching) == null ? void 0 : _c.call(C))) setTimeout(() => input.focus(), 30);
     return root;
   }
   const $ = (s) => document.querySelector(s);

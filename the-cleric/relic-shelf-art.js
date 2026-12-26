@@ -3,10 +3,11 @@
   const C = globalThis.Cleric;
   if (!C?.Renderer || typeof Image === 'undefined') return;
   const R = C.Renderer.prototype,
-    previous = R.object,
-    art = new Image();
+    previous = R.object;
+  let art = new Image();
   let ready = false;
   art.onload = () => {
+    if (globalThis.__ios12 && globalThis.__ios12Shrink) art = globalThis.__ios12Shrink(art);
     ready = true;
   };
   if (!globalThis.ClericBoot?.deferArt?.(art, 'assets/relic-shelf-v18.png')) art.src = 'assets/relic-shelf-v18.png';

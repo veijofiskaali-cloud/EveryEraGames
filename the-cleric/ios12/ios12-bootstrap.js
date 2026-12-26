@@ -105,6 +105,38 @@ window.__ios12GapRules = [["#prologue .pl-top","10px","10px"],["#prologue .pl-do
     });
   }
 
+  // Low-memory iPads: some painted sheets are kept as half-size canvases marked
+  // __srcScale = 0.5. Their drawImage calls still use the full-size source pixels,
+  // so scale the source rectangle here (9-argument form only).
+  if (w.CanvasRenderingContext2D) {
+    var dp2 = CanvasRenderingContext2D.prototype, draw0 = dp2.drawImage;
+    dp2.drawImage = function (img) {
+      var s = img && img.__srcScale;
+      if (s && arguments.length === 9) {
+        return draw0.call(this, img, arguments[1] * s, arguments[2] * s, arguments[3] * s, arguments[4] * s,
+          arguments[5], arguments[6], arguments[7], arguments[8]);
+      }
+      return draw0.apply(this, arguments);
+    };
+  }
+  // Replaces a decoded sheet with a half-size canvas copy and frees the decoded image.
+  w.__ios12Shrink = function (img, scale) {
+    scale = scale || 0.5;
+    try {
+      if (!img || !img.naturalWidth || img.__srcScale) return img;
+      var c = d.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      var x = c.getContext('2d');
+      x.imageSmoothingEnabled = true;
+      x.drawImage(img, 0, 0, c.width, c.height);
+      c.__srcScale = scale;
+      c.complete = true;
+      try { img.src = ''; } catch (e) {}
+      return c;
+    } catch (e) { return img; }
+  };
+
   // Canvas roundRect: Safari before 16.
   if (w.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
     CanvasRenderingContext2D.prototype.roundRect = function (x, y, cw, ch, radii) {
