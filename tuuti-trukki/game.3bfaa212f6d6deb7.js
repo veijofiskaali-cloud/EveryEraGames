@@ -1,6 +1,6 @@
 (() => {
   // <define:ASSETS>
-  var define_ASSETS_default = { bg_w4_0: "bg_w4_0.246a519a3315b642.jpg", bg_w4_1: "bg_w4_1.dc6b3b48f49d7ec7.jpg", bg_w4_2: "bg_w4_2.3397cc6a1245eef9.jpg", bg_evening: "bg_evening.9f412c81b42dfa8e.jpg", bg_w5_0: "bg_w5_0.30f38f363dc001a3.jpg", bg_w5_1: "bg_w5_1.f45c7529b0eceb50.jpg", bg_w5_2: "bg_w5_2.9a705aa44f62bc94.jpg", fg_w4: "fg_w4.e99668168e329a78.png", fg_w5: "fg_w5.26df89e4c3b4555d.png", scene_party: "scene_party.2d0686b0d8a45e39.jpg", char_jamila: "char_jamila.d9995db82db48b9f.png", char_lempi: "char_lempi.6086e8778d334c82.png", rekku: "rekku.f061c50fa6d251de.png", shelf_b: "shelf_b.3834117bb1ded339.png", stickers_b: "stickers_b.15c5de3ac86e2b33.png", bg_w2_0: "bg_w2_0.8adaeed9a5827868.jpg", bg_w2_1: "bg_w2_1.797adb17dfdf0cb3.jpg", bg_w2_2: "bg_w2_2.f0788a832ae9c7f4.jpg", bg_w3_0: "bg_w3_0.e634a2c112bd0549.jpg", bg_w3_1: "bg_w3_1.4c1a5a92aa2e2885.jpg", bg_w3_2: "bg_w3_2.5492674f2c397d46.jpg", fg_w2: "fg_w2.98d228679bae3df6.png", fg_w3: "fg_w3.3c6b9482b7217d7a.png", scene_garage: "scene_garage.c6ba419614ac0be5.jpg", truck_ladybug: "truck_ladybug.1298dc396d6103a1.png", truck_sea: "truck_sea.245a110dd4495925.png", truck_forest: "truck_forest.7c654a14353cee9a.png", truck_rainbow: "truck_rainbow.bce131e7db89c1a2.png", truck_space: "truck_space.53dfd830d85b5172.png", cargo_b: "cargo_b.e5a07177daa2b264.png", char_oiva: "char_oiva.1bf80407d10bd088.png", char_siiri: "char_siiri.c450265f06acdd73.png", char_pomppu: "char_pomppu.83c07b36a5635ca7.png", char_unto: "char_unto.fdf1176d39eac67b.png", char_pirkko: "char_pirkko.f99ea5c8d54bcf5b.png", bg_w1_0: "bg_w1_0.ecf06a78c07d0639.jpg", bg_w1_1: "bg_w1_1.72f6d0b11078d200.jpg", bg_w1_2: "bg_w1_2.ee235ad53f5f61a0.jpg", fg_w1: "fg_w1.9b3567c3d2519c27.png", scene_title: "scene_title.c00903369a550eb6.jpg", scene_map: "scene_map.2a95519412356d0d.jpg", scene_album: "scene_album.5025173436987a84.jpg", scene_rotate: "scene_rotate.30f69b89b354a0b3.jpg", truck_sun: "truck_sun.6827880aa8b4055d.png", truck_parts: "truck_parts.a19d358fc5fea81c.png", shelf_a: "shelf_a.c7b848826118449c.png", cargo_a: "cargo_a.ed56c20cefc01fc5.png", char_kerttu: "char_kerttu.ff81dd7d147381e2.png", char_otso: "char_otso.b1b5fb33e253116e.png", char_hilma: "char_hilma.05d0bc914cbf164e.png", char_aatos: "char_aatos.b03f36b70c8237ab.png", ui_a: "ui_a.3b856cc333e412e6.png", ui_b: "ui_b.0358f22ae2a7b9c5.png", stickers_a: "stickers_a.3670036a5e058f3e.png", fx: "fx.9f6d2e4406c2d02d.png", door: "door.b1d25866e840c4ef.png", icon_180: "icon_180.1b29690714e6556d.png", icon_192: "icon_192.a18cb8c19ccd3c3e.png", icon_512: "icon_512.5e919d3ae59b59f0.png", v_hello: "v_hello.e244998e92d64fcc.mp3", v_drive: "v_drive.a6bcb0f7b6146ab5.mp3", v_lift: "v_lift.13728ecc703f8e78.mp3", v_carry: "v_carry.cb9ce90a8b0fbce9.mp3", v_same: "v_same.b32f88bb62d7ba07.mp3", v_lower: "v_lower.40bb8f238d139f5d.mp3", v_left: "v_left.53e382ca077be8bd.mp3", v_magic: "v_magic.9de4f125d2b39794.mp3", v_try: "v_try.32ade2775276f5cd.mp3", v_apple: "v_apple.8aa7e8354b351bc8.mp3", v_star: "v_star.3f3415cb77160fe4.mp3", v_bear: "v_bear.c6c38d546e8edce0.mp3", v_bricks: "v_bricks.fa9940d44363e500.mp3", v_yay1: "v_yay1.1f5d7ec7d1741143.mp3", v_yay2: "v_yay2.617cbd409d7403c7.mp3", v_yay3: "v_yay3.e5b7e069777e6a77.mp3", v_yay4: "v_yay4.ad6dca7a9f74f589.mp3", v_yay5: "v_yay5.077183c32acfd95d.mp3", v_one_more: "v_one_more.fdec5147a3e3a564.mp3", v_done: "v_done.b5ef6a7950b0753b.mp3", v_sticker: "v_sticker.925ddf32baf97aa9.mp3", v_stick_it: "v_stick_it.96a2396526cc5b8a.mp3", v_hilma: "v_hilma.b050c761b3b343d9.mp3", v_break: "v_break.e423703f504bc4ad.mp3", v_up1: "v_up1.e66c3c0301ac8f2d.mp3", v_up2: "v_up2.946190d9a3d71d4b.mp3", v_down: "v_down.1bde5c54f1860d37.mp3", v_banana: "v_banana.a9a2869aef7f6b06.mp3", v_blueberry: "v_blueberry.c10859bc11d6f0f7.mp3", v_ball: "v_ball.cf26b19049606016.mp3", v_gift: "v_gift.8dddd129c5efddb2.mp3", v_unlock_paint: "v_unlock_paint.f4172bc936f6b3a5.mp3", v_unlock_horn: "v_unlock_horn.2d7bf78c0037d0b1.mp3", v_garage: "v_garage.e7c118520d9cb82c.mp3", v_free: "v_free.968eb0c14084f3ba.mp3", v_oiva: "v_oiva.4925de61c482118d.mp3", v_siiri: "v_siiri.0e7fc37aa52672b2.mp3", v_bouncy: "v_bouncy.d90d21f23fc0dbec.mp3", v_wait: "v_wait.6034830073e28426.mp3", v_shh: "v_shh.a700390756f5045b.mp3", v_yawn: "v_yawn.f53d9e14f9754a1d.mp3", v_gifts: "v_gifts.d69ad440ca03e2b7.mp3", v_rekku: "v_rekku.fe7c4d8c2e131021.mp3", v_load: "v_load.06f5a099d57d9879.mp3", v_unload: "v_unload.65d26b22d30441ea.mp3", v_bye: "v_bye.c8507ae8498a5678.mp3", v_cake: "v_cake.e61678f550716a1f.mp3", v_lights: "v_lights.922c97d47092ef50.mp3", v_party: "v_party.3637f311d9aa3437.mp3", v_crown: "v_crown.7f2f9345ed627b99.mp3", m_home: "m_home.27e47970d9420abf.mp3", m_w1: "m_w1.24bc318fea3dc5f8.mp3", m_w2: "m_w2.32248a942fba7463.mp3", m_w3: "m_w3.9c24425508523217.mp3", m_w4: "m_w4.f2a60cfc844975e4.mp3", m_w5: "m_w5.f572b8ff1fbb8388.mp3", s_engine_loop: "s_engine_loop.790b5c6eff7dd148.mp3", s_stop: "s_stop.9b59fb6880127b7b.mp3", s_turn: "s_turn.523201aeca12d7ea.mp3", s_fork_up: "s_fork_up.ca5aca83fc6b2d50.mp3", s_fork_down: "s_fork_down.a128c62d590e7293.mp3", s_boing_soft: "s_boing_soft.57d4abf111a19111.mp3", s_pillow: "s_pillow.66a81406fe1c11ed.mp3", s_magnet: "s_magnet.9cbdbcb39b09d9c0.mp3", s_pick: "s_pick.5ee6dfd5c7b85fc9.mp3", s_place: "s_place.748f8dd20d907e5e.mp3", s_home_chime: "s_home_chime.830a439bc09c4bad.mp3", s_floor: "s_floor.f94569bfdf608cf2.mp3", s_try_other: "s_try_other.802fa12d7de19df2.mp3", s_apple: "s_apple.586150638522c3b6.mp3", s_star: "s_star.a29b584b22000952.mp3", s_bear: "s_bear.0624005dc1dcb4f6.mp3", s_bricks: "s_bricks.e9a7683bd95d07b1.mp3", s_tap: "s_tap.9d69de4d29b38fed.mp3", s_hint: "s_hint.ce661bcafab7e7ee.mp3", s_door: "s_door.1c22ce590ed084ed.mp3", s_sticker_slap: "s_sticker_slap.fad5b3a009708fba.mp3", s_star_gain: "s_star_gain.7f20cbf11fb5f8ce.mp3", s_fanfare: "s_fanfare.4e6444dc52427b62.mp3", s_magic: "s_magic.6996f68a1fc7d3cd.mp3", s_skates: "s_skates.e19de8c7a0fb377a.mp3", s_banana: "s_banana.ace73fe450391d93.mp3", s_blueberry: "s_blueberry.4d223a598ef567cc.mp3", s_ball: "s_ball.2b69234dd04a7035.mp3", s_gift: "s_gift.d8a79093cabdb8bb.mp3", s_hoot: "s_hoot.54cdb6b51da149cd.mp3", s_snore: "s_snore.7c8d0d074d19ccc1.mp3", s_yawn: "s_yawn.82525754a5f7085d.mp3", s_frog_land: "s_frog_land.2486b2588ca52111.mp3", s_paint: "s_paint.3b0a05c60feb9d61.mp3", s_rekku_horn: "s_rekku_horn.c21c2426f2df3622.mp3", s_rekku_drive: "s_rekku_drive.920c64f21994d730.mp3", s_ramp: "s_ramp.73319fd222831b10.mp3", s_lantern: "s_lantern.996f8adab66ca940.mp3", s_cake: "s_cake.64934f8e2aea8064.mp3", s_party: "s_party.4cd640bebe1809b4.mp3", h_tuut: "h_tuut.e213eedba6f3ac5d.mp3", h_duck: "h_duck.5e330d2b0ad8b2fe.mp3", h_train: "h_train.faa615d0db66d3d7.mp3", h_elephant: "h_elephant.4b1e555dd3eb1e14.mp3", h_chime: "h_chime.ad4081fcfbf2a9fc.mp3", h_cat: "h_cat.e081de58e534d401.mp3" };
+  var define_ASSETS_default = { bg_w4_0: "bg_w4_0.246a519a3315b642.jpg", bg_w4_1: "bg_w4_1.dc6b3b48f49d7ec7.jpg", bg_w4_2: "bg_w4_2.3397cc6a1245eef9.jpg", bg_evening: "bg_evening.9f412c81b42dfa8e.jpg", bg_w5_0: "bg_w5_0.30f38f363dc001a3.jpg", bg_w5_1: "bg_w5_1.f45c7529b0eceb50.jpg", bg_w5_2: "bg_w5_2.9a705aa44f62bc94.jpg", fg_w4: "fg_w4.e99668168e329a78.png", fg_w5: "fg_w5.26df89e4c3b4555d.png", scene_party: "scene_party.2d0686b0d8a45e39.jpg", char_jamila: "char_jamila.d9995db82db48b9f.png", char_lempi: "char_lempi.6086e8778d334c82.png", rekku: "rekku.f061c50fa6d251de.png", shelf_b: "shelf_b.3834117bb1ded339.png", stickers_b: "stickers_b.15c5de3ac86e2b33.png", bg_w2_0: "bg_w2_0.8adaeed9a5827868.jpg", bg_w2_1: "bg_w2_1.797adb17dfdf0cb3.jpg", bg_w2_2: "bg_w2_2.f0788a832ae9c7f4.jpg", bg_w3_0: "bg_w3_0.e634a2c112bd0549.jpg", bg_w3_1: "bg_w3_1.4c1a5a92aa2e2885.jpg", bg_w3_2: "bg_w3_2.5492674f2c397d46.jpg", fg_w2: "fg_w2.98d228679bae3df6.png", fg_w3: "fg_w3.3c6b9482b7217d7a.png", scene_garage: "scene_garage.c6ba419614ac0be5.jpg", truck_ladybug: "truck_ladybug.1298dc396d6103a1.png", truck_sea: "truck_sea.245a110dd4495925.png", truck_forest: "truck_forest.7c654a14353cee9a.png", truck_rainbow: "truck_rainbow.bce131e7db89c1a2.png", truck_space: "truck_space.53dfd830d85b5172.png", cargo_b: "cargo_b.e5a07177daa2b264.png", char_oiva: "char_oiva.1bf80407d10bd088.png", char_siiri: "char_siiri.c450265f06acdd73.png", char_pomppu: "char_pomppu.83c07b36a5635ca7.png", char_unto: "char_unto.fdf1176d39eac67b.png", char_pirkko: "char_pirkko.f99ea5c8d54bcf5b.png", bg_w1_0: "bg_w1_0.ecf06a78c07d0639.jpg", bg_w1_1: "bg_w1_1.72f6d0b11078d200.jpg", bg_w1_2: "bg_w1_2.ee235ad53f5f61a0.jpg", fg_w1: "fg_w1.9b3567c3d2519c27.png", scene_title: "scene_title.c00903369a550eb6.jpg", scene_map: "scene_map.2a95519412356d0d.jpg", scene_album: "scene_album.5025173436987a84.jpg", scene_rotate: "scene_rotate.30f69b89b354a0b3.jpg", truck_sun: "truck_sun.6827880aa8b4055d.png", truck_parts: "truck_parts.a19d358fc5fea81c.png", shelf_a: "shelf_a.c7b848826118449c.png", cargo_a: "cargo_a.ed56c20cefc01fc5.png", char_kerttu: "char_kerttu.ff81dd7d147381e2.png", char_otso: "char_otso.b1b5fb33e253116e.png", char_hilma: "char_hilma.05d0bc914cbf164e.png", char_aatos: "char_aatos.b03f36b70c8237ab.png", ui_a: "ui_a.3b856cc333e412e6.png", ui_b: "ui_b.0358f22ae2a7b9c5.png", stickers_a: "stickers_a.3670036a5e058f3e.png", fx: "fx.9f6d2e4406c2d02d.png", door: "door.b1d25866e840c4ef.png", icon_180: "icon_180.1b29690714e6556d.png", icon_192: "icon_192.a18cb8c19ccd3c3e.png", icon_512: "icon_512.5e919d3ae59b59f0.png", v_hello: "v_hello.e244998e92d64fcc.mp3", v_drive: "v_drive.a6bcb0f7b6146ab5.mp3", v_lift: "v_lift.13728ecc703f8e78.mp3", v_carry: "v_carry.cb9ce90a8b0fbce9.mp3", v_same: "v_same.b32f88bb62d7ba07.mp3", v_lower: "v_lower.40bb8f238d139f5d.mp3", v_left: "v_left.53e382ca077be8bd.mp3", v_magic: "v_magic.9de4f125d2b39794.mp3", v_try: "v_try.32ade2775276f5cd.mp3", v_apple: "v_apple.8aa7e8354b351bc8.mp3", v_star: "v_star.3f3415cb77160fe4.mp3", v_bear: "v_bear.c6c38d546e8edce0.mp3", v_bricks: "v_bricks.fa9940d44363e500.mp3", v_yay1: "v_yay1.1f5d7ec7d1741143.mp3", v_yay2: "v_yay2.617cbd409d7403c7.mp3", v_yay3: "v_yay3.e5b7e069777e6a77.mp3", v_yay4: "v_yay4.ad6dca7a9f74f589.mp3", v_yay5: "v_yay5.077183c32acfd95d.mp3", v_one_more: "v_one_more.fdec5147a3e3a564.mp3", v_done: "v_done.386a32e275f2a871.mp3", v_sticker: "v_sticker.925ddf32baf97aa9.mp3", v_stick_it: "v_stick_it.96a2396526cc5b8a.mp3", v_hilma: "v_hilma.b050c761b3b343d9.mp3", v_break: "v_break.e423703f504bc4ad.mp3", v_up1: "v_up1.e66c3c0301ac8f2d.mp3", v_up2: "v_up2.946190d9a3d71d4b.mp3", v_down: "v_down.1bde5c54f1860d37.mp3", v_banana: "v_banana.a9a2869aef7f6b06.mp3", v_blueberry: "v_blueberry.c10859bc11d6f0f7.mp3", v_ball: "v_ball.cf26b19049606016.mp3", v_gift: "v_gift.8dddd129c5efddb2.mp3", v_unlock_paint: "v_unlock_paint.f4172bc936f6b3a5.mp3", v_unlock_horn: "v_unlock_horn.2d7bf78c0037d0b1.mp3", v_garage: "v_garage.e7c118520d9cb82c.mp3", v_free: "v_free.968eb0c14084f3ba.mp3", v_oiva: "v_oiva.4925de61c482118d.mp3", v_siiri: "v_siiri.0e7fc37aa52672b2.mp3", v_bouncy: "v_bouncy.d90d21f23fc0dbec.mp3", v_wait: "v_wait.6034830073e28426.mp3", v_shh: "v_shh.a700390756f5045b.mp3", v_yawn: "v_yawn.f53d9e14f9754a1d.mp3", v_gifts: "v_gifts.d69ad440ca03e2b7.mp3", v_rekku: "v_rekku.fe7c4d8c2e131021.mp3", v_load: "v_load.06f5a099d57d9879.mp3", v_unload: "v_unload.65d26b22d30441ea.mp3", v_bye: "v_bye.c8507ae8498a5678.mp3", v_cake: "v_cake.e61678f550716a1f.mp3", v_lights: "v_lights.922c97d47092ef50.mp3", v_party: "v_party.3637f311d9aa3437.mp3", v_crown: "v_crown.7f2f9345ed627b99.mp3", m_home: "m_home.a77b2c859b286d14.mp3", m_w1: "m_w1.54386e7e6a5e1652.mp3", m_w2: "m_w2.f9a5580de68f7923.mp3", m_w3: "m_w3.62645fbc084e2fc2.mp3", m_w4: "m_w4.b8188943f36d01bd.mp3", m_w5: "m_w5.1c9fa21b65c4933e.mp3", s_engine_loop: "s_engine_loop.790b5c6eff7dd148.mp3", s_stop: "s_stop.9b59fb6880127b7b.mp3", s_turn: "s_turn.523201aeca12d7ea.mp3", s_fork_up: "s_fork_up.ca5aca83fc6b2d50.mp3", s_fork_down: "s_fork_down.a128c62d590e7293.mp3", s_boing_soft: "s_boing_soft.57d4abf111a19111.mp3", s_pillow: "s_pillow.66a81406fe1c11ed.mp3", s_magnet: "s_magnet.9cbdbcb39b09d9c0.mp3", s_pick: "s_pick.5ee6dfd5c7b85fc9.mp3", s_place: "s_place.748f8dd20d907e5e.mp3", s_home_chime: "s_home_chime.830a439bc09c4bad.mp3", s_floor: "s_floor.f94569bfdf608cf2.mp3", s_try_other: "s_try_other.802fa12d7de19df2.mp3", s_apple: "s_apple.586150638522c3b6.mp3", s_star: "s_star.a29b584b22000952.mp3", s_bear: "s_bear.0624005dc1dcb4f6.mp3", s_bricks: "s_bricks.e9a7683bd95d07b1.mp3", s_tap: "s_tap.9d69de4d29b38fed.mp3", s_hint: "s_hint.ce661bcafab7e7ee.mp3", s_door: "s_door.1c22ce590ed084ed.mp3", s_sticker_slap: "s_sticker_slap.fad5b3a009708fba.mp3", s_star_gain: "s_star_gain.7f20cbf11fb5f8ce.mp3", s_fanfare: "s_fanfare.4e6444dc52427b62.mp3", s_magic: "s_magic.6996f68a1fc7d3cd.mp3", s_skates: "s_skates.e19de8c7a0fb377a.mp3", s_banana: "s_banana.ace73fe450391d93.mp3", s_blueberry: "s_blueberry.4d223a598ef567cc.mp3", s_ball: "s_ball.2b69234dd04a7035.mp3", s_gift: "s_gift.d8a79093cabdb8bb.mp3", s_hoot: "s_hoot.54cdb6b51da149cd.mp3", s_snore: "s_snore.7c8d0d074d19ccc1.mp3", s_yawn: "s_yawn.82525754a5f7085d.mp3", s_frog_land: "s_frog_land.2486b2588ca52111.mp3", s_paint: "s_paint.3b0a05c60feb9d61.mp3", s_rekku_horn: "s_rekku_horn.c21c2426f2df3622.mp3", s_rekku_drive: "s_rekku_drive.920c64f21994d730.mp3", s_ramp: "s_ramp.73319fd222831b10.mp3", s_lantern: "s_lantern.996f8adab66ca940.mp3", s_cake: "s_cake.64934f8e2aea8064.mp3", s_party: "s_party.4cd640bebe1809b4.mp3", h_tuut: "h_tuut.e213eedba6f3ac5d.mp3", h_duck: "h_duck.5e330d2b0ad8b2fe.mp3", h_train: "h_train.faa615d0db66d3d7.mp3", h_elephant: "h_elephant.4b1e555dd3eb1e14.mp3", h_chime: "h_chime.ad4081fcfbf2a9fc.mp3", h_cat: "h_cat.e081de58e534d401.mp3" };
 
   // src/core/performance.js
   function frameSampler(view) {
@@ -42,7 +42,8 @@
       intro: "v_hilma",
       sticker: "Nauravaomena",
       items: [{ symbol: "apple", x: 520, z: 0, size: 1 }],
-      slots: [{ symbol: "apple", x: 1040, z: 0, type: "shelf" }]
+      slots: [{ symbol: "apple", x: 1040, z: 0, type: "shelf" }],
+      bonus: [{ x: 780, z: 0 }]
     },
     {
       id: 2,
@@ -54,7 +55,8 @@
       intro: "v_same",
       sticker: "Tuikkut\xE4hti",
       items: [{ symbol: "apple", x: 440, z: 0, size: 1 }, { symbol: "star", x: 640, z: 0, size: 1 }],
-      slots: [{ symbol: "apple", x: 1160, z: 0, type: "shelf" }, { symbol: "star", x: 960, z: 0, type: "shelf" }]
+      slots: [{ symbol: "apple", x: 1160, z: 0, type: "shelf" }, { symbol: "star", x: 960, z: 0, type: "shelf" }],
+      bonus: [{ x: 820, z: 0 }, { x: 1e3, z: 0 }]
     },
     {
       id: 3,
@@ -66,7 +68,8 @@
       intro: "v_left",
       sticker: "Vilkuttava nalle",
       items: [{ symbol: "bricks", x: 900, z: 0, size: 1 }, { symbol: "bear", x: 1100, z: 0, size: 1 }],
-      slots: [{ symbol: "bricks", x: 440, z: 0, type: "shelf" }, { symbol: "bear", x: 240, z: 0, type: "shelf" }]
+      slots: [{ symbol: "bricks", x: 440, z: 0, type: "shelf" }, { symbol: "bear", x: 240, z: 0, type: "shelf" }],
+      bonus: [{ x: 680, z: 0 }]
     },
     {
       id: 4,
@@ -78,7 +81,8 @@
       intro: "v_drive",
       sticker: "Tiilitorni",
       items: [{ symbol: "apple", x: 420, z: 0, size: 1 }, { symbol: "bear", x: 620, z: 0, size: 1 }, { symbol: "bricks", x: 820, z: 0, size: 1 }],
-      slots: [{ symbol: "apple", x: 1700, z: 0, type: "shelf" }, { symbol: "bear", x: 1300, z: 0, type: "shelf" }, { symbol: "bricks", x: 1500, z: 0, type: "shelf" }]
+      slots: [{ symbol: "apple", x: 1700, z: 0, type: "shelf" }, { symbol: "bear", x: 1300, z: 0, type: "shelf" }, { symbol: "bricks", x: 1500, z: 0, type: "shelf" }],
+      bonus: [{ x: 1050, z: 0 }, { x: 1250, z: 0 }]
     },
     {
       id: 5,
@@ -90,7 +94,8 @@
       intro: "v_oiva",
       sticker: "Oiva ja lamppu",
       items: [{ symbol: "star", x: 480, z: 0, size: 1 }],
-      slots: [{ symbol: "star", x: 1040, z: 1, type: "shelf" }]
+      slots: [{ symbol: "star", x: 1040, z: 1, type: "shelf" }],
+      bonus: [{ x: 780, z: 1 }]
     },
     {
       id: 6,
@@ -101,8 +106,9 @@
       helpers: ["oiva"],
       intro: "v_same",
       sticker: "Tikkaat",
-      items: [{ symbol: "apple", x: 420, z: 0, size: 1 }, { symbol: "bricks", x: 620, z: 0, size: 1 }],
-      slots: [{ symbol: "apple", x: 1040, z: 0, type: "shelf" }, { symbol: "bricks", x: 1040, z: 1, type: "shelf" }]
+      items: [{ symbol: "apple", x: 420, z: 0, size: 1 }, { symbol: "bricks", x: 420, z: 1, size: 1 }],
+      slots: [{ symbol: "apple", x: 1040, z: 0, type: "shelf" }, { symbol: "bricks", x: 1040, z: 1, type: "shelf" }],
+      bonus: [{ x: 780, z: 0 }]
     },
     {
       id: 7,
@@ -114,7 +120,8 @@
       intro: "v_drive",
       sticker: "Pilvinalle",
       items: [{ symbol: "bear", x: 480, z: 0, size: 1 }],
-      slots: [{ symbol: "bear", x: 1040, z: 2, type: "shelf" }]
+      slots: [{ symbol: "bear", x: 1040, z: 2, type: "shelf" }],
+      bonus: [{ x: 760, z: 2 }]
     },
     {
       id: 8,
@@ -126,7 +133,8 @@
       intro: "v_up1",
       sticker: "Raitakaulaliina",
       items: [{ symbol: "apple", x: 340, z: 1, size: 1 }, { symbol: "star", x: 340, z: 2, size: 1 }],
-      slots: [{ symbol: "apple", x: 1040, z: 1, type: "shelf" }, { symbol: "star", x: 1040, z: 0, type: "shelf" }]
+      slots: [{ symbol: "apple", x: 1040, z: 1, type: "shelf" }, { symbol: "star", x: 1040, z: 0, type: "shelf" }],
+      bonus: [{ x: 700, z: 1 }]
     },
     {
       id: 9,
@@ -138,7 +146,8 @@
       intro: "v_siiri",
       sticker: "Siirin omena",
       items: [{ symbol: "banana", x: 400, z: 0, size: 1, motion: "fruit" }, { symbol: "blueberry", x: 600, z: 0, size: 1, motion: "fruit" }],
-      slots: [{ symbol: "banana", x: 1140, z: 1, type: "shelf" }, { symbol: "blueberry", x: 960, z: 0, type: "shelf" }]
+      slots: [{ symbol: "banana", x: 1140, z: 1, type: "shelf" }, { symbol: "blueberry", x: 960, z: 0, type: "shelf" }],
+      bonus: [{ x: 800, z: 1 }]
     },
     {
       id: 10,
@@ -150,7 +159,8 @@
       intro: "v_bouncy",
       sticker: "Pompun sukat",
       items: [{ symbol: "ball", x: 460, z: 0, size: 1, motion: "bounce", stops: [460, 600, 740, 600] }],
-      slots: [{ symbol: "ball", x: 1100, z: 1, type: "shelf" }]
+      slots: [{ symbol: "ball", x: 1100, z: 1, type: "shelf" }],
+      bonus: [{ x: 900, z: 1 }]
     },
     {
       id: 11,
@@ -162,7 +172,8 @@
       intro: "v_shh",
       sticker: "Unton y\xF6myssy",
       items: [{ symbol: "bear", x: 480, z: 0, size: 1, motion: "unto" }],
-      slots: [{ symbol: "bear", x: 1100, z: 1, type: "shelf" }]
+      slots: [{ symbol: "bear", x: 1100, z: 1, type: "shelf" }],
+      bonus: [{ x: 800, z: 2 }]
     },
     {
       id: 12,
@@ -174,7 +185,8 @@
       intro: "v_gifts",
       sticker: "Rusettilahja",
       items: [{ symbol: "gift", x: 400, z: 0, size: 0 }, { symbol: "gift", x: 600, z: 0, size: 1 }, { symbol: "gift", x: 800, z: 0, size: 2 }],
-      slots: [{ symbol: "gift", x: 1500, z: 0, type: "shelf" }, { symbol: "gift", x: 1500, z: 1, type: "shelf" }, { symbol: "gift", x: 1500, z: 2, type: "shelf" }]
+      slots: [{ symbol: "gift", x: 1500, z: 0, type: "shelf" }, { symbol: "gift", x: 1500, z: 1, type: "shelf" }, { symbol: "gift", x: 1500, z: 2, type: "shelf" }],
+      bonus: [{ x: 1050, z: 1 }, { x: 1250, z: 2 }]
     },
     {
       id: 13,
@@ -187,7 +199,8 @@
       sticker: "Rekku",
       dock: "load",
       items: [{ symbol: "apple", x: 500, z: 0, size: 1 }],
-      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }]
+      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }],
+      bonus: [{ x: 950, z: 1 }]
     },
     {
       id: 14,
@@ -200,7 +213,8 @@
       sticker: "Jamilan hattu",
       dock: "load",
       items: [{ symbol: "star", x: 420, z: 0, size: 1 }, { symbol: "bear", x: 420, z: 1, size: 1 }],
-      slots: [{ symbol: "star", x: 1680, z: 0, type: "truck" }, { symbol: "bear", x: 1480, z: 0, type: "truck" }]
+      slots: [{ symbol: "star", x: 1680, z: 0, type: "truck" }, { symbol: "bear", x: 1480, z: 0, type: "truck" }],
+      bonus: [{ x: 1e3, z: 1 }]
     },
     {
       id: 15,
@@ -213,7 +227,8 @@
       sticker: "Sateenkaari",
       dock: "unload",
       items: [{ symbol: "bricks", x: 1480, z: 0, size: 1, type: "truck" }, { symbol: "banana", x: 1480, z: 1, size: 1, type: "truck" }],
-      slots: [{ symbol: "bricks", x: 500, z: 0, type: "shelf" }, { symbol: "banana", x: 500, z: 1, type: "shelf" }]
+      slots: [{ symbol: "bricks", x: 500, z: 0, type: "shelf" }, { symbol: "banana", x: 500, z: 1, type: "shelf" }],
+      bonus: [{ x: 950, z: 1 }]
     },
     {
       id: 16,
@@ -225,8 +240,9 @@
       intro: "v_load",
       sticker: "H\xF6yrypilli",
       dock: "load",
-      items: [{ symbol: "apple", x: 320, z: 0, size: 1 }, { symbol: "ball", x: 500, z: 1, size: 1 }, { symbol: "gift", x: 680, z: 2, size: 1 }],
-      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "ball", x: 1680, z: 1, type: "truck" }, { symbol: "gift", x: 1480, z: 1, type: "truck" }]
+      items: [{ symbol: "apple", x: 320, z: 0, size: 1 }, { symbol: "ball", x: 540, z: 0, size: 1 }, { symbol: "gift", x: 540, z: 1, size: 1 }],
+      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "ball", x: 1680, z: 1, type: "truck" }, { symbol: "gift", x: 1480, z: 1, type: "truck" }],
+      bonus: [{ x: 1050, z: 2 }]
     },
     {
       id: 17,
@@ -239,7 +255,8 @@
       sticker: "Kerroskakku",
       kitchen: !0,
       items: [{ symbol: "banana", x: 380, z: 0, size: 1 }, { symbol: "blueberry", x: 380, z: 1, size: 1 }, { symbol: "apple", x: 600, z: 0, size: 1 }],
-      slots: [{ symbol: "banana", x: 1300, z: 0, type: "table" }, { symbol: "blueberry", x: 1500, z: 0, type: "table" }, { symbol: "apple", x: 1700, z: 0, type: "table" }]
+      slots: [{ symbol: "banana", x: 1300, z: 0, type: "table" }, { symbol: "blueberry", x: 1500, z: 0, type: "table" }, { symbol: "apple", x: 1700, z: 0, type: "table" }],
+      bonus: [{ x: 900, z: 1 }, { x: 1100, z: 2 }]
     },
     {
       id: 18,
@@ -251,7 +268,8 @@
       intro: "v_shh",
       sticker: "Kuorsauskupla",
       items: [{ symbol: "gift", x: 480, z: 0, size: 1, motion: "unto" }, { symbol: "ball", x: 300, z: 1, size: 1 }],
-      slots: [{ symbol: "gift", x: 1040, z: 2, type: "shelf" }, { symbol: "ball", x: 1040, z: 0, type: "shelf" }]
+      slots: [{ symbol: "gift", x: 1040, z: 2, type: "shelf" }, { symbol: "ball", x: 1040, z: 0, type: "shelf" }],
+      bonus: [{ x: 760, z: 2 }]
     },
     {
       id: 19,
@@ -264,7 +282,8 @@
       sticker: "Y\xF6taivas",
       evening: !0,
       items: [{ symbol: "star", x: 400, z: 0, size: 1 }, { symbol: "star", x: 600, z: 0, size: 1 }, { symbol: "star", x: 600, z: 1, size: 1 }],
-      slots: [{ symbol: "star", x: 1100, z: 2, type: "shelf" }, { symbol: "star", x: 1400, z: 2, type: "shelf" }, { symbol: "star", x: 1700, z: 2, type: "shelf" }]
+      slots: [{ symbol: "star", x: 1100, z: 2, type: "shelf" }, { symbol: "star", x: 1400, z: 2, type: "shelf" }, { symbol: "star", x: 1700, z: 2, type: "shelf" }],
+      bonus: [{ x: 850, z: 1 }, { x: 1550, z: 2 }]
     },
     {
       id: 20,
@@ -277,7 +296,8 @@
       sticker: "Kaikki yst\xE4v\xE4t",
       dock: "load",
       items: [{ symbol: "apple", x: 320, z: 0, size: 1 }, { symbol: "bear", x: 500, z: 1, size: 1 }, { symbol: "gift", x: 680, z: 0, size: 1 }, { symbol: "ball", x: 860, z: 0, size: 1 }],
-      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "bear", x: 1480, z: 1, type: "truck" }, { symbol: "gift", x: 1680, z: 1, type: "truck" }, { symbol: "ball", x: 1680, z: 0, type: "truck" }]
+      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "bear", x: 1480, z: 1, type: "truck" }, { symbol: "gift", x: 1680, z: 1, type: "truck" }, { symbol: "ball", x: 1680, z: 0, type: "truck" }],
+      bonus: [{ x: 1100, z: 1 }]
     }
   ], freePlay = {
     id: 0,
@@ -929,8 +949,11 @@
   }
 
   // src/game/magnet.js
+  function covered(g, item) {
+    return item.z >= 2 ? !1 : g.items.some((o) => o !== item && o !== g.load && !o.home && Math.abs(o.x - item.x) < 2 && o.z > item.z);
+  }
   function targets(g) {
-    return g.load ? g.slots.filter((s) => !s.full && (g.data.free || s.symbol === g.load.symbol)) : g.items.filter((i) => !i.home);
+    return g.load ? g.slots.filter((s) => !s.full && (g.data.free || s.symbol === g.load.symbol)) : g.items.filter((i) => !i.home && !covered(g, i));
   }
   function nearby(g, dir, manual = !1) {
     let radius = g.help >= 3 ? feel.expanded : g.load ? feel.delivery : feel.pickup, best = null, nearest = 1 / 0;
@@ -983,7 +1006,12 @@
   // src/game/level.js
   var clamp = (x, lo, hi) => Math.max(lo, Math.min(x, hi)), approach = (x, to, step) => x + clamp(to - x, -step, step), copy = (o) => Object.assign({}, o), Level = class {
     constructor(data) {
-      this.data = data, this.width = data.width, this.x = data.start, this.dir = data.dir, this.v = this.held = this.z = this.ticks = this.help = this.idle = this.pause = 0, this.items = data.items.map(copy), this.slots = data.slots.map(copy), this.load = this.lock = this.ignore = this.released = this.job = this.auto = null, this.done = !1, this.events = [], this.cat = this.items.find((i) => i.motion === "unto"), this.ball = this.items.find((i) => i.motion === "bounce"), this.wake = -300, this.bounceTick = 0, this.progress();
+      this.data = data, this.width = data.width, this.x = data.start, this.dir = data.dir, this.v = this.held = this.z = this.ticks = this.help = this.idle = this.pause = 0, this.items = data.items.map(copy), this.slots = data.slots.map(copy), this.load = this.lock = this.ignore = this.released = this.job = this.auto = null, this.done = !1, this.events = [], this.cat = this.items.find((i) => i.motion === "unto"), this.ball = this.items.find((i) => i.motion === "bounce"), this.wake = -300, this.bounceTick = 0, this.bonus = (data.bonus || []).map((b) => Object.assign({ got: !1 }, b)), this.bonusTick = -1e3, this.progress();
+    }
+    // Bonus stars: drive past one with the forks at its height to collect it.
+    collectBonus() {
+      for (let b of this.bonus)
+        b.got || b.z !== this.z || Math.abs(this.x - b.x) < 62 && (b.got = !0, this.bonusTick = this.ticks, this.events.push("bonus"));
     }
     get tip() {
       let a = this.job;
@@ -1109,7 +1137,7 @@
     tick() {
       if (this.done) return;
       let dt = 1 / 60;
-      if (this.ticks++, (this.ball || this.cat) && specials(this), this.assist(), this.previousX = this.x, this.job) {
+      if (this.ticks++, this.collectBonus(), (this.ball || this.cat) && specials(this), this.assist(), this.previousX = this.x, this.job) {
         let moving = ["raise", "lower"].includes(this.job.kind);
         if (this.animate(dt), !moving) return;
       }
@@ -1281,8 +1309,8 @@
   function cargo(a, item, x, y, pulse) {
     let g = a.game, v = a.view, idx = symbols.indexOf(item.symbol), loaded = item === g.load, lit = item === g.lock, still = a.prefs.reduced, turning = loaded && g.job && g.job.kind === "turn", sway = turning ? g.dir > 0 ? 1 : 2 : 0, gift = item.symbol === "gift", scale = item === g.next ? pulse : 1, angle = 0;
     !still && gift && turning && (angle = -g.dir * 0.09 * Math.sin(Math.PI * g.job.t)), !still && item.motion === "fruit" && loaded && (angle = 0.07 * Math.sin(g.ticks / 5) * g.v / feel.speed), !loaded && !item.home && y === 560 && v.draw("truck_parts", x, y, 124, 22, 0, 256, 256, 0, 0.3), !still && item === g.ball && !loaded && !item.home && !item.resting && (y -= g.ballHeight || 0), lit && v.draw(shelf(v), x, y - 51, 158, 158, 6, 256, 256);
-    let frame = gift ? 15 + item.size * 3 + (item.home ? 1 : lit ? 2 : 0) : idx % 4 * 5 + (item.home ? 3 : lit ? 4 : sway);
-    v.draw(idx < 4 ? "cargo_a" : "cargo_b", x, y - 54 * scale, 124 * scale, 114 * scale, frame, 200, 200, angle), item === g.cat && nap(a, item, x, y), item.home || badge(v, item.symbol, x + (loaded ? g.dir : 1) * 39, y - 26, 36);
+    let frame = gift ? 15 + item.size * 3 + (item.home ? 1 : lit ? 2 : 0) : idx % 4 * 5 + (item.home ? 3 : lit ? 4 : sway), under = !loaded && !item.home && covered(g, item);
+    v.draw(idx < 4 ? "cargo_a" : "cargo_b", x, y - 54 * scale, 124 * scale, 114 * scale, frame, 200, 200, angle, under ? 0.62 : 1), item === g.cat && nap(a, item, x, y), item.home || badge(v, item.symbol, x + (loaded ? g.dir : 1) * 39, y - 26, 36);
   }
 
   // src/screens/layout.js
@@ -1403,6 +1431,33 @@
       a.view.draw("fx", x + dx, y + dy, 24, 24, i % 5, 128, 128, t * i, 1 - t * t);
     }
   }
+  function bonusStars(a) {
+    let g = a.game, v = a.view, left = a.camera, t = g.ticks, still = a.prefs.reduced;
+    if (g.bonus) {
+      for (let b of g.bonus) {
+        let x = b.x - left;
+        if (b.got) {
+          let age = (t - g.bonusTick) / 40;
+          if (age >= 0 && age < 1 && Math.abs(x) < 2e3)
+            for (let i = 0; i < 6; i++) {
+              let ang = i * Math.PI / 3;
+              v.draw("fx", x + Math.cos(ang) * 70 * age, feel.heights[b.z] - 50 + Math.sin(ang) * 70 * age - (still ? 0 : 20 * age), 26, 26, i % 5, 128, 128, age * 3, 1 - age);
+            }
+          continue;
+        }
+        if (x < -80 || x > v.w + 80) continue;
+        let bob = still ? 0 : Math.sin(t / 14 + b.x) * 7, y = feel.heights[b.z] - 58 + bob;
+        v.draw("truck_parts", x, feel.heights[b.z] + 2, 70, 16, 0, 256, 256, 0, 0.22), v.draw("fx", x, y, 92, 92, 0, 128, 128, still ? 0 : t / 90, 0.55), v.draw("ui_b", x, y, 62, 62, 4, 256, 256, still ? 0 : 0.12 * Math.sin(t / 18));
+      }
+      if (g.bonus.length && !g.data.free) {
+        let got = g.bonus.filter((b) => b.got).length;
+        for (let i = 0; i < g.bonus.length; i++) {
+          let cx = v.w - 46 - (g.bonus.length - 1 - i) * 50;
+          v.draw("ui_b", cx, g.help >= 4 ? 236 : 62, 46, 46, 4, 256, 256, 0, i < got ? 1 : 0.32);
+        }
+      }
+    }
+  }
   function play(a) {
     let g = a.game, v = a.view, w = v.w, left = a.camera, t = g.ticks, still = a.prefs.reduced, beat = still ? 0 : Math.sin(t / 10), pulse = 1 + (g.help >= 1 ? 0.055 : 0) * beat, target = g.data.free ? null : g.next, world = g.data.world;
     for (let i = 0; i < 3; i++) {
@@ -1490,7 +1545,7 @@
     ), d && body(), a.prefs.stars && a.prefs.stars.length === 20 && v.draw("truck_parts", x - 24 * g.dir, 373 + dip, 66, 55, 32, 128, 128);
     for (let dx of d ? [-26, 59] : [-65, 0]) v.draw("truck_parts", x + dx, 540, 53, 53, 5 + d, 256, 256);
     let length = d ? 234 : 126;
-    if (v.draw("truck_parts", g.tip - left - 4 * g.dir, g.height - 3, length, length / 6, 3 + d, 256, 256, d ? -0.16 : 0), (g.load || pickup) && cargo(a, g.load || pickup, g.tip - left, g.height, pulse), rise && v.ctx.restore(), v.draw("fg_w" + world, w / 2, 683, 1365, 170), g.data.free || g.items.forEach((item, i) => {
+    if (v.draw("truck_parts", g.tip - left - 4 * g.dir, g.height - 3, length, length / 6, 3 + d, 256, 256, d ? -0.16 : 0), (g.load || pickup) && cargo(a, g.load || pickup, g.tip - left, g.height, pulse), bonusStars(a), rise && v.ctx.restore(), v.draw("fg_w" + world, w / 2, 683, 1365, 170), g.data.free || g.items.forEach((item, i) => {
       let k = g.items.length === 4 ? 0.84 : 1, cx = w / 2 + (i - (g.items.length - 1) / 2) * 218 * k;
       badge(v, item.symbol, cx - 59 * k, 78, 87 * k), v.draw("ui_b", cx, 80, 31 * k, 31 * k, 10, 256, 256, -Math.PI / 2), v.draw(shelf(v), cx + 60 * k, 82, 82 * k, 102 * k, item.home ? 1 : 0, 256, 256), badge(v, item.symbol, cx + 60 * k, 76, 57 * k), item.home && v.draw("ui_b", cx + 80 * k, 103, 64 * k, 64 * k, 4, 256, 256);
     }), target && (g.help >= 1 || g.load && !g.lock || t - a.wrong < 45)) {
@@ -1740,7 +1795,7 @@
         let move = g.next.z < g.z ? "v_down" : g.next.z > g.z ? "v_up1" : "v_carry";
         q.request("v_" + g.load.symbol, 3, !0, g.data.free ? null : move);
       }
-      if (id === "wrong" && (this.wrong = g.ticks, q.request("v_try", 2, !1, "v_same")), id === "hint2") {
+      if (id === "bonus" && (this.sound.play("s_star_gain"), g.bonus.every((b) => b.got) && this.sound.play("s_fanfare")), id === "wrong" && (this.wrong = g.ticks, q.request("v_try", 2, !1, "v_same")), id === "hint2") {
         let hint = hintButton(g);
         q.request(g.forkTarget ? g.load ? "v_lower" : "v_lift" : hint === "down" ? "v_down" : hint === "up" ? g.z ? "v_up2" : "v_up1" : g.load ? "v_carry" : "v_drive", 3);
       }
