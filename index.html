@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Every Era Games – iPad browser games</title>
   <style>
     body{font-family:sans-serif;background:#111;color:#eee;max-width:720px;margin:auto;padding:20px;line-height:1.5}
@@ -12,6 +12,9 @@
     .desc{color:#bbb;font-size:0.95em;display:block;margin-top:2px}
     .badge{display:inline-block;font-size:0.75em;background:#3a2f16;color:#ffd87a;border:1px solid #8a6d2b;border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:middle}
   </style>
+<style id="ipad-rotation-fix-css">
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+</style>
 </head>
 <body>
   <h1>Every Era Games</h1>
@@ -402,5 +405,49 @@
       <span class="desc">Trellisbell is a single-screen conservatory platformer for iPad touch screens, for one or two players. Clover and Sorrel grow instant vine-ladders and use ribbon-wands to clear the garden gremlins from 40 chambers and rescue Dr. Marigold.</span>
     </li>
 </ul>
+<script id="ipad-rotation-fix">
+/* iPad rotation fix: reset zoom/scroll and relayout after iOS Safari settles the new viewport. */
+(function () {
+  var w = window, d = document;
+  if (w.__ipadRotationFix) { return; }
+  w.__ipadRotationFix = true;
+  var pending = false;
+  function setVh() {
+    var h = w.innerHeight || d.documentElement.clientHeight || 0;
+    if (h > 0 && d.documentElement.style && d.documentElement.style.setProperty) {
+      // Keep a page's own --vh convention: Surveywake stores the full height in px.
+      var unit = (h * 0.01) + 'px';
+      if (w.__ipadRotationFixPxVh) { unit = h + 'px'; }
+      d.documentElement.style.setProperty('--vh', unit);
+    }
+  }
+  function relayout() {
+    try { w.scrollTo(0, 0); } catch (e) {}
+    setVh();
+    pending = true;
+    try {
+      var ev;
+      if (typeof w.Event === 'function') {
+        try { ev = new w.Event('resize'); } catch (e2) { ev = null; }
+      }
+      if (!ev) { ev = d.createEvent('Event'); ev.initEvent('resize', true, true); }
+      w.dispatchEvent(ev);
+    } catch (e3) {}
+    setTimeout(function () { pending = false; }, 0);
+  }
+  function schedule() {
+    relayout();
+    setTimeout(relayout, 120);
+    setTimeout(relayout, 350);
+  }
+  function onResize() {
+    if (pending) { return; }
+    schedule();
+  }
+  w.addEventListener('orientationchange', schedule, false);
+  w.addEventListener('resize', onResize, false);
+  setVh();
+})();
+</script>
 </body>
 </html>

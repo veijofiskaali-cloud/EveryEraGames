@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Little Helper: Animal Rescue</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="Help the villagers and bring the lost baby animals home. No ads, works offline.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: capacitor: ionic:; script-src 'self' capacitor: ionic:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: capacitor: ionic:; connect-src 'self' capacitor: ionic:">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,6 +14,9 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/game.css">
+<style id="ipad-rotation-fix-css">
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+</style>
 </head>
 <body>
 <canvas id="world"></canvas>
@@ -32,5 +35,49 @@
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
+<script id="ipad-rotation-fix">
+/* iPad rotation fix: reset zoom/scroll and relayout after iOS Safari settles the new viewport. */
+(function () {
+  var w = window, d = document;
+  if (w.__ipadRotationFix) { return; }
+  w.__ipadRotationFix = true;
+  var pending = false;
+  function setVh() {
+    var h = w.innerHeight || d.documentElement.clientHeight || 0;
+    if (h > 0 && d.documentElement.style && d.documentElement.style.setProperty) {
+      // Keep a page's own --vh convention: Surveywake stores the full height in px.
+      var unit = (h * 0.01) + 'px';
+      if (w.__ipadRotationFixPxVh) { unit = h + 'px'; }
+      d.documentElement.style.setProperty('--vh', unit);
+    }
+  }
+  function relayout() {
+    try { w.scrollTo(0, 0); } catch (e) {}
+    setVh();
+    pending = true;
+    try {
+      var ev;
+      if (typeof w.Event === 'function') {
+        try { ev = new w.Event('resize'); } catch (e2) { ev = null; }
+      }
+      if (!ev) { ev = d.createEvent('Event'); ev.initEvent('resize', true, true); }
+      w.dispatchEvent(ev);
+    } catch (e3) {}
+    setTimeout(function () { pending = false; }, 0);
+  }
+  function schedule() {
+    relayout();
+    setTimeout(relayout, 120);
+    setTimeout(relayout, 350);
+  }
+  function onResize() {
+    if (pending) { return; }
+    schedule();
+  }
+  w.addEventListener('orientationchange', schedule, false);
+  w.addEventListener('resize', onResize, false);
+  setVh();
+})();
+</script>
 </body>
 </html>

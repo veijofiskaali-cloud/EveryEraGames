@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi"><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kattilamestari · Mittaa, osta ja kokkaa"><meta name="format-detection" content="telephone=no"><title>Kattilamestari · Mittaa, osta ja kokkaa — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script>window.__ipadAR = [[".recipe-picture .dish-art", 1.9], [".dish-photo", 1.45], [".hero-dish .dish-photo", 1.3], [".recipe-picture .dish-photo", 1.55], [".completed-dish .dish-photo", 1], [".hero-dish .dish-photo", 1.6], [".recipe-picture .dish-photo", 1.25], [".hero-dish .dish-photo", 1.6]];
+<html lang="fi"><head><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kattilamestari · Mittaa, osta ja kokkaa"><meta name="format-detection" content="telephone=no"><title>Kattilamestari · Mittaa, osta ja kokkaa — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script>window.__ipadAR = [[".recipe-picture .dish-art", 1.9], [".dish-photo", 1.45], [".hero-dish .dish-photo", 1.3], [".recipe-picture .dish-photo", 1.55], [".completed-dish .dish-photo", 1], [".hero-dish .dish-photo", 1.6], [".recipe-picture .dish-photo", 1.25], [".hero-dish .dish-photo", 1.6]];
 (function() {
   var w = window, d = document;
   try {
@@ -5781,7 +5781,10 @@ footer {
     margin: 0 0 12px;
   }
 }
-</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23234c3c'/%3E%3Cpath d='M15 26h34v17q0 10-17 10T15 43Z' fill='%23e8bd75'/%3E%3Cpath d='M12 23h40M29 16h6' stroke='%23e8bd75' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"></head>
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23234c3c'/%3E%3Cpath d='M15 26h34v17q0 10-17 10T15 43Z' fill='%23e8bd75'/%3E%3Cpath d='M12 23h40M29 16h6' stroke='%23e8bd75' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"><style id="ipad-rotation-fix-css">
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+</style>
+</head>
 <body><a class="skip" href="#main">Siirry peliin</a><header id="header"></header><nav id="steps" aria-label="Pelin vaiheet"></nav><main id="main" tabindex="-1"></main><footer><span>Kattilamestari <span class="version">0.3</span></span><span>Harjoitushinnat · Peliaika · Tallennus omalle laitteelle</span><button data-action="about">Tietoa pelistä ja lähteet</button></footer><div id="notice" role="status" aria-live="polite"></div><dialog id="dialog"><div id="modal-content"></div></dialog><noscript>Peli tarvitsee JavaScriptin.</noscript><script>var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
 var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
@@ -7255,4 +7258,48 @@ const __workbook = '<!doctype html><html lang="fi"><head><meta charset="utf-8"><
     return {};
   })();
 })();
-</script></body></html>
+</script><script id="ipad-rotation-fix">
+/* iPad rotation fix: reset zoom/scroll and relayout after iOS Safari settles the new viewport. */
+(function () {
+  var w = window, d = document;
+  if (w.__ipadRotationFix) { return; }
+  w.__ipadRotationFix = true;
+  var pending = false;
+  function setVh() {
+    var h = w.innerHeight || d.documentElement.clientHeight || 0;
+    if (h > 0 && d.documentElement.style && d.documentElement.style.setProperty) {
+      // Keep a page's own --vh convention: Surveywake stores the full height in px.
+      var unit = (h * 0.01) + 'px';
+      if (w.__ipadRotationFixPxVh) { unit = h + 'px'; }
+      d.documentElement.style.setProperty('--vh', unit);
+    }
+  }
+  function relayout() {
+    try { w.scrollTo(0, 0); } catch (e) {}
+    setVh();
+    pending = true;
+    try {
+      var ev;
+      if (typeof w.Event === 'function') {
+        try { ev = new w.Event('resize'); } catch (e2) { ev = null; }
+      }
+      if (!ev) { ev = d.createEvent('Event'); ev.initEvent('resize', true, true); }
+      w.dispatchEvent(ev);
+    } catch (e3) {}
+    setTimeout(function () { pending = false; }, 0);
+  }
+  function schedule() {
+    relayout();
+    setTimeout(relayout, 120);
+    setTimeout(relayout, 350);
+  }
+  function onResize() {
+    if (pending) { return; }
+    schedule();
+  }
+  w.addEventListener('orientationchange', schedule, false);
+  w.addEventListener('resize', onResize, false);
+  setVh();
+})();
+</script>
+</body></html>

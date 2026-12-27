@@ -1,4 +1,4 @@
-<!doctype html><html lang="fi"><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pikku Traktorikuski"><meta name="format-detection" content="telephone=no"><title>Pikku Traktorikuski — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script>window.__ipadAR = [];
+<!doctype html><html lang="fi"><head><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pikku Traktorikuski"><meta name="format-detection" content="telephone=no"><title>Pikku Traktorikuski — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script>window.__ipadAR = [];
 (function() {
   var w = window, d = document;
   try {
@@ -1946,7 +1946,10 @@ kbd {
   background: #4e8155;
   box-shadow: 0 3px 0 #355d3c;
 }
-</style></head><body><div id="app"></div><script>(() => {
+</style><style id="ipad-rotation-fix-css">
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+</style>
+</head><body><div id="app"></div><script>(() => {
   var __defProp = Object.defineProperty;
   var __defProps = Object.defineProperties;
   var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
@@ -3789,4 +3792,48 @@ kbd {
     if (!show && tid !== null) release();
   }, 150);
 })();
-</script></body></html>
+</script><script id="ipad-rotation-fix">
+/* iPad rotation fix: reset zoom/scroll and relayout after iOS Safari settles the new viewport. */
+(function () {
+  var w = window, d = document;
+  if (w.__ipadRotationFix) { return; }
+  w.__ipadRotationFix = true;
+  var pending = false;
+  function setVh() {
+    var h = w.innerHeight || d.documentElement.clientHeight || 0;
+    if (h > 0 && d.documentElement.style && d.documentElement.style.setProperty) {
+      // Keep a page's own --vh convention: Surveywake stores the full height in px.
+      var unit = (h * 0.01) + 'px';
+      if (w.__ipadRotationFixPxVh) { unit = h + 'px'; }
+      d.documentElement.style.setProperty('--vh', unit);
+    }
+  }
+  function relayout() {
+    try { w.scrollTo(0, 0); } catch (e) {}
+    setVh();
+    pending = true;
+    try {
+      var ev;
+      if (typeof w.Event === 'function') {
+        try { ev = new w.Event('resize'); } catch (e2) { ev = null; }
+      }
+      if (!ev) { ev = d.createEvent('Event'); ev.initEvent('resize', true, true); }
+      w.dispatchEvent(ev);
+    } catch (e3) {}
+    setTimeout(function () { pending = false; }, 0);
+  }
+  function schedule() {
+    relayout();
+    setTimeout(relayout, 120);
+    setTimeout(relayout, 350);
+  }
+  function onResize() {
+    if (pending) { return; }
+    schedule();
+  }
+  w.addEventListener('orientationchange', schedule, false);
+  w.addEventListener('resize', onResize, false);
+  setVh();
+})();
+</script>
+</body></html>

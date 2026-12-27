@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#172e39">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="./art/icon.png">
@@ -15,6 +15,9 @@
   <link rel="modulepreload" crossorigin href="./assets/interface-legacy-DW3gmjq4.js">
   <link rel="modulepreload" crossorigin href="./assets/_commonjsHelpers-legacy-4WVIEHdj.js">
   <link rel="modulepreload" crossorigin href="./assets/phaser-legacy-B1lA3XAQ.js">
+<style id="ipad-rotation-fix-css">
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+</style>
 </head><body>
 <div id="boot" role="status"><b>Threadcrown</b><span>Loading…</span><i>The first start can take a moment on older devices.</i></div>
 <div id="game">
@@ -23,4 +26,48 @@
 </div>
   <script crossorigin id="vite-legacy-polyfill" src="./assets/polyfills-legacy-Cpfc7H7R.js"></script>
   <script crossorigin id="vite-legacy-entry" data-src="./assets/index-legacy-DWZlN0RZ.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
+<script id="ipad-rotation-fix">
+/* iPad rotation fix: reset zoom/scroll and relayout after iOS Safari settles the new viewport. */
+(function () {
+  var w = window, d = document;
+  if (w.__ipadRotationFix) { return; }
+  w.__ipadRotationFix = true;
+  var pending = false;
+  function setVh() {
+    var h = w.innerHeight || d.documentElement.clientHeight || 0;
+    if (h > 0 && d.documentElement.style && d.documentElement.style.setProperty) {
+      // Keep a page's own --vh convention: Surveywake stores the full height in px.
+      var unit = (h * 0.01) + 'px';
+      if (w.__ipadRotationFixPxVh) { unit = h + 'px'; }
+      d.documentElement.style.setProperty('--vh', unit);
+    }
+  }
+  function relayout() {
+    try { w.scrollTo(0, 0); } catch (e) {}
+    setVh();
+    pending = true;
+    try {
+      var ev;
+      if (typeof w.Event === 'function') {
+        try { ev = new w.Event('resize'); } catch (e2) { ev = null; }
+      }
+      if (!ev) { ev = d.createEvent('Event'); ev.initEvent('resize', true, true); }
+      w.dispatchEvent(ev);
+    } catch (e3) {}
+    setTimeout(function () { pending = false; }, 0);
+  }
+  function schedule() {
+    relayout();
+    setTimeout(relayout, 120);
+    setTimeout(relayout, 350);
+  }
+  function onResize() {
+    if (pending) { return; }
+    schedule();
+  }
+  w.addEventListener('orientationchange', schedule, false);
+  w.addEventListener('resize', onResize, false);
+  setVh();
+})();
+</script>
 </body></html>
