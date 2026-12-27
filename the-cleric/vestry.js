@@ -1259,21 +1259,24 @@
       name: 'The ringer’s child',
       blurb:
         'You grew up under the bell of a village two valleys away, and learned its ropes before your letters. When it cracked, you were the one who heard it first.',
-      gift: 'One more phial of holy water.',
+      gift: 'One more phial of holy water, and +20 devotion.',
+      bonus: { faith: 20 },
       grant: g => g.addPhial('water', 1)
     },
     novice: {
       name: 'The hospice novice',
       blurb:
         'You kept the night lamps at a hospice for the dying. The oil and the prayers were the same each night; only the names changed.',
-      gift: 'A flask of votive oil.',
+      gift: 'A flask of votive oil, and Mend heals a quarter more.',
+      bonus: { mend: 0.25 },
       grant: g => g.addPhial('oil', 1)
     },
     penitent: {
       name: 'The road penitent',
       blurb:
         'You walked the pilgrim road for a debt you do not speak of, mending fences and graves for bread. Your hands know iron better than psalms.',
-      gift: 'Two fragments for the forge.',
+      gift: 'Two fragments for the forge, +15 vitality, +3 armour and +2 mace damage.',
+      bonus: { health: 15, armor: 3, damage: 2 },
       grant: g => {
         g.player.scrap = (Number(g.player.scrap) || 0) + 2;
         return 2;
@@ -1296,6 +1299,8 @@
     if (!p.backgroundGranted) {
       bg.grant(this);
       p.backgroundGranted = true;
+      if (typeof this.maxHP === 'function') p.hp = this.maxHP();
+      if (typeof this.maxFaith === 'function') p.faith = this.maxFaith();
     }
     this.emit('changed');
     this.emit('save');

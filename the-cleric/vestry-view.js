@@ -1002,12 +1002,27 @@
     root.innerHTML =
       '<header class="creation-top"><button type="button" class="creation-back">‹ Back</button><h2>A new pilgrim</h2><span class="eyebrow">THE ROAD TO BELLHOLLOW</span></header><div class="creation-body"><section class="creation-backgrounds creation-panel"><span class="eyebrow">BEFORE BELLHOLLOW</span><div class="background-list"></div><p class="background-blurb"></p><small class="background-gift"></small></section><section class="creation-center"><div class="creation-stage"></div><footer class="creation-foot"><label><span class="eyebrow">NAME</span><input type="text" maxlength="18" autocomplete="off" spellcheck="false" placeholder="Required" aria-label="Your name"></label><small class="creation-note">Give your pilgrim a name to begin.</small><div class="creation-actions"><button type="button" class="creation-random">Random look</button><button type="button" class="primary creation-go" disabled>Walk to Bellhollow →</button></div></footer></section><section class="creation-look creation-panel"><span class="eyebrow">HOW YOU ARE SEEN</span><div class="look-controls"></div></section></div>';
     document.querySelector('#game-root').append(root);
-    const stage = root.querySelector('.creation-stage'),
-      paint = () => {
+    const stage = root.querySelector('.creation-stage');
+    let paintQueued = 0;
+    const paint = () => {
+        const fig = stage.querySelector('.equipment-figure');
+        if (fig) {
+          fig.dataset.look = JSON.stringify(C.normalizeLook(look));
+          C.LookArt?.dress(stage);
+          fitFigure();
+          return;
+        }
         stage.innerHTML = litFigure(figureOf, look);
         C.LookArt?.dress(stage);
         fitFigure();
       };
+    const schedulePaint = () => {
+      if (paintQueued) return;
+      paintQueued = requestAnimationFrame(() => {
+        paintQueued = 0;
+        paint();
+      });
+    };
     // Safari 12 has no aspect-ratio: the preview figure (width:auto, height set) collapsed
     // to zero width there. Give it half its height, as the 1:2 aspect ratio would.
     const fitFigure = () => {
@@ -1024,7 +1039,7 @@
       look,
       l => {
         look = l;
-        paint();
+        schedulePaint();
       },
       button
     );

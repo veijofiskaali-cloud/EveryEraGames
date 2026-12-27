@@ -399,15 +399,19 @@
         this.path = C.route(this.map, p, C.canStand(this.map, stop.x, stop.y) ? stop : e);
       }
     }
+    backgroundBonus(kind) {
+      const bg = C.BACKGROUNDS && C.BACKGROUNDS[this.player.background];
+      return (bg && bg.bonus && bg.bonus[kind]) || 0;
+    }
     maxHP() {
       var _a;
-      let n = 100 + (this.player.level - 1) * 7 + this.player.healthPoints * 8;
+      let n = 100 + (this.player.level - 1) * 7 + this.player.healthPoints * 8 + this.backgroundBonus('health');
       for (const id of Object.values(this.player.equipment)) n += ((_a = C.ITEMS[id]) == null ? void 0 : _a.health) || 0;
       return n;
     }
     maxFaith() {
       var _a;
-      let n = 100 + this.player.faithPoints * 10;
+      let n = 100 + this.player.faithPoints * 10 + this.backgroundBonus('faith');
       for (const id of Object.values(this.player.equipment)) n += ((_a = C.ITEMS[id]) == null ? void 0 : _a.faith) || 0;
       return n;
     }
@@ -426,13 +430,13 @@
           return a + (((_a = C.ITEMS[id]) == null ? void 0 : _a.armor) || 0);
         },
         0
-      );
+      ) + this.backgroundBonus("armor");
     }
     weapon() {
       return C.ITEMS[this.player.equipment.weapon] || C.ITEMS.pilgrim_mace;
     }
     damage() {
-      return this.weapon().damage + (this.player.level - 1) * 1.8 + this.player.powerPoints * 2;
+      return this.weapon().damage + (this.player.level - 1) * 1.8 + this.player.powerPoints * 2 + this.backgroundBonus('damage');
     }
     combo() {
       return this.player.secondary ? C.COMBOS[[this.player.domain, this.player.secondary].sort().join("+")] : null;
@@ -1023,7 +1027,7 @@
       p.faith -= cost;
       p.healCD = p.mendStyle === "quick" ? 3 : 4;
       let h = Math.round(
-        (27 + p.level * 2 + this.itemStat("mendBonus")) * (p.mendStyle === "quick" ? 0.72 : 1)
+        (27 + p.level * 2 + this.itemStat("mendBonus")) * (1 + this.backgroundBonus('mend')) * (p.mendStyle === "quick" ? 0.72 : 1)
       ), over = Math.max(0, p.hp + h - this.maxHP());
       p.hp = Math.min(this.maxHP(), p.hp + h);
       this.lastCombat = this.time;

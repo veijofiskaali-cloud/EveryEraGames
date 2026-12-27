@@ -1,0 +1,669 @@
+{
+  "audio/boarding.m4a": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/boarding.mp3": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/combat.m4a": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/combat.mp3": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/foley.m4a": {
+    "license": "Original",
+    "source": "tools/sound.js"
+  },
+  "audio/foley.mp3": {
+    "license": "Original",
+    "source": "tools/sound.js"
+  },
+  "audio/intro_master.m4a": {
+    "license": "Original",
+    "source": "tools/audio/intro.py",
+    "production": "Original Every Era Games composition and mix. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md). Narration: Kokoro-82M v1.0 synthetic voice (Apache-2.0), blend of bm_fable and bm_lewis."
+  },
+  "audio/intro_master.mp3": {
+    "license": "Original",
+    "source": "tools/audio/intro.py",
+    "production": "Original Every Era Games composition and mix. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md). Narration: Kokoro-82M v1.0 synthetic voice (Apache-2.0), blend of bm_fable and bm_lewis."
+  },
+  "audio/menu.m4a": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/menu.mp3": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_1.m4a": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_1.mp3": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_2.m4a": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_2.mp3": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_3.m4a": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_3.mp3": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_4.m4a": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_4.mp3": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_5.m4a": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_5.mp3": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_6.m4a": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_6.mp3": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_7.m4a": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_7.mp3": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_8.m4a": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/sector_8.mp3": {
+    "license": "Original",
+    "source": "tools/audio/stems.py",
+    "production": "Original Every Era Games composition. Orchestra: MuseScore MS Basic soundfont (MIT, notice in tools/audio/MS-Basic-LICENSE.md)."
+  },
+  "audio/stingers/every_era_splash.m4a": {
+    "license": "Original",
+    "source": "tools/brand.js"
+  },
+  "audio/stingers/every_era_splash.mp3": {
+    "license": "Original",
+    "source": "tools/brand.js"
+  },
+  "fonts/exo-2.txt": {
+    "license": "OFL",
+    "source": "https://github.com/googlefonts/Exo-2.0",
+    "notice": "fonts/exo-2.txt"
+  },
+  "fonts/exo-2.woff": {
+    "license": "OFL",
+    "source": "https://github.com/googlefonts/Exo-2.0",
+    "notice": "fonts/exo-2.txt"
+  },
+  "fonts/inter.txt": {
+    "license": "OFL",
+    "source": "https://github.com/rsms/inter",
+    "notice": "fonts/inter.txt"
+  },
+  "fonts/inter.woff": {
+    "license": "OFL",
+    "source": "https://github.com/rsms/inter",
+    "notice": "fonts/inter.txt"
+  },
+  "fonts/jetbrains-mono.txt": {
+    "license": "OFL",
+    "source": "https://github.com/JetBrains/JetBrainsMono",
+    "notice": "fonts/jetbrains-mono.txt"
+  },
+  "fonts/jetbrains-mono.woff": {
+    "license": "OFL",
+    "source": "https://github.com/JetBrains/JetBrainsMono",
+    "notice": "fonts/jetbrains-mono.txt"
+  },
+  "nebulae/sector_01_fg.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_01_meridian.jpg": {
+    "license": "Original",
+    "source": "tools/art/paintings.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief. Cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_02_bastion.jpg": {
+    "license": "Original",
+    "source": "tools/art/paintings.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief. Cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_02_fg.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_03_crucible.jpg": {
+    "license": "Original",
+    "source": "tools/art/paintings.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief. Cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_03_fg.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_04_fg.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_04_shoals.jpg": {
+    "license": "Original",
+    "source": "tools/art/paintings.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief. Cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_05_choir.jpg": {
+    "license": "Original",
+    "source": "tools/art/paintings.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief. Cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_05_fg.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_06_fg.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_06_marches.jpg": {
+    "license": "Original",
+    "source": "tools/art/paintings.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief. Cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_07_fg.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_07_vaults.jpg": {
+    "license": "Original",
+    "source": "tools/art/paintings.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief. Cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_08_drift.jpg": {
+    "license": "Original",
+    "source": "tools/art/paintings.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief. Cropped and packed by tools/art/pack.py."
+  },
+  "nebulae/sector_08_fg.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/breach.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/orbital_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/every_era.png": {
+    "license": "Original",
+    "source": "tools/brand.js"
+  },
+  "sprites/hulls_atlas_0.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/hulls_atlas_1.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/hulls_atlas_2.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/hulls_atlas_3.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/isometric_deck_0.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/isometric_deck_1.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/isometric_deck_2.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/isometric_deck_3.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/portraits_atlas.jpg": {
+    "license": "Original",
+    "source": "tools/art/paintings.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief. Cropped and packed by tools/art/pack.py."
+  },
+  "sprites/portraits_expr.jpg": {
+    "license": "Original",
+    "source": "tools/art/paintings.json",
+    "production": "OpenAI ImageGen expression edits of the original 24 companion paintings, assembled by tools/art/pack.py."
+  },
+  "sprites/reach_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/defenders_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/compartments_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/stations_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "sprites/ui_hud_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "Original Every Era Games Forma-Pipe models rendered in Blender Cycles as shape guides (tools/art/models.py, light.py), repainted with OpenAI ImageGen from the prompts in tools/art/repaint.json, keyed and packed by tools/art/pack.py."
+  },
+  "video/intro_en.vtt": {
+    "license": "Original",
+    "source": "tools/phase2.js"
+  },
+  "video/prime.mp4": {
+    "license": "Original",
+    "source": "tools/brand.js"
+  },
+  "video/the_reach_awakens_720p.mp4": {
+    "license": "Original",
+    "source": "tools/film.js",
+    "production": "Rendered by tools/film.js from the film paintings in tools/art/repaint.json and the shipped sprites, with assets/audio/intro_master.m4a."
+  },
+  "LICENSES.json": {
+    "license": "Original",
+    "source": "assets/LICENSES.json"
+  },
+  "sprites/film_atlas.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rivals.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/clues_atlas.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/cargo_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/hall0.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/hall1.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/hall2.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/hall3.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/hall4.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/hall5.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/hall6.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/hall7.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/hall8.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/hulk.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/sanctum.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/witness.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/glacier.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/beasts_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/wardens_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/company_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms00.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms01.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms02.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms03.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms04.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms05.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms06.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms07.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms08.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms09.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms10.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms11.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms12.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/rooms13.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/shell0.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/shell1.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/shell2.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/shell3.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_0.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_1.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_2.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_3.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_4.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_5.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_6.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_7.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_8.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_9.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_10.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_11.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_12.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_13.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_14.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_15.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/gear_atlas.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Cropped and packed by tools/art/pack.py."
+  },
+  "sprites/goods_atlas.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Cropped and packed by tools/art/pack.py."
+  },
+  "sprites/modules_atlas.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Cropped and packed by tools/art/pack.py."
+  },
+  "sprites/squad_0.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Cropped and packed by tools/art/pack.py."
+  },
+  "sprites/squad_1.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_16.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/voices_17.jpg": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/fx_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  },
+  "sprites/turrets_atlas.png": {
+    "license": "Original",
+    "source": "tools/art/repaint.json",
+    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+  }
+}

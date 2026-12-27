@@ -510,7 +510,8 @@
     // Headless automation sees neither (the cards skip themselves) unless a tool
     // asks for the cinematic; tools that set only ClericPrologueForce get the cards.
     if (globalThis.navigator?.webdriver && !globalThis.ClericCinematicForce && !render) return playCards(opts);
-    let lang = currentLang(opts.lang);
+    // The opening film is in English unless the player switches it with the language button.
+    let lang = opts.lang === 'fi' || opts.lang === 'en' ? opts.lang : 'en';
     const reduced = !render && !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let tl = cinematicTimeline(lang, pilgrim);
     ensureStyle();
