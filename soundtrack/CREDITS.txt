@@ -67,3 +67,21 @@ pw-sportnews.mp3: "Sport News" by humanoide9000 - CC BY 4.0 - Freesound (via pin
 
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Swarmwing soundtrack (swarmwing/music/), 20 tracks. Tracks come from Freesound.org and were re-encoded to MP3.
+swarmwing/music/track11.mp3: "2 soundtrack" by CarnotaurusTeam - CC0 1.0 - https://freesound.org/s/505281/
+swarmwing/music/track12.mp3: "3 soundtrack" by CarnotaurusTeam - CC0 1.0 - https://freesound.org/s/505280/
+swarmwing/music/track13.mp3: "4 soundtrack" by CarnotaurusTeam - CC0 1.0 - https://freesound.org/s/505288/
+swarmwing/music/track14.mp3: "5 soundtrack" by CarnotaurusTeam - CC0 1.0 - https://freesound.org/s/505287/
+swarmwing/music/track15.mp3: "6 soundtrack" by CarnotaurusTeam - CC0 1.0 - https://freesound.org/s/505285/
+swarmwing/music/track16.mp3: "7 soundtrack" by CarnotaurusTeam - CC0 1.0 - https://freesound.org/s/505284/
+swarmwing/music/track17.mp3: "8 soundtrack" by CarnotaurusTeam - CC0 1.0 - https://freesound.org/s/505290/
+swarmwing/music/track18.mp3: "9 soundtrack" by CarnotaurusTeam - CC0 1.0 - https://freesound.org/s/505289/
+swarmwing/music/track19.mp3: "GooberWorld" by Seth_Makes_Sounds - CC0 1.0 - https://freesound.org/s/687336/
+swarmwing/music/track20.mp3: "Vidya Gamey Mewsic" by Seth_Makes_Sounds - CC0 1.0 - https://freesound.org/s/671557/
+swarmwing/music/track21.mp3: "Chippy Song Thing" by Seth_Makes_Sounds - CC0 1.0 - https://freesound.org/s/663445/
+swarmwing/music/track22.mp3: "Simple Game Music Loop" by Seth_Makes_Sounds - CC0 1.0 - https://freesound.org/s/684511/
+swarmwing/music/track23.mp3: "Some Game Music [120bpm]" by Seth_Makes_Sounds - CC0 1.0 - https://freesound.org/s/713035/
+swarmwing/music/track24.mp3: "8 Bit Video Game Fight Music" by bone666138 - CC0 1.0 - https://freesound.org/s/466998/
+swarmwing/music/track25.mp3: "retro wave style track" by JackyLaCracotte - CC0 1.0 - https://freesound.org/s/515778/
+swarmwing/music/track3.mp3, track4.mp3, track7.mp3, track8.mp3, track10.mp3: see fs682843, fs663444, fs505283, fs505282, fs683457 above.
