@@ -363,7 +363,8 @@
     const render = !!opts.render || renderParam();
     if (opts.cards) return playCards(opts);
     if (((_a2 = globalThis.navigator) == null ? void 0 : _a2.webdriver) && !globalThis.ClericCinematicForce && !render) return playCards(opts);
-    let lang = currentLang(opts.lang);
+    // The opening film is in English unless the player switches it with the language button.
+    let lang = opts.lang === "fi" || opts.lang === "en" ? opts.lang : "en";
     const reduced = !render && !!((_b = globalThis.matchMedia) == null ? void 0 : _b.call(globalThis, "(prefers-reduced-motion: reduce)").matches);
     let tl = cinematicTimeline(lang, pilgrim);
     ensureStyle();

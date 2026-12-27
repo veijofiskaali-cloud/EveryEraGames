@@ -783,13 +783,26 @@
       if (!prepare(FIGURE) || s.failed) return FIGURE.file;
       const can = render(FIGURE, look);
       if (!can) return FIGURE.file;
+      // The paper doll is shown a few hundred pixels wide. Encoding the full
+      // 1536x1024 atlas on every slider step blocked the main thread for ~200 ms.
+      // A half-size PNG is stretched back by the SVG image width/height.
+      let preview = can;
+      try {
+        const small = document.createElement('canvas');
+        small.width = Math.max(1, Math.round(can.width / 2));
+        small.height = Math.max(1, Math.round(can.height / 2));
+        const sx = small.getContext('2d');
+        sx.imageSmoothingEnabled = true;
+        sx.drawImage(can, 0, 0, small.width, small.height);
+        preview = small;
+      } catch (e) {}
       // Safari 12 can fail to paint a blob: URL inside an SVG <image>. A PNG data URL is reliable there.
       const url = globalThis.__ios12
-        ? can.toDataURL('image/png')
-        : await new Promise(ok => can.toBlob(b => ok(b ? URL.createObjectURL(b) : can.toDataURL()), 'image/png'));
+        ? preview.toDataURL('image/png')
+        : await new Promise(ok => preview.toBlob(b => ok(b ? URL.createObjectURL(b) : preview.toDataURL()), 'image/png'));
       figureUrls.set(key, url);
       // Keep a few recent looks; let older ones go.
-      while (figureUrls.size > 6) {
+      while (figureUrls.size > 24) {
         const [old, u] = figureUrls.entries().next().value;
         figureUrls.delete(old);
         if (u.startsWith('blob:')) URL.revokeObjectURL(u);

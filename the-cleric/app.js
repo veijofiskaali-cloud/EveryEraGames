@@ -3418,7 +3418,9 @@
   window.addEventListener('pointercancel', cancelMouse);
   canvas.addEventListener('lostpointercapture', cancelMouse);
   canvas.addEventListener('contextmenu', e => e.preventDefault());
+  const touchOwns = e => e.pointerType === 'touch' && (typeof window.TouchEvent !== 'undefined' || 'ontouchstart' in window);
   canvas.addEventListener('pointermove', e => {
+    if (touchOwns(e)) return;
     if (game && renderer) {
       if (e.pointerType === 'touch') {
         dragWorld(e);
@@ -3433,6 +3435,7 @@
     if (renderer) renderer.lootPointer = null;
   });
   canvas.addEventListener('pointerdown', e => {
+    if (touchOwns(e)) return;
     if (!game || game.paused) return;
     sound.init();
     if (e.pointerType === 'touch') {
@@ -3463,6 +3466,7 @@
   }
   for (const type of ['pointerup', 'pointercancel'])
     canvas.addEventListener(type, e => {
+      if (touchOwns(e)) return;
       if (e.pointerId === joyId) return dropStick();
       const from = worldTouch;
       if (!from || e.pointerId !== from.id) return;
@@ -3550,6 +3554,7 @@
     if (knob) knob.style.transform = '';
   };
   stick.addEventListener('pointerdown', e => {
+    if (touchOwns(e)) return;
     if (!game || game.paused) return;
     fingers = true;
     stick.setPointerCapture(e.pointerId);
@@ -3558,10 +3563,12 @@
     setJoy(e);
   });
   stick.addEventListener('pointermove', e => {
+    if (touchOwns(e)) return;
     if (e.pointerId === joyId) setJoy(e);
   });
   for (const type of ['pointerup', 'pointercancel'])
     stick.addEventListener(type, e => {
+      if (touchOwns(e)) return;
       if (e.pointerId === joyId) dropStick();
     });
 
@@ -3819,6 +3826,7 @@
   }
   for (const b of document.querySelectorAll('[data-touch]')) {
     b.addEventListener('pointerdown', e => {
+      if (touchOwns(e)) return;
       e.preventDefault();
       b.setPointerCapture(e.pointerId);
       fingers = true;
@@ -3833,7 +3841,8 @@
       else action(a);
     });
     for (const ty of ['pointerup', 'pointercancel'])
-      b.addEventListener(ty, () => {
+      b.addEventListener(ty, e => {
+        if (touchOwns(e)) return;
         if (b.dataset.touch === 'attack') {
           touchAttack = false;
           maceLets();
