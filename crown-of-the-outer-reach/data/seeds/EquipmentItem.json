@@ -1,0 +1,1 @@
+{"id":"eq_w04_trench_sweeper","code":"W04","name":"Trench-Sweeper Flechette Gun","slot":"WEAPON","class_restriction":["vanguard"],"damage":52,"ap_cost":3,"range_tiles":5,"price_cr":4600,"durability_max":90,"wear_rate":"MED","repair_spare_part_ids":["P01_firing_pin","P02_recoil_spring"]}
