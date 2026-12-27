@@ -112,14 +112,26 @@
   }
   function ang(w, x, y){ return Math.atan2(y - w.cy, x - w.cx) * 180 / Math.PI; }
   function center(w){ var b = w.el.getBoundingClientRect(); w.cx = b.left + b.width / 2; w.cy = b.top + b.height / 2; w.rad = b.width / 2; }
+  // Touch/mouse wheel response: small deadzone, then a smooth curve that is gentle
+  // near the centre (small finger movements no longer oversteer) and still reaches full
+  // lock at the end of the wheel's travel, so hairpins stay comfortable.
+  var WHEEL_DZ = 0.07;
+  function steerCurve(v){
+    var a = Math.abs(v);
+    if (a <= WHEEL_DZ) return 0;
+    var x = (a - WHEEL_DZ) / (1 - WHEEL_DZ);
+    if (x > 1) x = 1;
+    var y = Math.pow(x, 1.5);
+    return v < 0 ? -y : y;
+  }
+  window.__pwWheelCurve = steerCurve;
   function setDeg(w, d){
     if (d > MAXDEG) d = MAXDEG; if (d < -MAXDEG) d = -MAXDEG;
     w.deg = d;
     w.el.style.webkitTransform = "rotate(" + d.toFixed(1) + "deg)";
     w.el.style.transform = "rotate(" + d.toFixed(1) + "deg)";
     var v = d / MAXDEG;
-    if (Math.abs(v) < 0.04) v = 0;
-    st.steer[w.player] = v;
+    st.steer[w.player] = steerCurve(v);
   }
   function grab(w, x, y, id, mouse){
     center(w);
