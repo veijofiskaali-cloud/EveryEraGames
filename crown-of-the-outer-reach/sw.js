@@ -1,4 +1,4 @@
-const version = "cotr-ab4c59f9b916fafa8dc88b87bbc642c70a4bd6c2ce4ef92e9204061ca8605239";
+const version = "cotr-472a6dc60d3bb74f434944f9205b437dfab9b9b5d7752331a8d29d3469d3baa8";
 const files = [
   "./",
   "index.html",
@@ -7,7 +7,6 @@ const files = [
   "assets/fonts/inter.woff",
   "assets/fonts/exo-2.woff",
   "assets/fonts/jetbrains-mono.woff",
-  "assets/video/prime.mp4",
   "assets/sprites/every_era.png",
   "assets/audio/stingers/every_era_splash.m4a",
   "assets/audio/stingers/every_era_splash.mp3",
