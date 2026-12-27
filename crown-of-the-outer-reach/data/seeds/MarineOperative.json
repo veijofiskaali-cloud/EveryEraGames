@@ -1,0 +1,1 @@
+{"id":"op_02_vanguard_talon","callsign":"Vanguard-2 'Talon'","class_id":"vanguard","level":4,"hp_max":118,"ap_max":8,"speed_ctb":105,"o2_tank_sec":360,"loadout":{"weapon_id":"eq_w04_trench_sweeper","armor_id":"eq_a03_void_carapace","utility_ids":["eq_u02_breach_charge","eq_u05_med_gel"]},"perks":["bulkhead_rush","magnetic_boots_ii"],"status":"READY"}
