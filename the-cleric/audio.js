@@ -753,7 +753,7 @@
         this.limiter.connect(c.destination);
       } else this.master.connect(c.destination);
       this.groups = {};
-      for (const name of ['music', 'effects', 'ambient', 'voices']) this.groups[name] = c.createGain();
+      for (const name of ['music', 'effects', 'ambient', 'voices']) this.groups[name] = c.createGain(); if (name === "music" && window.__eegReg) window.__eegReg(this.groups[name]); if (name === 'music' && window.__eegReg) window.__eegReg(this.groups[name]);
       this.musicDuck = c.createGain();
       this.ambientDuck = c.createGain();
       this.groups.effects.connect(this.master);

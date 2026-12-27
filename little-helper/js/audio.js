@@ -14,7 +14,7 @@
   A.unlock = function () {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { ctx = new C(); } catch (e) { return; }
-      mg = ctx.createGain(); sg = ctx.createGain(); vg = ctx.createGain(); mg.gain.value = .34; sg.gain.value = .55; vg.gain.value = 1; mg.connect(ctx.destination); sg.connect(ctx.destination); vg.connect(ctx.destination);
+      mg = window.__eegReg(ctx.createGain()); sg = ctx.createGain(); vg = ctx.createGain(); mg.gain.value = .34; sg.gain.value = .55; vg.gain.value = 1; mg.connect(ctx.destination); sg.connect(ctx.destination); vg.connect(ctx.destination);
       const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); A.ready = true; if (want) A.play(want, true); pump();
     }
     if (ctx.state !== 'running' && ctx.resume) { const p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }

@@ -1,4 +1,4 @@
-<!doctype html><html lang="fi"><head><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pikku Traktorikuski"><meta name="format-detection" content="telephone=no"><title>Pikku Traktorikuski — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script>window.__ipadAR = [];
+<!doctype html><html lang="fi"><head><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pikku Traktorikuski"><meta name="format-detection" content="telephone=no"><title>Pikku Traktorikuski — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script src="soundtrack-config.js"></script><script src="../soundtrack/switcher.js"></script><script>window.__ipadAR = [];
 (function() {
   var w = window, d = document;
   try {
@@ -3263,7 +3263,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     const speaking = (_a = window.speechSynthesis) == null ? void 0 : _a.speaking;
     this.gain.gain.setTargetAtTime(active ? (game.speed > 4 ? 0.021 : 6e-3) * (speaking ? 0.25 : 1) : 0, this.ctx.currentTime, 0.08);
     this.osc.frequency.setTargetAtTime(45 + ((game == null ? void 0 : game.speed) || 0) * 0.28, this.ctx.currentTime, 0.1);
-    if (active && profile.music && clock - this.musicAt > 3) {
+    if (active && profile.music && !window.__eegExternalMusic && clock - this.musicAt > 3) {
       this.musicAt = clock;
       this.tone([196, 247, 294, 330, 392][Math.floor(clock / 3) % 5], 0.5, 0.013);
     }

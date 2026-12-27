@@ -618,7 +618,7 @@ function actx(){
   var AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   try { M.ctx = new AC(); } catch(e){ return null; }
-  M.gain = M.ctx.createGain(); M.gain.gain.value = 0; M.gain.connect(M.ctx.destination);
+  M.gain = window.__eegReg ? window.__eegReg(M.ctx.createGain()) : M.ctx.createGain(); M.gain.gain.value = 0; M.gain.connect(M.ctx.destination);
   return M.ctx;
 }
 function load(url, cb){

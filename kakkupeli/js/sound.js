@@ -65,7 +65,7 @@
     if (want === name && song) return; KK.musicStop(); want = name; if (!KK.musicOn()) return;
     const inline = window.KK_INLINE && window.KK_INLINE['audio/' + name + '.mp3'];
     fetch(inline ? KK.asset('audio/' + name + '.mp3') : 'audio/' + name + '.mp3').then(function (q) { return q.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (buf) {
-      if (want !== name || song || !KK.musicOn()) return; song = ctx.createBufferSource(); songGain = ctx.createGain(); song.buffer = buf; song.loop = !!loop; if (loop && buf.duration > KK.LOOP + .2) { song.loopStart = .1; song.loopEnd = .1 + KK.LOOP; } songGain.gain.value = loop ? .16 : .7; song.connect(songGain); songGain.connect(out); song.start(0);
+      if (want !== name || song || !KK.musicOn()) return; song = ctx.createBufferSource(); songGain = window.__eegReg(ctx.createGain()); song.buffer = buf; song.loop = !!loop; if (loop && buf.duration > KK.LOOP + .2) { song.loopStart = .1; song.loopEnd = .1 + KK.LOOP; } songGain.gain.value = loop ? .16 : .7; song.connect(songGain); songGain.connect(out); song.start(0);
       const me = song; song.onended = function () { if (song === me) song = null; };
     }).catch(function () { /* musiikki ei ole välttämätön */ });
   };

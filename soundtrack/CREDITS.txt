@@ -1,0 +1,69 @@
+EveryEraGames shared soundtrack library (soundtrack/)
+
+Used by the in-game music button (note icon) that was added to the games.
+Tracks come from Freesound.org and were re-encoded to 96 kbps MP3.
+
+fs259312.mp3: "Amateur Ukulele Music Loop" by qubodup - CC BY 4.0 - https://freesound.org/s/259312/
+fs369405.mp3: "Music Box - J. Brahms - Opus 39 - Waltz no 3" by Flying_Deer_Fx - CC0 1.0 - https://freesound.org/s/369405/
+fs381973.mp3: "Music box lullaby" by csnmedia - CC0 1.0 - https://freesound.org/s/381973/
+fs449935.mp3: "Epic Finale (loop)" by X3nus - CC BY 4.0 - https://freesound.org/s/449935/
+fs505282.mp3: "10 soundtrack" by CarnotaurusTeam - CC0 1.0 - https://freesound.org/s/505282/
+fs505283.mp3: "1 soundtrack" by CarnotaurusTeam - CC0 1.0 - https://freesound.org/s/505283/
+fs545454.mp3: "Chiptune Heist Music" by Bertsz - CC0 1.0 - https://freesound.org/s/545454/
+fs560450.mp3: "Calming Background Music Guitar Loop" by Migfus20 - CC BY 4.0 - https://freesound.org/s/560450/
+fs561024.mp3: "Bright and jovial melody" by AndreyPsyche - CC BY 4.0 - https://freesound.org/s/561024/
+fs565185.mp3: "ww2 1945 action loop" by X3nus - CC BY 4.0 - https://freesound.org/s/565185/
+fs566208.mp3: "It's time for an adventure" by AwaziXosh - CC0 1.0 - https://freesound.org/s/566208/
+fs607233.mp3: "Hard Choice (String Pizzicato)" by younoise - CC0 1.0 - https://freesound.org/s/607233/
+fs607942.mp3: "Retro arcade music #3" by BloodPixelHero - CC BY 4.0 - https://freesound.org/s/607942/
+fs608392.mp3: "April Showers: Sweet Lo-Fi Piano Vibes" by kjartan_abel - CC BY 4.0 - https://freesound.org/s/608392/
+fs608398.mp3: "Retro arcade music #4" by BloodPixelHero - CC BY 4.0 - https://freesound.org/s/608398/
+fs610068.mp3: "Game music loop #7" by BloodPixelHero - CC BY 4.0 - https://freesound.org/s/610068/
+fs611463.mp3: "Adventure theme" by BloodPixelHero - CC BY 4.0 - https://freesound.org/s/611463/
+fs611603.mp3: "Adventure theme #2" by BloodPixelHero - CC BY 4.0 - https://freesound.org/s/611603/
+fs615013.mp3: "Game music loop #8" by BloodPixelHero - CC BY 4.0 - https://freesound.org/s/615013/
+fs639933.mp3: "Blue Sky" by Sergmusic - CC0 1.0 - https://freesound.org/s/639933/
+fs653120.mp3: "Eventide Song Loop" by StephieQueen - CC BY 4.0 - https://freesound.org/s/653120/
+fs653157.mp3: "Happy Winter Loop Music" by mikewhite12 - CC0 1.0 - https://freesound.org/s/653157/
+fs663444.mp3: "Chiptune EDM Song" by Seth_Makes_Sounds - CC0 1.0 - https://freesound.org/s/663444/
+fs676422.mp3: "Music for a Podcast or Animation, or...?" by Dave_Girtsman - CC BY 4.0 - https://freesound.org/s/676422/
+fs682843.mp3: "Chip Dance" by Seth_Makes_Sounds - CC0 1.0 - https://freesound.org/s/682843/
+fs683457.mp3: "Dope Video Game Boss Music" by Seth_Makes_Sounds - CC0 1.0 - https://freesound.org/s/683457/
+fs688457.mp3: "Cunning Bugs (Pizzicato)" by younoise - CC0 1.0 - https://freesound.org/s/688457/
+fs691837.mp3: "Easy Going Music Loop" by Seth_Makes_Sounds - CC0 1.0 - https://freesound.org/s/691837/
+fs695628.mp3: "Castle Dance Loop" by Ncone - CC0 1.0 - https://freesound.org/s/695628/
+fs714924.mp3: "A Positive And Inspiring Ambient" by Muyo5438 - CC BY 4.0 - https://freesound.org/s/714924/
+fs735624.mp3: "Sierra Serenade" by city11 - CC0 1.0 - https://freesound.org/s/735624/
+fs743842.mp3: "Gentle Landscapes" by ViraMiller - CC BY 4.0 - https://freesound.org/s/743842/
+fs744334.mp3: "Harmonious Serenade" by ViraMiller - CC BY 4.0 - https://freesound.org/s/744334/
+fs744849.mp3: "Classical Victorian Violin Waltz" by humanoide9000 - CC BY 4.0 - https://freesound.org/s/744849/
+fs744879.mp3: "Soft Piano and Acoustic Guitar" by ViraMiller - CC BY 4.0 - https://freesound.org/s/744879/
+fs746383.mp3: "Magical Morning Serenade" by ViraMiller - CC BY 4.0 - https://freesound.org/s/746383/
+fs746386.mp3: "Sunshine Melodies" by ViraMiller - CC BY 4.0 - https://freesound.org/s/746386/
+fs746694.mp3: "Elevated Mood with Acoustic Guitar" by ViraMiller - CC BY 4.0 - https://freesound.org/s/746694/
+fs755409.mp3: "Orchestral Loop 2" by Ncone - CC0 1.0 - https://freesound.org/s/755409/
+fs755797.mp3: "shoreline healing" by wkalmar - CC0 1.0 - https://freesound.org/s/755797/
+fs767837.mp3: "Blessed Hall  (Opening, trailer, epic music, Free CCBY)" by SunixMuz - CC BY 4.0 - https://freesound.org/s/767837/
+fs771838.mp3: "Warm Hug" by mellotrix9898 - CC0 1.0 - https://freesound.org/s/771838/
+fs774883.mp3: "Background music of uncertainty" by Destructo20 - CC0 1.0 - https://freesound.org/s/774883/
+fs808501.mp3: "First Battle" Fantasy Combat Background Music Loop 135bpm in E Minor" by ManuelGraf - CC BY 4.0 - https://freesound.org/s/808501/
+fs810857.mp3: "Piano Ambience chord progression 82bpm (sharps keys not quantized, natural)" by CVLTIV8R - CC0 1.0 - https://freesound.org/s/810857/
+fs824892.mp3: "Piano Loop Fugue Machine 120bpm #001" by bassimat - CC0 1.0 - https://freesound.org/s/824892/
+fs840648.mp3: "Joyful Game Loop - Kitty Yarn Play" by Venus17 - CC0 1.0 - https://freesound.org/s/840648/
+fs859607.mp3: "Sleepy Upright Piano Seamless Loop" by blankie.rest - CC0 1.0 - https://freesound.org/s/859607/
+fs866742.mp3: "Lo-Fi Piano Loop D - Happiness  9 Amin 80 BPM 2" by holizna - CC0 1.0 - https://freesound.org/s/866742/
+fs876602.mp3: "Respectable Chartered Accountancy" by DontCallMeTwinky - CC0 1.0 - https://freesound.org/s/876602/
+hc-softfuture.mp3: "Soft Futuristic Soundscape" by Matio888 - CC BY 4.0 - Freesound (via harvest-concordat)
+hc-spacetravel.mp3: "Space Travel" by Antenalosmusic - CC0 1.0 - Freesound (via harvest-concordat)
+hc-starwalk.mp3: "Star Walk" by szegvari - CC0 1.0 - Freesound (via harvest-concordat)
+pw-164bpm.mp3: "164 BPM" by Seth_Makes_Sounds - CC0 1.0 - Freesound (via pinwheel-speedway)
+pw-8bitracing.mp3: "8-bit Racing" by Breviceps - CC0 1.0 - Freesound (via pinwheel-speedway)
+pw-aurora.mp3: "Aurora Ride" by Venus17 - CC0 1.0 - Freesound (via pinwheel-speedway)
+pw-cyber.mp3: "Cyber Race" by jammerboy70 - CC0 1.0 - Freesound (via pinwheel-speedway)
+pw-japanese.mp3: "Japanese Gaming" by Tomentum+ - CC BY 4.0 - Freesound (via pinwheel-speedway)
+pw-racesong.mp3: "Race Song" by neko_4444 - CC0 1.0 - Freesound (via pinwheel-speedway)
+pw-retrofunk.mp3: "Retro Funk" by sonically_sound - CC BY 4.0 - Freesound (via pinwheel-speedway)
+pw-sportnews.mp3: "Sport News" by humanoide9000 - CC BY 4.0 - Freesound (via pinwheel-speedway)
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
