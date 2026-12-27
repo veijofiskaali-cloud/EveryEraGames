@@ -17,15 +17,19 @@ Assets
   assets/audio/music/sting_*  short stingers                       original (made for the game)
   assets/audio/sfx/*          sound effects (MP3 + AAC)            original (made for the game)
 
-Music (assets/audio/music/, from Freesound; trimmed, looped with a crossfade and loudness-normalised)
-  title          "Orchestral Loop 2" by Ncone - CC0 1.0 - https://freesound.org/s/755409/
-  hangar         "Adventure theme #2" by BloodPixelHero - CC BY 4.0 - https://freesound.org/s/611603/
-  s1, s2         "Adventure theme" by BloodPixelHero - CC BY 4.0 - https://freesound.org/s/611463/
-  s3, s4         "Epic Finale (loop)" by X3nus - CC BY 4.0 - https://freesound.org/s/449935/
-  s5, s6         "Blessed Hall" by SunixMuz - CC BY 4.0 - https://freesound.org/s/767837/
-  s7, s8         "First Battle" by ManuelGraf - CC BY 4.0 - https://freesound.org/s/808501/
-  boss           "ww2_1945_action_loop" by X3nus - CC BY 4.0 - https://freesound.org/s/565185/
-  ending         "It's time for an adventure" by AwaziXosh - CC0 1.0 - https://freesound.org/s/566208/
+Music (assets/audio/music/, from Freesound; silence trimmed, loudness-normalised, re-encoded to MP3 + AAC)
+  title          "Realm of Adventure" by waxsocks - CC0 1.0 - https://freesound.org/s/683938/
+  hangar         "Magical Morning Serenade" by ViraMiller - CC BY 4.0 - https://freesound.org/s/746383/
+  s1             "Blue Sky" by Sergmusic - CC0 1.0 - https://freesound.org/s/639933/
+  s2             "Bright and jovial melody" by AndreyPsyche - CC BY 4.0 - https://freesound.org/s/561024/
+  s3             "Sunshine Melodies" by ViraMiller - CC BY 4.0 - https://freesound.org/s/746386/
+  s4             "Happy 8bit Pixel Adventure" by edtijo - CC0 1.0 - https://freesound.org/s/240376/
+  s5             "Orchestral Adventure Theme" by TheoJT - CC BY 4.0 - https://freesound.org/s/569782/
+  s6             "Joyful Game Loop - Kitty Yarn Play" by Venus17 - CC0 1.0 - https://freesound.org/s/840648/
+  s7             "Cinematic orchestral adventure music" by humanoide9000 - CC BY 4.0 - https://freesound.org/s/689177/
+  s8             "Emotional appealing adventure soundtrack" by MusicByMisterbates - CC0 1.0 - https://freesound.org/s/716478/
+  boss           "Castle Dance Loop" by Ncone - CC0 1.0 - https://freesound.org/s/695628/
+  ending         "Little, happy tune" by cabled_mess - CC0 1.0 - https://freesound.org/s/335361/
   CC BY 4.0: https://creativecommons.org/licenses/by/4.0/   CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
 Fonts
