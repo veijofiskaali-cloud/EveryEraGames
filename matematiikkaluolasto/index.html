@@ -1,15 +1,26 @@
 <!doctype html>
-<html lang="fi">
+<html lang="fi" translate="no" class="notranslate">
   <head>
     <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Math Dungeon</title>
     <link rel="icon" href="data:," />
     <style>html,body{color:#e8e6f5;background:#0b0d1a;height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}#game{touch-action:none;width:100%;height:100%;display:block;position:fixed;top:0;bottom:0;left:0;right:0}</style>
-    <script src="soundtrack-config.js"></script><script src="../soundtrack/switcher.js"></script><script defer src="./assets/index-CHMXoCXV.js"></script>
+    <script src="soundtrack-config.js"></script><script src="../soundtrack/switcher.js"></script><script defer src="./assets/index-CpbPfcl7.js"></script>
     <link rel="stylesheet" href="./assets/index-DlTuQgTY.css">
   <style id="ipad-rotation-fix-css">
 html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+</style>
+  <style id="math-dungeon-music-button-position">
+/* Soundtrack note button sits below the top HUD row (Spellbook, Notebook, Settings, crystals). */
+#eeg-music-btn { top: calc(74px + env(safe-area-inset-top, 0px)) !important; }
+#eeg-music-menu { top: calc(120px + env(safe-area-inset-top, 0px)) !important; }
+/* Portrait: the room/objective panel fills the row under the buttons, so go below that panel. */
+@media (orientation: portrait) {
+  #eeg-music-btn { top: calc(126px + env(safe-area-inset-top, 0px)) !important; }
+  #eeg-music-menu { top: calc(172px + env(safe-area-inset-top, 0px)) !important; }
+}
 </style>
 </head>
   <body>
