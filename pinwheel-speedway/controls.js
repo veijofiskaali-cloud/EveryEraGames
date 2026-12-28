@@ -115,13 +115,20 @@
   // Touch/mouse wheel response: small deadzone, then a smooth curve that is gentle
   // near the centre (small finger movements no longer oversteer) and still reaches full
   // lock at the end of the wheel's travel, so hairpins stay comfortable.
-  var WHEEL_DZ = 0.07;
+  // Defaults tightened (deadzone 0.07 -> 0.03, curve exponent 1.5 -> 1.2). The in-game
+  // Deadzone / Slack setting (window.__pwSteer, set by the game bundle) adjusts both live.
+  var WHEEL_DZ = 0.03, WHEEL_EXP = 1.2;
   function steerCurve(v){
+    var S = window.__pwSteer;
+    var dz = S && typeof S.dz === "number" ? S.dz : WHEEL_DZ;
+    var ex = S && typeof S.exp === "number" ? S.exp : WHEEL_EXP;
+    if (!(dz >= 0)) dz = WHEEL_DZ; if (dz > 0.6) dz = 0.6;
+    if (!(ex > 0.5)) ex = WHEEL_EXP; if (ex > 3) ex = 3;
     var a = Math.abs(v);
-    if (a <= WHEEL_DZ) return 0;
-    var x = (a - WHEEL_DZ) / (1 - WHEEL_DZ);
+    if (a <= dz) return 0;
+    var x = (a - dz) / (1 - dz);
     if (x > 1) x = 1;
-    var y = Math.pow(x, 1.5);
+    var y = Math.pow(x, ex);
     return v < 0 ? -y : y;
   }
   window.__pwWheelCurve = steerCurve;
