@@ -10,3 +10,17 @@ Gimbal Atlas music (Freesound), trimmed, crossfade-looped and loudness-normalise
 
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+28.12.2026: all game tracks lengthened (short loops repeated with crossfaded joins) and
+made seamless: trailing silence/fades trimmed, 4 s equal-power crossfade from the end
+into the start, loudness matched to about -18 LUFS.
+
+Soundtrack menu (note button): the seven Freesound tracks above/below were processed the
+same way and are stored in ../music/. Eleven new long original tracks were generated with
+Codex native sound generation (GPT Astra 6.3) for Gimbal Atlas and loop-crossfaded:
+Star Chart Waltz, Observatory Lullaby, Parchment Atlas, Cloud Islands, Compass Rose,
+Moonlit Meridian, Lantern Orrery, Harbour of Maps, Northern Sky Atlas,
+Quiet Orrery Night, Windrose Meadow.
+
+The note-button menu lists all 25 tracks: the seven game tracks (from audio/),
+the seven lengthened Freesound tracks and the eleven new original tracks.
