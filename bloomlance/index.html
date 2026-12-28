@@ -281,13 +281,14 @@ function handleTouchEnd(id) {
 
 /* ---------------- buttons ---------------- */
 var buttons = [];
+var PLAY_BOTTOM = 530; /* ladybird stays above the bottom control strip */
 function layoutButtons() {
   buttons = [
-    { id: 'firebtn', x: 922, y: 640, r: 66, label: 'USE' },
-    { id: 'w0', x: 790, y: 700, r: 40, label: '' },
-    { id: 'w1', x: 722, y: 640, r: 40, label: '' },
-    { id: 'w2', x: 790, y: 580, r: 40, label: '' },
-    { id: 'w3', x: 858, y: 520, r: 40, label: '' },
+    { id: 'firebtn', x: 930, y: 664, r: 58, label: 'USE' },
+    { id: 'w0', x: 548, y: 668, r: 40, label: '' },
+    { id: 'w1', x: 644, y: 668, r: 40, label: '' },
+    { id: 'w2', x: 740, y: 668, r: 40, label: '' },
+    { id: 'w3', x: 836, y: 668, r: 40, label: '' },
     { id: 'pause', x: 984, y: 118, r: 28, label: '' }
   ];
 }
@@ -325,7 +326,7 @@ var game = {
 };
 
 var DAYS = [
-  { name: 'Day 1 · Seedling Morning', pests: [['aphid', 8], ['caterpillar', 3]], weeds: 10, weedRate: 7, spawnEvery: 2.6, music: 'garden1' },
+  { name: 'Day 1 · Seedling Morning', pests: [['aphid', 6], ['caterpillar', 2]], weeds: 6, weedRate: 11, spawnEvery: 4.2, music: 'garden1', gentle: 0.55, slowPests: 0.78, grace: 4.5 },
   { name: 'Day 2 · Aphid Swarm', pests: [['aphid', 12], ['caterpillar', 5], ['shieldbug', 2]], weeds: 14, weedRate: 6, spawnEvery: 2.3, music: 'garden1' },
   { name: 'Day 3 · Creeping Snails', pests: [['snail', 5], ['aphid', 8], ['caterpillar', 5], ['shieldbug', 3]], weeds: 18, weedRate: 5.5, spawnEvery: 2.1, music: 'garden2' },
   { name: 'Day 4 · Spitting Beetles', pests: [['shieldbug', 7], ['snail', 4], ['aphid', 10], ['caterpillar', 6]], weeds: 22, weedRate: 5, spawnEvery: 1.9, music: 'garden2' },
@@ -351,9 +352,9 @@ var weedsCleared = 0, pestsSquished = 0, flowersSaved = 0;
 
 function buildGarden() {
   beds = [
-    { x: 90, y: 150, w: 250, h: 500 },
-    { x: 388, y: 150, w: 250, h: 500 },
-    { x: 686, y: 150, w: 250, h: 500 }
+    { x: 90, y: 150, w: 250, h: 392 },
+    { x: 388, y: 150, w: 250, h: 392 },
+    { x: 686, y: 150, w: 250, h: 392 }
   ];
   flowers = [];
   var kinds = ['daisy', 'tulip', 'sunflower', 'bluebell'];
@@ -361,7 +362,7 @@ function buildGarden() {
   for (var b = 0; b < beds.length; b++) {
     for (var r = 0; r < 3; r++) {
       var fx = beds[b].x + beds[b].w / 2 + (r % 2 === 0 ? -8 : 8);
-      var fy = beds[b].y + 90 + r * 160;
+      var fy = beds[b].y + 84 + r * 124;
       flowers.push({ x: fx, y: fy, kind: kinds[k % 4], hp: 100, max: 100, thirst: rand(0.1, 0.5), sway: rand(0, 6), wilt: 0, bloomFlash: 0, seed: k * 7 + 3 });
       k++;
     }
@@ -386,9 +387,9 @@ function startDay(d) {
   var bi = spawnQueue.indexOf('boss');
   if (bi >= 0) { spawnQueue.splice(bi, 1); spawnQueue.push('boss'); }
   for (var w = 0; w < D.weeds; w++) spawnWeed(true);
-  spawnTimer = 1.5; weedTimer = D.weedRate; dayTime = 0;
+  spawnTimer = D.grace || 1.5; weedTimer = D.weedRate; dayTime = 0;
   weedsCleared = 0; pestsSquished = 0;
-  player = { x: 512, y: 690, a: -Math.PI / 2, vx: 0, vy: 0, hp: 5, maxhp: 5, inv: 0, walk: 0, useT: 0, cool: 0, hurt: 0, stepT: 0 };
+  player = { x: 512, y: 524, a: -Math.PI / 2, vx: 0, vy: 0, hp: 5, maxhp: 5, inv: 0, walk: 0, useT: 0, cool: 0, hurt: 0, stepT: 0 };
   /* flowers recover a bit between days, thirst grows */
   for (var f = 0; f < flowers.length; f++) { flowers[f].hp = Math.min(100, flowers[f].hp + 25); }
   game.state = 'play';
@@ -424,6 +425,7 @@ function spawnPest(type) {
   if (type === 'shieldbug') { p.hp = p.max = 5; p.speed = 30; p.r = 24; }
   if (type === 'snail') { p.hp = p.max = 6; p.speed = 20; p.r = 24; }
   if (type === 'boss') { p.hp = p.max = 60; p.speed = 26; p.r = 58; x = 512; y = 60; p.x = x; p.y = y; }
+  if (DAYS[game.day - 1].slowPests) p.speed *= DAYS[game.day - 1].slowPests;
   p.target = nearestFlower(p.x, p.y);
   pests.push(p);
   if (type === 'boss') { game.msg = 'The Hornworm crawls in!'; game.msgT = 2.5; }
@@ -439,6 +441,8 @@ function nearestFlower(x, y) {
   }
   return best;
 }
+
+function gentleF() { var D = DAYS[game.day - 1]; return (game.state !== 'title' && D && D.gentle) ? D.gentle : 1; }
 
 function gardenHealth() {
   var s = 0;
@@ -530,7 +534,7 @@ function updatePlayer(dt) {
   if (ml > 1) { mx /= ml; my /= ml; }
   var spd = 230;
   p.x += mx * spd * dt; p.y += my * spd * dt;
-  p.x = clamp(p.x, 34, W - 34); p.y = clamp(p.y, 104, H - 30);
+  p.x = clamp(p.x, 34, W - 34); p.y = clamp(p.y, 104, PLAY_BOTTOM);
   if (ml > 0.1) {
     var want = Math.atan2(my, mx);
     p.a += angDiff(p.a, want) * Math.min(1, dt * 12);
@@ -643,14 +647,14 @@ function damagePest(e, dmg, idx) {
 function updateWeeds(dt) {
   for (var i = 0; i < weeds.length; i++) {
     var w = weeds[i];
-    w.grow = Math.min(1.25, w.grow + dt * 0.06);
+    w.grow = Math.min(1.25, w.grow + dt * 0.06 * (DAYS[game.day - 1].gentle ? 0.7 : 1));
     w.sway += dt * 1.5;
     if (w.shake > 0) w.shake -= dt;
     /* mature weeds choke nearby flowers */
     if (w.grow > 0.8) {
       for (var f = 0; f < flowers.length; f++) {
         var fl = flowers[f];
-        if (fl.hp > 0 && dist(w.x, w.y, fl.x, fl.y) < 110) fl.hp -= dt * 0.3 * w.grow;
+        if (fl.hp > 0 && dist(w.x, w.y, fl.x, fl.y) < 110) fl.hp -= dt * 0.3 * w.grow * gentleF();
       }
     }
   }
@@ -710,7 +714,7 @@ function updatePests(dt) {
         AudioSys.sfx('bite');
         if (aggro && dp < e.r + 40) hurtPlayer(1);
         else if (e.target && dist(e.x, e.y, e.target.x, e.target.y) < e.r + 44) {
-          e.target.hp -= e.type === 'boss' ? 7 : (e.type === 'snail' ? 4 : 3);
+          e.target.hp -= (e.type === 'boss' ? 7 : (e.type === 'snail' ? 4 : 3)) * gentleF();
           leafBits(e.target.x, e.target.y - 10, 3);
         }
       }
@@ -804,7 +808,7 @@ function updateGlobs(dt) {
     if (!gone) {
       for (var f = 0; f < flowers.length; f++) {
         var fl = flowers[f];
-        if (fl.hp > 0 && dist(g.x, g.y, fl.x, fl.y) < 26) { fl.hp -= g.kind === 'stink' ? 3 : 2; gone = true; break; }
+        if (fl.hp > 0 && dist(g.x, g.y, fl.x, fl.y) < 26) { fl.hp -= (g.kind === 'stink' ? 3 : 2) * gentleF(); gone = true; break; }
       }
     }
     if (gone) {
@@ -828,7 +832,7 @@ function updateFlowers(dt) {
     var f = flowers[i];
     f.sway += dt * 1.2;
     f.thirst = Math.min(1, f.thirst + dt * 0.012);
-    if (f.thirst > 0.85 && f.hp > 0) f.hp -= dt * 0.6;
+    if (f.thirst > 0.85 && f.hp > 0) f.hp -= dt * 0.6 * gentleF();
     if (f.bloomFlash > 0) f.bloomFlash -= dt;
     f.hp = Math.max(0, f.hp);
   }
@@ -920,7 +924,7 @@ function buildBackground() {
   }
   /* gravel paths between beds */
   c.fillStyle = '#c9b48a';
-  var paths = [[0, 96, W, 44], [0, 660, W, 108], [0, 96, 80, H], [350, 96, 28, H], [648, 96, 28, H], [946, 96, 78, H]];
+  var paths = [[0, 96, W, 44], [0, 552, W, 216], [0, 96, 80, H], [350, 96, 28, H], [648, 96, 28, H], [946, 96, 78, H]];
   for (var p = 0; p < paths.length; p++) c.fillRect(paths[p][0], paths[p][1], paths[p][2], paths[p][3]);
   for (var s = 0; s < 1400; s++) {
     var pi = paths[Math.floor(R() * paths.length)];
@@ -1580,7 +1584,7 @@ function drawHud() {
       ctx.beginPath(); ctx.arc(bt.x, bt.y, bt.r, 0, 6.3);
       ctx.fillStyle = wi === weapon ? '#f6d77a' : 'rgba(246,236,208,0.92)'; ctx.fill();
       ctx.lineWidth = wi === weapon ? 6 : 3.5; ctx.strokeStyle = wi === weapon ? '#b8352a' : INK; ctx.stroke();
-      drawWeaponIcon(ctx, wi, bt.x, bt.y, 0.9);
+      drawWeaponIcon(ctx, wi, bt.x, bt.y, 1.05);
     }
     var fb = buttons[0];
     ctx.beginPath(); ctx.arc(fb.x, fb.y, fb.r, 0, 6.3);
@@ -1588,8 +1592,8 @@ function drawHud() {
     ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
     text(weapon === 3 ? 'WATER' : (weapon === 2 ? 'SNIP' : 'USE'), fb.x, fb.y, 26, '#fff6dc', 'center', true, true);
     /* current weapon label */
-    panel(20, 716, 230, 40, 'rgba(246,236,208,0.92)', 12);
-    text(WEAPONS[weapon].name, 135, 736, 22, '#4a3218', 'center', true);
+    panel(20, 648, 230, 40, 'rgba(246,236,208,0.92)', 12);
+    text(WEAPONS[weapon].name, 135, 668, 22, '#4a3218', 'center', true);
   }
 }
 
@@ -1610,17 +1614,84 @@ function drawWeaponIcon(c, i, x, y, s) {
       fillStroke(c, k === 1 ? '#8a7d6c' : '#9a8d7c', 2.2);
     }
   } else if (i === 2) {
-    c.strokeStyle = '#b8352a'; c.lineWidth = 4;
-    c.beginPath(); c.arc(-12, 12, 7, 0, 6.3); c.stroke();
-    c.beginPath(); c.arc(0, 16, 7, 0, 6.3); c.stroke();
-    c.beginPath(); c.moveTo(-8, 6); c.lineTo(16, -18); c.lineTo(12, -8); c.closePath(); fillStroke(c, '#c9ccd0', 2);
-    c.beginPath(); c.moveTo(-2, 10); c.lineTo(20, -6); c.lineTo(12, -6); c.closePath(); fillStroke(c, '#aeb3b8', 2);
+    /* garden scissors: two open steel blades + two red finger loops, joined at a pivot */
+    var blade = function (dir) {
+      c.save(); c.rotate(dir * 0.5);
+      c.beginPath();
+      c.moveTo(-2.5, 2);
+      c.lineTo(-3.2, -17);
+      c.quadraticCurveTo(-2.6, -25, 0.4, -27);
+      c.quadraticCurveTo(3.4, -22, 3.2, -14);
+      c.lineTo(2.6, 2);
+      c.closePath();
+      fillStroke(c, dir < 0 ? '#dfe3e6' : '#bcc2c7', 2.2);
+      c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(-0.6, -3); c.lineTo(-0.8, -20); c.stroke();
+      c.restore();
+    };
+    var shank = function (dir) {
+      c.save(); c.rotate(dir * 0.5);
+      c.strokeStyle = INK; c.lineWidth = 6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(0, 1); c.lineTo(0, 12); c.stroke();
+      c.strokeStyle = '#c8452f'; c.lineWidth = 3.2;
+      c.beginPath(); c.moveTo(0, 1); c.lineTo(0, 12); c.stroke();
+      c.restore();
+    };
+    var loop = function (dir) {
+      c.save(); c.rotate(dir * 0.5); c.translate(0, 19);
+      c.beginPath(); c.ellipse(0, 0, 7.5, 8.5, 0, 0, Math.PI * 2);
+      c.fillStyle = '#d8402f'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = INK; c.stroke();
+      c.beginPath(); c.ellipse(0, 0.5, 3.6, 4.4, 0, 0, Math.PI * 2);
+      c.fillStyle = '#f6ecd2'; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+      c.restore();
+    };
+    shank(-1); shank(1);
+    loop(-1); loop(1);
+    blade(1); blade(-1);
+    c.beginPath(); c.arc(0, 1, 3, 0, Math.PI * 2); fillStroke(c, '#e8c25a', 1.8);
   } else {
-    c.fillStyle = '#6f9fb8'; c.strokeStyle = INK; c.lineWidth = 2.5;
-    c.beginPath(); c.rect(-16, -6, 22, 20); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(6, 0); c.lineTo(22, -12); c.lineTo(24, -8); c.lineTo(7, 6); c.closePath(); c.fill(); c.stroke();
-    c.beginPath(); c.arc(-18, 4, 8, Math.PI * 0.5, Math.PI * 1.5); c.stroke();
-    c.fillStyle = '#8fc4ea'; c.beginPath(); c.arc(24, -2, 3, 0, 6.3); c.fill(); c.beginPath(); c.arc(20, 6, 2.5, 0, 6.3); c.fill();
+    /* classic watering can: round body, arched top handle, long spout, sprinkler rose */
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    /* back handle */
+    c.strokeStyle = INK; c.lineWidth = 6;
+    c.beginPath(); c.arc(-15, 3, 9, Math.PI * 0.5, Math.PI * 1.5); c.stroke();
+    c.strokeStyle = '#5f93ad'; c.lineWidth = 3;
+    c.beginPath(); c.arc(-15, 3, 9, Math.PI * 0.5, Math.PI * 1.5); c.stroke();
+    /* top handle */
+    c.strokeStyle = INK; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(-11, -11); c.quadraticCurveTo(-3, -27, 8, -12); c.stroke();
+    c.strokeStyle = '#6f9fb8'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(-11, -11); c.quadraticCurveTo(-3, -27, 8, -12); c.stroke();
+    /* spout */
+    c.beginPath(); c.moveTo(8, 6); c.lineTo(22, -12); c.lineTo(27, -8); c.lineTo(12, 12); c.closePath();
+    fillStroke(c, '#7fb0c8', 2.4);
+    /* body */
+    c.beginPath();
+    c.moveTo(-15, -10); c.lineTo(9, -10);
+    c.quadraticCurveTo(12, -10, 12, -6); c.lineTo(12, 14);
+    c.quadraticCurveTo(12, 18, 8, 18); c.lineTo(-12, 18);
+    c.quadraticCurveTo(-16, 18, -16, 14); c.lineTo(-16, -6);
+    c.quadraticCurveTo(-16, -10, -15, -10);
+    c.closePath();
+    fillStroke(c, '#6f9fb8', 2.4);
+    /* rim */
+    c.beginPath(); c.ellipse(-3, -10, 13, 3.6, 0, 0, Math.PI * 2); fillStroke(c, '#8fc0d6', 2.2);
+    c.fillStyle = '#3f6a80'; c.beginPath(); c.ellipse(-3, -10, 9, 1.8, 0, 0, Math.PI * 2); c.fill();
+    /* highlight */
+    c.fillStyle = 'rgba(255,255,255,0.45)';
+    c.beginPath(); c.ellipse(-10, 3, 2.2, 8, 0, 0, Math.PI * 2); c.fill();
+    /* sprinkler rose */
+    c.save(); c.translate(26, -12); c.rotate(-0.75);
+    c.beginPath(); c.moveTo(-3, 3); c.lineTo(-7, -4); c.lineTo(7, -4); c.lineTo(3, 3); c.closePath();
+    fillStroke(c, '#a9cede', 2.2);
+    c.fillStyle = INK;
+    for (var h = -4; h <= 4; h += 4) { c.beginPath(); c.arc(h, -2, 0.9, 0, Math.PI * 2); c.fill(); }
+    c.restore();
+    /* drops */
+    c.fillStyle = '#8fc4ea'; c.strokeStyle = INK; c.lineWidth = 1.2;
+    [[33, -3, 2.4], [29, 3, 2], [35, 6, 1.8]].forEach(function (d) {
+      c.beginPath(); c.moveTo(d[0], d[1] - d[2] * 1.5); c.quadraticCurveTo(d[0] + d[2], d[1] + d[2] * 0.4, d[0], d[1] + d[2]); c.quadraticCurveTo(d[0] - d[2], d[1] + d[2] * 0.4, d[0], d[1] - d[2] * 1.5); c.fill(); c.stroke();
+    });
   }
   c.restore();
 }
@@ -1638,10 +1709,10 @@ function drawTitleScene() {
     /* pests peeking around */
     ctx.save(); drawPest(ctx, { type: 'aphid', x: 250, y: 330, a: 0.2, anim: game.time, state: 'spit', spitT: 0.5, r: 17 }); ctx.restore();
     drawPest(ctx, { type: 'caterpillar', x: 770, y: 340, a: Math.PI, anim: game.time, state: 'bite', biteT: 0.6, r: 24 });
-    drawPest(ctx, { type: 'snail', x: 200, y: 560, a: 0, anim: game.time, state: 'walk', r: 24 });
-    drawPest(ctx, { type: 'shieldbug', x: 820, y: 560, a: Math.PI, anim: game.time, state: 'spray', spitT: 0.5, t: game.time, r: 24 });
-    ctx.save(); ctx.translate(330, 590); ctx.scale(1.3, 1.3); drawWeed(ctx, { x: 0, y: 0, kind: 'thistle', grow: 1, size: 1, sway: game.time, shake: 0, seed: 2, hp: 3, max: 3 }); ctx.restore();
-    ctx.save(); ctx.translate(700, 600); ctx.scale(1.3, 1.3); drawWeed(ctx, { x: 0, y: 0, kind: 'dandelion', grow: 1, size: 1, sway: game.time, shake: 0, seed: 2, hp: 3, max: 3 }); ctx.restore();
+    drawPest(ctx, { type: 'snail', x: 200, y: 470, a: 0, anim: game.time, state: 'walk', r: 24 });
+    drawPest(ctx, { type: 'shieldbug', x: 820, y: 470, a: Math.PI, anim: game.time, state: 'spray', spitT: 0.5, t: game.time, r: 24 });
+    ctx.save(); ctx.translate(300, 500); ctx.scale(1.3, 1.3); drawWeed(ctx, { x: 0, y: 0, kind: 'thistle', grow: 1, size: 1, sway: game.time, shake: 0, seed: 2, hp: 3, max: 3 }); ctx.restore();
+    ctx.save(); ctx.translate(724, 500); ctx.scale(1.3, 1.3); drawWeed(ctx, { x: 0, y: 0, kind: 'dandelion', grow: 1, size: 1, sway: game.time, shake: 0, seed: 2, hp: 3, max: 3 }); ctx.restore();
 
     /* title banner */
     panel(212, 100, 600, 110, '#f3e3b8', 18);
