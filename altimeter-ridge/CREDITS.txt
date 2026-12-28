@@ -18,18 +18,16 @@ Assets
   assets/audio/sfx/*          sound effects (MP3 + AAC)            original (made for the game)
 
 Music (assets/audio/music/, from Freesound; silence trimmed, loudness-normalised, re-encoded to MP3 + AAC)
-  title          "Realm of Adventure" by waxsocks - CC0 1.0 - https://freesound.org/s/683938/
-  hangar         "Magical Morning Serenade" by ViraMiller - CC BY 4.0 - https://freesound.org/s/746383/
+  title          "Sunlit Departure" - original music generated for this game (OpenAI Sound), ~124 BPM bright brass march
+  hangar         "Homeward Over the Hills" - original music generated for this game (OpenAI Sound), ~112 BPM folk dance; also used for the endings
   s1             "Blue Sky" by Sergmusic - CC0 1.0 - https://freesound.org/s/639933/
-  s2             "Bright and jovial melody" by AndreyPsyche - CC BY 4.0 - https://freesound.org/s/561024/
+  s2             "River Valley Run" - original music generated for this game (OpenAI Sound), ~140 BPM flight theme
   s3             "Sunshine Melodies" by ViraMiller - CC BY 4.0 - https://freesound.org/s/746386/
   s4             "Happy 8bit Pixel Adventure" by edtijo - CC0 1.0 - https://freesound.org/s/240376/
   s5             "Orchestral Adventure Theme" by TheoJT - CC BY 4.0 - https://freesound.org/s/569782/
   s6             "Joyful Game Loop - Kitty Yarn Play" by Venus17 - CC0 1.0 - https://freesound.org/s/840648/
   s7             "Cinematic orchestral adventure music" by humanoide9000 - CC BY 4.0 - https://freesound.org/s/689177/
-  s8             "Emotional appealing adventure soundtrack" by MusicByMisterbates - CC0 1.0 - https://freesound.org/s/716478/
-  boss           "Castle Dance Loop" by Ncone - CC0 1.0 - https://freesound.org/s/695628/
-  ending         "Little, happy tune" by cabled_mess - CC0 1.0 - https://freesound.org/s/335361/
+  s8             "Barnstormer Swing" - original music generated for this game (OpenAI Sound), ~150 BPM swing; also used for boss fights
   CC BY 4.0: https://creativecommons.org/licenses/by/4.0/   CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
 Fonts
