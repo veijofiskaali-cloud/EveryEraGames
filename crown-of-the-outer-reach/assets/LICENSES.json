@@ -301,13 +301,13 @@
   },
   "sprites/portraits_atlas.jpg": {
     "license": "Original",
-    "source": "tools/art/paintings.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief. Cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/portraits_expr.jpg": {
     "license": "Original",
-    "source": "tools/art/paintings.json",
-    "production": "OpenAI ImageGen expression edits of the original 24 companion paintings, assembled by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/reach_atlas.png": {
     "license": "Original",
@@ -354,8 +354,8 @@
   },
   "sprites/rivals.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/clues_atlas.jpg": {
     "license": "Original",
@@ -539,83 +539,83 @@
   },
   "sprites/voices_0.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_1.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_2.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_3.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_4.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_5.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_6.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_7.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_8.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_9.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_10.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_11.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_12.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_13.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_14.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_15.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/gear_atlas.jpg": {
     "license": "Original",
@@ -644,13 +644,13 @@
   },
   "sprites/voices_16.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/voices_17.jpg": {
     "license": "Original",
-    "source": "tools/art/repaint.json",
-    "production": "OpenAI ImageGen, original Every Era Games brief in tools/art/repaint.json. Keyed or cropped and packed by tools/art/pack.py."
+    "source": "tools/art/portraits/cast.js",
+    "production": "Drawn in code by tools/art/portraits/render.js: sculpted, engraved and inked from the descriptions in cast.js. Original Every Era Games work, no image model."
   },
   "sprites/fx_atlas.png": {
     "license": "Original",
