@@ -1913,6 +1913,3083 @@ function drawEnd(won) {
   menuButton(362, 480, 300, 72, won ? 'Play Again' : 'Try Again', function () { game.state = 'title'; AudioSys.playMusic('title'); }, true);
 }
 
+
+/* ================= Bloomlance 50 levels: data ================= */
+var GARDENS = [
+  { name: 'Cottage Beds', lawn: '#6f9440', soil: '#6b4729', bed: 'plank', edge: '#c08a52', gravel: '#c9b48a', fence: 'picket', flowers: ['daisy', 'tulip', 'sunflower', 'bluebell'], ink: INK },
+  { name: 'Herb Garden', lawn: '#8a9a62', soil: '#86603c', bed: 'brick', edge: '#c4703f', gravel: '#cfc0a0', fence: 'wattle', flowers: ['lavender', 'chive', 'borage', 'lavender'], ink: INK },
+  { name: 'Vegetable Patch', lawn: '#7d9a48', soil: '#6b4a30', bed: 'straw', edge: '#d9bd6a', gravel: '#c4ab7e', fence: 'shed', flowers: ['marigold', 'bean', 'sunflower', 'marigold'], ink: INK },
+  { name: 'Wildflower Meadow', lawn: '#b5a852', soil: '#8f8a3e', bed: 'drift', edge: '#9db35a', gravel: '#9db35a', fence: 'wire', flowers: ['cornflower', 'oxeye', 'poppy', 'cornflower'], ink: INK },
+  { name: 'Rose Garden', lawn: '#5d7f4a', soil: '#6a4a30', bed: 'hedge', edge: '#3f6234', gravel: '#d8cdb4', fence: 'brick', flowers: ['rose', 'rosecream', 'rose', 'rosecream'], ink: INK },
+  { name: 'Pond Side', lawn: '#6f8f52', soil: '#6a5a40', bed: 'stone', edge: '#9a9584', gravel: '#b8ab8c', fence: 'reeds', flowers: ['iris', 'marsh', 'iris', 'marsh'], ink: INK },
+  { name: 'Rockery', lawn: '#a39c88', soil: '#8a8577', bed: 'rock', edge: '#b9b2a0', gravel: '#cbbf9f', fence: 'drywall', flowers: ['sedum', 'gentian', 'sedum', 'gentian'], ink: INK, pale: true },
+  { name: 'Autumn Orchard', lawn: '#8c8a45', soil: '#6a4e32', bed: 'plank', edge: '#8a6440', gravel: '#b89a68', fence: 'orchard', flowers: ['dahlia', 'aster', 'sunflower', 'dahlia'], ink: INK },
+  { name: 'Glasshouse', lawn: '#6f8f7c', soil: '#6b4a30', bed: 'bench', edge: '#9fb8a4', gravel: '#a9a48f', fence: 'glass', flowers: ['orchid', 'hibiscus', 'tulip', 'orchid'], ink: INK },
+  { name: 'Night Garden', lawn: '#5f7f7c', soil: '#6a6272', bed: 'stone', edge: '#8d8698', gravel: '#8f8a9a', fence: 'night', flowers: ['moonflower', 'primrose', 'moonflower', 'primrose'], ink: INK, pale: true }
+];
+
+/* Layout notation (parsed by parseLayout):
+   R x,y,w,h c,r   rectangle bed with c columns x r rows of flowers
+   E cx,cy,rx,ry c,r  oval bed
+   K cx,cy,rx,ry n  ring of n flowers
+   P x,y ...      loose flowers (no bed frame; a soil patch is drawn under each)
+   O x,y,r kind   solid round obstacle
+   H x,y,w,h kind rectangle hedge/log (blocks the ladybird, slows walkers)
+   W E cx,cy,rx,ry | W R x,y,w,h   water
+   B x,y,w,h      bridge over water
+   L x,y          water lily flower
+   M x,y,r / S x,y,r / I x,y,r / V x,y,r   mud / sun / briar patches, steam vent
+   N x,y          lantern
+   T x,y          tree trunk marker (decor shade) */
+var LAYOUTS = [
+  /* G1 Cottage Beds */
+  'CUR',
+  'R 90,165,844,130 5,1; R 90,385,844,130 4,1',
+  'R 90,150,380,130 3,1; R 764,150,170,212 1,2; R 554,412,380,130 3,1; R 90,330,170,212 1,2; O 512,345,34 birdbath',
+  'R 90,150,520,392 3,2; R 700,150,234,150 1,1; R 700,392,234,150 1,1; O 816,346,28 barrow',
+  'R 90,150,300,150 2,1; R 634,150,300,150 2,1; R 90,392,300,150 2,1; R 634,392,300,150 2,1',
+  /* G2 Herb Garden */
+  'K 512,345,200,165 6; O 512,345,26 pot; E 150,345,90,110 1,1; E 874,345,90,110 1,1',
+  'E 160,215,62,52 1,1; E 394,215,62,52 1,1; E 630,215,62,52 1,1; E 864,215,62,52 1,1; E 277,345,62,52 1,1; E 512,345,62,52 1,1; E 747,345,62,52 1,1; E 160,478,62,52 1,1; E 864,478,62,52 1,1',
+  'K 512,345,330,190 8; P 512,345',
+  'H 330,200,28,250 hedge; H 666,200,28,250 hedge; E 180,250,110,90 1,1; E 180,450,110,85 1,1; E 512,235,130,80 2,1; E 512,450,130,85 2,1; E 844,250,110,90 1,1; E 844,450,110,85 1,1',
+  'E 150,250,90,95 1,1; E 150,455,90,85 1,1; E 874,250,90,95 1,1; E 874,455,90,85 1,1; E 360,215,110,65 2,1; E 664,215,110,65 2,1',
+  /* G3 Vegetable Patch */
+  'R 70,150,884,96 3,1; R 70,298,884,96 4,1; R 70,446,884,96 3,1',
+  'R 70,150,400,170 3,1; R 554,150,400,170 3,1; R 70,375,250,165 2,1; R 387,375,250,165 1,1; R 704,375,250,165 2,1',
+  'R 80,150,130,392 1,3; R 310,150,130,392 1,2; R 584,150,130,392 1,2; R 814,150,130,392 1,3; O 512,330,22 scarecrow',
+  'R 80,150,130,392 1,3; R 210,412,260,130 2,1; R 814,150,130,392 1,3; R 554,150,260,130 2,1; M 512,345,70; M 330,300,55; M 700,420,55',
+  'R 70,150,180,392 1,3; R 774,150,180,392 1,3; R 330,150,364,130 3,1',
+  /* G4 Wildflower Meadow */
+  'E 240,250,170,100 2,1; E 670,240,250,90 3,1; E 330,455,230,85 3,1; E 790,450,165,90 2,1',
+  'E 250,380,185,186 2,2; E 774,310,185,186 2,2; E 500,200,80,50 1,1; E 512,490,70,50 1,1; O 512,345,28 anthill',
+  'E 140,455,85,65 1,1; E 200,335,85,65 1,1; E 330,245,85,65 1,1; E 512,215,85,65 1,1; E 694,245,85,65 1,1; E 824,335,85,65 1,1; E 884,455,85,65 1,1; E 512,420,150,70 2,1',
+  'E 512,345,440,190 0,0; P 287,240; P 437,240; P 587,240; P 737,240; P 200,350; P 512,350; P 824,350; P 287,460; P 437,460; P 587,460; P 737,460',
+  'E 512,215,200,65 3,1; E 512,480,200,60 3,1; E 130,345,70,180 1,2; E 894,345,70,180 1,2; O 330,345,44 hay; O 694,345,44 hay',
+  /* G5 Rose Garden */
+  'R 90,150,350,160 3,1; R 584,150,350,160 3,1; R 90,380,350,160 2,1; R 584,380,350,160 2,1; H 500,140,24,150 hedge; H 500,410,24,130 hedge',
+  'R 90,150,844,90 4,1; R 90,305,844,90 3,1; R 90,452,844,88 3,1; H 60,268,660,22 hedge; H 304,424,660,22 hedge',
+  'K 240,345,175,190 5; K 784,345,175,190 5; O 470,240,16 post; O 554,240,16 post; O 470,450,16 post; O 554,450,16 post; I 512,345,50',
+  'R 70,150,884,90 5,1; R 70,240,130,300 1,2; R 824,240,130,300 1,2; O 512,390,48 fountain',
+  'E 170,240,110,80 2,1; E 341,445,110,80 2,1; E 512,240,110,80 2,1; E 683,445,110,80 2,1; E 854,240,110,80 2,1; O 341,250,34 topiary; O 683,250,34 topiary',
+  /* G6 Pond Side */
+  'W E 512,320,185,115; R 70,150,190,392 1,3; R 764,150,190,392 1,3; L 400,320; L 624,320',
+  'W R 0,315,1024,50; B 200,305,100,70; B 462,305,100,70; B 724,305,100,70; R 70,150,884,120 5,1; E 180,455,120,80 1,1; E 512,460,150,75 2,1; E 844,455,120,80 1,1',
+  'W E 300,330,150,130; W E 724,330,150,130; L 300,265; L 300,405; L 724,265; L 724,405; P 512,275; P 512,400; P 110,220; P 914,220; P 110,480; P 914,480',
+  'W E 230,240,70,70; W E 794,240,70,70; W E 512,345,90,90; W E 230,450,70,70; W E 794,450,70,70; P 370,220; P 654,220; P 330,345; P 694,345; P 110,345; P 914,345; P 370,470; P 654,470',
+  'W R 0,96,1024,130; L 256,205; L 512,205; L 768,205; R 70,300,884,100 4,1; R 170,440,684,100 3,1',
+  /* G7 Rockery */
+  'E 210,245,145,90 2,1; E 540,225,150,72 2,1; E 845,285,110,110 1,1; E 240,450,175,88 2,1; E 650,445,200,92 3,1; O 385,335,38 boulder; O 700,330,32 boulder; O 900,455,44 boulder',
+  'R 70,150,500,105 4,1; R 250,290,500,105 3,1; R 440,430,500,105 4,1; O 690,205,40 boulder; O 850,330,44 boulder; O 150,345,42 boulder; O 290,485,44 boulder',
+  'E 230,230,165,80 2,1; E 794,460,165,80 2,1; E 560,200,90,50 1,1; E 464,490,90,50 1,1; E 130,420,70,85 1,1; E 894,270,70,85 1,1; O 400,330,30 boulder; O 512,345,30 boulder; O 624,360,30 boulder',
+  'O 512,180,44 boulder; O 512,290,40 boulder; O 512,400,44 boulder; R 80,150,330,120 2,1; R 614,150,330,120 2,1; R 80,330,170,200 1,1; R 774,330,170,200 1,1; E 360,440,100,70 1,1; E 664,440,100,70 1,1',
+  'O 230,240,44 boulder; O 420,230,38 boulder; O 604,230,38 boulder; O 794,240,44 boulder; P 180,455; P 337,490; P 437,490; P 587,490; P 687,490; P 844,455; P 512,355; P 110,285; P 914,285',
+  /* G8 Autumn Orchard */
+  'E 180,240,120,88 0,0; E 844,240,120,88 0,0; E 512,345,140,90 0,0; E 180,455,120,85 0,0; E 844,455,120,85 0,0; O 180,230,22 trunk; O 844,230,22 trunk; O 512,335,22 trunk; O 180,445,22 trunk; O 844,445,22 trunk; P 118,240; P 242,240; P 782,240; P 906,240; P 450,345; P 574,345; P 118,455; P 242,455; P 782,455; P 906,455',
+  'R 70,150,884,110 5,1; R 70,420,330,120 2,1; R 624,420,330,120 2,1; O 512,350,34 crate',
+  'H 300,318,424,44 log; E 300,215,170,65 2,1; E 724,215,170,65 2,1; E 330,465,190,70 3,1; E 790,460,150,75 2,1',
+  'R 212,150,600,392 4,2; O 120,250,32 crate; O 904,250,32 crate; O 120,450,32 crate; O 904,450,32 crate',
+  'O 512,325,52 trunk; K 512,325,310,175 8; E 140,460,80,70 1,1; E 884,460,80,70 1,1',
+  /* G9 Glasshouse */
+  'R 70,150,390,96 2,1; R 564,150,390,96 1,1; R 70,298,390,96 1,1; R 564,298,390,96 2,1; R 70,446,390,96 2,1; R 564,446,390,96 1,1',
+  'P 122,230; P 232,310; P 342,390; P 452,470; P 572,470; P 682,390; P 792,310; P 902,230; R 412,150,200,100 1,1',
+  'R 120,150,784,80 3,1; R 120,306,784,80 4,1; R 120,462,784,78 2,1; R 120,230,100,76 0,0; R 804,386,100,76 0,0; V 700,268,60; V 330,424,60',
+  'R 122,160,780,70 4,1; R 220,262,584,70 3,1; R 317,364,390,70 2,1; R 415,466,194,74 1,1',
+  'E 800,345,140,150 0,0; P 800,345 orchid; R 70,150,420,110 3,1; R 70,430,420,110 3,1; O 560,345,38 palm',
+  /* G10 Night Garden */
+  'P 399,215; P 242,265; P 182,345; P 242,422; P 399,472; P 700,220; P 860,345; P 700,470; N 560,345',
+  'E 230,265,150,105 0,0; P 150,265; P 310,265; P 230,345; N 230,225; E 794,265,150,105 0,0; P 714,265; P 874,265; P 794,345; N 794,225; E 512,440,150,95 0,0; P 432,425; P 592,425; P 512,500; N 512,392',
+  'E 512,345,180,105 0,0; P 412,320; P 512,320; P 612,320; P 462,410; P 562,410; P 110,215; P 914,215; P 110,490; P 914,490; N 512,240',
+  'R 90,150,200,96 1,1; R 412,150,200,96 1,1; R 734,150,200,96 1,1; R 90,298,200,96 1,1; R 412,298,200,96 1,1; R 734,298,200,96 1,1; R 90,446,200,96 1,1; R 412,446,200,96 1,1; R 734,446,200,96 1,1',
+  'P 512,215; P 795,255; P 912,350; P 795,445; P 512,485; P 229,445; P 112,350; P 229,255; N 350,280; N 674,280; N 350,420; N 674,420'
+];
+
+/* Level table. pests: [type, count]. pace: [first spawn, interval, max alive]. wave: [every n spawns, pause s]. */
+var LEVELS = [
+  { name: 'Seedling Morning', pests: [['aphid', 6], ['caterpillar', 2]], weeds: 6, weedRate: 11, pace: [4.5, 4.2, 9], gentle: 0.55, slowPests: 0.78, grace: 4.5 },
+  { name: 'Two Long Rows', pests: [['aphid', 9], ['caterpillar', 4]], weeds: 9, weedRate: 8, pace: [3.0, 3.0, 7], gentle: 0.75 },
+  { name: 'Creeping Snails', pests: [['snail', 4], ['aphid', 5], ['caterpillar', 3]], weeds: 10, weedRate: 8, pace: [3.0, 3.0, 7] },
+  { name: 'Stink Before Breakfast', pests: [['shieldbug', 5], ['caterpillar', 4], ['snail', 2]], weeds: 12, weedRate: 7, pace: [3.0, 2.6, 7], wave: [3, 8] },
+  { name: 'The Hornworm', pests: [['aphid', 8], ['shieldbug', 3], ['snail', 2], ['boss', 1]], weeds: 10, weedRate: 8, pace: [2.8, 2.7, 8] },
+
+  { name: 'Froth on the Thyme', pests: [['spittlebug', 5], ['aphid', 5]], weeds: 8, weedRate: 9, pace: [3.5, 3.3, 6], hint: 'Spittlebugs hide in foam. Wash it off with the Watering Can!' },
+  { name: 'Cracks in the Paving', pests: [['leafhopper', 7], ['caterpillar', 3]], weeds: 16, weedRate: 5, pace: [3.0, 3.4, 6], hint: 'Leafhoppers hop sideways. Spray stops them.' },
+  { name: 'Noon on the Spiral', pests: [['spittlebug', 4], ['shieldbug', 3]], weeds: 6, weedRate: 11, pace: [3.5, 4.0, 5], thirst: 2.5, hint: 'Hot noon: flowers get thirsty fast. Water them!' },
+  { name: 'Lavender Lanes', pests: [['leafhopper', 8], ['spittlebug', 4], ['snail', 3]], weeds: 11, weedRate: 7.5, pace: [2.5, 2.5, 8] },
+  { name: 'The Froth Mother', pests: [['aphid', 8], ['leafhopper', 4], ['frothmother', 1]], weeds: 9, weedRate: 8, pace: [3.0, 2.9, 8], bossFirst: true },
+
+  { name: 'Striped Coats', pests: [['potatobeetle', 5], ['caterpillar', 5]], weeds: 9, weedRate: 8, pace: [3.5, 3.2, 7], hint: 'Potato beetles wear hard shells. A pebble flips them over!' },
+  { name: 'Paper Wings', pests: [['cabbagewhite', 4], ['aphid', 6]], weeds: 11, weedRate: 7.5, pace: [3.0, 3.2, 8], hint: 'Cabbage whites lay eggs. Wash eggs away with the can.' },
+  { name: "The Scarecrow's Rows", pests: [['cabbagewhite', 5], ['potatobeetle', 4], ['leafhopper', 4]], weeds: 12, weedRate: 7, pace: [3.0, 2.6, 8], wave: [4, 8] },
+  { name: 'Mud and Marrows', pests: [['potatobeetle', 5], ['snail', 4], ['shieldbug', 4]], weeds: 14, weedRate: 6.5, pace: [2.8, 2.7, 8], bindweed: true, hint: 'Mud slows your steps. Bindweed chokes flowers.' },
+  { name: 'Old Leatherback', pests: [['caterpillar', 6], ['potatobeetle', 4], ['leatherback', 1]], weeds: 10, weedRate: 8, pace: [3.0, 2.8, 8] },
+
+  { name: 'Long Grass Leapers', pests: [['grasshopper', 6], ['cabbagewhite', 2]], weeds: 11, weedRate: 7.5, pace: [3.5, 3.3, 6], hint: 'Grasshoppers leap. Watch the landing shadow, then snip!' },
+  { name: 'The Ant Road', pests: [['ant', 16], ['aphid', 6]], weeds: 10, weedRate: 8, pace: [3.0, 2.9, 10], anthill: true, hint: 'Ants march from the anthill in trains.' },
+  { name: 'Crosswind', pests: [['cabbagewhite', 5], ['grasshopper', 5], ['spittlebug', 4]], weeds: 12, weedRate: 7, pace: [2.8, 2.6, 9], wind: true, hint: 'The wind bends your mist and pebbles.' },
+  { name: 'No Paths at All', pests: [['leafhopper', 5], ['caterpillar', 5], ['grasshopper', 3]], weeds: 22, weedRate: 4, pace: [3.0, 3.2, 7], helper: 'bee' },
+  { name: 'The Fiddler', pests: [['grasshopper', 5], ['ant', 8], ['fiddler', 1]], weeds: 10, weedRate: 8, pace: [3.0, 2.7, 9] },
+
+  { name: 'Bronze Visitors', pests: [['rosechafer', 5], ['aphid', 6]], weeds: 10, weedRate: 8, pace: [3.5, 3.3, 7], hint: 'Rose chafers fly to your healthiest flower.' },
+  { name: 'The Maze Walk', pests: [['leafroller', 6], ['caterpillar', 5]], weeds: 12, weedRate: 7, pace: [3.0, 3.0, 8], hint: 'Leafrollers hide in rolled leaves. Shears open them.' },
+  { name: 'Under the Arch', pests: [['rosechafer', 5], ['leafroller', 4], ['spittlebug', 5]], weeds: 12, weedRate: 7, pace: [2.8, 2.4, 9], wave: [5, 9] },
+  { name: 'The Aphid Court', pests: [['aphid', 24], ['ant', 8]], weeds: 8, weedRate: 9, pace: [2.5, 1.4, 14], helper: 'bee' },
+  { name: 'The Rose Regent', pests: [['rosechafer', 4], ['shieldbug', 4], ['leafroller', 3], ['roseregent', 1]], weeds: 11, weedRate: 7.5, pace: [3.0, 2.7, 9] },
+
+  { name: 'After the Rain', pests: [['slug', 5], ['snail', 3]], weeds: 9, weedRate: 9, pace: [4.0, 3.8, 6], helper: 'frog', hint: 'Slugs leave slime that slows you. Shears work best.' },
+  { name: 'Little Green Boats', pests: [['raftling', 8], ['leafhopper', 4]], weeds: 11, weedRate: 7.5, pace: [3.0, 2.8, 8], hint: 'Raftlings cross the water. Use the bridges!' },
+  { name: 'The Causeway', pests: [['raftling', 5], ['cabbagewhite', 5], ['slug', 4]], weeds: 12, weedRate: 7, pace: [2.8, 2.7, 9] },
+  { name: 'Five Puddles', pests: [['leafhopper', 6], ['slug', 5], ['shieldbug', 4]], weeds: 15, weedRate: 6, pace: [2.6, 2.5, 9], showers: true, weedGrow: 1.5, hint: 'Showers water the flowers, but weeds grow faster.' },
+  { name: 'The Regatta', pests: [['raftling', 18], ['cabbagewhite', 3]], weeds: 8, weedRate: 9, pace: [3.0, 1.2, 9], wave: [7, 12], helper: 'frog' },
+
+  { name: 'Rolling Stones', pests: [['pillroller', 6], ['aphid', 6]], weeds: 9, weedRate: 8.5, pace: [3.5, 3.3, 7], hint: 'Pill-rollers roll straight. Dodge, then snip!' },
+  { name: 'Playing Dead', pests: [['vineweevil', 7], ['caterpillar', 4]], weeds: 11, weedRate: 7.5, pace: [3.0, 2.9, 8], hint: 'Vine weevils play dead. Hit them again!' },
+  { name: 'Heat Shimmer', pests: [['ant', 12], ['vineweevil', 4], ['pillroller', 3]], weeds: 10, weedRate: 8, pace: [2.8, 2.7, 9], sunband: true, hint: 'A hot band crosses the garden. Water flowers inside it.' },
+  { name: 'Rattling Gully', pests: [['pillroller', 7], ['grasshopper', 5], ['snail', 3]], weeds: 12, weedRate: 7, pace: [2.6, 2.4, 9], rockfall: true },
+  { name: 'Granite Snout', pests: [['vineweevil', 5], ['pillroller', 4], ['granitesnout', 1]], weeds: 10, weedRate: 8, pace: [3.0, 2.7, 9] },
+
+  { name: 'Windfalls', pests: [['caterpillar', 4], ['snail', 4]], apples: 8, weeds: 10, weedRate: 8, pace: [3.5, 3.4, 7], applesFall: true, hint: 'Fallen apples hatch grubs. Break them early!' },
+  { name: 'Cider Wasps', pests: [['wasp', 6], ['shieldbug', 4], ['grub', 4]], weeds: 10, weedRate: 8, pace: [3.2, 3.0, 7], hint: 'Wasps dive at you. Spray grounds them.' },
+  { name: 'Rustle in the Leaves', pests: [['earwig', 7], ['slug', 4], ['leafroller', 3]], weeds: 14, weedRate: 6.5, pace: [2.8, 2.7, 9], leafpiles: true, hint: 'Earwigs hide in leaf piles. Pebbles from the front.' },
+  { name: 'Harvest Siege', pests: [['potatobeetle', 6], ['wasp', 5], ['ant', 8]], weeds: 10, weedRate: 8, pace: [2.5, 1.6, 10], wave: [6, 8] },
+  { name: 'The Paper Queen', pests: [['wasp', 5], ['earwig', 4], ['paperqueen', 1]], weeds: 10, weedRate: 8, pace: [3.0, 2.6, 9] },
+
+  { name: 'White Specks', pests: [['whitefly', 6], ['aphid', 6]], weeds: 8, weedRate: 9, pace: [3.5, 3.2, 7], hint: 'Whitefly clouds scatter from pebbles. Use the spray!' },
+  { name: 'Threads in the Vines', pests: [['spidermite', 7], ['leafhopper', 5]], weeds: 10, weedRate: 8, pace: [3.0, 2.7, 9], hint: 'Spider mites spin webs. Snip the webs.' },
+  { name: 'Steam Hour', pests: [['whitefly', 4], ['vineweevil', 5], ['spittlebug', 5]], weeds: 11, weedRate: 7.5, pace: [2.8, 2.6, 9], hint: 'Vents hiss, then puff steam that slows everyone.' },
+  { name: 'The Overgrown Theatre', pests: [['spidermite', 5], ['leafroller', 5], ['earwig', 4]], weeds: 24, weedRate: 4, pace: [2.8, 2.9, 8], bindweed: true },
+  { name: 'The Prize Orchid', pests: [['rosechafer', 5], ['spidermite', 5], ['whitefly', 4], ['potatobeetle', 4]], weeds: 9, weedRate: 8.5, pace: [3.5, 1.8, 10], wave: [6, 10], orchid: true, sprinkler: true, hint: 'Protect the giant Prize Orchid!' },
+
+  { name: 'Something Underfoot', pests: [['cutworm', 6], ['slug', 3]], weeds: 9, weedRate: 8.5, pace: [3.8, 3.5, 6], hint: 'Cutworms tunnel under the soil. A pebble on the ridge forces them up.' },
+  { name: 'Moths at the Lantern', pests: [['duskmoth', 7], ['shieldbug', 4]], weeds: 11, weedRate: 7.5, pace: [3.0, 2.8, 8], hint: 'Walk to a lantern to light it. Moths circle the light.' },
+  { name: "The Hedgehog's Round", pests: [['cutworm', 5], ['earwig', 5], ['snail', 4], ['slug', 4]], weeds: 12, weedRate: 7, pace: [2.6, 2.2, 10], wave: [5, 8], helper: 'hedgehog' },
+  { name: 'Every Last Leaf', pests: [], acts: [[['leafhopper', 4], ['potatobeetle', 4]], [['wasp', 4], ['pillroller', 4], ['grasshopper', 3]], [['duskmoth', 4], ['cutworm', 4], ['ant', 8]]], weeds: 14, weedRate: 6.5, pace: [2.5, 1.9, 12] },
+  { name: 'The Hawk-moth', pests: [['duskmoth', 4], ['caterpillar', 5], ['aphid', 6], ['hawkmoth', 1]], weeds: 10, weedRate: 8, pace: [3.0, 2.6, 10] }
+];
+
+
+/* ================= Bloomlance 50 levels: layouts, progress, flow ================= */
+var gardenIdx = 0;
+var solids = [];      /* {x,y,r,kind} */
+var hedges = [];      /* {x,y,w,h,kind} */
+var waters = [];      /* {t:'e',cx,cy,rx,ry} or {t:'r',x,y,w,h} */
+var bridges = [];
+var patches = [];     /* mud, sun, briar, vent, slime, web, leafpile */
+var lanterns = [];
+var eggs = [];        /* egg clusters and fallen apples */
+var drops = [];       /* falling apples / rocks with shadow warning */
+var helpers = [];
+var nest = null;
+var fromBook = false;
+var curLevel = 1;
+var actIndex = 0, actPause = 0;
+var spawnCount = 0;
+var wavePause = 0;
+var sunX = -999;
+var showerT = 0;
+var sprinklerT = 0;
+var windPhase = 0;
+var rockT = 0;
+var appleT = 0;
+var helperT = 0;
+var newGameFlag = false;
+
+function gardenOf(n) { return Math.floor((n - 1) / 5); }
+function dayInGarden(n) { return ((n - 1) % 5) + 1; }
+function levelTitle(n) { return 'Day ' + n + ' · ' + LEVELS[n - 1].name; }
+
+/* ---------- progress ---------- */
+var SAVE_KEY = 'bloomlance_save_v1';
+var progress = { cleared: [], cont: 1 };
+function loadProgress() {
+  try {
+    var s = window.localStorage ? localStorage.getItem(SAVE_KEY) : null;
+    if (s) { var o = JSON.parse(s); if (o && o.cleared && o.cleared.length === 50) { progress.cleared = o.cleared; progress.cont = clamp(o.cont || 1, 1, 50); } }
+  } catch (e) {}
+  while (progress.cleared.length < 50) progress.cleared.push(0);
+}
+function saveProgress() {
+  try { if (window.localStorage) localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (e) {}
+}
+loadProgress();
+function anyCleared() { for (var i = 0; i < 50; i++) if (progress.cleared[i]) return true; return false; }
+
+/* ---------- layout parsing ---------- */
+function nums(s) { var a = s.split(','), o = []; for (var i = 0; i < a.length; i++) o.push(parseFloat(a[i])); return o; }
+function parseLayout(str, g) {
+  var L = { beds: [], flowers: [], solids: [], hedges: [], waters: [], bridges: [], patches: [], lanterns: [], loose: false, current: str === 'CUR' };
+  if (L.current) {
+    L.beds = [
+      { t: 'r', x: 90, y: 150, w: 250, h: 392 },
+      { t: 'r', x: 388, y: 150, w: 250, h: 392 },
+      { t: 'r', x: 686, y: 150, w: 250, h: 392 }
+    ];
+    var kinds = ['daisy', 'tulip', 'sunflower', 'bluebell'];
+    var k = 0;
+    for (var b = 0; b < 3; b++) for (var r = 0; r < 3; r++) {
+      L.flowers.push({ x: L.beds[b].x + L.beds[b].w / 2 + (r % 2 === 0 ? -8 : 8), y: L.beds[b].y + 84 + r * 124, kind: kinds[k % 4] });
+      k++;
+    }
+    return L;
+  }
+  var fl = GARDENS[g].flowers, fi = 0;
+  function addF(x, y, kind) { L.flowers.push({ x: x, y: y, kind: kind || fl[(fi++) % fl.length] }); }
+  var parts = str.split(';');
+  for (var p = 0; p < parts.length; p++) {
+    var tok = parts[p].replace(/^\s+|\s+$/g, '').split(/\s+/);
+    var t = tok[0];
+    if (t === 'R') {
+      var a = nums(tok[1]), c = nums(tok[2]);
+      L.beds.push({ t: 'r', x: a[0], y: a[1], w: a[2], h: a[3] });
+      for (var j = 0; j < c[1]; j++) for (var i = 0; i < c[0]; i++) {
+        addF(a[0] + a[2] * (i + 0.5) / c[0], Math.min(506, a[1] + a[3] * (j + 0.5) / c[1] + 22));
+      }
+    } else if (t === 'E') {
+      var e = nums(tok[1]), cc = nums(tok[2]);
+      L.beds.push({ t: 'e', cx: e[0], cy: e[1], rx: e[2], ry: e[3] });
+      for (var j2 = 0; j2 < cc[1]; j2++) for (var i2 = 0; i2 < cc[0]; i2++) {
+        var sx = cc[0] > 1 ? 1.7 * e[2] / cc[0] : 0, sy = cc[1] > 1 ? 0.85 * e[3] / cc[1] : 0;
+        addF(e[0] + (i2 - (cc[0] - 1) / 2) * sx, e[1] + (j2 - (cc[1] - 1) / 2) * sy + 15);
+      }
+    } else if (t === 'K') {
+      var q = nums(tok[1]), n = parseInt(tok[2], 10);
+      L.beds.push({ t: 'e', cx: q[0], cy: q[1], rx: q[2], ry: q[3] });
+      for (var m = 0; m < n; m++) {
+        var an = -Math.PI / 2 + m / n * Math.PI * 2;
+        addF(q[0] + Math.cos(an) * 0.62 * q[2], q[1] + Math.sin(an) * 0.62 * q[3] + 15);
+      }
+    } else if (t === 'P') {
+      var pp = nums(tok[1]); L.loose = true;
+      addF(pp[0], pp[1], tok[2] === 'orchid' ? 'prizeorchid' : null);
+    } else if (t === 'O') {
+      var o = nums(tok[1]); L.solids.push({ x: o[0], y: o[1], r: o[2], kind: tok[2] || 'rock' });
+    } else if (t === 'H') {
+      var h = nums(tok[1]); L.hedges.push({ x: h[0], y: h[1], w: h[2], h: h[3], kind: tok[2] || 'hedge' });
+    } else if (t === 'W') {
+      if (tok[1] === 'E') { var we = nums(tok[2]); L.waters.push({ t: 'e', cx: we[0], cy: we[1], rx: we[2], ry: we[3] }); }
+      else { var wr = nums(tok[2]); L.waters.push({ t: 'r', x: wr[0], y: wr[1], w: wr[2], h: wr[3] }); }
+    } else if (t === 'B') {
+      var bb = nums(tok[1]); L.bridges.push({ x: bb[0], y: bb[1], w: bb[2], h: bb[3] });
+    } else if (t === 'L') {
+      var ll = nums(tok[1]); L.flowers.push({ x: ll[0], y: ll[1], kind: 'lily', lily: true });
+    } else if (t === 'M' || t === 'S' || t === 'I' || t === 'V') {
+      var pa = nums(tok[1]);
+      L.patches.push({ x: pa[0], y: pa[1], r: pa[2], kind: t === 'M' ? 'mud' : (t === 'S' ? 'sun' : (t === 'I' ? 'briar' : 'vent')), t: 0, phase: Math.random() * 6 });
+    } else if (t === 'N') {
+      var nn = nums(tok[1]); L.lanterns.push({ x: nn[0], y: nn[1], lit: 0 });
+    }
+  }
+  return L;
+}
+var layoutCache = [];
+function layoutFor(n) {
+  if (!layoutCache[n]) layoutCache[n] = parseLayout(LAYOUTS[n - 1], gardenOf(n));
+  return layoutCache[n];
+}
+
+/* ---------- geometry helpers ---------- */
+function inRect(x, y, r, pad) { return x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad; }
+function inWater(x, y, pad) {
+  pad = pad || 0;
+  var inside = false;
+  for (var i = 0; i < waters.length; i++) {
+    var w = waters[i];
+    if (w.t === 'e') { var dx = (x - w.cx) / (w.rx + pad), dy = (y - w.cy) / (w.ry + pad); if (dx * dx + dy * dy < 1) inside = true; }
+    else if (inRect(x, y, w, pad)) inside = true;
+  }
+  if (!inside) return false;
+  for (var b = 0; b < bridges.length; b++) if (inRect(x, y, bridges[b], -Math.min(pad, 0))) return false;
+  return true;
+}
+function inHedge(x, y, pad) {
+  for (var i = 0; i < hedges.length; i++) if (inRect(x, y, hedges[i], pad)) return i;
+  return -1;
+}
+/* push a circle (x,y,r) out of solids, hedges and optionally water. Returns [x,y] */
+function resolveBlocks(x, y, r, blockWater, blockHedge) {
+  var i, s, dx, dy, d;
+  for (i = 0; i < solids.length; i++) {
+    s = solids[i];
+    dx = x - s.x; dy = y - s.y; d = Math.sqrt(dx * dx + dy * dy);
+    var rr = s.r + r;
+    if (d < rr) {
+      if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+      x = s.x + dx / d * rr; y = s.y + dy / d * rr;
+    }
+  }
+  if (blockHedge) {
+    for (i = 0; i < hedges.length; i++) {
+      var h = hedges[i];
+      if (inRect(x, y, h, r)) {
+        var left = x - (h.x - r), right = (h.x + h.w + r) - x, top = y - (h.y - r), bot = (h.y + h.h + r) - y;
+        var m = Math.min(left, right, top, bot);
+        if (m === left) x = h.x - r; else if (m === right) x = h.x + h.w + r; else if (m === top) y = h.y - r; else y = h.y + h.h + r;
+      }
+    }
+  }
+  if (blockWater && waters.length) {
+    for (var it = 0; it < 3 && inWater(x, y, r * 0.6); it++) {
+      /* step outward: try 8 directions, pick nearest free spot */
+      var best = null, bd = 1e9;
+      for (var k = 1; k <= 40 && !best; k += 1) {
+        for (var a = 0; a < 16; a++) {
+          var ang = a / 16 * Math.PI * 2;
+          var nx = x + Math.cos(ang) * k * 3, ny = y + Math.sin(ang) * k * 3;
+          if (!inWater(nx, ny, r * 0.6)) { var dd = k; if (dd < bd) { bd = dd; best = [nx, ny]; } }
+        }
+      }
+      if (best) { x = best[0]; y = best[1]; } else break;
+    }
+  }
+  return [x, y];
+}
+function lineHitsSolid(x1, y1, x2, y2) {
+  for (var i = 0; i < solids.length; i++) {
+    var s = solids[i];
+    var dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy;
+    var t = L2 ? clamp(((s.x - x1) * dx + (s.y - y1) * dy) / L2, 0, 1) : 0;
+    if (dist(x1 + dx * t, y1 + dy * t, s.x, s.y) < s.r) return s;
+  }
+  return null;
+}
+
+/* ---------- garden building ---------- */
+var curLayout = null;
+function buildGarden() {
+  var n = curLevel || 1;
+  var L = layoutFor(n);
+  curLayout = L;
+  gardenIdx = gardenOf(n);
+  beds = [];
+  for (var b = 0; b < L.beds.length; b++) beds.push(L.beds[b]);
+  flowers = [];
+  for (var f = 0; f < L.flowers.length; f++) {
+    var src = L.flowers[f];
+    flowers.push({ x: src.x, y: src.y, kind: src.kind, lily: !!src.lily, hp: 100, max: 100, thirst: rand(0.1, 0.5), sway: rand(0, 6), wilt: 0, bloomFlash: 0, seed: f * 7 + 3, prize: src.kind === 'prizeorchid' });
+  }
+  solids = L.solids.slice();
+  hedges = L.hedges.slice();
+  waters = L.waters.slice();
+  bridges = L.bridges.slice();
+  patches = [];
+  for (var p = 0; p < L.patches.length; p++) { var q = L.patches[p]; patches.push({ x: q.x, y: q.y, r: q.r, kind: q.kind, t: 0, phase: rand(0, 6) }); }
+  lanterns = [];
+  for (var l = 0; l < L.lanterns.length; l++) lanterns.push({ x: L.lanterns[l].x, y: L.lanterns[l].y, lit: 0 });
+  bg = null;
+}
+
+function startGame() {
+  startLevel(anyCleared() ? progress.cont : 1, false, true);
+}
+function startLevel(n, book, fresh) {
+  n = clamp(n, 1, 50);
+  fromBook = !!book;
+  curLevel = n;
+  game.score = fresh || !book ? (fresh ? 0 : game.score) : game.score;
+  if (fresh) game.score = 0;
+  game.lives = START_LIVES;
+  buildGarden();
+  startDay(n);
+}
+function queueFrom(list) {
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    var type = list[i][0], cnt = list[i][1];
+    if (type === 'ant') { for (var a = 0; a < cnt; a += 4) out.push('ant'); }
+    else for (var j = 0; j < cnt; j++) out.push(type);
+  }
+  return out;
+}
+var BOSSES = { boss: 1, frothmother: 1, leatherback: 1, fiddler: 1, roseregent: 1, granitesnout: 1, paperqueen: 1, hawkmoth: 1 };
+function startDay(d) {
+  d = clamp(d, 1, 50);
+  var prevGarden = gardenIdx;
+  curLevel = d;
+  game.day = d;
+  if (gardenOf(d) !== gardenIdx || !curLayout) buildGarden();
+  else buildGarden();
+  var D = LEVELS[d - 1];
+  weeds = []; pests = []; shots = []; globs = []; parts = []; clouds = []; floaters = [];
+  eggs = []; drops = []; helpers = []; nest = null;
+  spawnQueue = [];
+  actIndex = 0; actPause = 0; spawnCount = 0; wavePause = 0;
+  var list = D.acts ? D.acts[0] : D.pests;
+  spawnQueue = queueFrom(list);
+  for (var s = spawnQueue.length - 1; s > 0; s--) { var qq = Math.floor(Math.random() * (s + 1)); var tmp = spawnQueue[s]; spawnQueue[s] = spawnQueue[qq]; spawnQueue[qq] = tmp; }
+  var bi = -1;
+  for (var z = 0; z < spawnQueue.length; z++) if (BOSSES[spawnQueue[z]]) bi = z;
+  if (bi >= 0) { var bs = spawnQueue.splice(bi, 1)[0]; if (D.bossFirst) spawnQueue.unshift(bs); else spawnQueue.push(bs); }
+  for (var w = 0; w < D.weeds; w++) spawnWeed(true);
+  if (D.apples) for (var ap = 0; ap < D.apples; ap++) spawnApple(true);
+  spawnTimer = D.grace || D.pace[0]; weedTimer = D.weedRate; dayTime = 0;
+  weedsCleared = 0; pestsSquished = 0;
+  var st = startSpot();
+  player = { x: st[0], y: st[1], a: -Math.PI / 2, vx: 0, vy: 0, hp: SPOTS_PER_LIFE, maxhp: SPOTS_PER_LIFE, inv: 0, walk: 0, useT: 0, cool: 0, hurt: 0, stepT: 0 };
+  for (var f = 0; f < flowers.length; f++) { flowers[f].hp = Math.min(100, flowers[f].hp + 25); if (flowers[f].prize) { flowers[f].hp = 100; } }
+  if (D.helper) spawnHelper(D.helper);
+  sunX = -200; showerT = 6; sprinklerT = 12; rockT = 12; appleT = 7;
+  game.state = 'play';
+  game.msg = levelTitle(d); game.msgT = 3;
+  if (D.hint) { pendingHint = D.hint; } else pendingHint = '';
+  AudioSys.playMusic(dayInGarden(d) <= 2 ? 'garden1' : 'garden2');
+}
+var pendingHint = '';
+function startSpot() {
+  var cands = [[512, 524], [512, 500], [420, 524], [604, 524], [300, 524], [724, 524], [512, 470], [200, 520], [824, 520]];
+  for (var i = 0; i < cands.length; i++) {
+    var c = cands[i], ok = true;
+    var rr = resolveBlocks(c[0], c[1], 22, true, true);
+    if (dist(rr[0], rr[1], c[0], c[1]) > 2) ok = false;
+    if (ok) return c;
+  }
+  return [512, 524];
+}
+
+function bedArea(b) { return b.t === 'e' ? Math.PI * b.rx * b.ry : b.w * b.h; }
+function pointInBed(b, R) {
+  if (b.t === 'e') { var a = R() * Math.PI * 2, r = Math.sqrt(R()) * 0.85; return [b.cx + Math.cos(a) * b.rx * r, b.cy + Math.sin(a) * b.ry * r]; }
+  return [b.x + 24 + R() * Math.max(1, b.w - 48), b.y + 26 + R() * Math.max(1, b.h - 46)];
+}
+function spawnWeed(initial) {
+  var D = LEVELS[game.day - 1] || {};
+  var total = 0, i;
+  for (i = 0; i < beds.length; i++) total += bedArea(beds[i]);
+  var anywhere = total < 150000 || beds.length === 0;
+  var tries = 0, x, y, ok = false;
+  while (tries < 30 && !ok) {
+    if (anywhere || Math.random() < 0.25) { x = rand(70, W - 70); y = rand(130, 540); }
+    else {
+      var pickB = beds[0], rr = Math.random() * total;
+      for (i = 0; i < beds.length; i++) { rr -= bedArea(beds[i]); if (rr <= 0) { pickB = beds[i]; break; } }
+      var pt = pointInBed(pickB, Math.random); x = pt[0]; y = pt[1];
+    }
+    ok = y > 125 && y < 545 && x > 50 && x < W - 50;
+    if (ok && inWater(x, y, 6)) ok = false;
+    if (ok && inHedge(x, y, 6) >= 0) ok = false;
+    for (i = 0; ok && i < solids.length; i++) if (dist(x, y, solids[i].x, solids[i].y) < solids[i].r + 22) ok = false;
+    for (i = 0; ok && i < flowers.length; i++) if (dist(x, y, flowers[i].x, flowers[i].y) < 52) ok = false;
+    for (i = 0; ok && i < weeds.length; i++) if (dist(x, y, weeds[i].x, weeds[i].y) < 40) ok = false;
+    tries++;
+  }
+  if (!ok) return;
+  var kinds = ['dandelion', 'thistle', 'nettle', 'crabgrass'];
+  var kind = pick(kinds);
+  if (D.bindweed && Math.random() < 0.35) kind = 'bindweed';
+  var wd = { x: x, y: y, kind: kind, hp: 3, max: 3, grow: initial ? rand(0.6, 1) : 0.15, size: rand(0.85, 1.15), sway: rand(0, 6), shake: 0, seed: Math.floor(rand(0, 1000)) };
+  if (kind === 'bindweed') wd.link = nearestFlower(x, y);
+  weeds.push(wd);
+}
+function spawnApple(initial) {
+  var tries = 0, x, y, ok = false;
+  while (tries < 30 && !ok) {
+    x = rand(90, W - 90); y = rand(150, 530);
+    ok = !inWater(x, y, 10) && inHedge(x, y, 10) < 0;
+    for (var i = 0; ok && i < solids.length; i++) if (dist(x, y, solids[i].x, solids[i].y) < solids[i].r + 20) ok = false;
+    for (var f = 0; ok && f < flowers.length; f++) if (dist(x, y, flowers[f].x, flowers[f].y) < 50) ok = false;
+    for (var e = 0; ok && e < eggs.length; e++) if (dist(x, y, eggs[e].x, eggs[e].y) < 60) ok = false;
+    tries++;
+  }
+  if (!ok) return;
+  eggs.push({ x: x, y: y, kind: 'apple', t: initial ? rand(6, 12) : 6, hp: 2, wob: rand(0, 6) });
+}
+function spawnHelper(kind) {
+  helpers.push({ kind: kind, x: kind === 'hedgehog' ? 512 : rand(200, 800), y: kind === 'hedgehog' ? 345 : 560, a: 0, t: 0, act: 6, ang: 0 });
+}
+
+
+/* ================= pests ================= */
+var PEST_DEF = {
+  aphid:        { hp: 2, speed: 46, r: 17 },
+  caterpillar:  { hp: 4, speed: 34, r: 24 },
+  shieldbug:    { hp: 5, speed: 30, r: 24 },
+  snail:        { hp: 6, speed: 20, r: 24 },
+  boss:         { hp: 60, speed: 26, r: 58 },
+  spittlebug:   { hp: 3, speed: 26, r: 20 },
+  leafhopper:   { hp: 2, speed: 50, r: 16 },
+  potatobeetle: { hp: 6, speed: 28, r: 20 },
+  cabbagewhite: { hp: 3, speed: 60, r: 24, fly: true },
+  grub:         { hp: 2, speed: 32, r: 14 },
+  grasshopper:  { hp: 4, speed: 34, r: 24 },
+  ant:          { hp: 1, speed: 62, r: 11 },
+  rosechafer:   { hp: 5, speed: 48, r: 21, fly: true },
+  leafroller:   { hp: 4, speed: 24, r: 20 },
+  slug:         { hp: 7, speed: 18, r: 24 },
+  raftling:     { hp: 4, speed: 34, r: 22, water: true },
+  pillroller:   { hp: 5, speed: 30, r: 19 },
+  vineweevil:   { hp: 5, speed: 26, r: 20 },
+  wasp:         { hp: 3, speed: 80, r: 20, fly: true },
+  earwig:       { hp: 5, speed: 44, r: 22 },
+  whitefly:     { hp: 6, speed: 40, r: 28, fly: true },
+  spidermite:   { hp: 3, speed: 30, r: 15 },
+  cutworm:      { hp: 5, speed: 36, r: 20 },
+  duskmoth:     { hp: 4, speed: 55, r: 26, fly: true },
+  frothmother:  { hp: 45, speed: 0, r: 62, boss: true },
+  leatherback:  { hp: 75, speed: 22, r: 56, boss: true },
+  fiddler:      { hp: 70, speed: 30, r: 50, boss: true },
+  roseregent:   { hp: 90, speed: 40, r: 52, boss: true, fly: true },
+  granitesnout: { hp: 100, speed: 24, r: 54, boss: true },
+  paperqueen:   { hp: 90, speed: 60, r: 50, boss: true, fly: true },
+  hawkmoth:     { hp: 140, speed: 50, r: 70, boss: true, fly: true }
+};
+var PEST_NAMES = {
+  spittlebug: 'Spittlebug', leafhopper: 'Leafhopper', potatobeetle: 'Potato beetle', cabbagewhite: 'Cabbage white', grub: 'Grub',
+  grasshopper: 'Grasshopper', ant: 'Ants', rosechafer: 'Rose chafer', leafroller: 'Leafroller', slug: 'Slug', raftling: 'Raftling',
+  pillroller: 'Pill-roller', vineweevil: 'Vine weevil', wasp: 'Wasp', earwig: 'Earwig', whitefly: 'Whitefly cloud', spidermite: 'Spider mite',
+  cutworm: 'Cutworm', duskmoth: 'Dusk moth', frothmother: 'The Froth Mother', leatherback: 'Old Leatherback', fiddler: 'The Fiddler',
+  roseregent: 'The Rose Regent', granitesnout: 'Granite Snout', paperqueen: 'The Paper Queen', hawkmoth: 'The Hawk-moth', boss: 'The Hornworm'
+};
+/* strong / weak tool per pest: 0 spray, 1 pebbles, 2 shears */
+var STRONG = { aphid: 0, snail: 1, shieldbug: 1, spittlebug: 2, leafhopper: 0, cabbagewhite: 1, grub: 0, grasshopper: 2, ant: 0, rosechafer: 2, leafroller: 2, slug: 2, raftling: 1, pillroller: 2, wasp: 0, earwig: 1, whitefly: 0, duskmoth: 0, cutworm: 2, spidermite: 0 };
+var WEAK = { snail: 0, shieldbug: 0, potatobeetle: 0, leafroller: 0, slug: 1, raftling: 0, pillroller: 0, vineweevil: 0, whitefly: 1, cutworm: 0 };
+
+function isFlyer(e) { var d = PEST_DEF[e.type]; return !!(d && d.fly); }
+function airborne(e) { return isFlyer(e) && !e.landed; }
+function spawnPest(type) {
+  var D = LEVELS[game.day - 1] || {};
+  var def = PEST_DEF[type] || PEST_DEF.aphid;
+  var side = randi(0, 3);
+  if (game.day === 1 && side === 1) side = randi(0, 1) ? 0 : randi(2, 3);
+  if (waters.length && side === 0 && waters[0].t === 'r' && waters[0].y < 120) side = randi(1, 3);
+  var x, y;
+  if (side === 0) { x = rand(40, W - 40); y = 100; }
+  else if (side === 1) { x = rand(60, 840); y = 590; if (player && Math.abs(x - player.x) < 200) x = x < player.x ? player.x - 220 : player.x + 220; x = clamp(x, 60, 840); }
+  else if (side === 2) { x = 20; y = rand(120, 540); }
+  else { x = W - 20; y = rand(120, 540); }
+  if (D.anthill) { for (var s = 0; s < solids.length; s++) if (solids[s].kind === 'anthill' && type === 'ant') { x = solids[s].x; y = solids[s].y + solids[s].r + 10; } }
+  var p = { type: type, x: x, y: y, a: 0, hp: def.hp, max: def.hp, speed: def.speed, r: def.r, t: rand(0, 6), state: 'walk', actT: rand(1, 3), target: null, slow: 0, flash: 0, anim: 0, kx: 0, ky: 0, biteT: 0, spitT: 0, wob: rand(0, 6), landed: !def.fly, side: 1, sub: 0, guard: 0 };
+  if (D.slowPests) p.speed *= D.slowPests;
+  if (BOSSES[type]) { p.x = 512; p.y = type === 'frothmother' ? 345 : 120; if (inWater(p.x, p.y, 0)) p.y = 130; p.bossT = 3; p.phase = 1; p.move = ''; p.moveT = 2.5; }
+  if (type === 'frothmother') { p.lobes = 3; p.x = 512; p.y = 345; }
+  if (type === 'spittlebug') p.guard = 1;
+  if (type === 'potatobeetle') p.guard = 1;
+  if (type === 'leafroller') p.guard = 1;
+  if (type === 'cutworm') { p.under = true; p.sub = 3; }
+  if (type === 'ant') { p.train = Math.floor(rand(0, 1000)); }
+  var res = resolveBlocks(p.x, p.y, p.r * 0.5, !(def.water || def.fly), false);
+  p.x = res[0]; p.y = res[1];
+  p.target = chooseTarget(p);
+  pests.push(p);
+  if (type === 'ant') {
+    for (var k = 1; k < 4; k++) {
+      var c = {}; for (var key in p) if (p.hasOwnProperty(key)) c[key] = p[key];
+      c.x = p.x - Math.cos(p.a) * 0 + (side === 2 ? -k * 26 : (side === 3 ? k * 26 : 0));
+      c.y = p.y + (side === 0 ? -k * 26 : (side === 1 ? k * 26 : 0));
+      c.t = p.t - k * 0.3;
+      pests.push(c);
+    }
+  }
+  if (BOSSES[type]) { game.msg = (PEST_NAMES[type] || 'Boss') + (type === 'boss' ? ' crawls in!' : ' appears!'); game.msgT = 2.5; }
+  if (type === 'paperqueen') { nest = { x: 760, y: 170, hp: 20, max: 20, t: 6 }; }
+  return p;
+}
+
+function chooseTarget(e) {
+  var flyer = isFlyer(e) || (PEST_DEF[e.type] && PEST_DEF[e.type].water);
+  if (e.type === 'rosechafer' || e.type === 'roseregent') {
+    var best = null;
+    for (var i = 0; i < flowers.length; i++) if (flowers[i].hp > 0 && (!best || flowers[i].hp > best.hp)) best = flowers[i];
+    if (best) return best;
+  }
+  if (LEVELS[game.day - 1] && LEVELS[game.day - 1].orchid) {
+    for (var o = 0; o < flowers.length; o++) if (flowers[o].prize && flowers[o].hp > 0 && Math.random() < 0.5) return flowers[o];
+  }
+  var b = null, bd = 1e9;
+  for (var f = 0; f < flowers.length; f++) {
+    var fl = flowers[f];
+    if (fl.hp <= 0) continue;
+    if (fl.lily && !flyer) continue;
+    var d = dist(e.x, e.y, fl.x, fl.y);
+    if (d < bd) { bd = d; b = fl; }
+  }
+  if (!b) return nearestFlower(e.x, e.y);
+  return b;
+}
+function nearestFlower(x, y) {
+  var best = null, bd = 1e9;
+  for (var i = 0; i < flowers.length; i++) {
+    var f = flowers[i];
+    if (f.hp <= 0) continue;
+    var d = dist(x, y, f.x, f.y);
+    if (d < bd) { bd = d; best = f; }
+  }
+  return best;
+}
+
+function hurtFlower(f, dmg) {
+  if (!f || f.hp <= 0) return;
+  f.hp -= dmg * gentleF();
+  leafBits(f.x, f.y - 10, 3);
+}
+
+/* damage with tool multipliers and guards. tool: 0 spray, 1 pebble, 2 shears */
+function damagePest(e, dmg, idx, tool) {
+  if (e.gone) return;
+  if (tool === undefined) tool = dmg >= 3 ? 2 : (dmg >= 2 ? 1 : 0);
+  var mult = 1;
+  if (STRONG[e.type] === tool) mult = 1.6;
+  if (WEAK[e.type] === tool) mult = 0.5;
+  /* guards */
+  if (e.type === 'spittlebug' && e.guard) mult *= 0.3;
+  if (e.type === 'potatobeetle' && !e.flipped) { if (tool === 1) { e.flipped = 2.8; floatText(e.x, e.y - 30, 'Flipped!', '#fff1b0'); mult *= 1; } else mult *= 0.4; }
+  else if (e.type === 'potatobeetle' && e.flipped) mult *= 1.6;
+  if (e.type === 'leafroller' && e.guard) { if (tool === 2) { e.guard = 0; e.guardT = 6; floatText(e.x, e.y - 30, 'Opened!', '#fff1b0'); } else mult *= 0.4; }
+  if (e.type === 'earwig' && tool === 2 && player) {
+    var from = Math.atan2(player.y - e.y, player.x - e.x);
+    if (Math.abs(angDiff(e.a + Math.PI, from)) < 1.2) mult *= 0.4;
+  }
+  if (e.type === 'cutworm' && e.under) { if (tool === 1) { e.under = false; e.sub = 3.5; floatText(e.x, e.y - 26, 'Dug out!', '#fff1b0'); } return; }
+  if (airborne(e) && tool === 2) return;
+  if (e.type === 'roseregent' && !e.open) mult *= 0.35;
+  if (e.type === 'frothmother' && e.lobes > 0) mult *= 0.25;
+  if (e.sham) { e.sham = 0; e.hp = Math.max(1, e.max * 0.5); floatText(e.x, e.y - 30, 'It was faking!', '#fff1b0'); return; }
+  e.hp -= dmg * mult; e.flash = 0.12;
+  if (e.hp <= 0) {
+    if ((e.type === 'vineweevil' || e.type === 'granitesnout') && !e.shammed) {
+      e.shammed = true; e.sham = 2.5; e.hp = 1; floatText(e.x, e.y - 30, '...?', '#fff1b0'); return;
+    }
+    killPest(e);
+  } else AudioSys.sfx('hit');
+}
+function killPest(e) {
+  var i = pests.indexOf(e);
+  if (i >= 0) pests.splice(i, 1);
+  e.gone = true;
+  pestsSquished++;
+  var pts = BOSSES[e.type] ? 1500 : (e.type === 'aphid' || e.type === 'ant' ? 60 : 100);
+  game.score += pts;
+  burst(e.x, e.y, e.type === 'aphid' ? '#b8d34a' : '#d8c27a', 12, 160);
+  floatText(e.x, e.y - 20, '+' + pts, '#fff1b0');
+  AudioSys.sfx('squish');
+  if (BOSSES[e.type]) { game.msg = (PEST_NAMES[e.type] || 'The boss') + ' is gone!'; game.msgT = 2.5; }
+}
+
+function moveToward(e, tx, ty, dt, speedMul, hop) {
+  var dx = tx - e.x, dy = ty - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+  var want = Math.atan2(dy, dx);
+  /* route around water for walkers: if straight line crosses water and not on bridge, aim for bridge */
+  var def = PEST_DEF[e.type] || {};
+  if (waters.length && !def.water && !def.fly && bridges.length) {
+    var crosses = false;
+    for (var s = 1; s <= 6; s++) { var px = e.x + dx * s / 7, py = e.y + dy * s / 7; if (inWater(px, py, 0)) { crosses = true; break; } }
+    if (crosses && !inWater(e.x, e.y, 0)) {
+      var bb = null, bdd = 1e9;
+      for (var b = 0; b < bridges.length; b++) { var br = bridges[b]; var cx = br.x + br.w / 2, cy = br.y + br.h / 2; var dd = dist(e.x, e.y, cx, cy); if (dd < bdd) { bdd = dd; bb = [cx, cy]; } }
+      if (bb && bdd > 30) { want = Math.atan2(bb[1] - e.y, bb[0] - e.x); }
+    }
+  }
+  e.a += angDiff(e.a, want) * Math.min(1, dt * 6);
+  var wob = Math.sin(e.t * 3 + e.wob) * (e.type === 'caterpillar' || e.type === 'boss' ? 0.5 : (isFlyer(e) ? 0.6 : 0.25));
+  var ma = e.a + wob;
+  var sp = e.speed * (speedMul || 1) * (e.slow > 0 ? 0.45 : 1);
+  if (e.steamSlow > 0) sp *= 0.5;
+  var nx = e.x + Math.cos(ma) * sp * dt, ny = e.y + Math.sin(ma) * sp * dt;
+  var before = [nx, ny];
+  var res = resolveBlocks(nx, ny, e.r * 0.55, !(def.water || def.fly), false);
+  if (dist(res[0], res[1], before[0], before[1]) > 0.5) {
+    /* slid along obstacle: add sideways nudge so pests don't stall */
+    var sgn = e.side || 1;
+    res[0] += Math.cos(ma + Math.PI / 2 * sgn) * sp * dt * 0.9;
+    res[1] += Math.sin(ma + Math.PI / 2 * sgn) * sp * dt * 0.9;
+    res = resolveBlocks(res[0], res[1], e.r * 0.55, !(def.water || def.fly), false);
+    e.stuck = (e.stuck || 0) + dt;
+    if (e.stuck > 2.5) { e.side = -sgn; e.stuck = 0; }
+  } else e.stuck = 0;
+  if (inHedge(res[0], res[1], 0) >= 0 && !def.fly && e.type !== 'leafhopper' && e.type !== 'grasshopper') { /* walkers cross hedges slowly */ }
+  e.x = res[0]; e.y = res[1];
+}
+
+function updatePests(dt) {
+  var p = player;
+  var D = LEVELS[game.day - 1] || {};
+  var songBoost = 1;
+  for (var sb = 0; sb < pests.length; sb++) if (pests[sb].type === 'fiddler' && pests[sb].singing) songBoost = 1.25;
+  for (var i = pests.length - 1; i >= 0; i--) {
+    var e = pests[i];
+    if (e.gone) continue;
+    e.t += dt; e.anim += dt;
+    if (e.flash > 0) e.flash -= dt;
+    if (e.slow > 0) e.slow -= dt;
+    if (e.steamSlow > 0) e.steamSlow -= dt;
+    if (e.flipped > 0) { e.flipped -= dt; continue; }
+    if (e.stun > 0) { e.stun -= dt; continue; }
+    if (e.sham > 0) { e.sham -= dt; if (e.sham <= 0) { e.hp = Math.max(e.hp, e.max * 0.5); floatText(e.x, e.y - 30, 'Back up!', '#fff1b0'); } continue; }
+    if (e.guardT > 0) { e.guardT -= dt; if (e.guardT <= 0 && e.type === 'leafroller') e.guard = 1; }
+    if (e.foamT > 0) { e.foamT -= dt; if (e.foamT <= 0 && e.type === 'spittlebug') e.guard = 1; }
+    var slowF = (e.slow > 0 ? 0.45 : 1) * songBoost;
+    if (!e.target || e.target.hp <= 0) e.target = chooseTarget(e);
+    var dp = dist(e.x, e.y, p.x, p.y);
+    var aggroRange = BOSSES[e.type] ? 260 : 150;
+    if (e.type === 'wasp' || e.type === 'paperqueen') aggroRange = 230;
+    var aggro = dp < aggroRange && e.type !== 'frothmother';
+    var tx, ty;
+    if (aggro) { tx = p.x; ty = p.y; }
+    else if (e.target) { tx = e.target.x; ty = e.target.y; }
+    else { tx = e.x; ty = e.y; }
+
+    if (BOSSES[e.type] && e.type !== 'boss') { updateBoss(e, dt, aggro, dp); }
+    else {
+      updateRegular(e, dt, tx, ty, aggro, dp, slowF);
+    }
+    /* knockback */
+    e.x += e.kx * dt; e.y += e.ky * dt;
+    e.kx *= Math.pow(0.02, dt); e.ky *= Math.pow(0.02, dt);
+    var def = PEST_DEF[e.type] || {};
+    var res = resolveBlocks(e.x, e.y, e.r * 0.55, !(def.water || def.fly), false);
+    e.x = res[0]; e.y = res[1];
+    e.x = clamp(e.x, 10, W - 10); e.y = clamp(e.y, 80, 600);
+    if (dp < e.r + 18 && (e.type === 'caterpillar' || e.type === 'boss' || e.type === 'earwig' || e.type === 'leatherback')) hurtPlayer(1);
+  }
+  /* separation */
+  for (var a1 = 0; a1 < pests.length; a1++) for (var a2 = a1 + 1; a2 < pests.length; a2++) {
+    var p1 = pests[a1], p2 = pests[a2];
+    if (p1.type === 'frothmother' || p2.type === 'frothmother') continue;
+    var dd = dist(p1.x, p1.y, p2.x, p2.y), rr = (p1.r + p2.r) * 0.8;
+    if (dd < rr && dd > 0.01) {
+      var push = (rr - dd) / 2, ux = (p2.x - p1.x) / dd, uy = (p2.y - p1.y) / dd;
+      p1.x -= ux * push; p1.y -= uy * push; p2.x += ux * push; p2.y += uy * push;
+    }
+  }
+}
+
+function biteOnce(e, aggro, dp, dmg) {
+  AudioSys.sfx('bite');
+  if (aggro && dp < e.r + 40) hurtPlayer(1);
+  else if (e.target && dist(e.x, e.y, e.target.x, e.target.y) < e.r + 44) hurtFlower(e.target, dmg);
+}
+
+function updateRegular(e, dt, tx, ty, aggro, dp, slowF) {
+  var d = dist(e.x, e.y, tx, ty);
+  var stopDist = aggro ? e.r + 22 : e.r + 26;
+  var type = e.type;
+  /* --- special movement states --- */
+  if (type === 'leafhopper') {
+    e.hopT = (e.hopT === undefined ? rand(1.2, 2.4) : e.hopT) - dt * (e.slow > 0 ? 0.3 : 1);
+    if (e.state === 'crouch') {
+      e.actT -= dt;
+      if (e.actT <= 0) {
+        var base = Math.atan2(ty - e.y, tx - e.x);
+        var side = Math.random() < 0.5 ? 1 : -1;
+        var ha = Math.random() < 0.6 ? base : base + side * Math.PI / 2;
+        e.hx = Math.cos(ha); e.hy = Math.sin(ha); e.hopLeft = 120; e.state = 'hop'; e.a = ha;
+      }
+      return;
+    }
+    if (e.state === 'hop') {
+      var step = Math.min(e.hopLeft, 420 * dt);
+      e.hopLeft -= step;
+      e.x += e.hx * step; e.y += e.hy * step;
+      if (e.hopLeft <= 0) { e.state = 'walk'; e.hopT = rand(1.4, 2.6); }
+      return;
+    }
+    if (e.hopT <= 0 && e.slow <= 0 && d > stopDist) { e.state = 'crouch'; e.actT = 0.6; return; }
+  }
+  if (type === 'grasshopper' || type === 'fiddler') {
+    e.hopT = (e.hopT === undefined ? rand(2, 3.5) : e.hopT) - dt;
+    if (e.state === 'leap') {
+      e.actT -= dt;
+      var lt = 1 - e.actT / 0.7;
+      e.x = lerp(e.lx0, e.lx1, lt); e.y = lerp(e.ly0, e.ly1, lt);
+      e.airH = Math.sin(lt * Math.PI) * 50;
+      if (e.actT <= 0) { e.state = 'landed'; e.actT = 0.9; e.airH = 0; }
+      return;
+    }
+    if (e.state === 'landed') {
+      e.actT -= dt;
+      e.biteT = 1;
+      if (!e.didBite && e.actT < 0.6) { e.didBite = true; biteOnce(e, aggro, dp, 3); }
+      if (e.actT <= 0) { e.state = 'walk'; e.hopT = rand(2.2, 3.6); e.didBite = false; e.biteT = 0; }
+      return;
+    }
+    if (e.hopT <= 0 && d > 60) {
+      var la = Math.atan2(ty - e.y, tx - e.x);
+      var ld = Math.min(220, Math.max(60, d - 20));
+      e.lx0 = e.x; e.ly0 = e.y; e.lx1 = clamp(e.x + Math.cos(la) * ld, 30, W - 30); e.ly1 = clamp(e.y + Math.sin(la) * ld, 110, 590);
+      e.state = 'leap'; e.actT = 0.7; e.a = la;
+      return;
+    }
+  }
+  if (type === 'pillroller') {
+    e.rollT = (e.rollT === undefined ? rand(2, 3.5) : e.rollT) - dt;
+    if (e.state === 'aim') {
+      e.actT -= dt;
+      e.a = Math.atan2(ty - e.y, tx - e.x);
+      if (e.actT <= 0) { e.state = 'roll'; e.actT = 1.1; e.rx = Math.cos(e.a); e.ry = Math.sin(e.a); }
+      return;
+    }
+    if (e.state === 'roll') {
+      e.actT -= dt;
+      var nx = e.x + e.rx * 260 * dt, ny = e.y + e.ry * 260 * dt;
+      var hitS = null;
+      for (var s = 0; s < solids.length; s++) if (dist(nx, ny, solids[s].x, solids[s].y) < solids[s].r + e.r * 0.6) hitS = solids[s];
+      if (hitS || nx < 20 || nx > W - 20 || ny < 100 || ny > 590 || e.actT <= 0) {
+        e.state = 'walk'; e.rollT = rand(2.5, 4);
+        if (hitS) { e.stun = 2; floatText(e.x, e.y - 26, 'Stunned!', '#fff1b0'); }
+      } else { e.x = nx; e.y = ny; }
+      if (dist(e.x, e.y, player.x, player.y) < e.r + 20) hurtPlayer(1);
+      if (e.target && dist(e.x, e.y, e.target.x, e.target.y) < e.r + 20 && !e.rollHit) { e.rollHit = true; hurtFlower(e.target, 3); }
+      return;
+    }
+    e.rollHit = false;
+    if (e.rollT <= 0) { e.state = 'aim'; e.actT = 0.8; return; }
+  }
+  if (type === 'cutworm') {
+    if (e.under) {
+      e.sub -= dt;
+      moveToward(e, tx, ty, dt, 1.3 * slowF);
+      if (e.sub <= 0 && d < 70) { e.under = false; e.sub = 3.2; }
+      else if (e.sub <= -3) { e.under = false; e.sub = 3.2; }
+      return;
+    }
+    e.sub -= dt;
+    if (e.sub <= 0) { e.under = true; e.sub = 3.5; return; }
+  }
+  if (isFlyer(e)) {
+    updateFlyer(e, dt, tx, ty, aggro, dp, slowF);
+    return;
+  }
+
+  /* --- generic walk / attack --- */
+  if (e.state !== 'walk' && e.state !== 'bite' && e.state !== 'spit' && e.state !== 'spray') e.state = 'walk';
+  if (e.state === 'walk') {
+    if (d > stopDist) {
+      var hedgeSlow = (inHedge(e.x, e.y, 0) >= 0 && type !== 'leafhopper') ? 0.5 : 1;
+      moveToward(e, tx, ty, dt, slowF * hedgeSlow);
+      if (type === 'slug') {
+        e.slimeT = (e.slimeT || 0) - dt;
+        if (e.slimeT <= 0) { e.slimeT = 0.5; patches.push({ x: e.x, y: e.y, r: 20, kind: 'slime', t: 8 }); }
+      }
+    } else {
+      e.actT -= dt * slowF;
+      if (e.actT <= 0) {
+        if (type === 'aphid') { e.state = 'spit'; e.actT = 0.6; }
+        else if (type === 'shieldbug') { e.state = 'spray'; e.actT = 0.8; }
+        else if (type === 'spidermite') { e.state = 'web'; e.actT = 0.7; }
+        else { e.state = 'bite'; e.actT = 0.55; }
+      }
+    }
+  } else if (e.state === 'bite') {
+    e.actT -= dt;
+    e.biteT = 1 - Math.abs(e.actT - 0.27) / 0.27;
+    if (e.actT <= 0.27 && !e.didBite) {
+      e.didBite = true;
+      var dmg = type === 'boss' ? 7 : (type === 'snail' || type === 'slug' ? 4 : 3);
+      biteOnce(e, aggro, dp, dmg);
+    }
+    if (e.actT <= 0) { e.state = 'walk'; e.actT = rand(0.9, 1.6); e.didBite = false; e.biteT = 0; }
+  } else if (e.state === 'web') {
+    e.actT -= dt;
+    if (e.actT <= 0.3 && !e.didBite) {
+      e.didBite = true;
+      if (e.target) patches.push({ x: (e.x + e.target.x) / 2, y: (e.y + e.target.y) / 2, r: 34, kind: 'web', t: 14 });
+      biteOnce(e, aggro, dp, 2);
+    }
+    if (e.actT <= 0) { e.state = 'walk'; e.actT = rand(2.5, 4); e.didBite = false; }
+  } else if (e.state === 'spit') {
+    e.actT -= dt;
+    e.spitT = 1 - e.actT / 0.6;
+    if (e.actT <= 0.25 && !e.didSpit) {
+      e.didSpit = true;
+      var sa = Math.atan2(ty - e.y, tx - e.x);
+      globs.push({ x: e.x + Math.cos(sa) * e.r, y: e.y + Math.sin(sa) * e.r, vx: Math.cos(sa) * 230, vy: Math.sin(sa) * 230, t: 1.6, kind: 'honeydew', r: 7, target: aggro ? null : e.target });
+      AudioSys.sfx('spit');
+    }
+    if (e.actT <= 0) { e.state = 'walk'; e.actT = rand(1.4, 2.2); e.didSpit = false; e.spitT = 0; }
+  } else if (e.state === 'spray') {
+    e.actT -= dt;
+    e.spitT = 1 - e.actT / 0.8;
+    if (e.actT <= 0.4 && !e.didSpit) {
+      e.didSpit = true;
+      var ba = Math.atan2(ty - e.y, tx - e.x);
+      for (var k = -2; k <= 2; k++) {
+        var ca = ba + k * 0.22;
+        globs.push({ x: e.x + Math.cos(ca) * e.r, y: e.y + Math.sin(ca) * e.r, vx: Math.cos(ca) * 170, vy: Math.sin(ca) * 170, t: 1.3, kind: 'stink', r: 9 });
+      }
+      AudioSys.sfx('spit');
+    }
+    if (e.actT <= 0) { e.state = 'walk'; e.actT = rand(1.8, 2.8); e.didSpit = false; e.spitT = 0; }
+  }
+  if (e.type === 'boss') {
+    e.bossT = (e.bossT || 3) - dt;
+    if (e.bossT <= 0) {
+      e.bossT = 3.2;
+      for (var b = 0; b < 8; b++) {
+        var baa = b / 8 * Math.PI * 2 + e.t;
+        globs.push({ x: e.x, y: e.y, vx: Math.cos(baa) * 150, vy: Math.sin(baa) * 150, t: 2.2, kind: 'honeydew', r: 10 });
+      }
+      AudioSys.sfx('spit');
+    }
+  }
+}
+
+function updateFlyer(e, dt, tx, ty, aggro, dp, slowF) {
+  var type = e.type;
+  e.landT = (e.landT === undefined ? rand(3, 5) : e.landT) - dt;
+  if (type === 'wasp' || type === 'paperqueen') {
+    /* hover then dive at the player */
+    if (e.state === 'hover') {
+      e.actT -= dt;
+      e.diveWarn = 1 - e.actT / 0.7;
+      if (e.actT <= 0) { e.state = 'dive'; e.actT = 0.6; e.dx = player.x; e.dy = player.y; e.sx0 = e.x; e.sy0 = e.y; }
+      return;
+    }
+    if (e.state === 'dive') {
+      e.actT -= dt;
+      var t = 1 - e.actT / 0.6;
+      e.x = lerp(e.sx0, e.dx, t); e.y = lerp(e.sy0, e.dy, t);
+      if (dist(e.x, e.y, player.x, player.y) < e.r + 18 && !e.diveHit) { e.diveHit = true; hurtPlayer(1); }
+      if (e.actT <= 0) { e.state = 'walk'; e.landT = rand(2.5, 4); e.diveHit = false; e.diveWarn = 0; }
+      return;
+    }
+    if (e.slow > 0.6) { e.landed = true; e.grounded = 1.5; }
+    if (e.grounded > 0) { e.grounded -= dt; e.landed = true; } else e.landed = false;
+    var dd = dist(e.x, e.y, player.x, player.y);
+    if (dd > 120) moveToward(e, player.x, player.y, dt, slowF);
+    else { e.a = Math.atan2(player.y - e.y, player.x - e.x); e.x += Math.cos(e.t * 2 + e.wob) * 20 * dt; e.y += Math.sin(e.t * 2.3) * 20 * dt; }
+    if (e.landT <= 0 && !e.landed) { e.state = 'hover'; e.actT = 0.7; }
+    return;
+  }
+  if (e.landed) {
+    /* landed: nibbles the flower */
+    e.landT -= dt;
+    e.biteT = 0.5 + 0.5 * Math.sin(e.t * 8);
+    e.nibT = (e.nibT || 0.8) - dt;
+    if (e.nibT <= 0) { e.nibT = 0.9; if (e.target && dist(e.x, e.y, e.target.x, e.target.y) < e.r + 40) hurtFlower(e.target, 2); }
+    if (e.landT <= -3) { e.landed = false; e.landT = rand(4, 6); e.biteT = 0; }
+    return;
+  }
+  /* flying */
+  var goal = e.target;
+  if (type === 'duskmoth' && lanterns.length) {
+    var lit = null;
+    for (var l = 0; l < lanterns.length; l++) if (lanterns[l].lit > 0) lit = lanterns[l];
+    if (lit) { goal = lit; }
+  }
+  var gx = goal ? goal.x : tx, gy = goal ? goal.y : ty;
+  if (type === 'cabbagewhite' || type === 'duskmoth') {
+    var scare = null;
+    for (var s = 0; s < solids.length; s++) if (solids[s].kind === 'scarecrow') scare = solids[s];
+    if (scare && dist(e.x, e.y, scare.x, scare.y) < 150) { gx = e.x + (e.x - scare.x) * 2; gy = e.y + (e.y - scare.y) * 2; }
+  }
+  var gd = dist(e.x, e.y, gx, gy);
+  if (gd > e.r + 20) moveToward(e, gx, gy, dt, slowF);
+  else {
+    e.x += Math.cos(e.t * 3) * 15 * dt; e.y += Math.sin(e.t * 3) * 15 * dt;
+    if (e.landT <= 0) {
+      if ((type === 'cabbagewhite' || type === 'duskmoth') && (e.laid || 0) < 2 && e.target) {
+        e.laid = (e.laid || 0) + 1;
+        eggs.push({ x: e.target.x + rand(-34, 34), y: e.target.y + rand(14, 30), kind: 'eggs', t: 7, hp: 1, flower: e.target, wob: 0 });
+        e.landT = rand(4, 6);
+      } else { e.landed = true; e.landT = 0; }
+    }
+  }
+  if (type === 'whitefly') { e.x += Math.sin(e.t * 5 + e.wob) * 30 * dt; }
+  if (aggro && dp < e.r + 16 && type === 'rosechafer') hurtPlayer(1);
+}
+
+
+/* ================= bosses ================= */
+function ring(e, n, spd, kind, r) {
+  for (var b = 0; b < n; b++) {
+    var a = b / n * Math.PI * 2 + e.t;
+    globs.push({ x: e.x, y: e.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, t: 2.2, kind: kind || 'honeydew', r: r || 9 });
+  }
+  AudioSys.sfx('spit');
+}
+function countType(t) { var n = 0; for (var i = 0; i < pests.length; i++) if (pests[i].type === t && !pests[i].gone) n++; return n; }
+function spawnAt(type, x, y) {
+  var before = pests.length;
+  spawnPest(type);
+  var p = pests[before];
+  if (p) { p.x = x; p.y = y; }
+  return p;
+}
+function updateBoss(e, dt, aggro, dp) {
+  var type = e.type;
+  e.moveT -= dt;
+  var p = player;
+  if (type === 'frothmother') {
+    e.x = 512; e.y = 345;
+    if (e.moveT <= 0) {
+      e.moveT = 7;
+      if (countType('spittlebug') < 3) { spawnAt('spittlebug', e.x + rand(-80, 80), e.y + 70); }
+      var sa = Math.atan2(p.y - e.y, p.x - e.x);
+      for (var k = -1; k <= 1; k++) globs.push({ x: e.x, y: e.y, vx: Math.cos(sa + k * 0.3) * 180, vy: Math.sin(sa + k * 0.3) * 180, t: 2, kind: 'honeydew', r: 9 });
+    }
+    if (e.target && e.target.hp > 0) e.target.hp -= dt * 0.25 * gentleF();
+    return;
+  }
+  if (type === 'leatherback') {
+    if (e.state === 'surge') {
+      e.actT -= dt;
+      var nx = e.x + e.rx * 230 * dt, ny = e.y + e.ry * 230 * dt;
+      e.x = nx; e.y = ny;
+      if (dist(e.x, e.y, p.x, p.y) < e.r + 16) hurtPlayer(1);
+      if (e.actT <= 0 || e.x < 40 || e.x > W - 40 || e.y < 110 || e.y > 580) { e.state = 'walk'; e.moveT = rand(3, 4.5); }
+      return;
+    }
+    if (e.state === 'aim') {
+      e.actT -= dt; e.biteT = 1 - e.actT / 0.8;
+      e.a = Math.atan2(p.y - e.y, p.x - e.x);
+      if (e.actT <= 0) { e.state = 'surge'; e.actT = 1.0; e.rx = Math.cos(e.a); e.ry = Math.sin(e.a); e.biteT = 0; }
+      return;
+    }
+    var tgt = aggro ? p : (e.target || p);
+    if (dist(e.x, e.y, tgt.x, tgt.y) > e.r + 24) moveToward(e, tgt.x, tgt.y, dt, 1);
+    else {
+      e.biteT = 0.5 + 0.5 * Math.sin(e.t * 6);
+      e.nibT = (e.nibT || 1) - dt;
+      if (e.nibT <= 0) { e.nibT = 1.1; biteOnce(e, aggro, dp, 6); }
+    }
+    e.slimeT = (e.slimeT || 0) - dt;
+    if (e.slimeT <= 0) { e.slimeT = 0.45; patches.push({ x: e.x, y: e.y, r: 30, kind: 'slime', t: 10 }); }
+    if (e.moveT <= 0) { e.state = 'aim'; e.actT = 0.8; }
+    return;
+  }
+  if (type === 'fiddler') {
+    e.singT = (e.singT === undefined ? 4 : e.singT) - dt;
+    if (e.singing) { e.singLeft -= dt; if (e.singLeft <= 0) e.singing = false; }
+    else if (e.singT <= 0) { e.singing = true; e.singLeft = 5; e.singT = 9; }
+    var fx = aggro ? p.x : (e.target ? e.target.x : p.x), fy = aggro ? p.y : (e.target ? e.target.y : p.y);
+    updateRegular(e, dt, fx, fy, aggro, dp, 1);
+    return;
+  }
+  if (type === 'roseregent') {
+    if (e.stun > 0) return;
+    if (e.state === 'charge') {
+      e.actT -= dt;
+      var cx = e.x + e.rx * 300 * dt, cy = e.y + e.ry * 300 * dt;
+      var hs = null;
+      for (var s = 0; s < solids.length; s++) if (dist(cx, cy, solids[s].x, solids[s].y) < solids[s].r + e.r * 0.6) hs = solids[s];
+      if (hs || cx < 40 || cx > W - 40 || cy < 110 || cy > 580 || e.actT <= 0) {
+        e.state = 'walk'; e.moveT = rand(3, 4.5); e.open = 3.5;
+        if (hs) { e.stun = 2.2; e.open = 4.5; floatText(e.x, e.y - 50, 'Stunned!', '#fff1b0'); }
+      } else { e.x = cx; e.y = cy; }
+      if (dist(e.x, e.y, p.x, p.y) < e.r + 14) hurtPlayer(1);
+      return;
+    }
+    if (e.state === 'aim') {
+      e.actT -= dt; e.biteT = 1 - e.actT / 0.8;
+      e.a = Math.atan2(p.y - e.y, p.x - e.x);
+      if (e.actT <= 0) { e.state = 'charge'; e.actT = 1.2; e.rx = Math.cos(e.a); e.ry = Math.sin(e.a); e.biteT = 0; }
+      return;
+    }
+    if (e.open > 0) e.open -= dt;
+    var rt = e.target && e.target.hp > 0 ? e.target : p;
+    if (dist(e.x, e.y, rt.x, rt.y) > e.r + 20) moveToward(e, rt.x, rt.y, dt, 1);
+    else { e.nibT = (e.nibT || 1) - dt; if (e.nibT <= 0) { e.nibT = 1.0; biteOnce(e, false, dp, 4); } }
+    if (e.moveT <= 0) { e.state = 'aim'; e.actT = 0.8; }
+    return;
+  }
+  if (type === 'granitesnout') {
+    if (e.state === 'burrow') {
+      e.actT -= dt;
+      e.x = lerp(e.x, e.bx, Math.min(1, dt * 2)); e.y = lerp(e.y, e.by, Math.min(1, dt * 2));
+      if (e.actT <= 0) { e.state = 'walk'; e.moveT = 4; }
+      return;
+    }
+    if (e.state === 'slam') {
+      e.actT -= dt; e.biteT = 1 - e.actT / 0.8;
+      if (e.actT <= 0) { e.state = 'walk'; e.biteT = 0; ring(e, 10, 160, 'stink', 10); e.moveT = rand(3.5, 5); }
+      return;
+    }
+    var gx = aggro ? p.x : (e.target ? e.target.x : p.x), gy = aggro ? p.y : (e.target ? e.target.y : p.y);
+    if (dist(e.x, e.y, gx, gy) > e.r + 22) moveToward(e, gx, gy, dt, 1);
+    else { e.nibT = (e.nibT || 1) - dt; if (e.nibT <= 0) { e.nibT = 1.0; biteOnce(e, aggro, dp, 5); } }
+    if (e.moveT <= 0) {
+      if (Math.random() < 0.4) { e.state = 'burrow'; e.actT = 2; e.bx = rand(150, W - 150); e.by = rand(180, 500); }
+      else { e.state = 'slam'; e.actT = 0.8; }
+    }
+    return;
+  }
+  if (type === 'paperqueen') {
+    if (nest && nest.hp > 0) {
+      nest.t -= dt;
+      if (nest.t <= 0) { nest.t = 8; if (countType('wasp') < 4) spawnAt('wasp', nest.x, nest.y + 30); }
+    }
+    updateFlyer(e, dt, tx0(e), ty0(e), true, dp, 1);
+    return;
+  }
+  if (type === 'hawkmoth') {
+    var frac = e.hp / e.max;
+    e.phase = frac > 0.66 ? 1 : (frac > 0.33 ? 2 : 3);
+    if (e.phase < 3) {
+      e.landed = false;
+      var goal = null, gd = 1e9;
+      for (var l = 0; l < lanterns.length; l++) { var d = dist(e.x, e.y, lanterns[l].x, lanterns[l].y); if (d < gd) { gd = d; goal = lanterns[l]; } }
+      if (!goal) goal = { x: 512, y: 330 };
+      e.orb = (e.orb || 0) + dt * 0.9;
+      var ox = goal.x + Math.cos(e.orb) * 120, oy = goal.y + Math.sin(e.orb) * 80;
+      moveToward(e, ox, oy, dt, e.phase === 2 ? 1.3 : 1);
+      if (dist(e.x, e.y, p.x, p.y) < e.r * 0.6 + 16) hurtPlayer(1);
+      e.bossT -= dt;
+      if (e.bossT <= 0) {
+        e.bossT = e.phase === 2 ? 4 : 5.5;
+        ring(e, e.phase === 2 ? 12 : 8, 150, 'honeydew', 10);
+        if (e.phase === 2 && countType('duskmoth') < 3) spawnAt('duskmoth', e.x, e.y);
+      }
+      if (e.target && e.target.hp > 0 && dist(e.x, e.y, e.target.x, e.target.y) < e.r) hurtFlower(e.target, dt * 2);
+    } else {
+      e.landed = true;
+      var hx = aggro ? p.x : (e.target ? e.target.x : p.x), hy = aggro ? p.y : (e.target ? e.target.y : p.y);
+      if (dist(e.x, e.y, hx, hy) > e.r * 0.6 + 20) moveToward(e, hx, hy, dt, 0.8);
+      else { e.nibT = (e.nibT || 1) - dt; if (e.nibT <= 0) { e.nibT = 1.0; biteOnce(e, aggro, dp, 6); } }
+      e.bossT -= dt;
+      if (e.bossT <= 0) { e.bossT = 3.2; ring(e, 8, 150, 'honeydew', 10); }
+    }
+    return;
+  }
+}
+function tx0(e) { return e.target ? e.target.x : player.x; }
+function ty0(e) { return e.target ? e.target.y : player.y; }
+
+
+/* ================= player, tools, shots, world updates ================= */
+function updatePlayer(dt) {
+  var p = player;
+  var mx = 0, my = 0;
+  if (keys[37] || keys[65]) mx -= 1;
+  if (keys[39] || keys[68]) mx += 1;
+  if (keys[38] || keys[87]) my -= 1;
+  if (keys[40] || keys[83]) my += 1;
+  if (stick.active) { mx += stick.dx; my += stick.dy; }
+  var ml = Math.sqrt(mx * mx + my * my);
+  if (ml > 1) { mx /= ml; my /= ml; }
+  var spd = 230;
+  for (var i = 0; i < patches.length; i++) {
+    var pa = patches[i];
+    if (dist(p.x, p.y, pa.x, pa.y) < pa.r) {
+      if (pa.kind === 'mud') spd = Math.min(spd, 150);
+      if (pa.kind === 'slime') spd = Math.min(spd, 140);
+      if (pa.kind === 'briar') spd = Math.min(spd, 140);
+      if (pa.kind === 'web') spd = Math.min(spd, 120);
+      if (pa.kind === 'steam') spd = Math.min(spd, 150);
+    }
+  }
+  if (inHedge(p.x, p.y, 0) >= 0) spd *= 0.6;
+  var ox = p.x, oy = p.y;
+  p.x += mx * spd * dt; p.y += my * spd * dt;
+  var res = resolveBlocks(p.x, p.y, 20, true, true);
+  p.x = res[0]; p.y = res[1];
+  p.x = clamp(p.x, 34, W - 34); p.y = clamp(p.y, 104, PLAY_BOTTOM);
+  if (ml > 0.1) {
+    var want = Math.atan2(my, mx);
+    p.a += angDiff(p.a, want) * Math.min(1, dt * 12);
+    p.walk += dt * 12 * ml;
+  }
+  if (p.inv > 0) p.inv -= dt;
+  if (p.hurt > 0) p.hurt -= dt;
+  if (p.cool > 0) p.cool -= dt;
+  p.useT = Math.max(0, p.useT - dt);
+  var firing = fireHeld || keys[32] || keys[74] || keys[90] || (pointer.down && pointer.id === 'mouse' && mouseFire);
+  if (firing && p.cool <= 0) useWeapon();
+}
+
+function useWeapon() {
+  var p = player;
+  var a = p.a;
+  var D = LEVELS[game.day - 1] || {};
+  if (weapon === 0) {
+    p.cool = 0.09;
+    p.useT = 0.15;
+    var sa = a + rand(-0.32, 0.32);
+    var s = rand(260, 360);
+    shots.push({ kind: 'mist', x: p.x + Math.cos(a) * 34, y: p.y + Math.sin(a) * 34, vx: Math.cos(sa) * s, vy: Math.sin(sa) * s, t: D.showers ? 0.3 : 0.42, r: rand(5, 9), hit: [] });
+    if (Math.random() < 0.25) AudioSys.sfx('spray');
+  } else if (weapon === 1) {
+    p.cool = 0.42;
+    p.useT = 0.25;
+    shots.push({ kind: 'stone', x: p.x + Math.cos(a) * 30, y: p.y + Math.sin(a) * 30, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, t: 1.1, r: 9, rot: 0 });
+    AudioSys.sfx('stone');
+  } else if (weapon === 2) {
+    p.cool = 0.34;
+    p.useT = 0.3;
+    AudioSys.sfx('snip');
+    for (var i = pests.length - 1; i >= 0; i--) {
+      var e = pests[i];
+      if (e.gone) continue;
+      var d = dist(p.x, p.y, e.x, e.y);
+      if (d < 70 + e.r) {
+        var ang = Math.atan2(e.y - p.y, e.x - p.x);
+        if (Math.abs(angDiff(a, ang)) < 1.0 || d < e.r + 20) {
+          if (airborne(e)) continue;
+          damagePest(e, 3, i, 2);
+          e.kx += Math.cos(ang) * 160; e.ky += Math.sin(ang) * 160;
+        }
+      }
+    }
+    for (var w = weeds.length - 1; w >= 0; w--) {
+      var wd = weeds[w];
+      var d2 = dist(p.x, p.y, wd.x, wd.y);
+      if (d2 < 78) {
+        var ang2 = Math.atan2(wd.y - p.y, wd.x - p.x);
+        if (Math.abs(angDiff(a, ang2)) < 1.2 || d2 < 30) cutWeed(w, 3);
+      }
+    }
+    for (var q = patches.length - 1; q >= 0; q--) if (patches[q].kind === 'web' && dist(p.x, p.y, patches[q].x, patches[q].y) < 78 + patches[q].r) { patches.splice(q, 1); game.score += 10; }
+    for (var g = eggs.length - 1; g >= 0; g--) if (dist(p.x, p.y, eggs[g].x, eggs[g].y) < 70) hitEgg(g, 3);
+    if (nest && nest.hp > 0 && dist(p.x, p.y, nest.x, nest.y) < 80) hitNest(3);
+    parts.push({ x: p.x + Math.cos(a) * 50, y: p.y + Math.sin(a) * 50, vx: 0, vy: 0, t: 0.18, life: 0.18, kind: 'snip', a: a, r: 30 });
+  } else if (weapon === 3) {
+    p.cool = 0.5;
+    p.useT = 0.5;
+    AudioSys.sfx('water');
+    var watered = false;
+    for (var f = 0; f < flowers.length; f++) {
+      var fl = flowers[f];
+      var dd = dist(p.x, p.y, fl.x, fl.y);
+      var an = Math.atan2(fl.y - p.y, fl.x - p.x);
+      var reach = fl.lily ? 170 : 130;
+      if (dd < reach && (Math.abs(angDiff(a, an)) < 1.1 || dd < 50)) {
+        fl.thirst = 0;
+        if (fl.hp > 0 && fl.hp < fl.max) { fl.hp = Math.min(fl.max, fl.hp + 14); floatText(fl.x, fl.y - 40, '+', '#bfe3ff'); }
+        fl.bloomFlash = 0.6;
+        watered = true;
+        for (var k = 0; k < 6; k++) parts.push({ x: fl.x + rand(-20, 20), y: fl.y - 10, vx: rand(-30, 30), vy: rand(-60, -10), t: 0.5, life: 0.5, color: '#8fc4ea', r: rand(2, 4), kind: 'dot' });
+      }
+    }
+    /* the can also washes pests: strips foam, pushes, clears slime, destroys eggs */
+    for (var pi = 0; pi < pests.length; pi++) {
+      var pe = pests[pi];
+      var pd = dist(p.x, p.y, pe.x, pe.y);
+      var pan = Math.atan2(pe.y - p.y, pe.x - p.x);
+      if (pd < 140 && (Math.abs(angDiff(a, pan)) < 0.9 || pd < 40)) {
+        if (pe.type === 'spittlebug' && pe.guard) { pe.guard = 0; pe.foamT = 6; floatText(pe.x, pe.y - 26, 'Washed!', '#bfe3ff'); }
+        if (pe.type === 'frothmother' && pe.lobes > 0) { pe.lobes--; pe.hp -= 8; floatText(pe.x, pe.y - 60, pe.lobes > 0 ? 'Foam washed!' : 'All foam gone!', '#bfe3ff'); if (pe.hp <= 0) killPest(pe); }
+        if (pe.type === 'spidermite') damagePest(pe, 2, pi, 3);
+        pe.kx += Math.cos(pan) * 140; pe.ky += Math.sin(pan) * 140;
+        pe.slow = Math.max(pe.slow, 0.8);
+      }
+    }
+    for (var pp = patches.length - 1; pp >= 0; pp--) if (patches[pp].kind === 'slime' && dist(p.x, p.y, patches[pp].x, patches[pp].y) < 140) patches.splice(pp, 1);
+    for (var eg = eggs.length - 1; eg >= 0; eg--) if (eggs[eg].kind === 'eggs' && dist(p.x, p.y, eggs[eg].x, eggs[eg].y) < 140) hitEgg(eg, 3);
+    for (var wq = 0; wq < 10; wq++) {
+      var wa = a + rand(-0.4, 0.4), ws = rand(120, 260);
+      parts.push({ x: p.x + Math.cos(a) * 36, y: p.y + Math.sin(a) * 36, vx: Math.cos(wa) * ws, vy: Math.sin(wa) * ws, t: 0.45, life: 0.45, color: '#8fc4ea', r: rand(2, 5), kind: 'dot' });
+    }
+    if (watered) game.score += 5;
+  }
+}
+function hitEgg(i, dmg) {
+  var eg = eggs[i];
+  eg.hp -= dmg;
+  if (eg.hp <= 0) {
+    eggs.splice(i, 1);
+    game.score += 30;
+    burst(eg.x, eg.y, eg.kind === 'apple' ? '#d8452f' : '#f2e6b0', 8, 120);
+    floatText(eg.x, eg.y - 16, '+30', '#fff1b0');
+  }
+}
+function hitNest(dmg) {
+  nest.hp -= dmg; nest.flash = 0.15;
+  if (nest.hp <= 0) { nest.hp = 0; game.score += 300; burst(nest.x, nest.y, '#d8c8a0', 20, 180); game.msg = 'The paper nest is broken!'; game.msgT = 2; }
+}
+
+function updateShots(dt) {
+  var D = LEVELS[game.day - 1] || {};
+  for (var i = shots.length - 1; i >= 0; i--) {
+    var s = shots[i];
+    if (D.wind) { s.vy += Math.sin(windPhase) * 90 * dt; }
+    s.x += s.vx * dt; s.y += s.vy * dt; s.t -= dt;
+    if (s.kind === 'mist') { s.r += dt * 22; s.vx *= Math.pow(0.2, dt); s.vy *= Math.pow(0.2, dt); }
+    if (s.kind === 'stone') s.rot += dt * 10;
+    var gone = s.t <= 0 || s.x < -20 || s.x > W + 20 || s.y < 60 || s.y > H + 20;
+    if (!gone && s.kind === 'stone') {
+      var hs = lineHitsSolid(s.px === undefined ? s.x : s.px, s.py === undefined ? s.y : s.py, s.x, s.y);
+      if (hs && hs.kind !== 'scarecrow') {
+        if (gardenIdx === 6 && (s.bounces || 0) < 1) {
+          s.bounces = 1;
+          var nx = s.x - hs.x, ny = s.y - hs.y, nl = Math.sqrt(nx * nx + ny * ny) || 1; nx /= nl; ny /= nl;
+          var dot = s.vx * nx + s.vy * ny;
+          s.vx -= 2 * dot * nx; s.vy -= 2 * dot * ny;
+          s.x = hs.x + nx * (hs.r + 10); s.y = hs.y + ny * (hs.r + 10);
+        } else gone = true;
+      }
+    }
+    s.px = s.x; s.py = s.y;
+    if (!gone) {
+      for (var j = pests.length - 1; j >= 0; j--) {
+        var e = pests[j];
+        if (e.gone) continue;
+        if (e.type === 'cutworm' && e.under) {
+          if (s.kind === 'stone' && dist(s.x, s.y, e.x, e.y) < e.r + s.r) { damagePest(e, 2, j, 1); gone = true; break; }
+          continue;
+        }
+        if (e.sham) { if (dist(s.x, s.y, e.x, e.y) < e.r + s.r) { damagePest(e, 1, j, s.kind === 'mist' ? 0 : 1); if (s.kind === 'stone') gone = true; break; } continue; }
+        var ey = e.y - (e.airH || 0) - (airborne(e) ? 14 : 0);
+        if (dist(s.x, s.y, e.x, ey) < e.r + s.r) {
+          if (s.kind === 'mist') {
+            if (!s.hit) s.hit = [];
+            if (s.hit.indexOf(e) < 0) { s.hit.push(e); damagePest(e, 0.7, j, 0); }
+            e.slow = 1.2;
+          } else {
+            damagePest(e, 2, j, 1);
+            var an = Math.atan2(s.vy, s.vx); e.kx += Math.cos(an) * 220; e.ky += Math.sin(an) * 220; gone = true; burst(s.x, s.y, '#b9a58a', 5, 90);
+          }
+          break;
+        }
+      }
+    }
+    if (!gone && s.kind === 'stone') {
+      for (var w = weeds.length - 1; w >= 0; w--) {
+        if (dist(s.x, s.y, weeds[w].x, weeds[w].y) < 24) { cutWeed(w, 1); gone = true; break; }
+      }
+      for (var g = eggs.length - 1; !gone && g >= 0; g--) if (dist(s.x, s.y, eggs[g].x, eggs[g].y) < 20) { hitEgg(g, 2); gone = true; }
+      if (!gone && nest && nest.hp > 0 && dist(s.x, s.y, nest.x, nest.y) < 34) { hitNest(2); gone = true; }
+    }
+    if (gone) shots.splice(i, 1);
+  }
+}
+
+function updateWeeds(dt) {
+  var D = LEVELS[game.day - 1] || {};
+  var i, f;
+  for (i = 0; i < weeds.length; i++) {
+    var w = weeds[i];
+    w.grow = Math.min(1.25, w.grow + dt * 0.06 * (D.gentle ? 0.7 : 1) * (D.weedGrow || 1));
+    w.sway += dt * 1.5;
+    if (w.shake > 0) w.shake -= dt;
+  }
+  /* mature weeds choke nearby flowers; at most 3 weeds count per flower */
+  for (f = 0; f < flowers.length; f++) {
+    var fl = flowers[f];
+    if (fl.hp <= 0) continue;
+    var near = [];
+    for (i = 0; i < weeds.length; i++) {
+      var ww = weeds[i];
+      if (ww.grow > 0.8 && dist(ww.x, ww.y, fl.x, fl.y) < 110) near.push(0.3 * ww.grow);
+      if (ww.kind === 'bindweed' && ww.link === fl && ww.grow > 0.5) near.push(0.3 * ww.grow);
+    }
+    near.sort(function (a, b) { return b - a; });
+    for (var k = 0; k < Math.min(3, near.length); k++) fl.hp -= dt * near[k] * gentleF();
+  }
+}
+
+function updateFlowers(dt) {
+  var D = LEVELS[game.day - 1] || {};
+  for (var i = 0; i < flowers.length; i++) {
+    var f = flowers[i];
+    f.sway += dt * 1.2;
+    var tf = D.thirst || 1;
+    if (D.sunband && Math.abs(f.x - sunX) < 110) tf = 3;
+    for (var p = 0; p < patches.length; p++) if (patches[p].kind === 'sun' && dist(f.x, f.y, patches[p].x, patches[p].y) < patches[p].r) tf = Math.max(tf, 2);
+    if (!f.lily) f.thirst = Math.min(1, f.thirst + dt * 0.012 * tf);
+    if (f.thirst > 0.85 && f.hp > 0) f.hp -= dt * 0.6 * gentleF();
+    if (f.bloomFlash > 0) f.bloomFlash -= dt;
+    f.hp = Math.max(0, f.hp);
+  }
+}
+function gardenHealth() {
+  var s = 0, m = 0;
+  for (var i = 0; i < flowers.length; i++) { s += Math.max(0, flowers[i].hp); m += flowers[i].max; }
+  return m ? s / m : 0;
+}
+
+function updateEggs(dt) {
+  for (var i = eggs.length - 1; i >= 0; i--) {
+    var eg = eggs[i];
+    eg.t -= dt;
+    if (eg.t <= 0) {
+      eggs.splice(i, 1);
+      var n = eg.kind === 'apple' ? 1 : 2;
+      for (var k = 0; k < n; k++) spawnAt('grub', eg.x + k * 18, eg.y);
+      burst(eg.x, eg.y, '#f2e6b0', 6, 80);
+    }
+  }
+}
+function updateDrops(dt) {
+  for (var i = drops.length - 1; i >= 0; i--) {
+    var d = drops[i];
+    d.t -= dt;
+    if (d.t <= 0) {
+      drops.splice(i, 1);
+      if (dist(d.x, d.y, player.x, player.y) < 30) hurtPlayer(1);
+      for (var j = pests.length - 1; j >= 0; j--) if (dist(d.x, d.y, pests[j].x, pests[j].y) < 30 + pests[j].r * 0.5) { if (d.kind === 'rock') pests[j].stun = 2; else damagePest(pests[j], 1, j, 1); }
+      if (d.kind === 'apple') eggs.push({ x: d.x, y: d.y, kind: 'apple', t: 7, hp: 2, wob: 0 });
+      else burst(d.x, d.y, '#9a9584', 10, 140);
+      AudioSys.sfx('hit');
+    }
+  }
+}
+function updatePatches(dt) {
+  for (var i = patches.length - 1; i >= 0; i--) {
+    var p = patches[i];
+    p.phase += dt;
+    if (p.kind === 'slime' || p.kind === 'web') { p.t -= dt; if (p.t <= 0) { patches.splice(i, 1); continue; } }
+    if (p.kind === 'vent') {
+      var cyc = p.phase % 7;
+      p.active = cyc > 5.5;
+      p.warn = cyc > 4.5 && cyc <= 5.5;
+      if (p.active) {
+        if (dist(player.x, player.y, p.x, p.y) < p.r) player.steamSlow = 0.3;
+        for (var j = 0; j < pests.length; j++) if (dist(pests[j].x, pests[j].y, p.x, p.y) < p.r) pests[j].steamSlow = 0.3;
+      }
+    }
+  }
+  if (player.steamSlow > 0) player.steamSlow -= dt;
+}
+function updateHelpers(dt) {
+  for (var i = 0; i < helpers.length; i++) {
+    var h = helpers[i];
+    h.t += dt; h.act -= dt;
+    if (h.kind === 'bee') {
+      var f = flowers[Math.floor(h.t / 5) % flowers.length];
+      if (f) { h.x = lerp(h.x, f.x + 20, dt * 1.5); h.y = lerp(h.y, f.y - 40, dt * 1.5); }
+      if (h.act <= 0) { h.act = 5; if (f && f.hp > 0 && f.hp < f.max) { f.hp = Math.min(f.max, f.hp + 6); floatText(f.x, f.y - 50, '+', '#ffe28a'); } }
+    } else if (h.kind === 'frog') {
+      h.x = lerp(h.x, 512 + Math.sin(h.t * 0.3) * 200, dt); h.y = lerp(h.y, 520, dt);
+      if (h.act <= 0) {
+        h.act = 9;
+        for (var j = pests.length - 1; j >= 0; j--) {
+          var e = pests[j];
+          if (!BOSSES[e.type] && e.hp <= 3 && dist(h.x, h.y, e.x, e.y) < 170) { killPest(e); h.tongue = 0.3; h.tx = e.x; h.ty = e.y; break; }
+        }
+      }
+      if (h.tongue > 0) h.tongue -= dt;
+    } else if (h.kind === 'hedgehog') {
+      h.ang += dt * 0.5;
+      h.x = 512 + Math.cos(h.ang) * 290; h.y = 345 + Math.sin(h.ang) * 150;
+      h.a = h.ang + Math.PI / 2;
+      for (var k = pests.length - 1; k >= 0; k--) {
+        var q = pests[k];
+        if ((q.type === 'slug' || q.type === 'snail' || q.type === 'cutworm') && !(q.type === 'cutworm' && q.under) && dist(h.x, h.y, q.x, q.y) < 34) killPest(q);
+      }
+    }
+  }
+}
+function updateLanterns(dt) {
+  for (var i = 0; i < lanterns.length; i++) {
+    var l = lanterns[i];
+    if (l.lit > 0) l.lit -= dt;
+    if (player && dist(player.x, player.y, l.x, l.y) < 50) l.lit = 15;
+  }
+}
+
+function spawnFromQueue() {
+  var D = LEVELS[game.day - 1];
+  if (wavePause > 0) return;
+  if (spawnQueue.length && pests.length < D.pace[2]) {
+    var t = spawnQueue.shift();
+    spawnPest(t);
+    spawnCount++;
+    if (D.wave && spawnCount % D.wave[0] === 0 && spawnQueue.length) wavePause = D.wave[1];
+  }
+}
+function remainingPests() {
+  var n = pests.length + spawnQueue.length;
+  var D = LEVELS[game.day - 1];
+  if (D.acts) for (var a = actIndex + 1; a < D.acts.length; a++) n += queueFrom(D.acts[a]).length;
+  return n;
+}
+
+function update(dt) {
+  game.time += dt;
+  if (game.msgT > 0) game.msgT -= dt;
+  if (endGuardActive()) { /* keep animating world lightly */ }
+  if (game.state !== 'play') return;
+  dayTime += dt;
+  var D = LEVELS[game.day - 1];
+  if (pendingHint && dayTime > 3.2) { game.msg = pendingHint; game.msgT = 3.5; pendingHint = ''; }
+  updatePlayer(dt);
+  windPhase += dt * 1.3;
+
+  if (wavePause > 0) wavePause -= dt;
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) { spawnFromQueue(); spawnTimer = D.pace[1]; }
+  if (D.acts && !spawnQueue.length && !pests.length && actIndex < D.acts.length - 1) {
+    if (actPause <= 0) { actPause = 10; game.msg = 'Act ' + (actIndex + 2) + ' of 3 is coming...'; game.msgT = 3; }
+    actPause -= dt;
+    if (actPause <= 0) { actIndex++; spawnQueue = queueFrom(D.acts[actIndex]); spawnTimer = 1; actPause = 0; game.msg = 'Act ' + (actIndex + 1) + ' of 3!'; game.msgT = 2.5; }
+  }
+  weedTimer -= dt;
+  if (weedTimer <= 0) {
+    var busy = spawnQueue.length || pests.length || dayTime < 20 || (D.acts && actIndex < D.acts.length - 1);
+    if (weeds.length < 34 && busy) spawnWeed(false);
+    if (!busy && weeds.length > 0 && weeds.length < 3) spawnWeed(false);
+    weedTimer = D.weedRate;
+  }
+  if (D.applesFall) { appleT -= dt; if (appleT <= 0) { appleT = rand(6, 9); drops.push({ x: rand(120, W - 120), y: rand(170, 520), t: 1.1, kind: 'apple' }); } }
+  if (D.rockfall) { rockT -= dt; if (rockT <= 0) { rockT = 18; drops.push({ x: rand(120, W - 120), y: rand(170, 520), t: 1.1, kind: 'rock' }); } }
+  if (D.sunband) { sunX += dt * (W + 400) / 60; if (sunX > W + 200) sunX = -200; }
+  if (D.showers) {
+    showerT -= dt;
+    if (showerT <= 0) { showerT = 9; for (var f = 0; f < flowers.length; f++) { flowers[f].thirst = Math.max(0, flowers[f].thirst - 0.5); } game.msg = 'A shower waters the flowers!'; game.msgT = 1.8; rainT = 2.5; }
+  }
+  if (rainT > 0) rainT -= dt;
+  if (D.sprinkler) {
+    sprinklerT -= dt;
+    if (sprinklerT <= 0) { sprinklerT = 20; for (var f2 = 0; f2 < flowers.length; f2++) { flowers[f2].thirst = 0; flowers[f2].hp = Math.min(flowers[f2].max, flowers[f2].hp + 8); } for (var pz = 0; pz < pests.length; pz++) { if (pests[pz].type === 'spittlebug') { pests[pz].guard = 0; pests[pz].foamT = 6; } } game.msg = 'The sprinkler whirls!'; game.msgT = 1.8; rainT = 2.5; }
+  }
+
+  updateWeeds(dt);
+  updatePests(dt);
+  updateShots(dt);
+  updateGlobs(dt);
+  updateClouds(dt);
+  updateFlowers(dt);
+  updateParts(dt);
+  updateEggs(dt);
+  updateDrops(dt);
+  updatePatches(dt);
+  updateHelpers(dt);
+  updateLanterns(dt);
+
+  if (game.state !== 'play') return;
+  var actsLeft = D.acts && actIndex < D.acts.length - 1;
+  var eggsLeft = eggs.length;
+  if (!spawnQueue.length && !pests.length && !actsLeft && (weeds.length || eggsLeft)) {
+    if (weedTimer > 1.2) weedTimer = 1.2;
+    if (game.weedHintDay !== game.day) { game.weedHintDay = game.day; game.msg = weeds.length ? 'All pests gone! Now clear the weeds.' : 'Break the eggs and apples!'; game.msgT = 3; }
+  }
+  if (!spawnQueue.length && !pests.length && !weeds.length && !eggsLeft && !actsLeft) {
+    if (game.day >= 50) { game.state = 'win'; beginEndGuard(); AudioSys.sfx('day'); AudioSys.playMusic('title'); if (!fromBook) progress.cont = 50; progress.cleared[49] = 1; saveProgress(); }
+    else {
+      game.state = 'dayclear'; beginDayClear(); AudioSys.sfx('day');
+      progress.cleared[game.day - 1] = 1;
+      if (!fromBook && progress.cont <= game.day) progress.cont = Math.min(50, game.day + 1);
+      saveProgress();
+    }
+  }
+  if (gardenHealth() <= 0.001 && game.state === 'play') { game.state = 'lose'; game.loseReason = 'The garden was eaten bare.'; beginEndGuard(); AudioSys.sfx('lose'); }
+  if (D.orchid && game.state === 'play') { for (var po = 0; po < flowers.length; po++) if (flowers[po].prize && flowers[po].hp <= 0) { game.state = 'lose'; game.loseReason = 'The Prize Orchid was lost.'; beginEndGuard(); AudioSys.sfx('lose'); } }
+  if (player.hp <= 0 && game.state === 'play') { game.state = 'lose'; game.loseReason = 'The ladybird ran out of strength.'; beginEndGuard(); AudioSys.sfx('lose'); }
+}
+var rainT = 0;
+
+/* hurtPlayer: if last life lost, arm end guard */
+
+function hurtPlayer(dmg) {
+  origHurt(dmg);
+  if (game.state === 'lose') beginEndGuard();
+}
+
+/* end-screen guard (win/lose): same 1000 ms rule as the day-end screen */
+var endAt = 0, endPointerBlocked = false, endEnterBlocked = false;
+function beginEndGuard() {
+  endAt = Date.now();
+  var anyTouch = false;
+  for (var k in touches) { if (touches.hasOwnProperty(k)) { anyTouch = true; break; } }
+  endPointerBlocked = !!(pointer.down || fireHeld || stick.active || anyTouch);
+  endEnterBlocked = !!keys[13];
+}
+function endGuardActive() { return game.state === 'win' || game.state === 'lose'; }
+function endReady() {
+  if (Date.now() - endAt < DAYCLEAR_GUARD_MS) return false;
+  if (endPointerBlocked && !(pointer.down || fireHeld || stick.active)) endPointerBlocked = false;
+  return !endPointerBlocked;
+}
+
+function buildBackgroundDay1() {
+  bg = makeCanvas(W, H);
+  var c = bg.getContext('2d');
+  var R = mulberry(1234);
+  /* lawn: gouache green with brush dabs */
+  c.fillStyle = '#6f9440'; c.fillRect(0, 0, W, H);
+  for (var i = 0; i < 900; i++) {
+    var x = R() * W, y = R() * H;
+    c.fillStyle = pick2(R, ['rgba(92,128,52,0.35)', 'rgba(132,164,74,0.35)', 'rgba(80,112,46,0.3)', 'rgba(150,176,86,0.25)']);
+    c.save(); c.translate(x, y); c.rotate(R() * 3);
+    c.beginPath(); c.ellipse(0, 0, 8 + R() * 22, 3 + R() * 6, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+  /* grass strokes */
+  c.lineWidth = 1.6;
+  for (var g = 0; g < 700; g++) {
+    var gx = R() * W, gy = R() * H;
+    c.strokeStyle = R() < 0.5 ? 'rgba(52,84,34,0.45)' : 'rgba(170,196,100,0.4)';
+    c.beginPath(); c.moveTo(gx, gy); c.quadraticCurveTo(gx + 2, gy - 5, gx + (R() - 0.5) * 8, gy - 8 - R() * 5); c.stroke();
+  }
+  /* gravel paths between beds */
+  c.fillStyle = '#c9b48a';
+  var paths = [[0, 96, W, 44], [0, 552, W, 216], [0, 96, 80, H], [350, 96, 28, H], [648, 96, 28, H], [946, 96, 78, H]];
+  for (var p = 0; p < paths.length; p++) c.fillRect(paths[p][0], paths[p][1], paths[p][2], paths[p][3]);
+  for (var s = 0; s < 1400; s++) {
+    var pi = paths[Math.floor(R() * paths.length)];
+    var sx = pi[0] + R() * pi[2], sy = pi[1] + R() * pi[3];
+    c.fillStyle = pick2(R, ['#b39d74', '#d8c69e', '#a08a62', '#e2d3ae']);
+    c.beginPath(); c.ellipse(sx, sy, 2 + R() * 3, 1.5 + R() * 2, R() * 3, 0, Math.PI * 2); c.fill();
+  }
+  /* fence at top */
+  c.fillStyle = '#a9784a';
+  c.fillRect(0, 70, W, 10); c.fillRect(0, 36, W, 9);
+  for (var fx = 10; fx < W; fx += 46) {
+    c.beginPath(); c.moveTo(fx, 90); c.lineTo(fx, 22); c.lineTo(fx + 9, 10); c.lineTo(fx + 18, 22); c.lineTo(fx + 18, 90); c.closePath();
+    c.fillStyle = '#b98552'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+    c.strokeStyle = 'rgba(70,42,20,0.35)'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(fx + 6, 26); c.lineTo(fx + 7, 84); c.stroke();
+  }
+  c.fillStyle = '#a9784a';
+  c.fillRect(0, 38, W, 8); c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(0, 38, W, 8);
+  c.fillRect(0, 70, W, 8); c.strokeRect(0, 70, W, 8);
+
+  /* raised beds */
+  for (var b = 0; b < beds.length; b++) {
+    var bd = beds[b];
+    /* shadow */
+    c.fillStyle = 'rgba(40,30,15,0.25)'; c.fillRect(bd.x + 8, bd.y + 10, bd.w, bd.h);
+    /* soil */
+    c.fillStyle = '#6b4729'; c.fillRect(bd.x, bd.y, bd.w, bd.h);
+    for (var k = 0; k < 500; k++) {
+      var kx = bd.x + R() * bd.w, ky = bd.y + R() * bd.h;
+      c.fillStyle = pick2(R, ['rgba(90,58,32,0.6)', 'rgba(122,84,50,0.55)', 'rgba(60,38,20,0.45)', 'rgba(140,100,62,0.4)']);
+      c.beginPath(); c.ellipse(kx, ky, 2 + R() * 6, 1.5 + R() * 3, R() * 3, 0, Math.PI * 2); c.fill();
+    }
+    /* furrow lines */
+    c.strokeStyle = 'rgba(50,30,15,0.25)'; c.lineWidth = 2;
+    for (var fy = bd.y + 20; fy < bd.y + bd.h; fy += 26) { c.beginPath(); c.moveTo(bd.x + 12, fy); c.quadraticCurveTo(bd.x + bd.w / 2, fy + 4, bd.x + bd.w - 12, fy); c.stroke(); }
+    /* plank frame */
+    c.lineWidth = 3; c.strokeStyle = INK;
+    var planks = [
+      [bd.x - 12, bd.y - 12, bd.w + 24, 14],
+      [bd.x - 12, bd.y + bd.h - 2, bd.w + 24, 14],
+      [bd.x - 12, bd.y - 12, 14, bd.h + 24],
+      [bd.x + bd.w - 2, bd.y - 12, 14, bd.h + 24]
+    ];
+    for (var q = 0; q < 4; q++) {
+      var pl = planks[q];
+      c.fillStyle = q < 2 ? '#c08a52' : '#b07c46';
+      c.fillRect(pl[0], pl[1], pl[2], pl[3]); c.strokeRect(pl[0], pl[1], pl[2], pl[3]);
+      c.strokeStyle = 'rgba(70,42,20,0.4)'; c.lineWidth = 1.2;
+      if (q < 2) { c.beginPath(); c.moveTo(pl[0] + 6, pl[1] + 7); c.lineTo(pl[0] + pl[2] - 6, pl[1] + 6); c.stroke(); }
+      else { c.beginPath(); c.moveTo(pl[0] + 7, pl[1] + 6); c.lineTo(pl[0] + 6, pl[1] + pl[3] - 6); c.stroke(); }
+      c.strokeStyle = INK; c.lineWidth = 3;
+    }
+    /* nails */
+    c.fillStyle = '#3a2a1c';
+    [[bd.x - 5, bd.y - 5], [bd.x + bd.w + 5, bd.y - 5], [bd.x - 5, bd.y + bd.h + 5], [bd.x + bd.w + 5, bd.y + bd.h + 5]].forEach(function (n) { c.beginPath(); c.arc(n[0], n[1], 2.5, 0, Math.PI * 2); c.fill(); });
+  }
+  /* paper grain */
+  var img = c.getImageData(0, 0, W, H), d = img.data;
+  for (var n2 = 0; n2 < d.length; n2 += 4) {
+    var v = (R() - 0.5) * 18;
+    d[n2] += v; d[n2 + 1] += v; d[n2 + 2] += v;
+  }
+  c.putImageData(img, 0, 0);
+}
+
+/* themed backgrounds for days 2-50 (hand-painted gouache look: flat colour, ink lines, dabs) */
+function shade(hex, amt) {
+  var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  r = clamp(Math.round(r + amt), 0, 255); g = clamp(Math.round(g + amt), 0, 255); b = clamp(Math.round(b + amt), 0, 255);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+function buildBackground() {
+  if (!curLayout || curLayout.current) { buildBackgroundDay1(); return; }
+  var G = GARDENS[gardenIdx];
+  bg = makeCanvas(W, H);
+  var c = bg.getContext('2d');
+  var R = mulberry(777 + curLevel * 31);
+  var i, x, y;
+  c.fillStyle = G.lawn; c.fillRect(0, 0, W, H);
+  for (i = 0; i < 800; i++) {
+    x = R() * W; y = R() * H;
+    c.fillStyle = R() < 0.5 ? 'rgba(255,255,240,0.07)' : 'rgba(20,30,10,0.08)';
+    c.save(); c.translate(x, y); c.rotate(R() * 3);
+    c.beginPath(); c.ellipse(0, 0, 8 + R() * 22, 3 + R() * 6, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+  c.lineWidth = 1.6;
+  for (i = 0; i < 600; i++) {
+    x = R() * W; y = R() * H;
+    c.strokeStyle = R() < 0.5 ? 'rgba(30,40,20,0.3)' : 'rgba(255,250,210,0.25)';
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 2, y - 5, x + (R() - 0.5) * 8, y - 8 - R() * 5); c.stroke();
+  }
+  if (gardenIdx === 3) { /* meadow: tall hay strokes */
+    c.lineWidth = 2;
+    for (i = 0; i < 500; i++) { x = R() * W; y = R() * H; c.strokeStyle = R() < 0.5 ? 'rgba(120,100,40,0.35)' : 'rgba(230,210,130,0.35)'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 4, y - 10, x + (R() - 0.5) * 14, y - 16 - R() * 8); c.stroke(); }
+  }
+  if (gardenIdx === 8) { /* glasshouse floor tiles */
+    c.strokeStyle = 'rgba(40,60,45,0.28)'; c.lineWidth = 2;
+    for (x = 0; x < W; x += 64) { c.beginPath(); c.moveTo(x, 96); c.lineTo(x, 552); c.stroke(); }
+    for (y = 96; y < 552; y += 64) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  }
+  if (gardenIdx === 6) { /* rockery grit */
+    for (i = 0; i < 260; i++) { x = R() * W; y = 100 + R() * 450; c.fillStyle = R() < 0.5 ? '#b9b2a0' : '#8d8778'; c.beginPath(); c.ellipse(x, y, 3 + R() * 6, 2 + R() * 4, R() * 3, 0, 6.3); c.fill(); }
+  }
+  if (gardenIdx === 7) { /* orchard fallen leaves */
+    for (i = 0; i < 160; i++) { x = R() * W; y = 100 + R() * 450; leafShape(c, x, y, 12 + R() * 8, 5, R() * 6, pick2(R, ['#b5622e', '#d09a3a', '#8c4a26', '#c98a34']), 1.4); }
+  }
+  /* paths: border strip at top and bottom gravel strip (same place in every garden) */
+  c.fillStyle = G.gravel;
+  c.fillRect(0, 96, W, 40); c.fillRect(0, 552, W, 216);
+  for (i = 0; i < 1100; i++) {
+    var top = R() < 0.16;
+    x = R() * W; y = top ? 96 + R() * 40 : 552 + R() * 216;
+    c.fillStyle = R() < 0.5 ? shade(G.gravel, -22) : shade(G.gravel, 18);
+    c.beginPath(); c.ellipse(x, y, 2 + R() * 3, 1.5 + R() * 2, R() * 3, 0, Math.PI * 2); c.fill();
+  }
+  if (gardenIdx === 4) { /* rose petals on the paths */
+    for (i = 0; i < 70; i++) { x = R() * W; y = R() < 0.3 ? 100 + R() * 34 : 556 + R() * 60; c.fillStyle = R() < 0.5 ? '#c9748a' : '#e3a6b4'; c.beginPath(); c.ellipse(x, y, 5, 3, R() * 3, 0, 6.3); c.fill(); }
+  }
+  drawFence(c, G, R);
+  /* water under beds */
+  for (i = 0; i < waters.length; i++) drawWater(c, waters[i], R);
+  /* beds */
+  for (i = 0; i < beds.length; i++) drawBed(c, beds[i], G, R);
+  /* loose flowers: soil patches */
+  if (curLayout.loose) {
+    for (i = 0; i < flowers.length; i++) {
+      var f = flowers[i];
+      if (f.lily) continue;
+      c.fillStyle = 'rgba(40,30,15,0.22)'; ell(c, f.x + 5, f.y + 8, 50, 30); c.fill();
+      ell(c, f.x, f.y + 3, 50, 30); fillStroke(c, G.soil, 2.5);
+      for (var k = 0; k < 40; k++) { var a = R() * 6.3, rr = Math.sqrt(R()); c.fillStyle = R() < 0.5 ? 'rgba(30,20,10,0.25)' : 'rgba(255,230,190,0.15)'; c.beginPath(); c.arc(f.x + Math.cos(a) * 44 * rr, f.y + 3 + Math.sin(a) * 25 * rr, 1.5 + R() * 2, 0, 6.3); c.fill(); }
+    }
+  }
+  for (i = 0; i < bridges.length; i++) drawBridge(c, bridges[i]);
+  for (i = 0; i < hedges.length; i++) drawHedge(c, hedges[i], G);
+  for (i = 0; i < solids.length; i++) drawSolid(c, solids[i], G);
+  /* paper grain */
+  var img = c.getImageData(0, 0, W, H), d = img.data;
+  for (var n2 = 0; n2 < d.length; n2 += 4) { var v = (R() - 0.5) * 16; d[n2] += v; d[n2 + 1] += v; d[n2 + 2] += v; }
+  c.putImageData(img, 0, 0);
+}
+function drawFence(c, G, R) {
+  var fx;
+  if (G.fence === 'picket') {
+    c.fillStyle = '#a9784a';
+    for (fx = 10; fx < W; fx += 46) {
+      c.beginPath(); c.moveTo(fx, 90); c.lineTo(fx, 22); c.lineTo(fx + 9, 10); c.lineTo(fx + 18, 22); c.lineTo(fx + 18, 90); c.closePath();
+      c.fillStyle = '#b98552'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+    }
+    c.fillStyle = '#a9784a'; c.fillRect(0, 38, W, 8); c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(0, 38, W, 8);
+    c.fillRect(0, 70, W, 8); c.strokeRect(0, 70, W, 8);
+  } else if (G.fence === 'wattle') {
+    for (fx = 0; fx < W; fx += 38) { c.fillStyle = '#8a6a42'; c.fillRect(fx, 14, 9, 80); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(fx, 14, 9, 80); }
+    for (var wy = 24; wy < 90; wy += 16) {
+      c.beginPath();
+      for (fx = 0; fx <= W; fx += 19) { var yy = wy + ((fx / 19) % 2 ? 5 : -5); if (fx === 0) c.moveTo(fx, yy); else c.lineTo(fx, yy); }
+      c.strokeStyle = INK; c.lineWidth = 9; c.stroke(); c.strokeStyle = '#b08a55'; c.lineWidth = 6; c.stroke();
+    }
+  } else if (G.fence === 'shed') {
+    c.fillStyle = '#6f8fa0'; c.fillRect(0, 0, W, 94);
+    c.strokeStyle = 'rgba(40,60,70,0.45)'; c.lineWidth = 2;
+    for (fx = 0; fx < W; fx += 52) { c.beginPath(); c.moveTo(fx, 0); c.lineTo(fx, 94); c.stroke(); }
+    c.fillStyle = '#4e3a28'; c.fillRect(0, 88, W, 8);
+    c.fillStyle = '#8a5a36'; c.fillRect(440, 18, 60, 76); c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(440, 18, 60, 76);
+    c.strokeStyle = 'rgba(43,33,24,0.6)'; c.beginPath(); c.moveTo(440, 18); c.lineTo(500, 94); c.moveTo(500, 18); c.lineTo(440, 94); c.stroke();
+    c.fillStyle = '#d9bd6a'; for (fx = 80; fx < W; fx += 170) { c.beginPath(); c.moveTo(fx, 88); c.lineTo(fx + 20, 50); c.lineTo(fx + 40, 88); c.closePath(); fillStroke(c, '#d9bd6a', 2); }
+  } else if (G.fence === 'wire') {
+    c.strokeStyle = '#4a3a28'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(0, 40); c.quadraticCurveTo(W / 2, 50, W, 40); c.stroke();
+    c.beginPath(); c.moveTo(0, 66); c.quadraticCurveTo(W / 2, 76, W, 66); c.stroke();
+    for (fx = 30; fx < W; fx += 150) { c.fillStyle = '#7a5a38'; c.fillRect(fx, 16, 14, 80); c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(fx, 16, 14, 80); }
+  } else if (G.fence === 'brick') {
+    c.fillStyle = '#9c5a42'; c.fillRect(0, 0, W, 94);
+    c.strokeStyle = 'rgba(240,220,190,0.55)'; c.lineWidth = 2;
+    for (var by = 0; by < 94; by += 16) { c.beginPath(); c.moveTo(0, by); c.lineTo(W, by); c.stroke(); for (fx = (by / 16) % 2 ? 0 : 22; fx < W; fx += 44) { c.beginPath(); c.moveTo(fx, by); c.lineTo(fx, by + 16); c.stroke(); } }
+    c.fillStyle = '#d8cdb4'; c.fillRect(0, 88, W, 8); c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(0, 88, W, 8);
+  } else if (G.fence === 'reeds') {
+    c.fillStyle = '#7f8f86'; c.fillRect(0, 0, W, 96);
+    for (fx = 6; fx < W; fx += 14) { var hgt = 50 + R() * 40; c.strokeStyle = R() < 0.5 ? '#6f7f3a' : '#8d9a4a'; c.lineWidth = 3; c.beginPath(); c.moveTo(fx, 96); c.quadraticCurveTo(fx + 4, 96 - hgt / 2, fx + (R() - 0.5) * 16, 96 - hgt); c.stroke(); if (R() < 0.3) { c.fillStyle = '#5a3e26'; c.beginPath(); c.ellipse(fx + (R() - 0.5) * 10, 96 - hgt + 10, 3, 10, 0, 0, 6.3); c.fill(); } }
+  } else if (G.fence === 'drywall') {
+    c.fillStyle = '#8e887a'; c.fillRect(0, 0, W, 94);
+    for (var row = 0; row < 4; row++) for (fx = -20 + (row % 2) * 25; fx < W; fx += 50) { c.beginPath(); c.ellipse(fx + 25, 12 + row * 23, 24, 10, 0, 0, 6.3); fillStroke(c, row % 2 ? '#a9a394' : '#9a9486', 2); }
+    for (fx = 40; fx < W; fx += 190) { c.fillStyle = 'rgba(90,120,60,0.6)'; c.beginPath(); c.ellipse(fx, 80, 22, 8, 0, 0, 6.3); c.fill(); }
+  } else if (G.fence === 'orchard') {
+    c.fillStyle = '#8a7a4a'; c.fillRect(0, 0, W, 96);
+    c.fillStyle = '#6b5236'; c.fillRect(0, 34, W, 10); c.fillRect(0, 68, W, 10);
+    for (fx = 20; fx < W; fx += 120) { c.fillStyle = '#5c4632'; c.fillRect(fx, 10, 16, 86); c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(fx, 10, 16, 86); }
+    for (fx = 70; fx < W; fx += 60) { leafShape(c, fx, 20, 26, 9, 0.4 + R(), '#b5622e', 1.6); }
+  } else if (G.fence === 'glass') {
+    c.fillStyle = '#b9cfc4'; c.fillRect(0, 0, W, 96);
+    c.fillStyle = 'rgba(240,248,250,0.55)';
+    for (fx = 0; fx < W; fx += 80) { c.fillRect(fx + 4, 4, 72, 84); }
+    c.strokeStyle = '#5f7f6c'; c.lineWidth = 5;
+    for (fx = 0; fx <= W; fx += 80) { c.beginPath(); c.moveTo(fx, 0); c.lineTo(fx, 96); c.stroke(); }
+    c.beginPath(); c.moveTo(0, 46); c.lineTo(W, 46); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.8)'; for (fx = 10; fx < W; fx += 37) { c.beginPath(); c.arc(fx, 8 + (fx * 7) % 30, 3, 0, 6.3); c.fill(); }
+    c.fillStyle = '#4f6a5a'; c.fillRect(0, 90, W, 6);
+  } else if (G.fence === 'night') {
+    c.fillStyle = '#34495a'; c.fillRect(0, 0, W, 96);
+    c.fillStyle = '#efe6c4'; c.beginPath(); c.arc(860, 44, 26, 0, 6.3); c.fill();
+    c.fillStyle = '#34495a'; c.beginPath(); c.arc(872, 36, 23, 0, 6.3); c.fill();
+    c.fillStyle = '#efe6c4'; for (fx = 30; fx < 820; fx += 67) { c.beginPath(); c.arc(fx, 14 + (fx * 13) % 50, 1.8, 0, 6.3); c.fill(); }
+    for (fx = 10; fx < W; fx += 46) { c.fillStyle = '#5a5466'; c.fillRect(fx, 30, 12, 66); }
+    c.fillStyle = '#5a5466'; c.fillRect(0, 44, W, 7); c.fillRect(0, 74, W, 7);
+  }
+}
+function drawWater(c, w, R) {
+  var i;
+  c.save();
+  c.beginPath();
+  if (w.t === 'e') c.ellipse(w.cx, w.cy, w.rx, w.ry, 0, 0, 6.3);
+  else c.rect(w.x, w.y, w.w, w.h);
+  c.fillStyle = '#5f8f94'; c.fill();
+  c.clip();
+  var x0 = w.t === 'e' ? w.cx - w.rx : w.x, y0 = w.t === 'e' ? w.cy - w.ry : w.y, ww = w.t === 'e' ? w.rx * 2 : w.w, hh = w.t === 'e' ? w.ry * 2 : w.h;
+  c.fillStyle = 'rgba(63,107,115,0.55)';
+  if (w.t === 'e') { c.beginPath(); c.ellipse(w.cx, w.cy + w.ry * 0.25, w.rx * 0.7, w.ry * 0.55, 0, 0, 6.3); c.fill(); }
+  c.strokeStyle = 'rgba(225,240,235,0.55)'; c.lineWidth = 2;
+  for (i = 0; i < 26; i++) { var rx = x0 + R() * ww, ry = y0 + R() * hh, len = 10 + R() * 18; c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo(rx + len / 2, ry - 3, rx + len, ry); c.stroke(); }
+  c.restore();
+  c.beginPath();
+  if (w.t === 'e') c.ellipse(w.cx, w.cy, w.rx, w.ry, 0, 0, 6.3);
+  else { c.moveTo(w.x, w.y); c.lineTo(w.x + w.w, w.y); c.moveTo(w.x, w.y + w.h); c.lineTo(w.x + w.w, w.y + w.h); }
+  c.strokeStyle = '#3d4a3a'; c.lineWidth = 3; c.stroke();
+  if (w.t === 'e') { /* shore stones */
+    for (i = 0; i < 14; i++) { var a = i / 14 * 6.3; c.beginPath(); c.ellipse(w.cx + Math.cos(a) * (w.rx + 6), w.cy + Math.sin(a) * (w.ry + 6), 7, 5, a, 0, 6.3); fillStroke(c, i % 2 ? '#9a9584' : '#8a8577', 1.8); }
+  }
+}
+function drawBridge(c, b) {
+  c.fillStyle = 'rgba(30,20,10,0.25)'; c.fillRect(b.x + 5, b.y + 6, b.w, b.h);
+  c.fillStyle = '#a9784a'; c.fillRect(b.x, b.y, b.w, b.h);
+  c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(b.x, b.y, b.w, b.h);
+  c.lineWidth = 1.6; c.strokeStyle = 'rgba(60,36,18,0.6)';
+  for (var y = b.y + 12; y < b.y + b.h; y += 12) { c.beginPath(); c.moveTo(b.x + 2, y); c.lineTo(b.x + b.w - 2, y); c.stroke(); }
+}
+function soilTexture(c, G, R, inside) {
+  c.save(); c.clip();
+  for (var k = 0; k < 380; k++) {
+    var p = inside();
+    c.fillStyle = R() < 0.5 ? 'rgba(30,20,10,0.22)' : 'rgba(255,230,190,0.13)';
+    c.beginPath(); c.ellipse(p[0], p[1], 2 + R() * 6, 1.5 + R() * 3, R() * 3, 0, 6.3); c.fill();
+  }
+  c.restore();
+}
+function drawBed(c, b, G, R) {
+  var g = gardenIdx;
+  if (b.t === 'r') {
+    c.fillStyle = 'rgba(40,30,15,0.25)'; c.fillRect(b.x + 8, b.y + 10, b.w, b.h);
+    c.fillStyle = G.soil; c.fillRect(b.x, b.y, b.w, b.h);
+    soilTexture(c, G, R, function () { return [b.x + R() * b.w, b.y + R() * b.h]; });
+    if (G.bed === 'plank' || G.bed === 'bench') {
+      c.lineWidth = 3; c.strokeStyle = INK;
+      var planks = [[b.x - 12, b.y - 12, b.w + 24, 14], [b.x - 12, b.y + b.h - 2, b.w + 24, 14], [b.x - 12, b.y - 12, 14, b.h + 24], [b.x + b.w - 2, b.y - 12, 14, b.h + 24]];
+      for (var q = 0; q < 4; q++) { var pl = planks[q]; c.fillStyle = q < 2 ? G.edge : shade(G.edge, -16); c.fillRect(pl[0], pl[1], pl[2], pl[3]); c.strokeRect(pl[0], pl[1], pl[2], pl[3]); }
+      if (G.bed === 'bench') { c.fillStyle = '#6a5a44'; c.fillRect(b.x - 8, b.y + b.h + 2, 8, 12); c.fillRect(b.x + b.w, b.y + b.h + 2, 8, 12); }
+    } else if (G.bed === 'drift') {
+      c.strokeStyle = '#6f7a36'; c.lineWidth = 3; c.setLineDash && c.setLineDash([]);
+      c.strokeRect(b.x, b.y, b.w, b.h);
+    } else {
+      c.lineWidth = G.bed === 'hedge' ? 12 : 8; c.strokeStyle = INK; c.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
+      c.lineWidth = G.bed === 'hedge' ? 9 : 5; c.strokeStyle = G.edge; c.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
+      if (G.bed === 'brick' || G.bed === 'stone') {
+        c.strokeStyle = 'rgba(43,33,24,0.55)'; c.lineWidth = 1.5;
+        for (var sx = b.x; sx < b.x + b.w; sx += 22) { c.beginPath(); c.moveTo(sx, b.y - 8); c.lineTo(sx, b.y); c.stroke(); c.beginPath(); c.moveTo(sx, b.y + b.h); c.lineTo(sx, b.y + b.h + 8); c.stroke(); }
+      }
+      if (G.bed === 'straw') { c.strokeStyle = 'rgba(90,70,20,0.45)'; c.lineWidth = 1.4; for (var s = 0; s < b.w / 6; s++) { var px = b.x + R() * b.w; c.beginPath(); c.moveTo(px, b.y - 8); c.lineTo(px + 6, b.y - 1); c.stroke(); } }
+      if (G.bed === 'hedge') { c.fillStyle = 'rgba(180,210,140,0.35)'; for (var hxp = b.x; hxp < b.x + b.w; hxp += 14) { c.beginPath(); c.arc(hxp, b.y - 4, 2.5, 0, 6.3); c.fill(); c.beginPath(); c.arc(hxp, b.y + b.h + 4, 2.5, 0, 6.3); c.fill(); } }
+    }
+  } else {
+    c.fillStyle = 'rgba(40,30,15,0.25)'; ell(c, b.cx + 7, b.cy + 9, b.rx, b.ry); c.fill();
+    if (G.bed !== 'drift') { ell(c, b.cx, b.cy, b.rx + 8, b.ry + 8); fillStroke(c, G.bed === 'hedge' ? G.edge : shade(G.edge, -10), G.bed === 'hedge' ? 3 : 2.5); }
+    ell(c, b.cx, b.cy, b.rx, b.ry); fillStroke(c, G.soil, G.bed === 'drift' ? 2 : 2.5);
+    soilTexture(c, G, R, function () { var a = R() * 6.3, rr = Math.sqrt(R()); return [b.cx + Math.cos(a) * b.rx * rr, b.cy + Math.sin(a) * b.ry * rr]; });
+    if (G.bed === 'drift') {
+      c.strokeStyle = 'rgba(90,100,40,0.7)'; c.lineWidth = 2;
+      for (var t = 0; t < 40; t++) { var aa = t / 40 * 6.3; var ex = b.cx + Math.cos(aa) * b.rx, ey = b.cy + Math.sin(aa) * b.ry; c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex + Math.cos(aa) * 8, ey + Math.sin(aa) * 8 - 6); c.stroke(); }
+    }
+    if (G.bed === 'hedge') { c.fillStyle = 'rgba(190,215,150,0.4)'; for (var u = 0; u < 30; u++) { var ua = u / 30 * 6.3; c.beginPath(); c.arc(b.cx + Math.cos(ua) * (b.rx + 4), b.cy + Math.sin(ua) * (b.ry + 4), 2.2, 0, 6.3); c.fill(); } }
+  }
+}
+function drawHedge(c, h, G) {
+  c.fillStyle = 'rgba(30,20,10,0.25)'; c.fillRect(h.x + 6, h.y + 7, h.w, h.h);
+  if (h.kind === 'log') {
+    c.fillStyle = '#6b4a30'; c.fillRect(h.x, h.y, h.w, h.h); c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(h.x, h.y, h.w, h.h);
+    c.strokeStyle = 'rgba(40,25,12,0.5)'; c.lineWidth = 1.6;
+    for (var x = h.x + 10; x < h.x + h.w - 10; x += 26) { c.beginPath(); c.moveTo(x, h.y + 6); c.quadraticCurveTo(x + 8, h.y + h.h / 2, x, h.y + h.h - 6); c.stroke(); }
+    c.beginPath(); c.ellipse(h.x + h.w, h.y + h.h / 2, 8, h.h / 2, 0, 0, 6.3); fillStroke(c, '#c9a46a', 2.5);
+    c.beginPath(); c.ellipse(h.x + h.w, h.y + h.h / 2, 4, h.h / 4, 0, 0, 6.3); c.stroke();
+  } else {
+    c.fillStyle = '#3f6234'; c.fillRect(h.x, h.y, h.w, h.h); c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(h.x, h.y, h.w, h.h);
+    c.fillStyle = 'rgba(150,190,110,0.45)';
+    for (var i = 0; i < (h.w * h.h) / 260; i++) { c.beginPath(); c.arc(h.x + ((i * 37) % h.w), h.y + ((i * 53) % h.h), 3, 0, 6.3); c.fill(); }
+  }
+}
+function drawSolid(c, s, G) {
+  var x = s.x, y = s.y, r = s.r;
+  c.fillStyle = 'rgba(30,20,10,0.28)'; ell(c, x + 6, y + 8, r, r * 0.8); c.fill();
+  if (s.kind === 'birdbath') {
+    ell(c, x, y, r, r * 0.8); fillStroke(c, '#b9b2a0', 3);
+    ell(c, x, y - 2, r * 0.72, r * 0.55); fillStroke(c, '#6f9aa8', 2.2);
+  } else if (s.kind === 'barrow') {
+    c.fillStyle = '#7a8a4a'; c.beginPath(); c.moveTo(x - r, y - r * 0.6); c.lineTo(x + r, y - r * 0.6); c.lineTo(x + r * 0.7, y + r * 0.6); c.lineTo(x - r * 0.7, y + r * 0.6); c.closePath(); fillStroke(c, '#6f7f45', 3);
+    c.beginPath(); c.arc(x, y + r * 0.8, r * 0.3, 0, 6.3); fillStroke(c, '#3a2a1c', 2.5);
+    line(c, x - r, y - r * 0.5, x - r * 1.5, y - r * 0.9, INK, 4);
+  } else if (s.kind === 'pot') {
+    c.beginPath(); c.moveTo(x - r * 0.8, y - r * 0.6); c.lineTo(x + r * 0.8, y - r * 0.6); c.lineTo(x + r * 0.6, y + r * 0.8); c.lineTo(x - r * 0.6, y + r * 0.8); c.closePath(); fillStroke(c, '#c4703f', 3);
+    c.fillRect(x - r * 0.9, y - r * 0.8, r * 1.8, r * 0.3); c.strokeRect(x - r * 0.9, y - r * 0.8, r * 1.8, r * 0.3);
+  } else if (s.kind === 'scarecrow') {
+    line(c, x, y - r * 1.8, x, y + r * 1.2, '#6b4a30', 6);
+    line(c, x - r * 1.6, y - r * 0.8, x + r * 1.6, y - r * 0.8, '#6b4a30', 5);
+    c.fillStyle = '#b5622e'; c.fillRect(x - r * 0.8, y - r * 1.2, r * 1.6, r * 1.4); c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(x - r * 0.8, y - r * 1.2, r * 1.6, r * 1.4);
+    c.beginPath(); c.arc(x, y - r * 1.7, r * 0.7, 0, 6.3); fillStroke(c, '#d9bd6a', 2.5);
+    c.fillStyle = '#5a4630'; c.beginPath(); c.moveTo(x - r * 1.1, y - r * 2.1); c.lineTo(x + r * 1.1, y - r * 2.1); c.lineTo(x, y - r * 3); c.closePath(); fillStroke(c, '#6a5236', 2.2);
+  } else if (s.kind === 'anthill') {
+    c.beginPath(); c.moveTo(x - r * 1.2, y + r * 0.6); c.quadraticCurveTo(x, y - r * 1.3, x + r * 1.2, y + r * 0.6); c.closePath(); fillStroke(c, '#8a6238', 3);
+    c.fillStyle = INK; c.beginPath(); c.ellipse(x, y + r * 0.1, r * 0.25, r * 0.18, 0, 0, 6.3); c.fill();
+  } else if (s.kind === 'hay') {
+    ell(c, x, y, r, r * 0.85); fillStroke(c, '#d2b45a', 3);
+    c.strokeStyle = 'rgba(120,90,30,0.6)'; c.lineWidth = 1.6;
+    for (var i = 0; i < 12; i++) { var a = i / 12 * 6.3; c.beginPath(); c.moveTo(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.25); c.lineTo(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.75); c.stroke(); }
+  } else if (s.kind === 'post') {
+    ell(c, x, y, r, r); fillStroke(c, '#8a6a48', 2.5);
+  } else if (s.kind === 'fountain') {
+    ell(c, x, y, r, r * 0.85); fillStroke(c, '#cfc6b0', 3);
+    ell(c, x, y - 2, r * 0.75, r * 0.6); fillStroke(c, '#6f9aa8', 2.2);
+    ell(c, x, y - 6, r * 0.25, r * 0.2); fillStroke(c, '#cfc6b0', 2);
+  } else if (s.kind === 'topiary') {
+    c.fillStyle = '#6b4a30'; c.fillRect(x - 5, y, 10, r * 0.8);
+    c.beginPath(); c.arc(x, y - r * 0.2, r * 0.9, 0, 6.3); fillStroke(c, '#3f6234', 3);
+    c.fillStyle = 'rgba(170,200,130,0.4)'; c.beginPath(); c.arc(x - r * 0.3, y - r * 0.5, r * 0.3, 0, 6.3); c.fill();
+  } else if (s.kind === 'boulder') {
+    c.beginPath(); c.moveTo(x - r, y + r * 0.3); c.lineTo(x - r * 0.7, y - r * 0.6); c.lineTo(x - r * 0.1, y - r * 0.95); c.lineTo(x + r * 0.7, y - r * 0.6); c.lineTo(x + r, y + r * 0.2); c.lineTo(x + r * 0.5, y + r * 0.8); c.lineTo(x - r * 0.5, y + r * 0.8); c.closePath();
+    fillStroke(c, '#8d8f92', 3);
+    c.fillStyle = 'rgba(230,230,225,0.35)'; c.beginPath(); c.moveTo(x - r * 0.5, y - r * 0.4); c.lineTo(x - r * 0.1, y - r * 0.75); c.lineTo(x + r * 0.2, y - r * 0.4); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(50,50,55,0.45)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x - r * 0.6, y + r * 0.2); c.lineTo(x + r * 0.5, y + r * 0.1); c.stroke();
+    c.fillStyle = 'rgba(100,130,60,0.6)'; c.beginPath(); c.ellipse(x + r * 0.4, y + r * 0.5, r * 0.3, r * 0.15, 0, 0, 6.3); c.fill();
+  } else if (s.kind === 'trunk') {
+    c.fillStyle = 'rgba(40,50,20,0.22)'; ell(c, x - r * 1.5, y + r * 0.6, r * 4, r * 2.2); c.fill();
+    ell(c, x, y, r, r * 0.9); fillStroke(c, '#5c4632', 3);
+    c.strokeStyle = 'rgba(200,170,120,0.5)'; c.lineWidth = 1.6; ell(c, x, y, r * 0.6, r * 0.52); c.stroke(); ell(c, x, y, r * 0.3, r * 0.26); c.stroke();
+  } else if (s.kind === 'crate') {
+    c.fillStyle = '#a9804c'; c.fillRect(x - r, y - r, r * 2, r * 2); c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(x - r, y - r, r * 2, r * 2);
+    c.beginPath(); c.moveTo(x - r, y - r); c.lineTo(x + r, y + r); c.moveTo(x + r, y - r); c.lineTo(x - r, y + r); c.stroke();
+  } else if (s.kind === 'palm') {
+    ell(c, x, y + r * 0.4, r * 0.6, r * 0.45); fillStroke(c, '#a9683c', 2.5);
+    for (var l = 0; l < 7; l++) leafShape(c, x, y, r * 1.3, r * 0.28, -Math.PI + l * Math.PI / 6, l % 2 ? '#3f7350' : '#4f8a5a', 2.2);
+  } else {
+    ell(c, x, y, r, r * 0.85); fillStroke(c, '#9a9584', 3);
+  }
+}
+
+function drawBloomOrig(c, f, health) {
+  var fade = health < 0.5;
+  if (f.kind === 'daisy') {
+    petals(c, 12, 6, 22, 6, fade ? '#e6dcc0' : '#fbf6e6', f.seed);
+    ell(c, 0, 0, 10, 10); fillStroke(c, '#e8b53a', 2.2);
+    c.fillStyle = '#b9851f'; for (var i = 0; i < 5; i++) { c.beginPath(); c.arc(Math.cos(i * 1.3) * 4, Math.sin(i * 1.3) * 4, 1.4, 0, 6.3); c.fill(); }
+  } else if (f.kind === 'tulip') {
+    c.beginPath();
+    c.moveTo(-16, -4); c.quadraticCurveTo(-18, -30, -8, -34); c.quadraticCurveTo(-4, -24, 0, -30);
+    c.quadraticCurveTo(4, -24, 8, -34); c.quadraticCurveTo(18, -30, 16, -4); c.quadraticCurveTo(0, 12, -16, -4);
+    fillStroke(c, fade ? '#c9706a' : '#d8403a', 2.5);
+    c.beginPath(); c.moveTo(-6, -30); c.quadraticCurveTo(-4, -10, -6, 2); c.strokeStyle = 'rgba(90,20,20,0.5)'; c.lineWidth = 1.6; c.stroke();
+    c.beginPath(); c.moveTo(6, -30); c.quadraticCurveTo(4, -10, 6, 2); c.stroke();
+  } else if (f.kind === 'sunflower') {
+    petals(c, 16, 12, 18, 5.5, fade ? '#d8b04a' : '#f0b429', f.seed);
+    ell(c, 0, 0, 15, 15); fillStroke(c, '#6a4322', 2.5);
+    c.fillStyle = '#4a2c14'; for (var j = 0; j < 14; j++) { var aa = j * 2.4, rr = 3 + (j % 4) * 2.6; c.beginPath(); c.arc(Math.cos(aa) * rr, Math.sin(aa) * rr, 1.5, 0, 6.3); c.fill(); }
+  } else {
+    /* bluebell cluster */
+    for (var b = 0; b < 3; b++) {
+      c.save(); c.translate(-10 + b * 10, -4 - (b === 1 ? 10 : 0));
+      c.beginPath(); c.moveTo(-7, -12); c.quadraticCurveTo(-9, 6, -10, 8); c.lineTo(-5, 5); c.lineTo(0, 9); c.lineTo(5, 5); c.lineTo(10, 8);
+      c.quadraticCurveTo(9, 6, 7, -12); c.quadraticCurveTo(0, -18, -7, -12);
+      fillStroke(c, fade ? '#7d86b8' : '#5a63b8', 2.2);
+      c.restore();
+    }
+  }
+}
+
+
+/* ---------- new flowers ---------- */
+function drawBloom(c, f, health) {
+  var fade = health < 0.5;
+  var k = f.kind;
+  if (k === 'daisy' || k === 'tulip' || k === 'sunflower' || k === 'bluebell') { drawBloomOrig(c, f, health); return; }
+  if (k === 'lavender') {
+    c.strokeStyle = '#5b8a34'; c.lineWidth = 2.5;
+    for (var i = -1; i <= 1; i++) {
+      c.beginPath(); c.moveTo(0, 6); c.lineTo(i * 9, -30); c.stroke();
+      for (var j = 0; j < 5; j++) { c.fillStyle = fade ? '#9a90b0' : (j % 2 ? '#8f7bb5' : '#7a66a4'); c.strokeStyle = INK; c.lineWidth = 1.2; c.beginPath(); c.ellipse(i * 9 + (j % 2 ? 3 : -3), -8 - j * 5, 3.2, 4.2, 0, 0, 6.3); c.fill(); c.stroke(); }
+    }
+  } else if (k === 'chive') {
+    c.strokeStyle = '#4f7f3e'; c.lineWidth = 2.4;
+    for (var s = -2; s <= 2; s++) { c.beginPath(); c.moveTo(s * 3, 4); c.lineTo(s * 7, -26); c.stroke(); }
+    for (var b = -1; b <= 1; b++) { petals(c, 9, 2, 9, 2.6, fade ? '#b09ab8' : '#b07cc0', b); c.save(); c.translate(b * 12, -26 + Math.abs(b) * 5); petals(c, 9, 2, 9, 2.6, fade ? '#b09ab8' : '#b07cc0', 0.3); c.restore(); }
+  } else if (k === 'borage') {
+    for (var q = 0; q < 3; q++) { c.save(); c.translate(-12 + q * 12, -4 - (q === 1 ? 8 : 0)); petals(c, 5, 3, 11, 5, fade ? '#8a9cc0' : '#4f7fd0', q); c.fillStyle = INK; c.beginPath(); c.arc(0, 0, 2.5, 0, 6.3); c.fill(); c.restore(); }
+  } else if (k === 'marigold') {
+    petals(c, 14, 5, 16, 5, fade ? '#c8903a' : '#e8862a', f.seed);
+    petals(c, 10, 3, 10, 4, fade ? '#d8a84a' : '#f2b134', f.seed + 0.3);
+    ell(c, 0, 0, 5, 5); fillStroke(c, '#b5561a', 1.8);
+  } else if (k === 'bean') {
+    c.strokeStyle = '#4f7f2e'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, 6); c.quadraticCurveTo(6, -10, 2, -30); c.stroke();
+    for (var m = 0; m < 4; m++) { c.save(); c.translate(2 + (m % 2 ? 7 : -6), -6 - m * 7); c.beginPath(); c.moveTo(-6, 0); c.quadraticCurveTo(0, -7, 7, -2); c.quadraticCurveTo(2, 6, -6, 0); fillStroke(c, fade ? '#c98a8a' : (m % 2 ? '#d8453a' : '#f0ece0'), 1.8); c.restore(); }
+  } else if (k === 'cornflower') {
+    petals(c, 8, 4, 17, 5, fade ? '#8a96b8' : '#4f6fb5', f.seed);
+    petals(c, 6, 2, 9, 3.5, fade ? '#9aa4c0' : '#6a86cc', f.seed + 0.4);
+    ell(c, 0, 0, 5, 5); fillStroke(c, '#3a3f78', 1.6);
+  } else if (k === 'oxeye') {
+    petals(c, 18, 6, 22, 4, fade ? '#e0d8c0' : '#fbf8ee', f.seed);
+    ell(c, 0, 0, 9, 9); fillStroke(c, '#e8b53a', 2);
+  } else if (k === 'poppy') {
+    for (var p = 0; p < 4; p++) { c.save(); c.rotate(p * Math.PI / 2 + 0.4); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-14, -8, -16, -24, 0, -26); c.bezierCurveTo(16, -24, 14, -8, 0, 0); fillStroke(c, fade ? '#c89a80' : '#e8804a', 2.2); c.restore(); }
+    ell(c, 0, 0, 6, 6); fillStroke(c, '#4a5a2a', 1.8);
+  } else if (k === 'rose' || k === 'rosecream') {
+    var col = k === 'rose' ? (fade ? '#c8a0a8' : '#d8708e') : (fade ? '#d8ccb0' : '#f1e2c0');
+    petals(c, 7, 6, 18, 9, col, f.seed);
+    petals(c, 5, 3, 12, 7, shade(col, -18), f.seed + 0.5);
+    c.strokeStyle = shade(col, -50); c.lineWidth = 1.8; c.beginPath(); c.arc(0, 0, 5, 0.3, 5); c.stroke();
+  } else if (k === 'iris') {
+    c.fillStyle = fade ? '#9a90b8' : '#6a5ab0';
+    for (var r = 0; r < 3; r++) { c.save(); c.rotate(-Math.PI / 2 + (r - 1) * 0.9); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-8, -16, 0, -30); c.quadraticCurveTo(8, -16, 0, 0); fillStroke(c, fade ? '#9a90b8' : '#6a5ab0', 2.2); c.restore(); }
+    for (var d = 0; d < 3; d++) { c.save(); c.rotate(Math.PI / 2 + (d - 1) * 1.1); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-10, -10, 0, -22); c.quadraticCurveTo(10, -10, 0, 0); fillStroke(c, fade ? '#a89ac0' : '#8574c8', 2.2); c.fillStyle = '#e8c84a'; c.fillRect(-1.5, -14, 3, 8); c.restore(); }
+  } else if (k === 'marsh') {
+    petals(c, 5, 4, 16, 10, fade ? '#d8c070' : '#f2cf3a', f.seed);
+    ell(c, 0, 0, 6, 6); fillStroke(c, '#c89a1a', 1.8);
+  } else if (k === 'lily') {
+    /* lily pad */
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 6, 34, 0.35, Math.PI * 2 - 0.1); c.closePath(); fillStroke(c, '#4f7f3e', 2.5);
+    c.strokeStyle = 'rgba(30,60,20,0.4)'; c.lineWidth = 1.4; for (var v = 0; v < 6; v++) { c.beginPath(); c.moveTo(0, 6); c.lineTo(Math.cos(v * 1.1 + 0.5) * 30, 6 + Math.sin(v * 1.1 + 0.5) * 30); c.stroke(); }
+    c.save(); c.translate(0, -6);
+    petals(c, 10, 3, 18, 4.5, fade ? '#e0d0d0' : '#f6e6ea', f.seed);
+    petals(c, 6, 2, 10, 4, fade ? '#e0c0c8' : '#f0b8c8', f.seed + 0.2);
+    ell(c, 0, 0, 5, 5); fillStroke(c, '#e8b53a', 1.6);
+    c.restore();
+  } else if (k === 'sedum') {
+    for (var sd = 0; sd < 7; sd++) { var sa = sd * 2.4, sr = sd ? 11 : 0; c.save(); c.translate(Math.cos(sa) * sr, Math.sin(sa) * sr * 0.7); petals(c, 5, 1, 6, 2.4, fade ? '#b08a90' : '#c8607c', sd); c.restore(); }
+  } else if (k === 'gentian') {
+    for (var g = -1; g <= 1; g++) { c.save(); c.translate(g * 11, g === 0 ? -8 : 0); c.beginPath(); c.moveTo(-7, 4); c.quadraticCurveTo(-9, -18, -5, -22); c.lineTo(0, -17); c.lineTo(5, -22); c.quadraticCurveTo(9, -18, 7, 4); c.closePath(); fillStroke(c, fade ? '#7a86b0' : '#2f4fb0', 2.2); c.restore(); }
+  } else if (k === 'dahlia') {
+    petals(c, 12, 8, 20, 5, fade ? '#b88070' : '#c8404a', f.seed);
+    petals(c, 10, 5, 14, 4.5, fade ? '#c89080' : '#e0584a', f.seed + 0.25);
+    petals(c, 8, 2, 8, 3.5, fade ? '#d0a080' : '#f08a4a', f.seed + 0.5);
+  } else if (k === 'aster') {
+    petals(c, 22, 5, 18, 2.6, fade ? '#a89ab8' : '#9a6ac0', f.seed);
+    ell(c, 0, 0, 7, 7); fillStroke(c, '#e8b53a', 1.8);
+  } else if (k === 'orchid') {
+    c.fillStyle = fade ? '#c0a0b8' : '#c86ab0';
+    for (var o = 0; o < 3; o++) { c.save(); c.rotate(-Math.PI / 2 + (o - 1) * 2.1); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-9, -14, 0, -26); c.quadraticCurveTo(9, -14, 0, 0); fillStroke(c, fade ? '#c0a0b8' : '#c86ab0', 2.2); c.restore(); }
+    for (var o2 = 0; o2 < 2; o2++) { c.save(); c.rotate(Math.PI / 2 + (o2 ? 0.8 : -0.8)); c.beginPath(); c.ellipse(0, -12, 7, 11, 0, 0, 6.3); fillStroke(c, fade ? '#d0b0c4' : '#e08ac8', 2.2); c.restore(); }
+    c.beginPath(); c.moveTo(-6, 2); c.quadraticCurveTo(0, 16, 6, 2); c.closePath(); fillStroke(c, '#f2d27a', 1.8);
+  } else if (k === 'hibiscus') {
+    petals(c, 5, 4, 24, 12, fade ? '#c88a80' : '#d8403a', f.seed);
+    line(c, 0, 0, 4, -26, '#f2d27a', 2.5);
+    c.fillStyle = '#f2d27a'; for (var hb = 0; hb < 4; hb++) { c.beginPath(); c.arc(4 + hb * 1.5, -20 - hb * 3, 2, 0, 6.3); c.fill(); }
+  } else if (k === 'moonflower') {
+    c.beginPath();
+    for (var mf = 0; mf < 10; mf++) { var ma = mf / 10 * 6.3 - Math.PI / 2; var mr = mf % 2 ? 12 : 27; var mxp = Math.cos(ma) * mr, myp = Math.sin(ma) * mr; if (mf === 0) c.moveTo(mxp, myp); else c.lineTo(mxp, myp); }
+    c.closePath(); fillStroke(c, fade ? '#d8d4c0' : '#f6f1dc', 2.2);
+    c.strokeStyle = 'rgba(150,140,100,0.5)'; c.lineWidth = 1.4; for (var ml = 0; ml < 5; ml++) { var la = ml / 5 * 6.3 - Math.PI / 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(la) * 26, Math.sin(la) * 26); c.stroke(); }
+    ell(c, 0, 0, 5, 5); fillStroke(c, '#e8d88a', 1.6);
+  } else if (k === 'primrose') {
+    petals(c, 4, 3, 15, 9, fade ? '#d8cc90' : '#f4e08a', 0.78);
+    ell(c, 0, 0, 4, 4); fillStroke(c, '#e0a830', 1.6);
+  } else if (k === 'prizeorchid') {
+    c.save(); c.scale(1.9, 1.9);
+    drawBloom(c, { kind: 'orchid', seed: f.seed }, health);
+    c.restore();
+  } else {
+    drawBloomOrig(c, { kind: 'bluebell', seed: f.seed }, health);
+  }
+}
+
+/* ---------- bindweed ---------- */
+function drawWeedOrig(c, w) {
+  var g = w.grow;
+  var s = (0.45 + 0.55 * Math.min(1, g)) * w.size;
+  c.save();
+  c.translate(w.x, w.y);
+  if (w.shake > 0) c.rotate(Math.sin(w.shake * 60) * 0.15);
+  c.scale(s, s);
+  var sway = Math.sin(w.sway) * 0.05;
+  c.rotate(sway);
+  c.fillStyle = 'rgba(30,18,8,0.22)'; ell(c, 3, 5, 24, 9); c.fill();
+  if (w.kind === 'dandelion') {
+    for (var i = 0; i < 7; i++) {
+      var a = i / 7 * Math.PI * 2 + w.seed;
+      c.save(); c.rotate(a);
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(10, -5); c.lineTo(16, -2); c.lineTo(22, -7); c.lineTo(34, 0); c.lineTo(22, 7); c.lineTo(16, 2); c.lineTo(10, 5); c.closePath();
+      fillStroke(c, '#3f7a2a', 2.2);
+      c.restore();
+    }
+    if (g > 0.7) { ell(c, 0, -2, 9, 9); fillStroke(c, '#f2c832', 2.2); }
+  } else if (w.kind === 'thistle') {
+    for (var j = 0; j < 6; j++) {
+      var a2 = j / 6 * Math.PI * 2 + 0.3;
+      c.save(); c.rotate(a2);
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(12, -8); c.lineTo(18, -3); c.lineTo(28, -9); c.lineTo(26, 0); c.lineTo(30, 6); c.lineTo(18, 5); c.lineTo(12, 8); c.closePath();
+      fillStroke(c, '#6d8a55', 2.2);
+      c.restore();
+    }
+    if (g > 0.6) {
+      c.fillStyle = '#8d5aa8';
+      for (var k = 0; k < 9; k++) { var a3 = -Math.PI + k * 0.35; line(c, 0, -4, Math.cos(a3) * 16, -8 + Math.sin(a3) * 14, '#9b62b8', 2.5); }
+      c.beginPath(); c.moveTo(-8, -2); c.lineTo(8, -2); c.lineTo(6, 8); c.lineTo(-6, 8); c.closePath(); fillStroke(c, '#5d7a3a', 2.2);
+    }
+  } else if (w.kind === 'nettle') {
+    for (var n = 0; n < 4; n++) {
+      var a4 = -Math.PI / 2 + (n - 1.5) * 0.55;
+      c.save(); c.rotate(a4 + Math.PI);
+      /* serrated leaf pointing outward */
+      c.rotate(Math.PI);
+      c.beginPath(); c.moveTo(0, 0);
+      for (var t = 1; t <= 4; t++) { c.lineTo(t * 8 - 4, -7); c.lineTo(t * 8, -3); }
+      c.lineTo(38, 0);
+      for (var t2 = 4; t2 >= 1; t2--) { c.lineTo(t2 * 8, 3); c.lineTo(t2 * 8 - 4, 7); }
+      c.closePath();
+      fillStroke(c, '#2f6424', 2.2);
+      c.restore();
+    }
+    line(c, 0, 0, 0, -26, INK, 3);
+  } else {
+    /* crabgrass: sprawling blades */
+    for (var m = 0; m < 11; m++) {
+      var a5 = m / 11 * Math.PI * 2 + w.seed;
+      c.beginPath(); c.moveTo(0, 0);
+      c.quadraticCurveTo(Math.cos(a5) * 20 - Math.sin(a5) * 6, Math.sin(a5) * 20 + Math.cos(a5) * 6, Math.cos(a5 + 0.25) * 38, Math.sin(a5 + 0.25) * 38);
+      c.strokeStyle = INK; c.lineWidth = 5.5; c.stroke();
+      c.strokeStyle = m % 2 ? '#86a83a' : '#6f9a30'; c.lineWidth = 3; c.stroke();
+    }
+  }
+  /* damage marks */
+  if (w.hp < w.max) {
+    c.fillStyle = 'rgba(255,250,230,0.9)';
+    c.font = 'bold 14px ' + FONT;
+  }
+  c.restore();
+}
+
+function drawWeed(c, w) {
+  if (w.kind !== 'bindweed') { drawWeedOrig(c, w); return; }
+  if (w.link && w.link.hp > 0) {
+    c.save(); c.strokeStyle = '#6f9a3a'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(w.x, w.y);
+    var mx = (w.x + w.link.x) / 2, my = (w.y + w.link.y) / 2;
+    c.quadraticCurveTo(mx + 10, my - 14, w.link.x, w.link.y - 10); c.stroke();
+    c.restore();
+  }
+  var s = (0.45 + 0.55 * Math.min(1, w.grow)) * w.size;
+  c.save(); c.translate(w.x, w.y); c.scale(s, s);
+  c.fillStyle = 'rgba(30,18,8,0.22)'; ell(c, 3, 5, 22, 8); c.fill();
+  for (var i = 0; i < 5; i++) { var a = -Math.PI + i * 0.5; c.save(); c.rotate(a + Math.PI / 2); c.beginPath(); c.moveTo(0, 0); c.lineTo(-9, -16); c.lineTo(0, -24); c.lineTo(9, -16); c.closePath(); fillStroke(c, '#5f8a34', 2); c.restore(); }
+  for (var b = 0; b < 2; b++) { c.save(); c.translate(-10 + b * 20, -22 - b * 4); c.beginPath(); for (var t = 0; t < 10; t++) { var an = t / 10 * 6.3; var rr = t % 2 ? 5 : 10; c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } c.closePath(); fillStroke(c, '#f4eef0', 1.8); c.restore(); }
+  c.restore();
+}
+
+
+/* ---------- new pest drawings (ink outline, flat fill, one shade, one dab) ---------- */
+function eyes2(c, x, y, dx, r) { c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(x, y - dx, r, 0, 6.3); c.fill(); c.beginPath(); c.arc(x, y + dx, r, 0, 6.3); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(x + 0.8, y - dx, r * 0.5, 0, 6.3); c.fill(); c.beginPath(); c.arc(x + 0.8, y + dx, r * 0.5, 0, 6.3); c.fill(); }
+function shadowOval(c, rx, ry) { c.fillStyle = 'rgba(30,20,10,0.25)'; ell(c, 2, 5, rx, ry); c.fill(); }
+
+function drawSpittlebug(c, e) {
+  shadowOval(c, 22, 15);
+  legsBoth(c, 3, -8, 7, 11, 5, e.anim * 8);
+  c.beginPath(); c.moveTo(-18, 2); c.quadraticCurveTo(-16, -12, 4, -12); c.quadraticCurveTo(18, -10, 18, 2); c.quadraticCurveTo(14, 12, -4, 12); c.quadraticCurveTo(-18, 12, -18, 2); fillStroke(c, '#7fae3a', 2.4);
+  if (e.guard) {
+    c.fillStyle = '#f3ecd2'; c.strokeStyle = INK; c.lineWidth = 2.4;
+    c.beginPath();
+    for (var i = 0; i < 9; i++) { var a = i / 9 * 6.3; var rr = 20 + (i % 2) * 5; var x = Math.cos(a) * rr * 1.15, y = Math.sin(a) * rr * 0.85; if (i === 0) c.moveTo(x, y); else c.quadraticCurveTo(Math.cos(a - 0.35) * (rr + 6), Math.sin(a - 0.35) * (rr + 6), x, y); }
+    c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.8)'; for (var b = 0; b < 6; b++) { c.beginPath(); c.arc(-12 + b * 5, -6 + (b % 3) * 5, 2.4, 0, 6.3); c.fill(); }
+  }
+  eyes2(c, 15, 0, 5, 3.2);
+}
+function drawLeafhopper(c, e) {
+  shadowOval(c, 22, 8);
+  var crouch = e.state === 'crouch';
+  c.strokeStyle = INK; c.lineWidth = 2.6;
+  c.beginPath(); c.moveTo(-4, -4); c.lineTo(-14, crouch ? -16 : -11); c.lineTo(-22, -6); c.stroke();
+  c.beginPath(); c.moveTo(-4, 4); c.lineTo(-14, crouch ? 16 : 11); c.lineTo(-22, 6); c.stroke();
+  c.beginPath(); c.moveTo(-24, 0); c.lineTo(14, -6); c.lineTo(24, 0); c.lineTo(14, 6); c.closePath(); fillStroke(c, '#3f9a8a', 2.4);
+  line(c, -20, -1, 14, -3.5, '#e8d45a', 2);
+  c.beginPath(); c.moveTo(14, -6); c.lineTo(24, 0); c.lineTo(14, 6); c.closePath(); fillStroke(c, '#c8d86a', 2);
+  c.fillStyle = INK; c.beginPath(); c.arc(18, -3, 1.8, 0, 6.3); c.fill(); c.beginPath(); c.arc(18, 3, 1.8, 0, 6.3); c.fill();
+  if (crouch) { c.strokeStyle = '#fff6d8'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 26, -0.6, 0.6); c.stroke(); }
+}
+function drawPotatobeetle(c, e) {
+  shadowOval(c, 22, 17);
+  if (!e.flipped) legsBoth(c, 3, -8, 8, 13, 6, e.anim * 8);
+  c.save();
+  if (e.flipped) c.rotate(Math.PI);
+  ell(c, 0, 0, 21, 17); fillStroke(c, '#e2c25a', 2.8);
+  c.save(); ell(c, 0, 0, 21, 17); c.clip();
+  c.strokeStyle = '#2b2118'; c.lineWidth = 2.2;
+  for (var s = -1; s <= 1; s += 2) for (var i = 0; i < 5; i++) { var y = s * (2.5 + i * 2.8); c.beginPath(); c.moveTo(-18, y); c.lineTo(14, y); c.stroke(); }
+  c.restore();
+  line(c, -18, 0, 14, 0, INK, 1.8);
+  ell(c, 19, 0, 6, 8); fillStroke(c, '#d8742a', 2.2);
+  c.fillStyle = INK; c.beginPath(); c.arc(21, -4, 1.6, 0, 6.3); c.fill(); c.beginPath(); c.arc(21, 4, 1.6, 0, 6.3); c.fill();
+  c.restore();
+  if (e.flipped) { legsBoth(c, 3, -8, 8, 8, 7, e.anim * 20); }
+}
+function drawGrub(c, e) {
+  shadowOval(c, 18, 9);
+  c.strokeStyle = INK; c.lineWidth = 2;
+  c.beginPath(); c.arc(-2, 4, 15, 0.3, Math.PI - 0.3); c.lineWidth = 16; c.strokeStyle = INK; c.stroke();
+  c.lineWidth = 12; c.strokeStyle = '#e8b8a8'; c.stroke();
+  c.strokeStyle = 'rgba(150,90,80,0.5)'; c.lineWidth = 1.4;
+  for (var i = 0; i < 4; i++) { var a = 0.6 + i * 0.6; c.beginPath(); c.moveTo(-2 + Math.cos(a) * 9, 4 + Math.sin(a) * 9); c.lineTo(-2 + Math.cos(a) * 15, 4 + Math.sin(a) * 15); c.stroke(); }
+  ell(c, 12, 2, 6, 6); fillStroke(c, '#7a5230', 2.2);
+  c.fillStyle = INK; c.beginPath(); c.arc(14, 0, 1.4, 0, 6.3); c.fill();
+}
+function wingsPair(c, e, col, tip, span, len, spots) {
+  var flap = Math.sin(e.anim * (e.landed ? 4 : 16)) * (e.landed ? 0.08 : 0.45);
+  for (var s = -1; s <= 1; s += 2) {
+    c.save(); c.scale(1, s);
+    c.rotate(-0.25 + flap * 0.3);
+    c.beginPath(); c.moveTo(2, -2); c.lineTo(-span * 0.35, -len); c.lineTo(span * 0.45, -len * 0.85); c.lineTo(span * 0.3, -len * 0.2); c.closePath();
+    fillStroke(c, col, 2.4);
+    c.fillStyle = tip; c.beginPath(); c.moveTo(-span * 0.35, -len); c.lineTo(span * 0.05, -len * 0.95); c.lineTo(-span * 0.05, -len * 0.7); c.closePath(); c.fill();
+    if (spots) { c.fillStyle = spots; c.beginPath(); c.arc(span * 0.05, -len * 0.55, 3.2, 0, 6.3); c.fill(); }
+    c.beginPath(); c.moveTo(-2, -2); c.lineTo(-span * 0.7, -len * 0.35); c.lineTo(-span * 0.45, -len * 0.05); c.closePath(); fillStroke(c, col, 2.2);
+    c.restore();
+  }
+}
+function drawCabbagewhite(c, e) {
+  if (!e.landed) { c.fillStyle = 'rgba(30,20,10,0.22)'; ell(c, 2, 22, 20, 8); c.fill(); }
+  c.save(); if (!e.landed) c.translate(0, -14);
+  wingsPair(c, e, '#f4efdc', '#6a6a62', 34, 30, '#3a3a34');
+  ell(c, 0, 0, 14, 3.5); fillStroke(c, '#5a5a48', 2);
+  c.strokeStyle = INK; c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(13, -1); c.quadraticCurveTo(20, -6, 23, -10); c.stroke();
+  c.beginPath(); c.moveTo(13, 1); c.quadraticCurveTo(20, 6, 23, 10); c.stroke();
+  c.restore();
+}
+function drawGrasshopper(c, e, sc) {
+  c.save(); if (sc) c.scale(sc, sc);
+  if (e.airH) { c.fillStyle = 'rgba(30,20,10,0.25)'; ell(c, 0, e.airH + 6, 30, 10); c.fill(); c.translate(0, -e.airH); }
+  else shadowOval(c, 34, 11);
+  c.strokeStyle = INK; c.lineWidth = 3.2; c.lineCap = 'round';
+  for (var s = -1; s <= 1; s += 2) { c.beginPath(); c.moveTo(-6, s * 5); c.lineTo(-16, s * 20); c.lineTo(-2, s * 15); c.stroke(); c.beginPath(); c.moveTo(8, s * 5); c.lineTo(12, s * 12); c.stroke(); }
+  c.beginPath(); c.moveTo(-36, 2); c.quadraticCurveTo(-20, -9, 10, -8); c.lineTo(26, -5); c.quadraticCurveTo(34, 0, 26, 5); c.lineTo(10, 8); c.quadraticCurveTo(-20, 9, -36, 2); fillStroke(c, '#bcae5a', 2.6);
+  line(c, -30, 0, 12, 0, '#7a6a2a', 2);
+  c.beginPath(); c.moveTo(-22, -6); c.lineTo(14, -7); c.lineTo(16, -3); c.lineTo(-22, -3); c.closePath(); c.fillStyle = '#8a9a48'; c.fill();
+  ell(c, 27, 0, 8, 8); fillStroke(c, '#9aa84a', 2.4);
+  eyes2(c, 29, 0, 4, 2.6);
+  c.strokeStyle = INK; c.lineWidth = 1.6;
+  c.beginPath(); c.moveTo(32, -3); c.lineTo(46, -9); c.stroke(); c.beginPath(); c.moveTo(32, 3); c.lineTo(46, 9); c.stroke();
+  if (sc) { /* fiddler: long antennae and song rings */
+    c.beginPath(); c.moveTo(32, -3); c.quadraticCurveTo(60, -20, 80, -14); c.stroke(); c.beginPath(); c.moveTo(32, 3); c.quadraticCurveTo(60, 20, 80, 14); c.stroke();
+  }
+  c.restore();
+}
+function drawAnt(c, e) {
+  shadowOval(c, 16, 7);
+  legsBoth(c, 3, -4, 5, 5, 6, e.anim * 16);
+  ell(c, -11, 0, 8, 6); fillStroke(c, '#4a2e22', 2.2);
+  ell(c, 0, 0, 5, 4); fillStroke(c, '#5a3828', 2);
+  ell(c, 9, 0, 5.5, 5); fillStroke(c, '#3e261c', 2.2);
+  c.strokeStyle = INK; c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(12, -3); c.lineTo(17, -6); c.lineTo(22, -4); c.stroke();
+  c.beginPath(); c.moveTo(12, 3); c.lineTo(17, 6); c.lineTo(22, 4); c.stroke();
+}
+function drawRosechafer(c, e, sc) {
+  c.save(); if (sc) c.scale(sc, sc);
+  if (!e.landed && !sc) { c.fillStyle = 'rgba(30,20,10,0.22)'; ell(c, 2, 22, 22, 9); c.fill(); }
+  if (sc && !e.landed) { c.fillStyle = 'rgba(30,20,10,0.22)'; ell(c, 2, 24, 26, 10); c.fill(); }
+  c.save(); if (!e.landed) c.translate(0, -14);
+  if (!e.landed || e.state === 'charge') wingsPair(c, { anim: e.anim * 1.4, landed: false }, 'rgba(230,230,210,0.75)', 'rgba(230,230,210,0.75)', 30, 22);
+  legsBoth(c, 3, -10, 9, 12, 6, e.anim * 9);
+  c.beginPath(); c.moveTo(-22, 0); c.quadraticCurveTo(-20, -15, 0, -16); c.quadraticCurveTo(18, -15, 20, 0); c.quadraticCurveTo(18, 15, 0, 16); c.quadraticCurveTo(-20, 15, -22, 0); fillStroke(c, '#7f8a45', 2.8);
+  c.fillStyle = '#efe2b0'; for (var i = 0; i < 7; i++) { c.fillRect(-16 + i * 5, (i % 2 ? -8 : 6), 3, 1.8); }
+  line(c, -20, 0, 16, 0, 'rgba(43,33,24,0.6)', 1.6);
+  c.beginPath(); c.moveTo(18, -6); c.lineTo(27, -4); c.lineTo(27, 4); c.lineTo(18, 6); c.closePath(); fillStroke(c, '#5f6a32', 2.2);
+  if (sc) { /* crown flecks */
+    c.fillStyle = '#f4e6b0'; c.strokeStyle = INK; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(-8, -6); c.lineTo(-6, -13); c.lineTo(-2, -8); c.lineTo(2, -14); c.lineTo(6, -8); c.lineTo(10, -13); c.lineTo(8, -6); c.closePath(); c.fill(); c.stroke();
+    c.save(); c.scale(1, -1); c.beginPath(); c.moveTo(-8, -6); c.lineTo(-6, -13); c.lineTo(-2, -8); c.lineTo(2, -14); c.lineTo(6, -8); c.lineTo(10, -13); c.lineTo(8, -6); c.closePath(); c.fill(); c.stroke(); c.restore();
+    if (e.open > 0) { line(c, -18, 0, 14, 0, '#f4e6b0', 3); }
+  }
+  c.restore(); c.restore();
+}
+function drawLeafroller(c, e) {
+  shadowOval(c, 28, 10);
+  if (e.guard) {
+    c.beginPath(); c.moveTo(-28, -9); c.lineTo(22, -11); c.quadraticCurveTo(30, 0, 22, 11); c.lineTo(-28, 9); c.quadraticCurveTo(-34, 0, -28, -9); fillStroke(c, '#6f9a3e', 2.6);
+    c.strokeStyle = 'rgba(40,70,20,0.55)'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(-24, -4); c.quadraticCurveTo(0, -7, 20, -5); c.stroke();
+    c.beginPath(); c.moveTo(-24, 4); c.quadraticCurveTo(0, 6, 20, 4); c.stroke();
+    c.beginPath(); c.moveTo(-28, -9); c.quadraticCurveTo(-20, 0, -28, 9); c.strokeStyle = INK; c.stroke();
+  } else {
+    legsBoth(c, 3, -12, 8, 7, 5, e.anim * 9);
+    ell(c, -4, 0, 22, 8); fillStroke(c, '#a8c060', 2.4);
+  }
+  ell(c, 25, 0, 6, 6.5); fillStroke(c, '#d8823a', 2.2);
+  c.fillStyle = INK; c.beginPath(); c.arc(27, -3, 1.5, 0, 6.3); c.fill(); c.beginPath(); c.arc(27, 3, 1.5, 0, 6.3); c.fill();
+}
+function drawSlug(c, e, sc) {
+  c.save(); if (sc) c.scale(sc, sc);
+  shadowOval(c, 36, 10);
+  var st = (e.biteT || 0) * 4;
+  c.beginPath(); c.moveTo(-38, 4); c.quadraticCurveTo(-44, -8, -26, -10); c.quadraticCurveTo(-10, -16, 8, -9); c.quadraticCurveTo(26 + st, -8, 36 + st, -2); c.quadraticCurveTo(40 + st, 4, 30, 7); c.lineTo(-30, 8); c.closePath();
+  fillStroke(c, '#8a7a62', 2.6);
+  ell(c, -8, -4, 16, 7); c.fillStyle = '#6e604c'; c.fill();
+  if (sc) { c.fillStyle = '#3a322a'; for (var i = 0; i < 7; i++) { c.beginPath(); c.ellipse(-26 + i * 8, -3 + (i % 2) * 5, 3.5, 2.5, 0.4, 0, 6.3); c.fill(); } c.strokeStyle = '#c8b890'; c.lineWidth = 2; c.beginPath(); c.moveTo(-36, 6); c.quadraticCurveTo(0, 11, 32, 6); c.stroke(); }
+  c.strokeStyle = INK; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(28 + st, -5); c.lineTo(34 + st, -18); c.stroke(); c.beginPath(); c.moveTo(33 + st, -3); c.lineTo(42 + st, -12); c.stroke();
+  c.fillStyle = INK; c.beginPath(); c.arc(34 + st, -18, 2.6, 0, 6.3); c.fill(); c.beginPath(); c.arc(42 + st, -12, 2.6, 0, 6.3); c.fill();
+  c.restore();
+}
+function drawRaftling(c, e) {
+  c.save();
+  c.beginPath(); c.moveTo(-32, 4); c.quadraticCurveTo(-20, -18, 6, -17); c.quadraticCurveTo(34, -14, 34, 4); c.quadraticCurveTo(20, 18, -6, 17); c.quadraticCurveTo(-30, 16, -32, 4); fillStroke(c, '#8fae4a', 2.6);
+  c.strokeStyle = 'rgba(50,80,20,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-28, 2); c.quadraticCurveTo(0, -2, 30, 2); c.stroke();
+  for (var i = 0; i < 5; i++) { ell(c, -18 + i * 8, -2 + Math.sin(e.anim * 6 - i) * 1.5, 6, 6.5); fillStroke(c, i % 2 ? '#d8d0a0' : '#c8c28a', 2); }
+  ell(c, 22, -2, 6, 6); fillStroke(c, '#8a6a3a', 2);
+  c.restore();
+}
+function drawPillroller(c, e) {
+  shadowOval(c, 22, 13);
+  var rolling = e.state === 'roll';
+  if (rolling || e.stun > 0) {
+    c.save(); c.rotate(rolling ? e.anim * 14 : 0);
+    c.beginPath(); c.arc(0, 0, 17, 0, 6.3); fillStroke(c, '#5d6470', 2.8);
+    c.strokeStyle = '#d8d0b8'; c.lineWidth = 3;
+    for (var i = -2; i <= 2; i++) { c.beginPath(); c.arc(0, 0, 15, -1.2 + i * 0.0, 1.2); c.stroke(); c.beginPath(); c.moveTo(i * 6, -14); c.lineTo(i * 6, 14); c.stroke(); }
+    c.restore();
+    if (e.stun > 0) { c.fillStyle = '#f2d27a'; for (var s = 0; s < 3; s++) { var a = e.anim * 5 + s * 2.1; c.beginPath(); c.arc(Math.cos(a) * 24, -18 + Math.sin(a) * 5, 3, 0, 6.3); c.fill(); } }
+    return;
+  }
+  legsBoth(c, 4, -12, 7, 10, 5, e.anim * 9);
+  c.beginPath(); c.moveTo(-22, 4); c.quadraticCurveTo(-22, -14, 0, -15); c.quadraticCurveTo(22, -14, 22, 4); c.quadraticCurveTo(0, 12, -22, 4); fillStroke(c, '#5d6470', 2.8);
+  c.strokeStyle = '#d8d0b8'; c.lineWidth = 2.4;
+  for (var k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(k * 7, -13 + Math.abs(k) * 2); c.quadraticCurveTo(k * 8, 0, k * 7, 9 - Math.abs(k)); c.stroke(); }
+  ell(c, 21, 0, 6, 7); fillStroke(c, '#4a505a', 2.2);
+  if (e.state === 'aim') { c.strokeStyle = '#fff6d8'; c.lineWidth = 2; c.setLineDash && c.setLineDash([6, 6]); c.beginPath(); c.moveTo(26, 0); c.lineTo(120, 0); c.stroke(); c.setLineDash && c.setLineDash([]); }
+}
+function drawVineweevil(c, e, sc) {
+  c.save(); if (sc) c.scale(sc, sc);
+  if (e.sham) { c.rotate(Math.PI); }
+  shadowOval(c, 24, 14);
+  legsBoth(c, 3, -8, 8, 11, 6, e.sham ? 0 : e.anim * 8);
+  c.beginPath(); c.moveTo(-24, 0); c.bezierCurveTo(-22, -15, 6, -16, 14, -6); c.lineTo(14, 6); c.bezierCurveTo(6, 16, -22, 15, -24, 0); fillStroke(c, '#4a4642', 2.8);
+  c.fillStyle = '#8a7a50'; for (var i = 0; i < 6; i++) { c.beginPath(); c.arc(-16 + i * 5, (i % 2 ? -6 : 6), 1.6, 0, 6.3); c.fill(); }
+  c.beginPath(); c.moveTo(12, -5); c.quadraticCurveTo(24, -6, 30, 2); c.quadraticCurveTo(32, 8, 27, 9); c.quadraticCurveTo(26, 2, 12, 5); c.closePath(); fillStroke(c, '#3a3632', 2.2);
+  c.strokeStyle = INK; c.lineWidth = 1.8;
+  c.beginPath(); c.moveTo(22, 0); c.lineTo(26, -9); c.lineTo(32, -11); c.stroke();
+  if (e.sham) { c.strokeStyle = '#fff6d8'; c.lineWidth = 2; c.beginPath(); c.moveTo(-4, -22); c.lineTo(4, -14); c.moveTo(4, -22); c.lineTo(-4, -14); c.stroke(); }
+  c.restore();
+}
+function drawWasp(c, e, sc) {
+  c.save(); if (sc) c.scale(sc, sc);
+  if (!e.landed) { c.fillStyle = 'rgba(30,20,10,0.22)'; ell(c, 2, 24, 22, 8); c.fill(); }
+  c.save(); if (!e.landed) c.translate(0, -14);
+  var fl = Math.sin(e.anim * 30) * 0.4;
+  for (var s = -1; s <= 1; s += 2) { c.save(); c.scale(1, s); c.rotate(-0.3 + fl * 0.3); c.beginPath(); c.ellipse(-2, -14, 18, 5, -0.3, 0, 6.3); fillStroke(c, 'rgba(235,235,225,0.8)', 1.8); c.restore(); }
+  c.beginPath(); c.moveTo(-30, 0); c.lineTo(-26, -5); c.lineTo(-8, -8); c.lineTo(-4, -3); c.lineTo(2, -3); c.lineTo(6, -7); c.lineTo(16, -6); c.lineTo(20, 0); c.lineTo(16, 6); c.lineTo(6, 7); c.lineTo(2, 3); c.lineTo(-4, 3); c.lineTo(-8, 8); c.lineTo(-26, 5); c.closePath();
+  fillStroke(c, '#e0b030', 2.4);
+  c.save(); c.clip(); c.fillStyle = '#2b2118'; c.fillRect(-24, -9, 5, 18); c.fillRect(-15, -9, 4, 18); c.fillRect(7, -8, 4, 16); c.restore();
+  c.beginPath(); c.moveTo(-30, 0); c.lineTo(-36, -2); c.lineTo(-36, 2); c.closePath(); c.fillStyle = INK; c.fill();
+  eyes2(c, 15, 0, 4, 2.4);
+  c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.moveTo(19, -3); c.lineTo(26, -9); c.stroke(); c.beginPath(); c.moveTo(19, 3); c.lineTo(26, 9); c.stroke();
+  c.restore();
+  if (e.state === 'hover') { c.strokeStyle = '#fff1b0'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 34 + (e.diveWarn || 0) * 6, 0, 6.3); c.stroke(); }
+  c.restore();
+}
+function drawEarwig(c, e) {
+  shadowOval(c, 34, 9);
+  legsBoth(c, 3, -6, 8, 6, 6, e.anim * 12);
+  c.beginPath(); c.moveTo(-22, -6); c.lineTo(20, -6); c.quadraticCurveTo(26, 0, 20, 6); c.lineTo(-22, 6); c.closePath(); fillStroke(c, '#8a4a26', 2.5);
+  c.strokeStyle = 'rgba(50,25,10,0.5)'; c.lineWidth = 1.4; for (var i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-18 + i * 8, -6); c.lineTo(-18 + i * 8, 6); c.stroke(); }
+  c.fillStyle = '#5a3018'; c.fillRect(-8, -5, 12, 10); c.strokeStyle = INK; c.strokeRect(-8, -5, 12, 10);
+  /* pincers at rear (-x) */
+  c.strokeStyle = INK; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(-22, -4); c.quadraticCurveTo(-38, -12, -40, -2); c.stroke();
+  c.beginPath(); c.moveTo(-22, 4); c.quadraticCurveTo(-38, 12, -40, 2); c.stroke();
+  ell(c, 24, 0, 6, 6); fillStroke(c, '#6a3418', 2.2);
+  c.strokeStyle = INK; c.lineWidth = 1.5; c.beginPath(); c.moveTo(28, -3); c.lineTo(40, -10); c.stroke(); c.beginPath(); c.moveTo(28, 3); c.lineTo(40, 10); c.stroke();
+}
+function drawWhitefly(c, e) {
+  if (!e.landed) { c.fillStyle = 'rgba(30,20,10,0.18)'; ell(c, 2, 20, 26, 9); c.fill(); }
+  c.save(); if (!e.landed) c.translate(0, -12);
+  for (var i = 0; i < 6; i++) {
+    var a = i / 6 * 6.3 + e.anim * 0.8;
+    var rr = 18 + Math.sin(e.anim * 4 + i) * 4;
+    c.save(); c.translate(Math.cos(a) * rr, Math.sin(a) * rr * 0.8); c.rotate(a + Math.sin(e.anim * 12 + i) * 0.4);
+    c.beginPath(); c.moveTo(5, 0); c.lineTo(-6, -6); c.lineTo(-3, 0); c.lineTo(-6, 6); c.closePath(); fillStroke(c, '#fbfaf2', 1.8);
+    c.restore();
+  }
+  c.restore();
+}
+function drawSpidermite(c, e) {
+  shadowOval(c, 14, 10);
+  c.strokeStyle = INK; c.lineWidth = 1.8;
+  for (var s = -1; s <= 1; s += 2) for (var i = 0; i < 4; i++) { var lx = -6 + i * 5; c.beginPath(); c.moveTo(lx, s * 5); c.lineTo(lx + (i - 1.5) * 4, s * 14 + Math.sin(e.anim * 10 + i) * 2); c.stroke(); }
+  ell(c, -2, 0, 11, 9); fillStroke(c, '#b5502e', 2.4);
+  ell(c, 9, 0, 5, 5); fillStroke(c, '#8a3a22', 2);
+  c.fillStyle = 'rgba(60,20,10,0.45)'; c.beginPath(); c.arc(-5, -3, 2, 0, 6.3); c.fill(); c.beginPath(); c.arc(-5, 3, 2, 0, 6.3); c.fill();
+}
+function drawCutworm(c, e) {
+  if (e.under) {
+    c.fillStyle = 'rgba(40,28,18,0.55)';
+    c.beginPath(); c.moveTo(-26, 4); c.quadraticCurveTo(-10, -10, 8, -6); c.quadraticCurveTo(24, -4, 28, 3); c.quadraticCurveTo(10, 9, -26, 4); c.fill();
+    c.strokeStyle = 'rgba(230,215,180,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-20, 0); c.quadraticCurveTo(0, -6, 22, 0); c.stroke();
+    return;
+  }
+  shadowOval(c, 28, 10);
+  c.lineWidth = 18; c.strokeStyle = INK; c.lineCap = 'round';
+  c.beginPath(); c.arc(-2, 6, 18, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+  c.lineWidth = 14; c.strokeStyle = '#8a8680'; c.stroke();
+  ell(c, 17, 0, 7, 7); fillStroke(c, '#5a4a3a', 2.2);
+  c.fillStyle = INK; c.beginPath(); c.arc(19, -2, 1.5, 0, 6.3); c.fill();
+}
+function drawDuskmoth(c, e, sc) {
+  c.save(); if (sc) c.scale(sc, sc);
+  if (!e.landed) { c.fillStyle = 'rgba(30,20,10,0.22)'; ell(c, 2, 26, 28, 9); c.fill(); }
+  c.save(); if (!e.landed) c.translate(0, -14);
+  var flap = Math.sin(e.anim * (e.landed ? 3 : 12)) * (e.landed ? 0.05 : 0.35);
+  for (var s = -1; s <= 1; s += 2) {
+    c.save(); c.scale(1, s); c.rotate(flap * 0.3);
+    c.beginPath(); c.moveTo(8, -2); c.lineTo(-26, -34); c.lineTo(-30, -8); c.lineTo(-18, -2); c.closePath(); fillStroke(c, '#7a6248', 2.6);
+    c.beginPath(); c.moveTo(-14, -2); c.lineTo(-34, -12); c.lineTo(-30, 4); c.closePath(); fillStroke(c, '#8f7658', 2.2);
+    c.fillStyle = '#efe2b0'; c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.arc(-12, -18, 5.5, 0, 6.3); c.fill(); c.stroke();
+    c.fillStyle = INK; c.beginPath(); c.arc(-12, -18, 2.4, 0, 6.3); c.fill();
+    c.restore();
+  }
+  ell(c, -4, 0, 20, 6); fillStroke(c, '#6a543c', 2.2);
+  c.strokeStyle = INK; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(14, -2); c.quadraticCurveTo(22, -8, 28, -12); c.stroke(); c.beginPath(); c.moveTo(14, 2); c.quadraticCurveTo(22, 8, 28, 12); c.stroke();
+  c.lineWidth = 1; for (var f = 0; f < 4; f++) { c.beginPath(); c.moveTo(18 + f * 2.5, -5 - f * 1.6); c.lineTo(17 + f * 2.5, -9 - f * 1.6); c.stroke(); }
+  c.restore(); c.restore();
+}
+function drawHawkmoth(c, e) {
+  c.save();
+  var ph = e.phase || 1;
+  if (!e.landed) { c.fillStyle = 'rgba(30,20,10,0.25)'; ell(c, 2, 34, 50, 14); c.fill(); c.translate(0, -18); }
+  var flap = Math.sin(e.anim * (e.landed ? 3 : 14)) * (e.landed ? 0.05 : 0.4);
+  for (var s = -1; s <= 1; s += 2) {
+    c.save(); c.scale(1, s); c.rotate(flap * 0.3);
+    c.beginPath(); c.moveTo(14, -4); c.lineTo(-20, -70); c.lineTo(-62, -50); c.lineTo(-40, -16); c.lineTo(-20, -6); c.closePath(); fillStroke(c, '#7a6a58', 3);
+    c.beginPath(); c.moveTo(-16, -4); c.lineTo(-58, -22); c.lineTo(-50, 6); c.lineTo(-24, 4); c.closePath(); fillStroke(c, '#d08aa0', 2.6);
+    c.strokeStyle = 'rgba(40,30,20,0.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-10, -20); c.lineTo(-40, -48); c.stroke();
+    c.restore();
+  }
+  for (var i = 0; i < 6; i++) { ell(c, -40 + i * 12, 0, 9, 11); fillStroke(c, i % 2 ? '#d9a52a' : '#3f6b8a', 2.4); }
+  ell(c, 34, 0, 10, 10); fillStroke(c, '#c8452f', 2.6);
+  c.strokeStyle = INK; c.lineWidth = 2.4; c.beginPath(); c.moveTo(40, -4); c.lineTo(54, -12); c.stroke(); c.beginPath(); c.moveTo(40, 4); c.lineTo(54, 12); c.stroke();
+  c.restore();
+}
+function drawFrothmother(c, e) {
+  c.fillStyle = 'rgba(30,20,10,0.25)'; ell(c, 4, 10, 70, 40); c.fill();
+  c.fillStyle = '#f3ecd2'; c.strokeStyle = INK; c.lineWidth = 3;
+  c.beginPath();
+  for (var i = 0; i < 14; i++) { var a = i / 14 * 6.3; var rr = 58 + (i % 2) * 9; var x = Math.cos(a) * rr, y = Math.sin(a) * rr * 0.72; if (i === 0) c.moveTo(x, y); else c.quadraticCurveTo(Math.cos(a - 0.22) * (rr + 10), Math.sin(a - 0.22) * (rr + 10) * 0.8, x, y); }
+  c.closePath(); c.fill(); c.stroke();
+  for (var l = 0; l < e.lobes; l++) { c.beginPath(); c.arc(-36 + l * 36, -30, 18, 0, 6.3); fillStroke(c, '#fbf6e4', 2.4); }
+  c.fillStyle = 'rgba(255,255,255,0.9)'; for (var b = 0; b < 10; b++) { c.beginPath(); c.arc(-45 + b * 10, 18 + (b % 3) * 6, 3.5, 0, 6.3); c.fill(); }
+  ell(c, 10, 4, 22, 17); fillStroke(c, '#7fae3a', 2.6);
+  eyes2(c, 24, 4, 8, 5);
+  line(c, 18, -8, 28, -5, INK, 2.2); line(c, 18, 16, 28, 13, INK, 2.2);
+}
+
+function drawPest(c, e) {
+  var G = GARDENS[gardenIdx];
+  if (G && G.pale && !(e.type === 'cutworm' && e.under)) {
+    c.fillStyle = 'rgba(246,238,210,0.5)'; ell(c, e.x + 2, e.y + 6, e.r * 1.35 + 6, e.r * 0.9 + 6); c.fill();
+  }
+  c.save();
+  c.translate(e.x, e.y);
+  c.rotate(e.a);
+  if (!BOSSES[e.type]) c.scale(1.3, 1.3);
+  if (e.flash > 0) c.globalAlpha = 0.6;
+  var t = e.type;
+  if (t === 'aphid') drawAphid(c, e);
+  else if (t === 'caterpillar') drawCaterpillar(c, e, 1);
+  else if (t === 'shieldbug') drawShieldbug(c, e);
+  else if (t === 'snail') drawSnail(c, e);
+  else if (t === 'boss') drawCaterpillar(c, e, 2.3);
+  else if (t === 'spittlebug') drawSpittlebug(c, e);
+  else if (t === 'leafhopper') drawLeafhopper(c, e);
+  else if (t === 'potatobeetle') drawPotatobeetle(c, e);
+  else if (t === 'cabbagewhite') drawCabbagewhite(c, e);
+  else if (t === 'grub') drawGrub(c, e);
+  else if (t === 'grasshopper') drawGrasshopper(c, e, 1);
+  else if (t === 'fiddler') drawGrasshopper(c, e, 1.9);
+  else if (t === 'ant') drawAnt(c, e);
+  else if (t === 'rosechafer') drawRosechafer(c, e, 0);
+  else if (t === 'roseregent') drawRosechafer(c, e, 2.1);
+  else if (t === 'leafroller') drawLeafroller(c, e);
+  else if (t === 'slug') drawSlug(c, e, 1);
+  else if (t === 'leatherback') drawSlug(c, e, 2.2);
+  else if (t === 'raftling') drawRaftling(c, e);
+  else if (t === 'pillroller') drawPillroller(c, e);
+  else if (t === 'vineweevil') drawVineweevil(c, e, 1);
+  else if (t === 'granitesnout') drawVineweevil(c, e, 2.3);
+  else if (t === 'wasp') drawWasp(c, e, 1);
+  else if (t === 'paperqueen') drawWasp(c, e, 2.1);
+  else if (t === 'earwig') drawEarwig(c, e);
+  else if (t === 'whitefly') drawWhitefly(c, e);
+  else if (t === 'spidermite') drawSpidermite(c, e);
+  else if (t === 'cutworm') drawCutworm(c, e);
+  else if (t === 'duskmoth') drawDuskmoth(c, e, 1);
+  else if (t === 'hawkmoth') drawHawkmoth(c, e);
+  else if (t === 'frothmother') drawFrothmother(c, e);
+  else drawAphid(c, e);
+  c.restore();
+  if (e.hp < e.max && t !== 'aphid' && t !== 'ant') {
+    var w = BOSSES[t] ? 90 : 34;
+    c.fillStyle = 'rgba(30,20,10,0.6)'; c.fillRect(e.x - w / 2, e.y - e.r - 16, w, 6);
+    c.fillStyle = '#f0c24a'; c.fillRect(e.x - w / 2 + 1, e.y - e.r - 15, (w - 2) * Math.max(0, e.hp / e.max), 4);
+  }
+}
+
+
+/* ---------- world overlays ---------- */
+function drawPatchesGround() {
+  var i, p;
+  var D = LEVELS[game.day - 1] || {};
+  if (D.sunband && game.state !== 'title') {
+    ctx.fillStyle = 'rgba(255,226,120,0.22)'; ctx.fillRect(sunX - 110, 96, 220, 456);
+    ctx.strokeStyle = 'rgba(200,150,40,0.45)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sunX - 110, 96); ctx.lineTo(sunX - 110, 552); ctx.moveTo(sunX + 110, 96); ctx.lineTo(sunX + 110, 552); ctx.stroke();
+  }
+  for (i = 0; i < patches.length; i++) {
+    p = patches[i];
+    if (p.kind === 'mud') {
+      ctx.fillStyle = 'rgba(70,50,30,0.55)'; ell(ctx, p.x, p.y, p.r, p.r * 0.7); ctx.fill();
+      ctx.strokeStyle = 'rgba(40,28,16,0.5)'; ctx.lineWidth = 2; ell(ctx, p.x, p.y, p.r, p.r * 0.7); ctx.stroke();
+    } else if (p.kind === 'slime') {
+      ctx.fillStyle = 'rgba(200,220,170,' + (0.25 + 0.3 * clamp(p.t / 8, 0, 1)) + ')'; ell(ctx, p.x, p.y, p.r, p.r * 0.65); ctx.fill();
+    } else if (p.kind === 'briar') {
+      ctx.strokeStyle = '#4a3a22'; ctx.lineWidth = 3;
+      for (var b = 0; b < 5; b++) { ctx.beginPath(); ctx.moveTo(p.x - p.r + b * 8, p.y + p.r * 0.5); ctx.quadraticCurveTo(p.x - p.r / 2 + b * 10, p.y - p.r * 0.6, p.x + b * 9, p.y + p.r * 0.4); ctx.stroke(); }
+    } else if (p.kind === 'web') {
+      ctx.strokeStyle = 'rgba(250,250,245,0.85)'; ctx.lineWidth = 1.6;
+      for (var s = 0; s < 8; s++) { var a = s / 8 * 6.3; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(a) * p.r, p.y + Math.sin(a) * p.r); ctx.stroke(); }
+      for (var rr = 0.35; rr <= 1; rr += 0.3) { ctx.beginPath(); for (var s2 = 0; s2 <= 8; s2++) { var a2 = s2 / 8 * 6.3; var px = p.x + Math.cos(a2) * p.r * rr, py = p.y + Math.sin(a2) * p.r * rr; if (s2 === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); } ctx.stroke(); }
+    } else if (p.kind === 'vent') {
+      ctx.fillStyle = '#5a5a52'; ell(ctx, p.x, p.y, 18, 12); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.strokeStyle = '#2b2b26'; ctx.lineWidth = 2; for (var g = -1; g <= 1; g++) { ctx.beginPath(); ctx.moveTo(p.x - 12, p.y + g * 5); ctx.lineTo(p.x + 12, p.y + g * 5); ctx.stroke(); }
+      if (p.warn || p.active) {
+        ctx.fillStyle = p.active ? 'rgba(240,240,235,0.55)' : 'rgba(240,240,235,0.25)';
+        for (var k = 0; k < 5; k++) { ell(ctx, p.x + Math.sin(game.time * 3 + k) * 10, p.y - 14 - k * 12, 12 + k * 3, 9 + k * 2); ctx.fill(); }
+      }
+      if (p.active) { ctx.fillStyle = 'rgba(240,240,235,0.28)'; ell(ctx, p.x, p.y, p.r, p.r * 0.8); ctx.fill(); }
+    }
+  }
+  for (i = 0; i < drops.length; i++) {
+    var d = drops[i];
+    var pr = 1 - d.t / 1.1;
+    ctx.fillStyle = 'rgba(20,15,8,' + (0.2 + pr * 0.3) + ')'; ell(ctx, d.x, d.y, 10 + pr * 18, 6 + pr * 10); ctx.fill();
+    if (d.kind === 'apple') { ell(ctx, d.x, d.y - d.t * 160, 11, 10); fillStroke(ctx, '#c8382a', 2.2); }
+    else { ctx.beginPath(); ctx.arc(d.x, d.y - d.t * 160, 12, 0, 6.3); fillStroke(ctx, '#8d8f92', 2.2); }
+  }
+}
+function drawEggs() {
+  for (var i = 0; i < eggs.length; i++) {
+    var eg = eggs[i];
+    if (eg.kind === 'apple') {
+      ell(ctx, eg.x, eg.y, 13, 12); fillStroke(ctx, '#c8382a', 2.4);
+      ctx.fillStyle = '#5a3a1a'; ctx.fillRect(eg.x - 1.5, eg.y - 18, 3, 7);
+      leafShape(ctx, eg.x + 1, eg.y - 14, 10, 4, -0.6, '#5f8a34', 1.4);
+      if (eg.t < 3) { ctx.strokeStyle = '#fff1b0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(eg.x, eg.y, 18 + Math.sin(game.time * 10) * 2, 0, 6.3); ctx.stroke(); }
+    } else {
+      for (var k = 0; k < 4; k++) { ell(ctx, eg.x - 8 + (k % 2) * 9, eg.y - 4 + Math.floor(k / 2) * 8, 4.5, 5.5); fillStroke(ctx, '#f2e6b0', 1.6); }
+      if (eg.t < 3) { ctx.strokeStyle = '#fff1b0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(eg.x, eg.y, 16 + Math.sin(game.time * 10) * 2, 0, 6.3); ctx.stroke(); }
+    }
+  }
+  if (nest) {
+    ctx.save(); ctx.translate(nest.x, nest.y);
+    if (nest.flash > 0) { nest.flash -= 0.016; ctx.globalAlpha = 0.6; }
+    ctx.beginPath(); ctx.moveTo(0, -34); ctx.quadraticCurveTo(30, -20, 26, 14); ctx.quadraticCurveTo(0, 40, -26, 14); ctx.quadraticCurveTo(-30, -20, 0, -34); fillStroke(ctx, nest.hp > 0 ? '#cfc3a4' : '#8a8272', 3);
+    ctx.strokeStyle = 'rgba(90,80,60,0.6)'; ctx.lineWidth = 2; for (var n = -2; n <= 2; n++) { ctx.beginPath(); ctx.moveTo(-24, n * 10); ctx.quadraticCurveTo(0, n * 10 + 5, 24, n * 10); ctx.stroke(); }
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(0, 22, 7, 9, 0, 0, 6.3); ctx.fill();
+    ctx.restore();
+    if (nest.hp > 0) { ctx.fillStyle = 'rgba(30,20,10,0.6)'; ctx.fillRect(nest.x - 24, nest.y - 48, 48, 6); ctx.fillStyle = '#f0c24a'; ctx.fillRect(nest.x - 23, nest.y - 47, 46 * nest.hp / nest.max, 4); }
+  }
+}
+function drawLanterns() {
+  for (var i = 0; i < lanterns.length; i++) {
+    var l = lanterns[i];
+    if (l.lit > 0) {
+      ctx.fillStyle = 'rgba(240,200,110,0.13)'; ell(ctx, l.x, l.y, 150, 120); ctx.fill();
+      ctx.fillStyle = 'rgba(240,200,110,0.16)'; ell(ctx, l.x, l.y, 90, 72); ctx.fill();
+    }
+    ctx.fillStyle = INK; ctx.fillRect(l.x - 2, l.y - 40, 4, 14);
+    ctx.beginPath(); ctx.moveTo(l.x - 14, l.y - 26); ctx.quadraticCurveTo(l.x - 20, l.y, l.x - 14, l.y + 22); ctx.lineTo(l.x + 14, l.y + 22); ctx.quadraticCurveTo(l.x + 20, l.y, l.x + 14, l.y - 26); ctx.closePath();
+    fillStroke(ctx, l.lit > 0 ? '#f0b85a' : '#b8a888', 2.6);
+    ctx.strokeStyle = 'rgba(90,60,20,0.5)'; ctx.lineWidth = 1.4; for (var s = -1; s <= 1; s++) { ctx.beginPath(); ctx.moveTo(l.x + s * 8, l.y - 24); ctx.lineTo(l.x + s * 9, l.y + 20); ctx.stroke(); }
+    ctx.fillStyle = INK; ctx.fillRect(l.x - 8, l.y - 29, 16, 4); ctx.fillRect(l.x - 8, l.y + 21, 16, 4);
+  }
+}
+function drawHelpers() {
+  for (var i = 0; i < helpers.length; i++) {
+    var h = helpers[i];
+    ctx.save(); ctx.translate(h.x, h.y);
+    if (h.kind === 'bee') {
+      var wf = Math.sin(h.t * 30) * 0.4;
+      ctx.fillStyle = 'rgba(240,240,230,0.8)'; ell(ctx, -2, -8, 7, 4, -0.5 + wf * 0.3); ctx.fill();
+      ell(ctx, 0, 0, 11, 7); fillStroke(ctx, '#e8b830', 2);
+      ctx.fillStyle = INK; ctx.fillRect(-4, -6, 3, 12); ctx.fillRect(2, -6, 3, 12);
+    } else if (h.kind === 'frog') {
+      ell(ctx, 0, 0, 20, 15); fillStroke(ctx, '#5f9a3a', 2.5);
+      ell(ctx, -9, -12, 6, 6); fillStroke(ctx, '#6faa44', 2); ell(ctx, 9, -12, 6, 6); fillStroke(ctx, '#6faa44', 2);
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-9, -13, 2.5, 0, 6.3); ctx.fill(); ctx.beginPath(); ctx.arc(9, -13, 2.5, 0, 6.3); ctx.fill();
+      if (h.tongue > 0) { ctx.strokeStyle = '#d8707a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(h.tx, h.ty); ctx.stroke(); }
+    } else if (h.kind === 'hedgehog') {
+      ctx.rotate(h.a);
+      ctx.beginPath(); ctx.arc(0, 0, 18, Math.PI, 0); ctx.lineTo(24, 4); ctx.lineTo(-18, 4); ctx.closePath(); fillStroke(ctx, '#7a5a3a', 2.5);
+      ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 2; for (var s = 0; s < 9; s++) { var a = Math.PI + s / 8 * Math.PI; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 12, Math.sin(a) * 12); ctx.lineTo(Math.cos(a) * 22, Math.sin(a) * 22); ctx.stroke(); }
+      ell(ctx, 22, 2, 7, 5); fillStroke(ctx, '#c8a880', 2);
+    }
+    ctx.restore();
+  }
+}
+function drawWorld() {
+  var i;
+  drawPatchesGround();
+  drawLanterns();
+  for (i = 0; i < flowers.length; i++) drawFlower(ctx, flowers[i]);
+  drawEggs();
+  for (i = 0; i < weeds.length; i++) drawWeed(ctx, weeds[i]);
+  drawHelpers();
+  var list = pests.slice();
+  list.push(player);
+  list.sort(function (a, b) { return a.y - b.y; });
+  for (i = 0; i < list.length; i++) {
+    if (list[i] === player) {
+      var G = GARDENS[gardenIdx];
+      if (G && G.pale) { ctx.fillStyle = 'rgba(246,238,210,0.5)'; ell(ctx, player.x + 2, player.y + 6, 46, 36); ctx.fill(); }
+      drawLadybird(ctx, player, { scale: 1.3, healthSpots: true });
+    }
+    else drawPest(ctx, list[i]);
+  }
+  for (i = 0; i < shots.length; i++) {
+    var s = shots[i];
+    if (s.kind === 'mist') {
+      ctx.globalAlpha = clamp(s.t / 0.42, 0, 1) * 0.75;
+      ctx.fillStyle = '#e6f2c8'; ctx.strokeStyle = 'rgba(90,120,60,0.5)'; ctx.lineWidth = 1.2;
+      ell(ctx, s.x, s.y, s.r, s.r * 0.85); ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+      ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(-3, -8); ctx.lineTo(6, -6); ctx.lineTo(9, 2); ctx.lineTo(3, 8); ctx.lineTo(-6, 6); ctx.closePath();
+      fillStroke(ctx, '#9a8d7c', 2.2);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ell(ctx, -2, -3, 3, 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+  for (i = 0; i < globs.length; i++) {
+    var g = globs[i];
+    if (g.kind === 'stink') { ctx.fillStyle = 'rgba(160,150,70,0.85)'; ctx.strokeStyle = '#5a5220'; ctx.lineWidth = 2; }
+    else { ctx.fillStyle = '#d6e86a'; ctx.strokeStyle = INK; ctx.lineWidth = 2; }
+    ell(ctx, g.x, g.y, g.r, g.r * 0.85); ctx.fill(); ctx.stroke();
+  }
+  for (i = 0; i < clouds.length; i++) {
+    var cl = clouds[i];
+    ctx.globalAlpha = clamp(cl.t / 1.6, 0, 1) * 0.5;
+    ctx.fillStyle = '#a8a050';
+    for (var k = 0; k < 5; k++) { ell(ctx, cl.x + Math.cos(k * 1.3) * cl.r * 0.5, cl.y + Math.sin(k * 1.3) * cl.r * 0.4, cl.r * 0.6, cl.r * 0.45); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  for (i = 0; i < parts.length; i++) {
+    var p = parts[i];
+    ctx.globalAlpha = clamp(p.t / p.life, 0, 1);
+    if (p.kind === 'leaf') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ell(ctx, 0, 0, p.r, p.r * 0.45); ctx.fill(); ctx.restore(); }
+    else if (p.kind === 'snip') { ctx.strokeStyle = '#fffbe8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.2 - p.t / p.life * 0.4), p.a - 0.8, p.a + 0.8); ctx.stroke(); }
+    else { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  for (i = 0; i < floaters.length; i++) {
+    var f = floaters[i];
+    ctx.globalAlpha = clamp(f.t / 1.1, 0, 1);
+    text(f.text, f.x, f.y, 22, f.color, 'center', true, true);
+    ctx.globalAlpha = 1;
+  }
+  if (rainT > 0) {
+    ctx.strokeStyle = 'rgba(200,225,245,0.55)'; ctx.lineWidth = 2;
+    for (var r = 0; r < 90; r++) { var rx = (r * 137 + game.time * 260) % W, ry = (r * 89 + game.time * 620) % 560; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 14); ctx.stroke(); }
+  }
+  if (stick.active) {
+    ctx.globalAlpha = 0.45;
+    ctx.strokeStyle = '#fff6dc'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(stick.ox, stick.oy, 70, 0, 6.3); ctx.stroke();
+    ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(stick.ox + stick.dx * 70, stick.oy + stick.dy * 70, 30, 0, 6.3); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* ---------- HUD ---------- */
+function fitText(str, x, y, size, min, maxW, color, align, bold) {
+  ctx.font = (bold ? 'bold ' : '') + size + 'px ' + FONT;
+  while (size > min && ctx.measureText(str).width > maxW) { size--; ctx.font = (bold ? 'bold ' : '') + size + 'px ' + FONT; }
+  text(str, x, y, size, color, align, bold);
+}
+function drawHud() {
+  panel(14, 8, 640, 76, 'rgba(246,236,208,0.95)', 14);
+  fitText(levelTitle(game.day), 32, 30, 24, 17, 420, '#4a3218', 'left', true);
+  text('Garden', 32, 62, 20, '#4a3218', 'left', true);
+  ctx.fillStyle = '#d8c8a0'; ctx.fillRect(110, 52, 220, 20); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.strokeRect(110, 52, 220, 20);
+  var gh = gardenHealth();
+  ctx.fillStyle = gh > 0.5 ? '#6fa83a' : (gh > 0.25 ? '#e0a830' : '#c8452f');
+  ctx.fillRect(112, 54, 216 * gh, 16);
+  text(Math.round(gh * 100) + '%', 220, 62, 20, '#fffaf0', 'center', true, true);
+  ctx.save(); ctx.translate(370, 60); ctx.scale(0.55, 0.55); drawWeed(ctx, { x: 0, y: 0, kind: 'dandelion', grow: 1, size: 1, sway: 0, shake: 0, seed: 1, hp: 3, max: 3 }); ctx.restore();
+  text('Weeds ' + weeds.length, 392, 62, 20, '#4a3218', 'left', true);
+  ctx.save(); ctx.translate(520, 62); ctx.scale(0.7, 0.7); drawAphid(ctx, { anim: 0, state: 'walk' }); ctx.restore();
+  text('Pests ' + remainingPests(), 545, 62, 20, '#4a3218', 'left', true);
+  text('Score ' + game.score, 470, 30, 22, '#8a4a1a', 'left', true);
+
+  panel(670, 8, 270, 76, 'rgba(246,236,208,0.95)', 14);
+  text('Lives', 722, 28, 20, '#4a3218', 'center', true);
+  var lives = game.lives || 0;
+  for (var i = 0; i < START_LIVES; i++) {
+    var hx = 690 + i * 33, hy = 58;
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(0.4, 0.4);
+    if (i >= lives) ctx.globalAlpha = 0.22;
+    drawLadybird(ctx, { x: 0, y: 0, a: -Math.PI / 2, walk: 0 }, { noTool: true });
+    ctx.restore();
+  }
+  ctx.strokeStyle = 'rgba(74,50,24,0.35)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(790, 18); ctx.lineTo(790, 74); ctx.stroke();
+  text('Spots', 862, 28, 20, '#4a3218', 'center', true);
+  for (var sp = 0; sp < player.maxhp; sp++) {
+    var sx = 812 + sp * 20, sy = 58;
+    ctx.beginPath(); ctx.arc(sx, sy, 7.5, 0, 6.3);
+    if (sp < player.hp) { ctx.fillStyle = '#1d1712'; ctx.fill(); }
+    else { ctx.fillStyle = 'rgba(29,23,18,0.12)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(29,23,18,0.45)'; ctx.stroke(); }
+  }
+  var pb = buttons[5];
+  ctx.beginPath(); ctx.arc(pb.x, pb.y, pb.r, 0, 6.3); ctx.fillStyle = 'rgba(246,236,208,0.95)'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = INK; ctx.fillRect(pb.x - 9, pb.y - 11, 6, 22); ctx.fillRect(pb.x + 3, pb.y - 11, 6, 22);
+
+  if (game.msgT > 0) {
+    ctx.globalAlpha = clamp(game.msgT, 0, 1);
+    panel(212, 96, 600, 56, 'rgba(246,236,208,0.95)', 14);
+    fitText(game.msg, 512, 124, 28, 18, 580, '#4a3218', 'center', true);
+    ctx.globalAlpha = 1;
+  }
+  for (var b = 1; b <= 4; b++) {
+    var bt = buttons[b];
+    var wi = b - 1;
+    ctx.beginPath(); ctx.arc(bt.x, bt.y, bt.r, 0, 6.3);
+    ctx.fillStyle = wi === weapon ? '#f6d77a' : 'rgba(246,236,208,0.92)'; ctx.fill();
+    ctx.lineWidth = wi === weapon ? 6 : 3.5; ctx.strokeStyle = wi === weapon ? '#b8352a' : INK; ctx.stroke();
+    drawWeaponIcon(ctx, wi, bt.x, bt.y, 1.05);
+  }
+  var fb = buttons[0];
+  ctx.beginPath(); ctx.arc(fb.x, fb.y, fb.r, 0, 6.3);
+  ctx.fillStyle = fireHeld ? '#e8b84a' : '#d8342a'; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+  text(weapon === 3 ? 'WATER' : (weapon === 2 ? 'SNIP' : 'USE'), fb.x, fb.y, 26, '#fff6dc', 'center', true, true);
+  panel(20, 648, 230, 40, 'rgba(246,236,208,0.92)', 12);
+  text(WEAPONS[weapon].name, 135, 668, 22, '#4a3218', 'center', true);
+}
+
+
+/* ---------- menus, Garden Book, navigation ---------- */
+var bookGarden = 0, bookDay = 0;
+function openBook(g) {
+  bookGarden = g === undefined ? gardenOf(game.day || progress.cont) : g;
+  bookDay = 0;
+  game.state = 'book';
+}
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#2b3a22';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(DPR * scale, 0, 0, DPR * scale, DPR * offX, DPR * offY);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+  if (!bg) buildBackground();
+  ctx.drawImage(bg, 0, 0);
+  if (game.state === 'title' || game.state === 'howto' || game.state === 'credits') drawTitleScene();
+  else if (game.state === 'book') drawBook();
+  else {
+    drawWorld();
+    drawHud();
+    if (game.state === 'pause') drawPause();
+    if (game.state === 'dayclear') drawDayClear();
+    if (game.state === 'win') drawEnd(true);
+    if (game.state === 'lose') drawEnd(false);
+  }
+  ctx.restore();
+}
+
+function drawTitleScene() {
+  menuRects = [];
+  ctx.fillStyle = 'rgba(30,40,20,0.25)'; ctx.fillRect(0, 0, W, H);
+  for (var i = 0; i < flowers.length; i++) drawFlower(ctx, flowers[i]);
+  if (game.state === 'title') {
+    var bob = Math.sin(game.time * 2) * 6;
+    drawLadybird(ctx, { x: 512, y: 290 + bob, a: -Math.PI / 2, walk: game.time * 6 }, { scale: 2.4, noTool: true });
+    ctx.save(); drawPest(ctx, { type: 'aphid', x: 250, y: 320, a: 0.2, anim: game.time, state: 'spit', spitT: 0.5, r: 17 }); ctx.restore();
+    drawPest(ctx, { type: 'caterpillar', x: 770, y: 330, a: Math.PI, anim: game.time, state: 'bite', biteT: 0.6, r: 24 });
+    drawPest(ctx, { type: 'snail', x: 200, y: 440, a: 0, anim: game.time, state: 'walk', r: 24 });
+    drawPest(ctx, { type: 'shieldbug', x: 820, y: 440, a: Math.PI, anim: game.time, state: 'spray', spitT: 0.5, t: game.time, r: 24 });
+    ctx.save(); ctx.translate(300, 470); ctx.scale(1.3, 1.3); drawWeed(ctx, { x: 0, y: 0, kind: 'thistle', grow: 1, size: 1, sway: game.time, shake: 0, seed: 2, hp: 3, max: 3 }); ctx.restore();
+    ctx.save(); ctx.translate(724, 470); ctx.scale(1.3, 1.3); drawWeed(ctx, { x: 0, y: 0, kind: 'dandelion', grow: 1, size: 1, sway: game.time, shake: 0, seed: 2, hp: 3, max: 3 }); ctx.restore();
+
+    panel(212, 90, 600, 110, '#f3e3b8', 18);
+    text('BLOOMLANCE', 512, 140, 76, '#b8352a', 'center', true, true);
+    text('Ladybird Garden Guard  ·  50 garden days', 512, 186, 26, '#4a3218', 'center', true);
+
+    var cont = anyCleared() && progress.cont > 1;
+    menuButton(362, 440, 300, 74, cont ? 'Continue' : 'Play', function () { startLevel(cont ? progress.cont : 1, false, true); }, true);
+    if (cont) text('Day ' + progress.cont + ' · ' + GARDENS[gardenOf(progress.cont)].name, 512, 528, 20, '#fff6dc', 'center', true, true);
+    menuButton(362, cont ? 544 : 528, 300, 64, 'Garden Book', function () { openBook(); });
+    menuButton(362, cont ? 620 : 606, 146, 60, 'How to Play', function () { game.state = 'howto'; });
+    menuButton(516, cont ? 620 : 606, 146, 60, 'Credits', function () { game.state = 'credits'; });
+    text(touchSeen ? 'Tap Play to start' : 'Click Play or press Enter', 512, 735, 20, '#fff6dc', 'center', true, true);
+  } else if (game.state === 'howto') {
+    panel(70, 40, 884, 690, 'rgba(246,236,208,0.97)', 18);
+    text('How to Play', 512, 82, 42, '#b8352a', 'center', true);
+    var lines = [
+      'You are the ladybird, guardian of the gardens. 50 days in 10 different gardens.',
+      'Pests crawl in to eat the flowers. Weeds sprout and choke them.',
+      'Squish every pest, break eggs and pull every weed to finish the day.',
+      'Move: drag on the left side  ·  Keys: arrows / WASD',
+      'Use tool: big red button  ·  Keys: Space / J',
+      'Pick a tool with the round buttons  ·  Keys: 1 2 3 4 or Q / E',
+      'Bug Spray — mist that slows and harms pests; best on aphids and flyers.',
+      'Pebbles — hard hits; flip beetles, dig out cutworms, bounce off boulders.',
+      'Shears — snip pests up close, open leaf rolls, cut weeds and webs.',
+      'Watering Can — heal thirsty flowers, wash off foam, slime and eggs.',
+      'Six shell spots are your health. Lose all six and you lose one of 3 lives.',
+      'Garden Book: visit any garden and day, in any order.'
+    ];
+    for (var l = 0; l < lines.length; l++) text(lines[l], 512, 128 + l * 40, 22, l >= 6 && l <= 9 ? '#6a3a12' : '#3a2a18', 'center', l >= 6 && l <= 9);
+    menuButton(387, 640, 250, 62, 'Back', function () { game.state = 'title'; });
+  } else if (game.state === 'credits') {
+    panel(90, 60, 844, 650, 'rgba(246,236,208,0.97)', 18);
+    text('Credits', 512, 110, 44, '#b8352a', 'center', true);
+    var cl = [
+      'Bloomlance — Ladybird Garden Guard',
+      'A game by Every Era Games',
+      '',
+      'Music from Freesound:',
+      '“Amateur Ukulele Music Loop” by qubodup (CC BY 4.0)',
+      'freesound.org/s/259312 — title screen',
+      '“Joyful Game Loop - Kitty Yarn Play” by Venus17 (CC0)',
+      'freesound.org/s/840648 — days 1–2 of each garden',
+      '“Sunshine Melodies” by ViraMiller (CC BY 4.0)',
+      'freesound.org/s/746386 — days 3–5 of each garden',
+      'Tracks trimmed, looped and loudness-normalised.',
+      '',
+      'Art, sound effects and code made for Bloomlance.'
+    ];
+    for (var m = 0; m < cl.length; m++) text(cl[m], 512, 165 + m * 34, 23, '#3a2a18', 'center', m === 3);
+    menuButton(387, 632, 250, 62, 'Back', function () { game.state = 'title'; });
+  }
+}
+
+function drawPlan(n, x, y, w, h) {
+  var L = layoutFor(n), g = gardenOf(n), G = GARDENS[g];
+  var sc = Math.min(w / W, h / H);
+  var ox = x + (w - W * sc) / 2, oy = y + (h - H * sc) / 2;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = G.lawn; ctx.fillRect(x, y, w, h);
+  ctx.translate(ox, oy); ctx.scale(sc, sc);
+  ctx.fillStyle = G.gravel; ctx.fillRect(0, 552, W, 216); ctx.fillRect(0, 96, W, 40);
+  var i;
+  for (i = 0; i < L.waters.length; i++) {
+    var wa = L.waters[i];
+    ctx.beginPath();
+    if (wa.t === 'e') ctx.ellipse(wa.cx, wa.cy, wa.rx, wa.ry, 0, 0, 6.3); else ctx.rect(wa.x, wa.y, wa.w, wa.h);
+    ctx.fillStyle = '#5f8f94'; ctx.fill(); ctx.strokeStyle = '#3d4a3a'; ctx.lineWidth = 4; ctx.stroke();
+  }
+  for (i = 0; i < L.beds.length; i++) {
+    var b = L.beds[i];
+    ctx.beginPath();
+    if (b.t === 'e') ctx.ellipse(b.cx, b.cy, b.rx, b.ry, 0, 0, 6.3); else ctx.rect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = G.soil; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = G.edge; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  }
+  if (L.loose) for (i = 0; i < L.flowers.length; i++) if (!L.flowers[i].lily) { ell(ctx, L.flowers[i].x, L.flowers[i].y, 50, 30); ctx.fillStyle = G.soil; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); }
+  for (i = 0; i < L.bridges.length; i++) { var br = L.bridges[i]; ctx.fillStyle = '#a9784a'; ctx.fillRect(br.x, br.y, br.w, br.h); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(br.x, br.y, br.w, br.h); }
+  for (i = 0; i < L.hedges.length; i++) { var he = L.hedges[i]; ctx.fillStyle = he.kind === 'log' ? '#6b4a30' : '#3f6234'; ctx.fillRect(he.x, he.y, he.w, he.h); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(he.x, he.y, he.w, he.h); }
+  for (i = 0; i < L.solids.length; i++) { var so = L.solids[i]; ctx.beginPath(); ctx.arc(so.x, so.y, so.r, 0, 6.3); ctx.fillStyle = so.kind === 'trunk' ? '#5c4632' : '#8d8f92'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
+  for (i = 0; i < L.patches.length; i++) { var pa = L.patches[i]; ctx.fillStyle = pa.kind === 'mud' ? 'rgba(70,50,30,0.6)' : 'rgba(120,90,40,0.5)'; ell(ctx, pa.x, pa.y, pa.r, pa.r * 0.7); ctx.fill(); }
+  for (i = 0; i < L.lanterns.length; i++) { ctx.beginPath(); ctx.arc(L.lanterns[i].x, L.lanterns[i].y, 16, 0, 6.3); ctx.fillStyle = '#f0b85a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
+  for (i = 0; i < L.flowers.length; i++) {
+    var f = L.flowers[i];
+    ctx.beginPath(); ctx.arc(f.x, f.y - 30, 20, 0, 6.3); ctx.fillStyle = f.lily ? '#f0b8c8' : flowerDot(f.kind); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
+}
+function flowerDot(k) {
+  var map = { daisy: '#fbf6e6', tulip: '#d8403a', sunflower: '#f0b429', bluebell: '#5a63b8', lavender: '#8f7bb5', chive: '#b07cc0', borage: '#4f7fd0', marigold: '#e8862a', bean: '#d8453a', cornflower: '#4f6fb5', oxeye: '#fbf8ee', poppy: '#e8804a', rose: '#d8708e', rosecream: '#f1e2c0', iris: '#6a5ab0', marsh: '#f2cf3a', sedum: '#c8607c', gentian: '#2f4fb0', dahlia: '#c8404a', aster: '#9a6ac0', orchid: '#c86ab0', hibiscus: '#d8403a', moonflower: '#f6f1dc', primrose: '#f4e08a', prizeorchid: '#c86ab0' };
+  return map[k] || '#fbf6e6';
+}
+
+function drawBook() {
+  menuRects = [];
+  ctx.fillStyle = 'rgba(30,40,20,0.45)'; ctx.fillRect(0, 0, W, H);
+  panel(12, 12, 1000, 744, 'rgba(246,236,208,0.96)', 18);
+  text('Garden Book', 512, 52, 40, '#b8352a', 'center', true);
+  var i;
+  /* garden list: two columns of five */
+  for (i = 0; i < 10; i++) {
+    var col = i < 5 ? 0 : 1;
+    var gx = 28 + col * 160, gy = 92 + (i % 5) * 108;
+    var sel = i === bookGarden;
+    panel(gx, gy, 150, 98, sel ? '#f6d77a' : '#f3e3b8', 12);
+    if (sel) { ctx.lineWidth = 5; ctx.strokeStyle = '#b8352a'; ctx.strokeRect(gx, gy, 150, 98); }
+    var done = 0;
+    for (var d = 0; d < 5; d++) if (progress.cleared[i * 5 + d]) done++;
+    ctx.save(); ctx.translate(gx + 30, gy + 62); drawBloom(ctx, { kind: GARDENS[i].flowers[0], seed: i }, 1); ctx.restore();
+    var nm = GARDENS[i].name.split(' ');
+    fitText(nm[0], gx + 56, gy + 30, 21, 15, 90, '#4a3218', 'left', true);
+    if (nm[1]) fitText(nm.slice(1).join(' '), gx + 56, gy + 54, 21, 15, 90, '#4a3218', 'left', true);
+    text(done + '/5', gx + 112, gy + 80, 20, done === 5 ? '#3f7a2a' : '#8a4a1a', 'center', true);
+    (function (gi) { menuRects.push({ x: gx, y: gy, w: 150, h: 98, fn: function () { bookGarden = gi; bookDay = 0; } }); })(i);
+  }
+  /* plan of selected day */
+  var n = bookGarden * 5 + bookDay + 1;
+  text(GARDENS[bookGarden].name, 506, 104, 26, '#4a3218', 'center', true);
+  drawPlan(n, 352, 124, 308, 231);
+  /* pests of this day */
+  var D = LEVELS[n - 1];
+  var types = [], lists = D.acts ? D.acts[0].concat(D.acts[1], D.acts[2]) : D.pests;
+  for (i = 0; i < lists.length; i++) if (types.indexOf(lists[i][0]) < 0) types.push(lists[i][0]);
+  var shown = Math.min(types.length, 6);
+  for (i = 0; i < shown; i++) {
+    var px = 506 + (i - (shown - 1) / 2) * 50;
+    ctx.save();
+    var bs = BOSSES[types[i]] ? 0.5 : 1;
+    ctx.translate(px, 390); ctx.scale(bs, bs); ctx.translate(-px, -390);
+    drawPest(ctx, { type: types[i], x: px, y: 390, a: 0, anim: game.time, state: 'walk', r: 20, hp: 1, max: 1, landed: true, guard: 1, lobes: 3 });
+    ctx.restore();
+  }
+  fitText('Day ' + n + ' · ' + D.name, 506, 440, 24, 17, 300, '#4a3218', 'center', true);
+  if (D.hint) fitText(D.hint, 506, 470, 18, 14, 306, '#6a3a12', 'center', false);
+  text(progress.cleared[n - 1] ? 'Cleared' : 'Not cleared yet', 506, 500, 20, progress.cleared[n - 1] ? '#3f7a2a' : '#8a6a4a', 'center', true);
+  menuButton(360, 540, 292, 70, 'Start Day ' + n, function () { startLevel(n, true, true); }, true);
+
+  /* five day rows */
+  for (i = 0; i < 5; i++) {
+    var dn = bookGarden * 5 + i + 1;
+    var ry = 124 + i * 98;
+    var dsel = i === bookDay;
+    panel(676, ry, 316, 86, dsel ? '#f6d77a' : '#f3e3b8', 12);
+    if (dsel) { ctx.lineWidth = 5; ctx.strokeStyle = '#b8352a'; ctx.strokeRect(676, ry, 316, 86); }
+    fitText('Day ' + dn + ' · ' + LEVELS[dn - 1].name, 692, ry + 30, 22, 15, 250, '#4a3218', 'left', true);
+    text(progress.cleared[dn - 1] ? 'Cleared  ✿' : 'Not cleared', 692, ry + 60, 19, progress.cleared[dn - 1] ? '#3f7a2a' : '#8a6a4a', 'left');
+    (function (di) { menuRects.push({ x: 676, y: ry, w: 316, h: 86, fn: function () { bookDay = di; } }); })(i);
+  }
+  menuButton(28, 672, 200, 64, 'Back', function () { game.state = 'title'; AudioSys.playMusic('title'); });
+}
+
+function drawPause() {
+  menuRects = [];
+  ctx.fillStyle = 'rgba(20,25,12,0.55)'; ctx.fillRect(0, 0, W, H);
+  panel(312, 150, 400, 470, 'rgba(246,236,208,0.97)', 18);
+  text('Paused', 512, 200, 44, '#b8352a', 'center', true);
+  menuButton(362, 240, 300, 64, 'Continue', function () { game.state = 'play'; }, true);
+  menuButton(362, 316, 300, 60, AudioSys.muted ? 'Sound: Off' : 'Sound: On', function () { AudioSys.setMuted(!AudioSys.muted); });
+  menuButton(362, 388, 300, 60, 'Restart Day', function () { startLevel(game.day, fromBook, false); });
+  menuButton(362, 460, 300, 60, 'Garden Book', function () { openBook(gardenOf(game.day)); bookDay = dayInGarden(game.day) - 1; });
+  menuButton(362, 532, 300, 60, 'Quit to Title', function () { game.state = 'title'; AudioSys.playMusic('title'); });
+}
+
+function drawDayClear() {
+  menuRects = [];
+  ctx.fillStyle = 'rgba(20,25,12,0.5)'; ctx.fillRect(0, 0, W, H);
+  panel(212, 190, 600, 380, 'rgba(246,236,208,0.97)', 18);
+  text('Day ' + game.day + ' done!', 512, 245, 46, '#b8352a', 'center', true);
+  var gardenEnd = dayInGarden(game.day) === 5;
+  text(gardenEnd ? GARDENS[gardenIdx].name + ' is safe!' : 'The garden is safe for tonight.', 512, 300, 26, '#4a3218', 'center');
+  text(dayStats(), 512, 340, 22, '#4a3218', 'center');
+  text('Score ' + game.score + '   ·   Garden ' + Math.round(gardenHealth() * 100) + '%', 512, 375, 22, '#4a3218', 'center');
+  var label = fromBook ? 'Garden Book' : (gardenEnd ? 'Next Garden' : 'Next Day');
+  var ready = (Date.now() - dayClearAt) >= DAYCLEAR_GUARD_MS && !dayClearPointerBlocked;
+  if (ready) {
+    menuButton(362, 420, 300, 72, label, function () { advanceDay(); }, true);
+  } else {
+    var prog = clamp((Date.now() - dayClearAt) / DAYCLEAR_GUARD_MS, 0, 1);
+    ctx.save(); ctx.globalAlpha = 0.55; panel(362, 420, 300, 72, '#a8786e', 16); ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.7; text(label, 512, 456, 38, '#fff6dc', 'center', true, true); ctx.restore();
+  }
+  menuRects.push({ x: 412, y: 506, w: 200, h: 50, fn: function () { openBook(gardenOf(game.day)); bookDay = dayInGarden(game.day) - 1; } });
+  text('Garden Book', 512, 530, 22, '#6a3a12', 'center', true);
+}
+function advanceDay() {
+  if (fromBook) { openBook(gardenOf(game.day)); bookDay = dayInGarden(game.day) - 1; return; }
+  var next = game.day + 1;
+  if (dayInGarden(next) === 1) game.lives = START_LIVES;
+  startDay(next);
+}
+
+function drawEnd(won) {
+  menuRects = [];
+  ctx.fillStyle = 'rgba(20,25,12,0.55)'; ctx.fillRect(0, 0, W, H);
+  panel(192, 150, 640, 460, 'rgba(246,236,208,0.97)', 18);
+  if (won) {
+    drawLadybird(ctx, { x: 512, y: 240, a: -Math.PI / 2, walk: game.time * 4 }, { scale: 1.3, noTool: true });
+    text('All 50 garden days are saved!', 512, 330, 42, '#b8352a', 'center', true);
+    text('Ten gardens, pests and weeds, all cleared.', 512, 378, 24, '#4a3218', 'center');
+  } else {
+    text('Oh no!', 512, 225, 52, '#b8352a', 'center', true);
+    text(game.loseReason || '', 512, 285, 26, '#4a3218', 'center');
+    text('Reached Day ' + game.day + ' · ' + LEVELS[game.day - 1].name, 512, 325, 24, '#4a3218', 'center');
+  }
+  text('Score ' + game.score + '   ·   Garden ' + Math.round(gardenHealth() * 100) + '%', 512, 415, 24, '#4a3218', 'center', true);
+  var ready = endReady();
+  ctx.save(); if (!ready) ctx.globalAlpha = 0.5;
+  if (won) {
+    menuButton(222, 470, 280, 72, 'Play Again', function () { if (endReady()) { game.state = 'title'; AudioSys.playMusic('title'); } }, true);
+    menuButton(522, 470, 280, 72, 'Garden Book', function () { if (endReady()) openBook(); });
+  } else {
+    menuButton(222, 470, 280, 72, 'Try This Day Again', function () { if (endReady()) startLevel(game.day, fromBook, false); }, true);
+    menuButton(522, 470, 280, 72, 'Garden Book', function () { if (endReady()) { openBook(gardenOf(game.day)); bookDay = dayInGarden(game.day) - 1; } });
+  }
+  ctx.restore();
+}
+
+/* input routing for new screens and guards */
+function menuConfirm() {
+  if (game.state === 'title') { var cont = anyCleared() && progress.cont > 1; startLevel(cont ? progress.cont : 1, false, true); }
+  else if (game.state === 'dayclear') { if (dayClearReady() && !dayClearEnterBlocked) advanceDay(); }
+  else if (game.state === 'win' || game.state === 'lose') { if (endReady() && !endEnterBlocked) { if (game.state === 'lose') startLevel(game.day, fromBook, false); else { game.state = 'title'; AudioSys.playMusic('title'); } } }
+}
+window.addEventListener('keyup', function (e) { if (e.keyCode === 13) endEnterBlocked = false; });
+window.addEventListener('keydown', function (e) {
+  if ((game.state === 'win' || game.state === 'lose') && e.keyCode === 13 && (e.repeat || !endReady())) endEnterBlocked = true;
+  if (game.state === 'book' && e.keyCode === 27) game.state = 'title';
+});
+function handlePress(x, y) {
+  mouseFire = false;
+  if (game.state === 'play') {
+    var b = buttonAt(x, y);
+    if (b) { pressButton(b); if (b.id === 'firebtn') mouseFire = true; return; }
+    if (pointer.id === 'mouse') { player.a = Math.atan2(y - player.y, x - player.x); mouseFire = true; }
+    return;
+  }
+  if (game.state === 'dayclear') {
+    if (!dayClearReady()) { dayClearPointerBlocked = true; return; }
+    for (var j = 0; j < menuRects.length; j++) {
+      var q = menuRects[j];
+      if (x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) { AudioSys.sfx('click'); q.fn(); return; }
+    }
+    return;
+  }
+  if (game.state === 'win' || game.state === 'lose') {
+    if (!endReady()) { endPointerBlocked = true; return; }
+  }
+  for (var i = 0; i < menuRects.length; i++) {
+    var r = menuRects[i];
+    if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { AudioSys.sfx('click'); r.fn(); return; }
+  }
+}
+
+/* mute also on the media element (iOS ignores volume) */
+AudioSys.setMuted = function (m) {
+  this.muted = m;
+  if (this.music) { this.music.volume = m ? 0 : this.musicVol; this.music.muted = m; }
+};
+
+/* layout checks for all 50 levels */
+function checkLevels() {
+  var issues = [];
+  for (var n = 1; n <= 50; n++) {
+    var L = layoutFor(n);
+    if (L.flowers.length < 5) issues.push(n + ': only ' + L.flowers.length + ' flowers');
+    for (var i = 0; i < L.flowers.length; i++) {
+      var f = L.flowers[i];
+      if (f.x < 60 || f.x > 964) issues.push(n + ': flower x ' + Math.round(f.x));
+      if (!f.lily && (f.y < 170 || f.y > 530)) issues.push(n + ': flower y ' + Math.round(f.y));
+      for (var j = i + 1; j < L.flowers.length; j++) {
+        var d = dist(f.x, f.y, L.flowers[j].x, L.flowers[j].y);
+        if (d < 70) issues.push(n + ': flowers ' + i + '/' + j + ' only ' + Math.round(d) + ' apart');
+      }
+      for (var s = 0; s < L.solids.length; s++) {
+        var so = L.solids[s];
+        if (dist(f.x, f.y, so.x, so.y) < so.r + 30) issues.push(n + ': solid ' + so.kind + ' too close to flower ' + i);
+      }
+    }
+  }
+  return issues;
+}
+
+/* ?level=N starts that day directly */
+(function () {
+  var m = /[?&]level=(\d+)/.exec(window.location.search || '');
+  if (m) { var n = parseInt(m[1], 10); if (n >= 1 && n <= 50) startLevel(n, true, true); }
+})();
+
 /* init title garden */
 buildGarden();
 for (var tw = 0; tw < 6; tw++) spawnWeed(true);
@@ -1932,7 +5009,19 @@ window.__bloom = {
   weeds: function () { return weeds; },
   player: function () { return player; }
 };
+window.__bloom.go = function (n, book) { startLevel(n, !!book, true); };
+window.__bloom.check = checkLevels;
+window.__bloom.levels = function () { return LEVELS; };
+window.__bloom.layout = layoutFor;
+window.__bloom.progress = function () { return progress; };
+window.__bloom.flowers = function () { return flowers; };
+window.__bloom.entities = function () { return { eggs: eggs, solids: solids, waters: waters, patches: patches, lanterns: lanterns, helpers: helpers }; };
+window.__bloom.finish = function () { pests = []; spawnQueue = []; weeds = []; eggs = []; var D = LEVELS[game.day - 1]; if (D.acts) actIndex = D.acts.length - 1; };
+window.__bloom.menuRects = function () { return menuRects; };
+
+
 })();
+
 </script>
 <script id="ipad-rotation-fix">
 /* iPad rotation fix: reset zoom/scroll and relayout after iOS Safari settles the new viewport. */
