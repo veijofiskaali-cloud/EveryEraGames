@@ -1,3 +1,4 @@
+"use strict";
 (() => {
   // <define:ASSETS>
   var define_ASSETS_default = { bg_w4_0: "bg_w4_0.246a519a3315b642.jpg", bg_w4_1: "bg_w4_1.dc6b3b48f49d7ec7.jpg", bg_w4_2: "bg_w4_2.3397cc6a1245eef9.jpg", bg_evening: "bg_evening.9f412c81b42dfa8e.jpg", bg_w5_0: "bg_w5_0.30f38f363dc001a3.jpg", bg_w5_1: "bg_w5_1.f45c7529b0eceb50.jpg", bg_w5_2: "bg_w5_2.9a705aa44f62bc94.jpg", fg_w4: "fg_w4.e99668168e329a78.png", fg_w5: "fg_w5.26df89e4c3b4555d.png", scene_party: "scene_party.2d0686b0d8a45e39.jpg", char_jamila: "char_jamila.d9995db82db48b9f.png", char_lempi: "char_lempi.6086e8778d334c82.png", rekku: "rekku.f061c50fa6d251de.png", shelf_b: "shelf_b.3834117bb1ded339.png", stickers_b: "stickers_b.15c5de3ac86e2b33.png", bg_w2_0: "bg_w2_0.8adaeed9a5827868.jpg", bg_w2_1: "bg_w2_1.797adb17dfdf0cb3.jpg", bg_w2_2: "bg_w2_2.f0788a832ae9c7f4.jpg", bg_w3_0: "bg_w3_0.e634a2c112bd0549.jpg", bg_w3_1: "bg_w3_1.4c1a5a92aa2e2885.jpg", bg_w3_2: "bg_w3_2.5492674f2c397d46.jpg", fg_w2: "fg_w2.98d228679bae3df6.png", fg_w3: "fg_w3.3c6b9482b7217d7a.png", scene_garage: "scene_garage.c6ba419614ac0be5.jpg", truck_ladybug: "truck_ladybug.1298dc396d6103a1.png", truck_sea: "truck_sea.245a110dd4495925.png", truck_forest: "truck_forest.7c654a14353cee9a.png", truck_rainbow: "truck_rainbow.bce131e7db89c1a2.png", truck_space: "truck_space.53dfd830d85b5172.png", cargo_b: "cargo_b.e5a07177daa2b264.png", char_oiva: "char_oiva.1bf80407d10bd088.png", char_siiri: "char_siiri.c450265f06acdd73.png", char_pomppu: "char_pomppu.83c07b36a5635ca7.png", char_unto: "char_unto.fdf1176d39eac67b.png", char_pirkko: "char_pirkko.f99ea5c8d54bcf5b.png", bg_w1_0: "bg_w1_0.ecf06a78c07d0639.jpg", bg_w1_1: "bg_w1_1.72f6d0b11078d200.jpg", bg_w1_2: "bg_w1_2.ee235ad53f5f61a0.jpg", fg_w1: "fg_w1.9b3567c3d2519c27.png", scene_title: "scene_title.c00903369a550eb6.jpg", scene_map: "scene_map.2a95519412356d0d.jpg", scene_album: "scene_album.5025173436987a84.jpg", scene_rotate: "scene_rotate.30f69b89b354a0b3.jpg", truck_sun: "truck_sun.6827880aa8b4055d.png", truck_parts: "truck_parts.a19d358fc5fea81c.png", shelf_a: "shelf_a.c7b848826118449c.png", cargo_a: "cargo_a.ed56c20cefc01fc5.png", char_kerttu: "char_kerttu.ff81dd7d147381e2.png", char_otso: "char_otso.b1b5fb33e253116e.png", char_hilma: "char_hilma.05d0bc914cbf164e.png", char_aatos: "char_aatos.b03f36b70c8237ab.png", ui_a: "ui_a.3b856cc333e412e6.png", ui_b: "ui_b.0358f22ae2a7b9c5.png", stickers_a: "stickers_a.3670036a5e058f3e.png", fx: "fx.9f6d2e4406c2d02d.png", door: "door.b1d25866e840c4ef.png", icon_180: "icon_180.1b29690714e6556d.png", icon_192: "icon_192.a18cb8c19ccd3c3e.png", icon_512: "icon_512.5e919d3ae59b59f0.png", v_hello: "v_hello.d4f1a9d2d00676fd.mp3", v_drive: "v_drive.a15c196e1da333ac.mp3", v_lift: "v_lift.cdb27c2b134f21b1.mp3", v_carry: "v_carry.90988e51da2f7ead.mp3", v_same: "v_same.b8d01d334bb7eb1c.mp3", v_lower: "v_lower.ca89ecdd22096adf.mp3", v_left: "v_left.b27b8b85bbf0d4eb.mp3", v_magic: "v_magic.b3fca494110d34f0.mp3", v_try: "v_try.b72cfc2978251a2a.mp3", v_apple: "v_apple.211a48896b9f9026.mp3", v_star: "v_star.0128adde136c1c92.mp3", v_bear: "v_bear.d06813bb96540baa.mp3", v_bricks: "v_bricks.3aa769b2a648930c.mp3", v_yay1: "v_yay1.e276b3419ff9f051.mp3", v_yay2: "v_yay2.bffcab1d903c9bd9.mp3", v_yay3: "v_yay3.5a07eadc2ce36b69.mp3", v_yay4: "v_yay4.1a19a4c419304efe.mp3", v_yay5: "v_yay5.4655a84176382794.mp3", v_one_more: "v_one_more.e27b2c31a9687362.mp3", v_done: "v_done.5bc1f1fe65619d9b.mp3", v_sticker: "v_sticker.0382218403b71350.mp3", v_stick_it: "v_stick_it.f1055a190062777c.mp3", v_hilma: "v_hilma.51894654c3b77ba8.mp3", v_break: "v_break.6bed037ccc704938.mp3", v_up1: "v_up1.523b69474eec2db2.mp3", v_up2: "v_up2.f02d4a80f3202034.mp3", v_down: "v_down.fb1fb60500e017e6.mp3", v_banana: "v_banana.f0b765abfa50b305.mp3", v_blueberry: "v_blueberry.4a52b0d558bf42d7.mp3", v_ball: "v_ball.f467406222fc707c.mp3", v_gift: "v_gift.5cb7c25e6046a714.mp3", v_unlock_paint: "v_unlock_paint.5bb2487616b5675a.mp3", v_unlock_horn: "v_unlock_horn.8a0d78f89fc5613b.mp3", v_garage: "v_garage.50aaf717580a6a76.mp3", v_free: "v_free.bcfca80533cb2cfd.mp3", v_oiva: "v_oiva.3b3a93468b79a81d.mp3", v_siiri: "v_siiri.0efb8ba8d34a0a51.mp3", v_bouncy: "v_bouncy.e903d75f38808b48.mp3", v_wait: "v_wait.1304566d63d973c2.mp3", v_shh: "v_shh.cfc91e1f3001b280.mp3", v_yawn: "v_yawn.e0bce2235f3c9deb.mp3", v_gifts: "v_gifts.2dccbdc47c60627c.mp3", v_rekku: "v_rekku.42215d2a0f0cdeac.mp3", v_load: "v_load.5dae978e0ae20a26.mp3", v_unload: "v_unload.6c2f0a2de2d6275a.mp3", v_bye: "v_bye.9fa0a29d3078063f.mp3", v_cake: "v_cake.44c650f8402a551b.mp3", v_lights: "v_lights.5916d4fb7e6477a7.mp3", v_party: "v_party.d3c7dfcd5f02b4f8.mp3", v_crown: "v_crown.7c4ee1d0297abb35.mp3", m_home: "m_home.a77b2c859b286d14.mp3", m_w1: "m_w1.54386e7e6a5e1652.mp3", m_w2: "m_w2.f9a5580de68f7923.mp3", m_w3: "m_w3.62645fbc084e2fc2.mp3", m_w4: "m_w4.b8188943f36d01bd.mp3", m_w5: "m_w5.1c9fa21b65c4933e.mp3", s_engine_loop: "s_engine_loop.790b5c6eff7dd148.mp3", s_stop: "s_stop.9b59fb6880127b7b.mp3", s_turn: "s_turn.523201aeca12d7ea.mp3", s_fork_up: "s_fork_up.ca5aca83fc6b2d50.mp3", s_fork_down: "s_fork_down.a128c62d590e7293.mp3", s_boing_soft: "s_boing_soft.57d4abf111a19111.mp3", s_pillow: "s_pillow.66a81406fe1c11ed.mp3", s_magnet: "s_magnet.9cbdbcb39b09d9c0.mp3", s_pick: "s_pick.5ee6dfd5c7b85fc9.mp3", s_place: "s_place.748f8dd20d907e5e.mp3", s_home_chime: "s_home_chime.830a439bc09c4bad.mp3", s_floor: "s_floor.f94569bfdf608cf2.mp3", s_try_other: "s_try_other.802fa12d7de19df2.mp3", s_apple: "s_apple.586150638522c3b6.mp3", s_star: "s_star.a29b584b22000952.mp3", s_bear: "s_bear.0624005dc1dcb4f6.mp3", s_bricks: "s_bricks.e9a7683bd95d07b1.mp3", s_tap: "s_tap.9d69de4d29b38fed.mp3", s_hint: "s_hint.ce661bcafab7e7ee.mp3", s_door: "s_door.1c22ce590ed084ed.mp3", s_sticker_slap: "s_sticker_slap.fad5b3a009708fba.mp3", s_star_gain: "s_star_gain.7f20cbf11fb5f8ce.mp3", s_fanfare: "s_fanfare.4e6444dc52427b62.mp3", s_magic: "s_magic.6996f68a1fc7d3cd.mp3", s_skates: "s_skates.e19de8c7a0fb377a.mp3", s_banana: "s_banana.ace73fe450391d93.mp3", s_blueberry: "s_blueberry.4d223a598ef567cc.mp3", s_ball: "s_ball.2b69234dd04a7035.mp3", s_gift: "s_gift.d8a79093cabdb8bb.mp3", s_hoot: "s_hoot.54cdb6b51da149cd.mp3", s_snore: "s_snore.7c8d0d074d19ccc1.mp3", s_yawn: "s_yawn.82525754a5f7085d.mp3", s_frog_land: "s_frog_land.2486b2588ca52111.mp3", s_paint: "s_paint.3b0a05c60feb9d61.mp3", s_rekku_horn: "s_rekku_horn.c21c2426f2df3622.mp3", s_rekku_drive: "s_rekku_drive.920c64f21994d730.mp3", s_ramp: "s_ramp.73319fd222831b10.mp3", s_lantern: "s_lantern.996f8adab66ca940.mp3", s_cake: "s_cake.64934f8e2aea8064.mp3", s_party: "s_party.4cd640bebe1809b4.mp3", h_tuut: "h_tuut.e213eedba6f3ac5d.mp3", h_duck: "h_duck.5e330d2b0ad8b2fe.mp3", h_train: "h_train.faa615d0db66d3d7.mp3", h_elephant: "h_elephant.4b1e555dd3eb1e14.mp3", h_chime: "h_chime.ad4081fcfbf2a9fc.mp3", h_cat: "h_cat.e081de58e534d401.mp3" };
@@ -132,8 +133,8 @@
       helpers: ["oiva"],
       intro: "v_up1",
       sticker: "Raitakaulaliina",
-      items: [{ symbol: "apple", x: 360, z: 1, size: 1 }, { symbol: "star", x: 360, z: 2, size: 1 }, { symbol: "bear", x: 600, z: 0, size: 1 }, { symbol: "bricks", x: 600, z: 1, size: 1 }],
-      slots: [{ symbol: "bear", x: 1120, z: 0, type: "shelf" }, { symbol: "apple", x: 1320, z: 1, type: "shelf" }, { symbol: "bricks", x: 1520, z: 2, type: "shelf" }, { symbol: "star", x: 1720, z: 0, type: "shelf" }],
+      items: [{ symbol: "apple", x: 380, z: 0, size: 1 }, { symbol: "star", x: 380, z: 1, size: 1 }, { symbol: "bear", x: 640, z: 0, size: 1 }, { symbol: "bricks", x: 640, z: 1, size: 1 }],
+      slots: [{ symbol: "bear", x: 1120, z: 0, type: "shelf" }, { symbol: "apple", x: 1320, z: 1, type: "shelf" }, { symbol: "bricks", x: 1520, z: 2, type: "shelf" }, { symbol: "star", x: 1720, z: 2, type: "shelf" }],
       bonus: [{ x: 860, z: 1 }, { x: 1520, z: 0 }]
     },
     {
@@ -146,8 +147,8 @@
       intro: "v_siiri",
       sticker: "Siirin omena",
       items: [{ symbol: "banana", x: 380, z: 0, size: 1, motion: "fruit" }, { symbol: "blueberry", x: 580, z: 0, size: 1, motion: "fruit" }, { symbol: "apple", x: 800, z: 0, size: 1 }, { symbol: "star", x: 800, z: 1, size: 1 }],
-      slots: [{ symbol: "blueberry", x: 1120, z: 0, type: "shelf" }, { symbol: "banana", x: 1320, z: 1, type: "shelf" }, { symbol: "star", x: 1520, z: 0, type: "shelf" }, { symbol: "apple", x: 1720, z: 2, type: "shelf" }],
-      bonus: [{ x: 960, z: 1 }, { x: 1520, z: 2 }]
+      slots: [{ symbol: "blueberry", x: 1120, z: 0, type: "shelf" }, { symbol: "banana", x: 1320, z: 1, type: "shelf" }, { symbol: "star", x: 1520, z: 2, type: "shelf" }, { symbol: "apple", x: 1720, z: 2, type: "shelf" }],
+      bonus: [{ x: 960, z: 1 }, { x: 1520, z: 0 }]
     },
     {
       id: 10,
@@ -172,7 +173,7 @@
       intro: "v_shh",
       sticker: "Unton y\xF6myssy",
       items: [{ symbol: "bear", x: 460, z: 0, size: 1, motion: "unto" }, { symbol: "apple", x: 700, z: 0, size: 1 }, { symbol: "star", x: 700, z: 1, size: 1 }, { symbol: "bricks", x: 700, z: 2, size: 1 }],
-      slots: [{ symbol: "apple", x: 1160, z: 0, type: "shelf" }, { symbol: "bricks", x: 1380, z: 1, type: "shelf" }, { symbol: "star", x: 1600, z: 0, type: "shelf" }, { symbol: "bear", x: 1820, z: 2, type: "shelf" }],
+      slots: [{ symbol: "apple", x: 1160, z: 0, type: "shelf" }, { symbol: "bricks", x: 1380, z: 1, type: "shelf" }, { symbol: "star", x: 1600, z: 2, type: "shelf" }, { symbol: "bear", x: 1820, z: 2, type: "shelf" }],
       bonus: [{ x: 940, z: 2 }, { x: 1380, z: 0 }]
     },
     {
@@ -184,9 +185,10 @@
       helpers: ["pomppu"],
       intro: "v_gifts",
       sticker: "Rusettilahja",
+      stackOrder: !0,
       items: [{ symbol: "gift", x: 380, z: 0, size: 0 }, { symbol: "gift", x: 380, z: 1, size: 1 }, { symbol: "gift", x: 640, z: 0, size: 2 }, { symbol: "ball", x: 860, z: 0, size: 1 }],
-      slots: [{ symbol: "gift", x: 1300, z: 0, type: "shelf" }, { symbol: "gift", x: 1300, z: 1, type: "shelf" }, { symbol: "gift", x: 1300, z: 2, type: "shelf" }, { symbol: "ball", x: 1560, z: 2, type: "shelf" }],
-      bonus: [{ x: 1060, z: 1 }, { x: 1560, z: 0 }]
+      slots: [{ symbol: "gift", x: 1300, z: 0, type: "shelf" }, { symbol: "gift", x: 1300, z: 1, type: "shelf" }, { symbol: "gift", x: 1300, z: 2, type: "shelf" }, { symbol: "ball", x: 1560, z: 0, type: "shelf" }],
+      bonus: [{ x: 1060, z: 1 }, { x: 1560, z: 2 }]
     },
     {
       id: 13,
@@ -240,8 +242,9 @@
       intro: "v_load",
       sticker: "H\xF6yrypilli",
       dock: "load",
+      stackOrder: !0,
       items: [{ symbol: "apple", x: 320, z: 0, size: 1 }, { symbol: "ball", x: 540, z: 0, size: 1 }, { symbol: "gift", x: 540, z: 1, size: 1 }, { symbol: "bear", x: 540, z: 2, size: 1 }],
-      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "ball", x: 1680, z: 1, type: "truck" }, { symbol: "gift", x: 1480, z: 1, type: "truck" }, { symbol: "bear", x: 1680, z: 0, type: "truck" }],
+      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "gift", x: 1480, z: 1, type: "truck" }, { symbol: "ball", x: 1680, z: 0, type: "truck" }, { symbol: "bear", x: 1680, z: 1, type: "truck" }],
       bonus: [{ x: 900, z: 2 }, { x: 1150, z: 1 }]
     },
     {
@@ -254,9 +257,9 @@
       intro: "v_cake",
       sticker: "Kerroskakku",
       kitchen: !0,
-      items: [{ symbol: "banana", x: 380, z: 0, size: 1 }, { symbol: "blueberry", x: 380, z: 1, size: 1 }, { symbol: "apple", x: 380, z: 2, size: 1 }],
-      slots: [{ symbol: "banana", x: 1300, z: 0, type: "table" }, { symbol: "blueberry", x: 1500, z: 0, type: "table" }, { symbol: "apple", x: 1700, z: 0, type: "table" }],
-      bonus: [{ x: 900, z: 1 }, { x: 1100, z: 2 }]
+      items: [{ symbol: "banana", x: 360, z: 0, size: 1 }, { symbol: "blueberry", x: 520, z: 0, size: 1 }, { symbol: "apple", x: 680, z: 0, size: 1 }],
+      slots: [{ symbol: "banana", x: 1e3, z: 0, type: "table" }, { symbol: "blueberry", x: 1180, z: 0, type: "table" }, { symbol: "apple", x: 1360, z: 0, type: "table" }],
+      bonus: [{ x: 850, z: 0 }, { x: 1560, z: 1 }]
     },
     {
       id: 18,
@@ -267,9 +270,10 @@
       helpers: ["aatos"],
       intro: "v_shh",
       sticker: "Kuorsauskupla",
-      items: [{ symbol: "gift", x: 460, z: 0, size: 1, motion: "unto" }, { symbol: "ball", x: 700, z: 0, size: 1 }, { symbol: "ball", x: 700, z: 1, size: 1 }, { symbol: "star", x: 700, z: 2, size: 1 }],
-      slots: [{ symbol: "gift", x: 1160, z: 2, type: "shelf" }, { symbol: "ball", x: 1400, z: 0, type: "shelf" }, { symbol: "star", x: 1400, z: 1, type: "shelf" }, { symbol: "ball", x: 1640, z: 2, type: "shelf" }],
-      bonus: [{ x: 940, z: 2 }, { x: 1640, z: 0 }]
+      stackOrder: !0,
+      items: [{ symbol: "gift", x: 440, z: 0, size: 1, motion: "unto" }, { symbol: "ball", x: 720, z: 0, size: 1 }, { symbol: "star", x: 720, z: 1, size: 1 }, { symbol: "apple", x: 720, z: 2, size: 1 }],
+      slots: [{ symbol: "gift", x: 1160, z: 0, type: "shelf" }, { symbol: "ball", x: 1420, z: 0, type: "shelf" }, { symbol: "star", x: 1420, z: 1, type: "shelf" }, { symbol: "apple", x: 1420, z: 2, type: "shelf" }],
+      bonus: [{ x: 940, z: 1 }, { x: 1660, z: 0 }]
     },
     {
       id: 19,
@@ -281,9 +285,10 @@
       intro: "v_lights",
       sticker: "Y\xF6taivas",
       evening: !0,
-      items: [{ symbol: "star", x: 400, z: 0, size: 1 }, { symbol: "star", x: 400, z: 1, size: 1 }, { symbol: "star", x: 640, z: 0, size: 1 }],
-      slots: [{ symbol: "star", x: 1100, z: 2, type: "shelf" }, { symbol: "star", x: 1400, z: 2, type: "shelf" }, { symbol: "star", x: 1700, z: 2, type: "shelf" }],
-      bonus: [{ x: 850, z: 1 }, { x: 1550, z: 2 }]
+      stackOrder: !0,
+      items: [{ symbol: "star", x: 400, z: 0, size: 1 }, { symbol: "bear", x: 400, z: 1, size: 1 }, { symbol: "apple", x: 400, z: 2, size: 1 }, { symbol: "gift", x: 700, z: 0, size: 1 }],
+      slots: [{ symbol: "star", x: 1160, z: 0, type: "shelf" }, { symbol: "bear", x: 1160, z: 1, type: "shelf" }, { symbol: "apple", x: 1160, z: 2, type: "shelf" }, { symbol: "gift", x: 1500, z: 2, type: "shelf" }],
+      bonus: [{ x: 880, z: 1 }, { x: 1500, z: 0 }]
     },
     {
       id: 20,
@@ -295,9 +300,10 @@
       intro: "v_load",
       sticker: "Kaikki yst\xE4v\xE4t",
       dock: "load",
-      items: [{ symbol: "apple", x: 320, z: 0, size: 1 }, { symbol: "bear", x: 520, z: 0, size: 1 }, { symbol: "gift", x: 520, z: 1, size: 1 }, { symbol: "ball", x: 520, z: 2, size: 1 }],
-      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "bear", x: 1480, z: 1, type: "truck" }, { symbol: "gift", x: 1680, z: 1, type: "truck" }, { symbol: "ball", x: 1680, z: 0, type: "truck" }],
-      bonus: [{ x: 900, z: 1 }, { x: 1150, z: 2 }]
+      stackOrder: !0,
+      items: [{ symbol: "ball", x: 360, z: 0, size: 1 }, { symbol: "apple", x: 360, z: 1, size: 1 }, { symbol: "gift", x: 360, z: 2, size: 1 }, { symbol: "bear", x: 700, z: 0, size: 1 }],
+      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "bear", x: 1480, z: 1, type: "truck" }, { symbol: "ball", x: 1680, z: 0, type: "truck" }, { symbol: "gift", x: 1680, z: 1, type: "truck" }],
+      bonus: [{ x: 960, z: 1 }, { x: 1180, z: 2 }]
     }
   ], freePlay = {
     id: 0,
@@ -952,8 +958,27 @@
   function covered(g, item) {
     return item.z >= 2 ? !1 : g.items.some((o) => o !== item && o !== g.load && !o.home && Math.abs(o.x - item.x) < 2 && o.z > item.z);
   }
+  function waiting(g, slot) {
+    if (!g.data.stackOrder || !slot || !slot.z || slot.full) return !1;
+    let below = g.slots.find((s) => s !== slot && s.x === slot.x && s.z === slot.z - 1);
+    return !!below && !below.full;
+  }
   function targets(g) {
-    return g.load ? g.slots.filter((s) => !s.full && (g.data.free || s.symbol === g.load.symbol)) : g.items.filter((i) => !i.home && !covered(g, i));
+    return g.load ? g.slots.filter((s) => !s.full && (g.data.free || s.symbol === g.load.symbol) && !waiting(g, s)) : pickups(g);
+  }
+  function pickups(g) {
+    let list = g.items.filter((i) => !i.home && !covered(g, i));
+    if (!g.data.stackOrder) return list;
+    let ready = list.filter((i) => g.slots.some((s) => !s.full && s.symbol === i.symbol && !waiting(g, s)));
+    if (ready.length) return ready;
+    let blocking = list.filter((i) => g.items.some((o) => o !== i && !o.home && o !== g.load && Math.abs(o.x - i.x) < 2 && o.z < i.z));
+    return blocking.length ? blocking : list;
+  }
+  function parkSpot(g) {
+    let busy = g.items.filter((i) => i !== g.load && !i.home).map((i) => i.x).concat(g.slots.filter((s) => !s.z).map((s) => s.x));
+    for (let x = g.width - 260; x >= 260; x -= 40)
+      if (busy.every((b) => Math.abs(b - x) >= 150)) return { x, z: 0, park: !0 };
+    return { x: g.width / 2, z: 0, park: !0 };
   }
   function nearby(g, dir, manual = !1) {
     let radius = g.help >= 3 ? feel.expanded : g.load ? feel.delivery : feel.pickup, best = null, nearest = 1 / 0;
@@ -974,7 +999,7 @@
     return Math.sign(goal.x - g.x) || (away ? -goal.dir : goal.dir);
   }
   function hintButton(g) {
-    return g.forkTarget ? g.data.world === 1 ? "fork" : g.load ? "down" : "up" : g.data.world > 1 && g.next.z !== g.z ? g.next.z > g.z ? "up" : "down" : approachDirection(g, destination(g, g.next)) < 0 ? "left" : "right";
+    return g.forkTarget && !g.forkTarget.park ? g.data.world === 1 ? "fork" : g.load ? "down" : "up" : g.next && g.next.park ? g.z > 0 ? "down" : Math.abs(g.tip - g.next.x) > 60 ? g.next.x > g.x ? "right" : "left" : "down" : g.data.world > 1 && g.next.z !== g.z ? g.next.z > g.z ? "up" : "down" : approachDirection(g, destination(g, g.next)) < 0 ? "left" : "right";
   }
 
   // src/game/special.js
@@ -1033,8 +1058,8 @@
       let target = this.forkTarget;
       if (target) return target;
       if (this.auto && this.auto.target && !this.auto.drop && targets(this).includes(this.auto.target)) return this.auto.target;
-      let cost = (t) => Math.abs(t.x - this.tip) + Math.abs(t.z - this.z) * 140;
-      return targets(this).sort((a, b) => cost(a) - cost(b))[0];
+      let cost = (t) => Math.abs(t.x - this.tip) + Math.abs(t.z - this.z) * 140, list = targets(this).sort((a, b) => cost(a) - cost(b));
+      return !list.length && this.load && !this.data.free ? ((!this.park || this.park.load !== this.load) && (this.park = { load: this.load, spot: parkSpot(this) }), this.park.spot) : list[0];
     }
     progress() {
       this.help = this.idle = 0, this.best = this.next ? Math.abs(this.tip - this.next.x) : 1 / 0;
@@ -1059,17 +1084,23 @@
       this.auto = null, dir ? this.released = null : this.held && this.ignore && nearby(this, this.dir, !0) === this.ignore && (this.released = this.ignore), this.held = dir, dir && this.dir !== dir && (this.pause = 0);
     }
     go(x, target) {
-      if (!this.done)
-        if (this.held = 0, this.pause = 0, this.released = null, target && targets(this).includes(target)) {
+      if (!this.done) {
+        if (this.held = 0, this.pause = 0, this.released = null, target && target.park && this.load) {
+          if (this.auto && this.auto.target === target) return;
+          this.auto = destination(this, target), this.auto.drop = !0;
+          return;
+        }
+        if (target && targets(this).includes(target)) {
           if (this.auto && this.auto.target === target) return;
           this.ignore = null;
           let snapping = this.job && this.job.kind === "snap" && this.job.target === target;
           this.lock === target || snapping ? (this.auto = null, this.v = 0) : this.auto = destination(this, target);
         } else
           x = clamp(x, feel.edge, this.width - feel.edge), this.auto = { x, dir: Math.sign(x - this.x) || this.dir };
+      }
     }
     magic() {
-      this.data.free || this.help < 4 || this.done || this.job || this.auto || (this.events.push("magic"), this.stop(), this.forkTarget ? this.fork(!this.load) : this.next.z !== this.z ? this.fork(this.next.z > this.z) : this.go(this.next.x, this.next));
+      this.data.free || this.help < 4 || this.done || this.job || this.auto || (this.events.push("magic"), this.stop(), this.forkTarget ? this.fork(!this.load) : this.next && this.next.park ? this.z > 0 ? this.fork(!1) : Math.abs(this.tip - this.next.x) > 60 ? this.go(this.next.x, this.next) : this.fork(!1) : this.next.z !== this.z ? this.fork(this.next.z > this.z) : this.go(this.next.x, this.next));
     }
     start(kind, duration, target) {
       this.released = null, this.job = { kind, t: 0, age: 0, duration, from: this.x, target }, this.events.push(kind);
@@ -1087,7 +1118,7 @@
         return;
       }
       if (!up && this.load && !this.lock) {
-        let wrong = this.slots.find((s) => s.z === this.z && Math.abs(s.x - this.tip) <= 80 && (s.full || !this.data.free && s.symbol !== this.load.symbol));
+        let wrong = this.slots.find((s) => s.z === this.z && Math.abs(s.x - this.tip) <= 80 && (s.full || !this.data.free && s.symbol !== this.load.symbol || waiting(this, s)));
         wrong && (this.wrongSlot = wrong, this.events.push("wrong"));
       }
       if ((kind === "raise" || kind === "lower") && (this.lock = this.ignore = null, this.pause = 0), kind === "floor") {
@@ -1131,7 +1162,7 @@
             a.target.full = !0, this.load.x = a.target.x, this.load.z = this.z, this.load.home = !this.data.free, this.data.free && (this.load.slot = a.target), this.load = this.lock = null, this.done = this.items.every((i) => i.home), this.events.push(this.data.free ? "parked" : this.done ? "done" : "home"), this.progress();
             break;
           case "floor":
-            this.load.x = this.tip, this.load.z = 0, this.load === this.ball && (this.load.resting = !0), this.lock = this.load, this.load = null, this.pause = feel.pause, this.events.push("dropped"), this.progress();
+            this.load.x = this.tip, this.load.z = 0, this.load === this.ball && (this.load.resting = !0), this.lock = this.load, this.load = null, this.data.stackOrder && !this.slots.some((s) => !s.full && s.symbol === this.lock.symbol && !waiting(this, s)) && (this.ignore = this.lock, this.lock = null), this.pause = feel.pause, this.events.push("dropped"), this.progress();
         }
     }
     tick() {
@@ -1255,14 +1286,20 @@
       if (!truck.closed) for (let slot of g.slots) {
         if (slot.type !== "truck" || slot.full) continue;
         let lit = g.lock === slot, jiggle = !still && slot === g.wrongSlot && t - a.wrong < 45 ? 0.12 * Math.sin(t * 0.5) : 0;
-        badge(
+        if (badge(
           v,
           slot.symbol,
           slot.x - left + truck.offset + (lit ? 64 : 0),
           feel.heights[slot.z] - (lit ? 108 : 59),
           (lit ? 48 : 85) * (slot === g.next ? pulse : 1),
           jiggle
-        );
+        ), waiting(g, slot)) {
+          let below = g.slots.find((s) => s.x === slot.x && s.z === slot.z - 1);
+          if (below && below.symbol) {
+            let bx = slot.x - left + truck.offset;
+            badge(v, below.symbol, bx - 70, feel.heights[slot.z] - 30, 40), v.draw("ui_b", bx - 70, feel.heights[slot.z] - 74, 26, 26, 10, 256, 256);
+          }
+        }
       }
     } else {
       let hop = g.ball && a.ballTaken != null ? Math.min(1, (t - a.ballTaken) / 60) : 0, position2 = g.data.id === 12 ? 1060 : g.ball ? 904 - 220 * smooth(hop) : 752, x = g.data.free ? 1140 - left : guideX(a, Math.min(v.w - 93, Math.max(92, position2 - left))), jump = helper === "pomppu" && !still ? Math.max(0, Math.sin(t * Math.PI / 60), Math.sin(hop * Math.PI)) : 0, trick = t % 360 >= 315 && !still, row = jump > 0 || trick ? 3 : pose;
@@ -1294,7 +1331,10 @@
         let mistaken = slot === g.wrongSlot && t - a.wrong < 45;
         if (slot.symbol && (!slot.full || mistaken)) {
           let scale = g.next === slot ? pulse : 1, jiggle = mistaken && !still ? 0.12 * Math.sin(t * 0.5) : 0, beside = lit || slot.full;
-          badge(v, slot.symbol, cx + (beside ? 65 : 0), base - (beside ? 104 : 67), (beside ? 47 : 84) * scale, jiggle);
+          if (slot.type === "table" ? (v.draw(shelf(v), cx, base - 78, 92, 112, 0, 256, 256), badge(v, slot.symbol, cx, base - 84, 58 * scale, jiggle)) : badge(v, slot.symbol, cx + (beside ? 65 : 0), base - (beside ? 104 : 67), (beside ? 47 : 84) * scale, jiggle), waiting(g, slot)) {
+            let below = g.slots.find((s2) => s2.x === slot.x && s2.z === slot.z - 1);
+            below && below.symbol && (badge(v, below.symbol, cx - 62, base - 30, 40), v.draw("ui_b", cx - 62, base - 72, 26, 26, 10, 256, 256));
+          }
         }
       }
     }
@@ -1447,7 +1487,7 @@
         }
         if (x < -80 || x > v.w + 80) continue;
         let bob = still ? 0 : Math.sin(t / 14 + b.x) * 7, y = feel.heights[b.z] - 58 + bob;
-        v.draw("truck_parts", x, feel.heights[b.z] + 2, 70, 16, 0, 256, 256, 0, 0.22), v.draw("fx", x, y, 92, 92, 0, 128, 128, still ? 0 : t / 90, 0.55), v.draw("ui_b", x, y, 62, 62, 4, 256, 256, still ? 0 : 0.12 * Math.sin(t / 18));
+        g.data.evening || v.draw("fx", x, y, 92, 92, 0, 128, 128, still ? 0 : t / 90, 0.55), v.draw("ui_b", x, y, 62, 62, 4, 256, 256, still ? 0 : 0.12 * Math.sin(t / 18));
       }
       if (g.bonus.length && !g.data.free) {
         let got = g.bonus.filter((b) => b.got).length;
@@ -1868,44 +1908,4 @@
   app.open("title").then(() => {
     requestAnimationFrame(loop), requestAnimationFrame(() => requestAnimationFrame(offline));
   });
-})();
-
-;(function () {
-  /* iPad rotation fix: reset zoom/scroll and relayout after iOS Safari settles the new viewport. */
-  var w = window, d = document;
-  if (w.__ipadRotationFix) { return; }
-  w.__ipadRotationFix = true;
-  var pending = false;
-  function setVh() {
-    var h = w.innerHeight || d.documentElement.clientHeight || 0;
-    if (h > 0 && d.documentElement.style && d.documentElement.style.setProperty) {
-      d.documentElement.style.setProperty('--vh', (h * 0.01) + 'px');
-    }
-  }
-  function relayout() {
-    try { w.scrollTo(0, 0); } catch (e) {}
-    setVh();
-    pending = true;
-    try {
-      var ev;
-      if (typeof w.Event === 'function') {
-        try { ev = new w.Event('resize'); } catch (e2) { ev = null; }
-      }
-      if (!ev) { ev = d.createEvent('Event'); ev.initEvent('resize', true, true); }
-      w.dispatchEvent(ev);
-    } catch (e3) {}
-    setTimeout(function () { pending = false; }, 0);
-  }
-  function schedule() {
-    relayout();
-    setTimeout(relayout, 120);
-    setTimeout(relayout, 350);
-  }
-  function onResize() {
-    if (pending) { return; }
-    schedule();
-  }
-  w.addEventListener('orientationchange', schedule, false);
-  w.addEventListener('resize', onResize, false);
-  setVh();
 })();
