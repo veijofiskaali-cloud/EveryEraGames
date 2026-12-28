@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <title>Bloomlance — Ladybird Garden Guard</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -459,7 +460,7 @@ function nearestFlower(x, y) {
   return best;
 }
 
-function gentleF() { var D = DAYS[game.day - 1]; return (game.state !== 'title' && D && D.gentle) ? D.gentle : 1; }
+function gentleF() { var D = DAYS[game.day - 1]; var g = (game.state !== 'title' && D && D.gentle) ? D.gentle : 1; return casual ? g * 0.5 : g; }
 
 function gardenHealth() {
   var s = 0;
@@ -591,7 +592,7 @@ function useWeapon() {
     for (var i = pests.length - 1; i >= 0; i--) {
       var e = pests[i];
       var d = dist(p.x, p.y, e.x, e.y);
-      if (d < 70 + e.r) {
+      if (d < (casual ? 100 : 70) + e.r) {
         var ang = Math.atan2(e.y - p.y, e.x - p.x);
         if (Math.abs(angDiff(a, ang)) < 1.0 || d < e.r + 20) {
           damagePest(e, 3, i); hitAny = true;
@@ -602,7 +603,7 @@ function useWeapon() {
     for (var w = weeds.length - 1; w >= 0; w--) {
       var wd = weeds[w];
       var d2 = dist(p.x, p.y, wd.x, wd.y);
-      if (d2 < 78) {
+      if (d2 < (casual ? 106 : 78)) {
         var ang2 = Math.atan2(wd.y - p.y, wd.x - p.x);
         if (Math.abs(angDiff(a, ang2)) < 1.2 || d2 < 30) { cutWeed(w, 3); hitAny = true; }
       }
@@ -677,10 +678,10 @@ function updateWeeds(dt) {
   }
 }
 
-function hurtPlayer(dmg) {
+function origHurt(dmg) {
   var p = player;
   if (p.inv > 0) return;
-  p.hp = Math.max(0, p.hp - dmg); p.inv = 1.2; p.hurt = 0.4;
+  p.hp = Math.max(0, p.hp - dmg); p.inv = casual ? 2.6 : 1.2; p.hurt = 0.4;
   AudioSys.sfx('hurt');
   burst(p.x, p.y, '#f2d27a', 8, 120);
   if (p.hp <= 0) {
@@ -688,7 +689,7 @@ function hurtPlayer(dmg) {
     game.lives = (game.lives || 0) - 1;
     if (game.lives > 0) {
       p.hp = p.maxhp;
-      p.inv = 2.0; p.hurt = 0.6;
+      p.inv = casual ? 3.6 : 2.0; p.hurt = 0.6;
       floatText(p.x, p.y - 60, 'Life lost!  Lives left: ' + game.lives, '#ffd2c2');
       game.msg = 'Life lost!  Lives left: ' + game.lives; game.msgT = 2.2;
       AudioSys.sfx('lifelost');
@@ -824,7 +825,7 @@ function updateShots(dt) {
     }
     if (!gone && s.kind === 'stone') {
       for (var w = weeds.length - 1; w >= 0; w--) {
-        if (dist(s.x, s.y, weeds[w].x, weeds[w].y) < 24) { cutWeed(w, 1); gone = true; break; }
+        if (dist(s.x, s.y, weeds[w].x, weeds[w].y) < (casual ? 32 : 24)) { cutWeed(w, 1); gone = true; break; }
       }
     }
     if (gone) shots.splice(i, 1);
@@ -834,9 +835,10 @@ function updateShots(dt) {
 function updateGlobs(dt) {
   for (var i = globs.length - 1; i >= 0; i--) {
     var g = globs[i];
+    if (casual && !g.casualSlowed) { g.vx *= 0.7; g.vy *= 0.7; g.casualSlowed = true; }
     g.x += g.vx * dt; g.y += g.vy * dt; g.t -= dt;
     var gone = g.t <= 0 || g.x < -20 || g.x > W + 20 || g.y < 60 || g.y > H + 20;
-    if (!gone && dist(g.x, g.y, player.x, player.y) < 22 + g.r * 0.5) { hurtPlayer(1); gone = true; }
+    if (!gone && dist(g.x, g.y, player.x, player.y) < (casual ? 14 : 22) + g.r * 0.5) { hurtPlayer(1); gone = true; }
     if (!gone) {
       for (var f = 0; f < flowers.length; f++) {
         var fl = flowers[f];
@@ -854,7 +856,7 @@ function updateClouds(dt) {
   for (var i = clouds.length - 1; i >= 0; i--) {
     var c = clouds[i];
     c.t -= dt; c.r += dt * 18;
-    if (c.kind === 'stink' && dist(c.x, c.y, player.x, player.y) < c.r) hurtPlayer(1);
+    if (c.kind === 'stink' && dist(c.x, c.y, player.x, player.y) < c.r - (casual ? 8 : 0)) hurtPlayer(1);
     if (c.t <= 0) clouds.splice(i, 1);
   }
 }
@@ -1634,9 +1636,10 @@ function drawHud() {
   ctx.strokeStyle = 'rgba(74,50,24,0.35)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(790, 18); ctx.lineTo(790, 74); ctx.stroke();
   text('Spots', 862, 28, 20, '#4a3218', 'center', true);
+  var spotStep = player.maxhp > 6 ? 15.5 : 20, spotR = player.maxhp > 6 ? 6 : 7.5;
   for (var sp = 0; sp < player.maxhp; sp++) {
-    var sx = 812 + sp * 20, sy = 58;
-    ctx.beginPath(); ctx.arc(sx, sy, 7.5, 0, 6.3);
+    var sx = 812 + sp * spotStep, sy = 58;
+    ctx.beginPath(); ctx.arc(sx, sy, spotR, 0, 6.3);
     if (sp < player.hp) { ctx.fillStyle = '#1d1712'; ctx.fill(); }
     else { ctx.fillStyle = 'rgba(29,23,18,0.12)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(29,23,18,0.45)'; ctx.stroke(); }
   }
@@ -1801,6 +1804,8 @@ function drawTitleScene() {
     menuButton(362, 470, 300, 76, 'Play', function () { startGame(); }, true);
     menuButton(362, 560, 300, 66, 'How to Play', function () { game.state = 'howto'; });
     menuButton(362, 640, 300, 66, 'Credits', function () { game.state = 'credits'; });
+    drawModeButton(44, 436, 262, 84, false);
+    drawModeButton(718, 436, 262, 84, true);
     text(touchSeen ? 'Tap Play to start' : 'Click Play or press Enter', 512, 735, 20, '#fff6dc', 'center', true, true);
   } else if (game.state === 'howto') {
     panel(90, 60, 844, 650, 'rgba(246,236,208,0.97)', 18);
@@ -2109,9 +2114,31 @@ function loadProgress() {
   while (progress.cleared.length < 50) progress.cleared.push(0);
 }
 function saveProgress() {
-  try { if (window.localStorage) localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (e) {}
+  try { if (window.localStorage) localStorage.setItem(casual ? CASUAL_SAVE_KEY : SAVE_KEY, JSON.stringify(progress)); } catch (e) {}
 }
 loadProgress();
+/* ---------- Classic / Casual mode ---------- */
+var MODE_KEY = 'bloomlance_mode_v1';
+var CASUAL_SAVE_KEY = 'bloomlance_save_casual_v1';
+var casual = false;
+var progressClassic = progress;
+var progressCasual = { cleared: [], cont: 1 };
+(function () {
+  try {
+    var s = window.localStorage ? localStorage.getItem(CASUAL_SAVE_KEY) : null;
+    if (s) { var o = JSON.parse(s); if (o && o.cleared && o.cleared.length === 50) { progressCasual.cleared = o.cleared; progressCasual.cont = clamp(o.cont || 1, 1, 50); } }
+  } catch (e) {}
+  while (progressCasual.cleared.length < 50) progressCasual.cleared.push(0);
+  try { casual = !!(window.localStorage && localStorage.getItem(MODE_KEY) === 'casual'); } catch (e2) { casual = false; }
+  if (casual) progress = progressCasual;
+})();
+function setMode(c) {
+  casual = !!c;
+  progress = casual ? progressCasual : progressClassic;
+  try { if (window.localStorage) localStorage.setItem(MODE_KEY, casual ? 'casual' : 'classic'); } catch (e) {}
+}
+function startLives() { return casual ? 6 : START_LIVES; }
+function spotsPerLife() { return casual ? 8 : SPOTS_PER_LIFE; }
 function anyCleared() { for (var i = 0; i < 50; i++) if (progress.cleared[i]) return true; return false; }
 
 /* ---------- layout parsing ---------- */
@@ -2287,7 +2314,7 @@ function startLevel(n, book, fresh) {
   curLevel = n;
   game.score = fresh || !book ? (fresh ? 0 : game.score) : game.score;
   if (fresh) game.score = 0;
-  game.lives = START_LIVES;
+  game.lives = startLives();
   buildGarden();
   startDay(n);
 }
@@ -2297,6 +2324,15 @@ function queueFrom(list) {
     var type = list[i][0], cnt = list[i][1];
     if (type === 'ant') { for (var a = 0; a < cnt; a += 4) out.push('ant'); }
     else for (var j = 0; j < cnt; j++) out.push(type);
+  }
+  if (casual) {
+    var kept = [], nth = 0;
+    for (var k = 0; k < out.length; k++) {
+      if (BOSSES[out[k]]) { kept.push(out[k]); continue; }
+      nth++;
+      if (nth % 3 !== 0) kept.push(out[k]);
+    }
+    out = kept;
   }
   return out;
 }
@@ -2319,12 +2355,14 @@ function startDay(d) {
   var bi = -1;
   for (var z = 0; z < spawnQueue.length; z++) if (BOSSES[spawnQueue[z]]) bi = z;
   if (bi >= 0) { var bs = spawnQueue.splice(bi, 1)[0]; if (D.bossFirst) spawnQueue.unshift(bs); else spawnQueue.push(bs); }
-  for (var w = 0; w < D.weeds; w++) spawnWeed(true);
+  var weedN = casual ? Math.max(2, Math.round(D.weeds * 0.65)) : D.weeds;
+  for (var w = 0; w < weedN; w++) spawnWeed(true);
   if (D.apples) for (var ap = 0; ap < D.apples; ap++) spawnApple(true);
   spawnTimer = D.grace || D.pace[0]; weedTimer = D.weedRate; dayTime = 0;
+  if (casual) { spawnTimer += 2.5; weedTimer *= 1.6; }
   weedsCleared = 0; pestsSquished = 0;
   var st = startSpot();
-  player = { x: st[0], y: st[1], a: -Math.PI / 2, vx: 0, vy: 0, hp: SPOTS_PER_LIFE, maxhp: SPOTS_PER_LIFE, inv: 0, walk: 0, useT: 0, cool: 0, hurt: 0, stepT: 0 };
+  player = { x: st[0], y: st[1], a: -Math.PI / 2, vx: 0, vy: 0, hp: spotsPerLife(), maxhp: spotsPerLife(), inv: 0, walk: 0, useT: 0, cool: 0, hurt: 0, stepT: 0 };
   for (var f = 0; f < flowers.length; f++) { flowers[f].hp = Math.min(100, flowers[f].hp + 25); if (flowers[f].prize) { flowers[f].hp = 100; } }
   if (D.helper) spawnHelper(D.helper);
   sunX = -200; showerT = 6; sprinklerT = 12; rockT = 12; appleT = 7;
@@ -2458,6 +2496,7 @@ function spawnPest(type) {
   if (D.anthill) { for (var s = 0; s < solids.length; s++) if (solids[s].kind === 'anthill' && type === 'ant') { x = solids[s].x; y = solids[s].y + solids[s].r + 10; } }
   var p = { type: type, x: x, y: y, a: 0, hp: def.hp, max: def.hp, speed: def.speed, r: def.r, t: rand(0, 6), state: 'walk', actT: rand(1, 3), target: null, slow: 0, flash: 0, anim: 0, kx: 0, ky: 0, biteT: 0, spitT: 0, wob: rand(0, 6), landed: !def.fly, side: 1, sub: 0, guard: 0 };
   if (D.slowPests) p.speed *= D.slowPests;
+  if (casual) { p.speed *= 0.65; if (BOSSES[type]) { p.hp = Math.max(1, Math.ceil(p.hp * 0.6)); p.max = p.hp; } }
   if (BOSSES[type]) { p.x = 512; p.y = type === 'frothmother' ? 345 : 120; if (inWater(p.x, p.y, 0)) p.y = 130; p.bossT = 3; p.phase = 1; p.move = ''; p.moveT = 2.5; }
   if (type === 'frothmother') { p.lobes = 3; p.x = 512; p.y = 345; }
   if (type === 'spittlebug') p.guard = 1;
@@ -3108,7 +3147,7 @@ function useWeapon() {
       var e = pests[i];
       if (e.gone) continue;
       var d = dist(p.x, p.y, e.x, e.y);
-      if (d < 70 + e.r) {
+      if (d < (casual ? 100 : 70) + e.r) {
         var ang = Math.atan2(e.y - p.y, e.x - p.x);
         if (Math.abs(angDiff(a, ang)) < 1.0 || d < e.r + 20) {
           if (airborne(e)) continue;
@@ -3120,14 +3159,14 @@ function useWeapon() {
     for (var w = weeds.length - 1; w >= 0; w--) {
       var wd = weeds[w];
       var d2 = dist(p.x, p.y, wd.x, wd.y);
-      if (d2 < 78) {
+      if (d2 < (casual ? 106 : 78)) {
         var ang2 = Math.atan2(wd.y - p.y, wd.x - p.x);
         if (Math.abs(angDiff(a, ang2)) < 1.2 || d2 < 30) cutWeed(w, 3);
       }
     }
-    for (var q = patches.length - 1; q >= 0; q--) if (patches[q].kind === 'web' && dist(p.x, p.y, patches[q].x, patches[q].y) < 78 + patches[q].r) { patches.splice(q, 1); game.score += 10; }
-    for (var g = eggs.length - 1; g >= 0; g--) if (dist(p.x, p.y, eggs[g].x, eggs[g].y) < 70) hitEgg(g, 3);
-    if (nest && nest.hp > 0 && dist(p.x, p.y, nest.x, nest.y) < 80) hitNest(3);
+    for (var q = patches.length - 1; q >= 0; q--) if (patches[q].kind === 'web' && dist(p.x, p.y, patches[q].x, patches[q].y) < (casual ? 106 : 78) + patches[q].r) { patches.splice(q, 1); game.score += 10; }
+    for (var g = eggs.length - 1; g >= 0; g--) if (dist(p.x, p.y, eggs[g].x, eggs[g].y) < (casual ? 98 : 70)) hitEgg(g, 3);
+    if (nest && nest.hp > 0 && dist(p.x, p.y, nest.x, nest.y) < (casual ? 108 : 80)) hitNest(3);
     parts.push({ x: p.x + Math.cos(a) * 50, y: p.y + Math.sin(a) * 50, vx: 0, vy: 0, t: 0.18, life: 0.18, kind: 'snip', a: a, r: 30 });
   } else if (weapon === 3) {
     p.cool = 0.5;
@@ -3138,7 +3177,7 @@ function useWeapon() {
       var fl = flowers[f];
       var dd = dist(p.x, p.y, fl.x, fl.y);
       var an = Math.atan2(fl.y - p.y, fl.x - p.x);
-      var reach = fl.lily ? 170 : 130;
+      var reach = (fl.lily ? 170 : 130) + (casual ? 35 : 0);
       if (dd < reach && (Math.abs(angDiff(a, an)) < 1.1 || dd < 50)) {
         fl.thirst = 0;
         if (fl.hp > 0 && fl.hp < fl.max) { fl.hp = Math.min(fl.max, fl.hp + 14); floatText(fl.x, fl.y - 40, '+', '#bfe3ff'); }
@@ -3216,7 +3255,7 @@ function updateShots(dt) {
         }
         if (e.sham) { if (dist(s.x, s.y, e.x, e.y) < e.r + s.r) { damagePest(e, 1, j, s.kind === 'mist' ? 0 : 1); if (s.kind === 'stone') gone = true; break; } continue; }
         var ey = e.y - (e.airH || 0) - (airborne(e) ? 14 : 0);
-        if (dist(s.x, s.y, e.x, ey) < e.r + s.r) {
+        if (dist(s.x, s.y, e.x, ey) < e.r + s.r + (casual ? 7 : 0)) {
           if (s.kind === 'mist') {
             if (!s.hit) s.hit = [];
             if (s.hit.indexOf(e) < 0) { s.hit.push(e); damagePest(e, 0.7, j, 0); }
@@ -3231,7 +3270,7 @@ function updateShots(dt) {
     }
     if (!gone && s.kind === 'stone') {
       for (var w = weeds.length - 1; w >= 0; w--) {
-        if (dist(s.x, s.y, weeds[w].x, weeds[w].y) < 24) { cutWeed(w, 1); gone = true; break; }
+        if (dist(s.x, s.y, weeds[w].x, weeds[w].y) < (casual ? 32 : 24)) { cutWeed(w, 1); gone = true; break; }
       }
       for (var g = eggs.length - 1; !gone && g >= 0; g--) if (dist(s.x, s.y, eggs[g].x, eggs[g].y) < 20) { hitEgg(g, 2); gone = true; }
       if (!gone && nest && nest.hp > 0 && dist(s.x, s.y, nest.x, nest.y) < 34) { hitNest(2); gone = true; }
@@ -3245,7 +3284,7 @@ function updateWeeds(dt) {
   var i, f;
   for (i = 0; i < weeds.length; i++) {
     var w = weeds[i];
-    w.grow = Math.min(1.25, w.grow + dt * 0.06 * (D.gentle ? 0.7 : 1) * (D.weedGrow || 1));
+    w.grow = Math.min(1.25, w.grow + dt * 0.06 * (D.gentle ? 0.7 : 1) * (D.weedGrow || 1) * (casual ? 0.55 : 1));
     w.sway += dt * 1.5;
     if (w.shake > 0) w.shake -= dt;
   }
@@ -3275,6 +3314,7 @@ function updateFlowers(dt) {
     if (!f.lily) f.thirst = Math.min(1, f.thirst + dt * 0.012 * tf);
     if (f.thirst > 0.85 && f.hp > 0) f.hp -= dt * 0.6 * gentleF();
     if (f.bloomFlash > 0) f.bloomFlash -= dt;
+    if (casual && f.hp > 0 && f.hp < f.max && f.thirst <= 0.85) f.hp = Math.min(f.max, f.hp + dt * 0.35);
     f.hp = Math.max(0, f.hp);
   }
 }
@@ -3287,7 +3327,7 @@ function gardenHealth() {
 function updateEggs(dt) {
   for (var i = eggs.length - 1; i >= 0; i--) {
     var eg = eggs[i];
-    eg.t -= dt;
+    eg.t -= dt * (casual ? 0.6 : 1);
     if (eg.t <= 0) {
       eggs.splice(i, 1);
       var n = eg.kind === 'apple' ? 1 : 2;
@@ -3299,10 +3339,10 @@ function updateEggs(dt) {
 function updateDrops(dt) {
   for (var i = drops.length - 1; i >= 0; i--) {
     var d = drops[i];
-    d.t -= dt;
+    d.t -= dt * (casual ? 0.7 : 1);
     if (d.t <= 0) {
       drops.splice(i, 1);
-      if (dist(d.x, d.y, player.x, player.y) < 30) hurtPlayer(1);
+      if (dist(d.x, d.y, player.x, player.y) < (casual ? 22 : 30)) hurtPlayer(1);
       for (var j = pests.length - 1; j >= 0; j--) if (dist(d.x, d.y, pests[j].x, pests[j].y) < 30 + pests[j].r * 0.5) { if (d.kind === 'rock') pests[j].stun = 2; else damagePest(pests[j], 1, j, 1); }
       if (d.kind === 'apple') eggs.push({ x: d.x, y: d.y, kind: 'apple', t: 7, hp: 2, wob: 0 });
       else burst(d.x, d.y, '#9a9584', 10, 140);
@@ -3367,7 +3407,7 @@ function updateLanterns(dt) {
 function spawnFromQueue() {
   var D = LEVELS[game.day - 1];
   if (wavePause > 0) return;
-  if (spawnQueue.length && pests.length < D.pace[2]) {
+  if (spawnQueue.length && pests.length < (casual ? Math.max(3, D.pace[2] - 2) : D.pace[2])) {
     var t = spawnQueue.shift();
     spawnPest(t);
     spawnCount++;
@@ -3394,7 +3434,7 @@ function update(dt) {
 
   if (wavePause > 0) wavePause -= dt;
   spawnTimer -= dt;
-  if (spawnTimer <= 0) { spawnFromQueue(); spawnTimer = D.pace[1]; }
+  if (spawnTimer <= 0) { spawnFromQueue(); spawnTimer = D.pace[1] * (casual ? 1.55 : 1); }
   if (D.acts && !spawnQueue.length && !pests.length && actIndex < D.acts.length - 1) {
     if (actPause <= 0) { actPause = 10; game.msg = 'Act ' + (actIndex + 2) + ' of 3 is coming...'; game.msgT = 3; }
     actPause -= dt;
@@ -3405,7 +3445,7 @@ function update(dt) {
     var busy = spawnQueue.length || pests.length || dayTime < 20 || (D.acts && actIndex < D.acts.length - 1);
     if (weeds.length < 34 && busy) spawnWeed(false);
     if (!busy && weeds.length > 0 && weeds.length < 3) spawnWeed(false);
-    weedTimer = D.weedRate;
+    weedTimer = D.weedRate * (casual ? 1.6 : 1);
   }
   if (D.applesFall) { appleT -= dt; if (appleT <= 0) { appleT = rand(6, 9); drops.push({ x: rand(120, W - 120), y: rand(170, 520), t: 1.1, kind: 'apple' }); } }
   if (D.rockfall) { rockT -= dt; if (rockT <= 0) { rockT = 18; drops.push({ x: rand(120, W - 120), y: rand(170, 520), t: 1.1, kind: 'rock' }); } }
@@ -4615,9 +4655,11 @@ function drawHud() {
   panel(670, 8, 270, 76, 'rgba(246,236,208,0.95)', 14);
   text('Lives', 722, 28, 20, '#4a3218', 'center', true);
   var lives = game.lives || 0;
-  for (var i = 0; i < START_LIVES; i++) {
-    var hx = 690 + i * 33, hy = 58;
-    ctx.save(); ctx.translate(hx, hy); ctx.scale(0.4, 0.4);
+  var lifeSlots = Math.max(startLives(), lives);
+  var lifeStep = lifeSlots > 3 ? 17 : 33, lifeScale = lifeSlots > 3 ? 0.27 : 0.4;
+  for (var i = 0; i < lifeSlots; i++) {
+    var hx = (lifeSlots > 3 ? 684 : 690) + i * lifeStep, hy = 58;
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(lifeScale, lifeScale);
     if (i >= lives) ctx.globalAlpha = 0.22;
     drawLadybird(ctx, { x: 0, y: 0, a: -Math.PI / 2, walk: 0 }, { noTool: true });
     ctx.restore();
@@ -4625,9 +4667,10 @@ function drawHud() {
   ctx.strokeStyle = 'rgba(74,50,24,0.35)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(790, 18); ctx.lineTo(790, 74); ctx.stroke();
   text('Spots', 862, 28, 20, '#4a3218', 'center', true);
+  var spotStep = player.maxhp > 6 ? 15.5 : 20, spotR = player.maxhp > 6 ? 6 : 7.5;
   for (var sp = 0; sp < player.maxhp; sp++) {
-    var sx = 812 + sp * 20, sy = 58;
-    ctx.beginPath(); ctx.arc(sx, sy, 7.5, 0, 6.3);
+    var sx = 812 + sp * spotStep, sy = 58;
+    ctx.beginPath(); ctx.arc(sx, sy, spotR, 0, 6.3);
     if (sp < player.hp) { ctx.fillStyle = '#1d1712'; ctx.fill(); }
     else { ctx.fillStyle = 'rgba(29,23,18,0.12)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(29,23,18,0.45)'; ctx.stroke(); }
   }
@@ -4688,6 +4731,25 @@ function draw() {
   ctx.restore();
 }
 
+function drawModeButton(x, y, w, h, isCasualBtn) {
+  var sel = casual === isCasualBtn;
+  panel(x, y, w, h, sel ? (isCasualBtn ? '#5f9e3a' : '#d8342a') : '#f3e3b8', 16);
+  if (sel) { ctx.lineWidth = 5; ctx.strokeStyle = '#fff1b0'; panelOutline(x, y, w, h, 16); }
+  var main = isCasualBtn ? 'Casual' : 'Classic';
+  var sub = isCasualBtn ? 'Easy \u00b7 for kids' : 'Original game';
+  text(main, x + w / 2, y + 32, 34, sel ? '#fff6dc' : '#4a3218', 'center', true, sel);
+  text(sub, x + w / 2, y + 63, 19, sel ? '#fff6dc' : '#6a4a28', 'center', true, sel);
+  if (sel) text('\u2713', x + 26, y + 32, 28, '#fff1b0', 'center', true, true);
+  menuRects.push({ x: x, y: y, w: w, h: h, fn: function () { setMode(isCasualBtn); } });
+}
+function panelOutline(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath(); ctx.stroke();
+}
 function drawTitleScene() {
   menuRects = [];
   ctx.fillStyle = 'rgba(30,40,20,0.25)'; ctx.fillRect(0, 0, W, H);
@@ -4712,6 +4774,8 @@ function drawTitleScene() {
     menuButton(362, cont ? 544 : 528, 300, 64, 'Garden Book', function () { openBook(); });
     menuButton(362, cont ? 620 : 606, 146, 60, 'How to Play', function () { game.state = 'howto'; });
     menuButton(516, cont ? 620 : 606, 146, 60, 'Credits', function () { game.state = 'credits'; });
+    drawModeButton(44, 436, 262, 84, false);
+    drawModeButton(718, 436, 262, 84, true);
     text(touchSeen ? 'Tap Play to start' : 'Click Play or press Enter', 512, 735, 20, '#fff6dc', 'center', true, true);
   } else if (game.state === 'howto') {
     panel(70, 40, 884, 690, 'rgba(246,236,208,0.97)', 18);
@@ -4857,7 +4921,8 @@ function drawPause() {
   menuRects = [];
   ctx.fillStyle = 'rgba(20,25,12,0.55)'; ctx.fillRect(0, 0, W, H);
   panel(312, 150, 400, 470, 'rgba(246,236,208,0.97)', 18);
-  text('Paused', 512, 200, 44, '#b8352a', 'center', true);
+  text('Paused', 512, 196, 44, '#b8352a', 'center', true);
+  text(casual ? 'Casual mode \u00b7 easy for kids' : 'Classic mode', 512, 228, 19, '#6a4a28', 'center', true);
   menuButton(362, 240, 300, 64, 'Continue', function () { game.state = 'play'; }, true);
   menuButton(362, 316, 300, 60, AudioSys.muted ? 'Sound: Off' : 'Sound: On', function () { AudioSys.setMuted(!AudioSys.muted); });
   menuButton(362, 388, 300, 60, 'Restart Day', function () { startLevel(game.day, fromBook, false); });
@@ -4889,7 +4954,7 @@ function drawDayClear() {
 function advanceDay() {
   if (fromBook) { openBook(gardenOf(game.day)); bookDay = dayInGarden(game.day) - 1; return; }
   var next = game.day + 1;
-  if (dayInGarden(next) === 1) game.lives = START_LIVES;
+  if (dayInGarden(next) === 1) game.lives = startLives();
   startDay(next);
 }
 
@@ -5018,6 +5083,9 @@ window.__bloom.flowers = function () { return flowers; };
 window.__bloom.entities = function () { return { eggs: eggs, solids: solids, waters: waters, patches: patches, lanterns: lanterns, helpers: helpers }; };
 window.__bloom.finish = function () { pests = []; spawnQueue = []; weeds = []; eggs = []; var D = LEVELS[game.day - 1]; if (D.acts) actIndex = D.acts.length - 1; };
 window.__bloom.menuRects = function () { return menuRects; };
+window.__bloom.mode = function () { return casual ? 'casual' : 'classic'; };
+window.__bloom.setMode = function (m) { setMode(m === 'casual'); };
+window.__bloom.tuning = function () { return { casual: casual, lives: game.lives, startLives: startLives(), spots: spotsPerLife(), maxhp: player ? player.maxhp : 0, queue: spawnQueue.length, spawnTimer: spawnTimer, weedTimer: weedTimer }; };
 
 
 })();
