@@ -403,7 +403,7 @@ let cap="",arrow=null,ring=null,dots=null,hand=null;
 if(id===1){
 if(sim.cuts===0&&!sim.cutting){cap="▲ Leave the golden seam";arrow=[sx,sy-16]}
 else if(sim.cutting){cap="Reach any golden seam";
-const tr=sim.trail;if(tr.length>6){dots=[];const n=Math.min(7,tr.length);for(let i=1;i<=n;i++){const idx=Math.floor(tr.length*i/(n+1)),cell=tr[idx];dots.push([cell%C+.5,Math.floor(cell/C)+.5])}}}
+/* trail guide dots removed: the drawn thread stays a clean golden line */}
 else if(sim.cuts<3){cap="The side without the boss is claimed · goal "+Math.round((sim.goal||.8)*100)+"%"}
 }else if(id===2){
 const cr=sim.crates.filter(q=>!q.open);

@@ -157,7 +157,11 @@
   try { choice = W.localStorage.getItem(KEY) || ''; } catch (e8) {}
   var valid = false;
   for (var q = 0; q < TRACKS.length; q++) if (TRACKS[q].id === choice) valid = true;
-  if (!valid) choice = '';
+  if (!valid) {
+    choice = '';
+    // optional per-game default soundtrack track (used when nothing valid is remembered)
+    if (CFG.defaultTrack) { for (var q2 = 0; q2 < TRACKS.length; q2++) if (TRACKS[q2].id === CFG.defaultTrack) choice = CFG.defaultTrack; }
+  }
   var player = null, playingId = '', started = false;
 
   function ensurePlayer() {
@@ -236,7 +240,7 @@
   function fillMenu() {
     while (menu.firstChild) menu.removeChild(menu.firstChild);
     var h = el('div', 'eeg-h'); h.appendChild(document.createTextNode('MUSIC')); menu.appendChild(h);
-    var list = [{ id: '', name: CFG.gameLabel || 'Game music' }].concat(TRACKS);
+    var list = (CFG.hideGameMusic ? [] : [{ id: '', name: CFG.gameLabel || 'Game music' }]).concat(TRACKS);
     for (var i = 0; i < list.length; i++) {
       (function (t) {
         var it = el('div', 'eeg-i' + (t.id === choice ? ' eeg-on' : ''));

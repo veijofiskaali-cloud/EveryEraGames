@@ -85,3 +85,7 @@ swarmwing/music/track23.mp3: "Some Game Music [120bpm]" by Seth_Makes_Sounds - C
 swarmwing/music/track24.mp3: "8 Bit Video Game Fight Music" by bone666138 - CC0 1.0 - https://freesound.org/s/466998/
 swarmwing/music/track25.mp3: "retro wave style track" by JackyLaCracotte - CC0 1.0 - https://freesound.org/s/515778/
 swarmwing/music/track3.mp3, track4.mp3, track7.mp3, track8.mp3, track10.mp3: see fs682843, fs663444, fs505283, fs505282, fs683457 above.
+ws-golden-shuttle-lullaby.mp3: "Golden Shuttle Lullaby" - original track generated for Weftshear with OpenAI Sound (Codex)
+ws-sunlit-tapestry.mp3: "Sunlit Tapestry" - original track generated for Weftshear with OpenAI Sound (Codex)
+ws-silk-thread-waltz.mp3: "Silk Thread Waltz" - original track generated for Weftshear with OpenAI Sound (Codex)
+ws-evening-at-the-loom.mp3: "Evening at the Loom" - original track generated for Weftshear with OpenAI Sound (Codex)
