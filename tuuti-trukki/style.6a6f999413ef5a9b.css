@@ -5,3 +5,4 @@ canvas{display:block;-webkit-tap-highlight-color:transparent}
 label,button{display:block;margin:10px;font:inherit}
 input{margin-left:20px}
 select{font:inherit}
+#eeg-music-btn:not([data-tuuti-placed]){visibility:hidden}

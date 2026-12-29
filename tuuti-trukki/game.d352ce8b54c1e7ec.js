@@ -26,7 +26,7 @@
   function theme(world) {
     return world > 5 ? departments[world - 6][1] : world;
   }
-  var box = (symbol, x, z = 0, extra) => Object.assign({ symbol, x, z, size: 1 }, extra), heavy = (x) => box("bricks", x, 0, { weight: "heavy" }), cake = (x) => box("cake", x, 0, { fragile: !0 }), pot = (x) => box("flower", x, 0, { fragile: !0 }), block = (x, blocksX) => box("crate", x, 0, { obstacle: !0, blocksX }), parcel = (s) => box(s, 310, 0, { belt: !0 }), bay = (symbol, x, z = 0, type = "shelf") => ({ symbol, x, z, type, fragile: symbol === "cake" || symbol === "flower" }), truck = (s, x, z) => bay(s, x, z, "truck"), patrol = (kind, speed) => [{ kind, minX: 790, maxX: 1250, speed }], lift = { x: 1350 }, conveyor = { from: 310, to: 660, speed: 122 }, gate = { switches: [{ id: 1, x: 840, z: 0 }], gates: [{ x: 1020, link: 1 }] }, gift = { type: "packing", x: 1100, parts: ["gift", "bow"], result: "parcel" };
+  var box = (symbol, x, z = 0, extra) => Object.assign({ symbol, x, z, size: 1 }, extra), heavy = (x) => box("bricks", x, 0, { weight: "heavy" }), cake = (x) => box("cake", x, 0, { fragile: !0 }), pot = (x, color2, z = 0) => box("flower", x, z, { fragile: !0, color: color2 }), garden = (x, z, color2) => Object.assign(bay("flower", x, z), { color: color2 }), pile = (symbol, x, z = 0, stackHeight = 2) => box(symbol, x, z, { stackHeight }), tint = (item, color2) => Object.assign(item, { color: color2 }), block = (x, blocksX) => box("crate", x, 0, { obstacle: !0, blocksX }), parcel = (s) => box(s, 310, 0, { belt: !0 }), bay = (symbol, x, z = 0, type = "shelf") => ({ symbol, x, z, type, fragile: symbol === "cake" || symbol === "flower" }), truck = (s, x, z) => bay(s, x, z, "truck"), patrol = (kind, speed) => [{ kind, minX: 790, maxX: 1250, speed }], lift = { x: 1350 }, conveyor = { from: 310, to: 660, speed: 122 }, gate = { switches: [{ id: 1, x: 840, z: 0 }], gates: [{ x: 1020, link: 1 }] }, shortBelt = { from: 310, to: 540, speed: 122 }, gift = { type: "packing", x: 1100, parts: ["gift", "bow"], result: "parcel" };
   function task(id, sticker2, intro, items, slots, opts) {
     let world = 6 + Math.floor((id - 21) / 2), data = Object.assign({
       id,
@@ -39,7 +39,7 @@
       helpers: [departments[world - 6][2]],
       items,
       slots,
-      bonus: [{ x: 950, z: 0 }, { x: 1200, z: 1 }]
+      bonus: [{ x: 1010, z: 1 }, { x: 1200, z: 0 }]
     }, opts);
     for (let combo of data.combos || [])
       for (let s of combo.parts) slots.push(bay(s, combo.x, 0, combo.type));
@@ -51,104 +51,155 @@
       21,
       "Kakkulaatikko",
       "v_same",
-      [heavy(420), cake(680)],
-      [bay("bricks", 1480), bay("cake", 1480, 1)],
-      { stackOrder: !0 }
+      [heavy(420), box("cake", 420, 2, { fragile: !0 }), heavy(900), pot(900, void 0, 2)],
+      [bay("bricks", 1480), bay("cake", 1480, 1), bay("bricks", 1700), bay("flower", 1700, 2)],
+      { order: [[0, 2], [1, 3]], stackOrder: !0 }
     ),
     task(
       22,
       "Hedelm\xE4kori",
       "v_cake",
-      [box("apple", 390), box("banana", 570), box("blueberry", 750), cake(930)],
-      [bay("cake", 1590, 1)],
-      { combos: [{ type: "basket", x: 1260, parts: ["apple", "banana", "blueberry"] }] }
+      [box("apple", 390), box("banana", 390, 1), box("blueberry", 750, 2), box("apple", 750)],
+      [bay("cake", 1590, 2)],
+      {
+        order: [1, 2, 3, 4, 0],
+        combos: [{ type: "basket", x: 1260, parts: ["apple", "banana", "apple", "blueberry"], result: "cake" }]
+      }
     ),
     task(
       23,
       "Lelulaatikko",
       "v_same",
-      [block(400, 570), box("bricks", 570), box("star", 570, 1)],
-      [bay("bricks", 1460), bay("star", 1460, 1)],
-      { stackOrder: !0 }
+      [
+        block(400, 570),
+        box("bricks", 570),
+        box("star", 570, 1),
+        pile("gift", 920, 2),
+        box("ball", 920)
+      ],
+      [bay("bricks", 1460), bay("star", 1460, 1), bay("gift", 1690, 1), bay("ball", 1690, 2)],
+      { sort: "shape", stackOrder: !0, order: [[0, 2], 3, 1] }
     ),
     task(
       24,
       "Pikkujuna",
       "v_drive",
-      [block(410, 600), box("bear", 600), box("ball", 600, 1), box("star", 600, 2)],
-      [bay("bear", 1480), bay("ball", 1480, 1), bay("star", 1480, 2)],
-      { stackOrder: !0, patrols: patrol("train", 95) }
+      [block(410, 600), pile("bear", 600, 0, 3), box("ball", 600, 1), box("star", 600, 2), pile("gift", 920, 2)],
+      [bay("bear", 1480), bay("ball", 1480, 1), bay("star", 1480, 2), bay("gift", 1700, 2)],
+      { stackOrder: !0, order: [0, 1, 3, 2], patrols: patrol("train", 95) }
     ),
     task(
       25,
       "Kukkahissi",
       "v_up1",
-      [pot(420), pot(670)],
-      [bay("flower", 1480, 1), bay("flower", 1480, 2)],
-      { lift, stackOrder: !0 }
+      [pot(420, "red"), pot(670, "blue"), pot(670, "yellow", 2), pot(910, "blue", 2), pot(910, "red", 1)],
+      [garden(1480, 1, "red"), garden(1480, 2, "blue"), garden(1720, 2, "yellow"), garden(1720, 1, "blue"), garden(1720, 0, "red")],
+      { sort: "color", order: [0, 4, 1, 3, 2], lift, stackOrder: !0 }
     ),
     task(
       26,
       "Puutarhaportti",
       "v_drive",
-      [block(400, 580), pot(580), pot(1230)],
-      [bay("flower", 1500, 1), bay("flower", 1710, 2)],
-      Object.assign({ patrols: patrol("cart", 110) }, gate)
+      [block(400, 580), pot(580, "red"), pot(1230, "blue"), pot(580, "blue", 2), pot(1230, "red", 1), pot(580, "red", 1)],
+      [garden(1500, 1, "red"), garden(1710, 2, "blue"), garden(1500, 2, "blue"), garden(1710, 1, "red"), garden(1500, 0, "red")],
+      Object.assign({ sort: "color", order: [4, [0, 3], [1, 2]], stackOrder: !0, patrols: patrol("cart", 110) }, gate)
     ),
     task(
       27,
       "J\xE4\xE4kide",
       "v_up2",
-      [box("banana", 390), box("blueberry", 570), box("apple", 750)],
-      [bay("banana", 1480, 1), bay("blueberry", 1480, 2), bay("apple", 1710)],
-      { ice: !0, lift, stackOrder: !0 }
+      [box("banana", 390), box("blueberry", 570), box("apple", 570, 2), pile("gift", 850, 1), box("star", 850, 2)],
+      [bay("banana", 1480, 1), bay("blueberry", 1480, 2), bay("apple", 1710), bay("gift", 1710, 1), bay("star", 1710, 2)],
+      { ice: !0, lift, stackOrder: !0, order: [0, 1, 2, 3, 4] }
     ),
     task(
       28,
       "J\xE4\xE4tel\xF6kakku",
       "v_same",
-      [heavy(390), cake(580), cake(770)],
-      [bay("bricks", 1480), bay("cake", 1480, 1), bay("cake", 1700, 2)],
-      { ice: !0, stackOrder: !0, patrols: patrol("robo", 125) }
+      [heavy(390), tint(cake(580), "red"), tint(box("cake", 390, 2, { fragile: !0 }), "blue"), heavy(770), pile("blueberry", 770, 2), box("banana", 580, 1)],
+      [bay("bricks", 1480), tint(bay("cake", 1480, 2), "red"), tint(bay("cake", 1700, 2), "blue"), bay("bricks", 1700), bay("blueberry", 1700, 1), bay("banana", 1480, 1)],
+      { ice: !0, stackOrder: !0, order: [[0, 3], 4, 5, 1, 2], patrols: patrol("robo", 125) }
     ),
     task(
       29,
       "Rullataika",
       "v_rekku",
-      [parcel("star"), parcel("bear"), parcel("apple")],
-      [truck("bear", 1480, 0), truck("star", 1680, 0), truck("apple", 1480, 1)],
-      { dock: "load", conveyor }
+      [parcel("star"), parcel("bear"), parcel("apple"), parcel("gift"), parcel("ball"), parcel("banana")],
+      [truck("bear", 1480, 0), truck("star", 1680, 0), truck("apple", 1480, 1), truck("gift", 1680, 1), bay("banana", 1120, 1), bay("ball", 1120, 2)],
+      { dock: "load", conveyor, stackOrder: !0, order: [0, 1, 3, 2, 4, 5] }
     ),
     task(
       30,
       "Lahjapaja",
       "v_gifts",
-      [parcel("bricks"), parcel("gift"), parcel("bow"), parcel("star")],
-      [truck("bricks", 1480, 0), truck("parcel", 1480, 1), truck("star", 1680, 0)],
-      { dock: "load", conveyor, lift, combos: [gift], stackOrder: !0 }
+      [
+        parcel("star"),
+        Object.assign(parcel("bricks"), { weight: "heavy" }),
+        parcel("gift"),
+        parcel("bow"),
+        parcel("ball"),
+        parcel("bear"),
+        parcel("apple")
+      ],
+      [truck("bricks", 1480, 0), truck("parcel", 1480, 1), truck("star", 1680, 0), truck("ball", 1680, 1), bay("bear", 860, 2), bay("apple", 860, 1)],
+      { dock: "load", conveyor: shortBelt, lift, combos: [gift], stackOrder: !0, order: [0, 6, 7, 2, 1, 3, 5, 4] }
     ),
     task(
       31,
       "Juhlavalmistelut",
       "v_drive",
-      [block(450, 660), parcel("gift"), parcel("star"), parcel("ball"), parcel("bear")],
-      [bay("gift", 1480), bay("star", 1480, 1), bay("ball", 1680), bay("bear", 1680, 1)],
-      Object.assign({ conveyor, ice: !0, patrols: patrol("robo", 150), stackOrder: !0 }, gate)
+      [
+        block(450, 540),
+        tint(parcel("gift"), "blue"),
+        tint(parcel("ball"), "red"),
+        tint(parcel("gift"), "red"),
+        tint(parcel("ball"), "blue"),
+        parcel("star"),
+        parcel("bear")
+      ],
+      [
+        tint(bay("gift", 1480), "red"),
+        tint(bay("ball", 1480, 1), "red"),
+        tint(bay("ball", 1680), "blue"),
+        tint(bay("gift", 1680, 1), "blue"),
+        bay("star", 1480, 2),
+        bay("bear", 1680, 2)
+      ],
+      Object.assign({
+        conveyor: shortBelt,
+        ice: !0,
+        patrols: patrol("robo", 150),
+        stackOrder: !0,
+        sort: "colorShape",
+        order: [[0, 2], [1, 3], [4, 5]]
+      }, gate)
     ),
     task(
       32,
       "Suuri Juhlap\xE4iv\xE4",
       "v_load",
       [
-        block(450, 660),
-        Object.assign(heavy(310), { belt: !0 }),
+        block(450, 540),
+        parcel("bear"),
+        Object.assign(heavy(310), { belt: !0, stackHeight: 2 }),
+        parcel("star"),
+        parcel("ball"),
+        parcel("apple"),
         parcel("gift"),
         parcel("bow"),
-        parcel("bear"),
-        Object.assign(cake(310), { belt: !0 })
+        Object.assign(cake(310), { belt: !0, stackHeight: 2 })
       ],
       [truck("bricks", 1480, 0), truck("cake", 1480, 1), truck("parcel", 1680, 0), truck("bear", 1680, 1)],
-      Object.assign({ dock: "load", lift, conveyor, stackOrder: !0, combos: [gift] }, gate)
+      {
+        dock: "load",
+        lift,
+        conveyor: { from: 310, to: 470, speed: 122 },
+        stackOrder: !0,
+        combos: [Object.assign({}, gift, { parts: ["ball", "star", "apple", "gift", "bow"] })],
+        order: [0, 4, [5, 6], 7, 8, 2, 3, 1],
+        switches: [{ id: 1, x: 890, z: 0 }],
+        gates: gate.gates
+      }
     )
   ];
 
@@ -192,6 +243,7 @@
       helpers: ["hilma", "otso"],
       intro: "v_same",
       sticker: "Tuikkut\xE4hti",
+      sort: "color",
       items: [{ symbol: "apple", x: 440, z: 0, size: 1 }, { symbol: "star", x: 640, z: 0, size: 1 }],
       slots: [{ symbol: "apple", x: 1160, z: 0, type: "shelf" }, { symbol: "star", x: 960, z: 0, type: "shelf" }],
       bonus: [{ x: 820, z: 0 }, { x: 1e3, z: 0 }]
@@ -205,6 +257,7 @@
       helpers: ["hilma", "otso"],
       intro: "v_left",
       sticker: "Vilkuttava nalle",
+      sort: "shape",
       items: [{ symbol: "bricks", x: 900, z: 0, size: 1 }, { symbol: "bear", x: 1100, z: 0, size: 1 }],
       slots: [{ symbol: "bricks", x: 440, z: 0, type: "shelf" }, { symbol: "bear", x: 240, z: 0, type: "shelf" }],
       bonus: [{ x: 680, z: 0 }]
@@ -218,8 +271,9 @@
       helpers: ["hilma", "otso"],
       intro: "v_drive",
       sticker: "Tiilitorni",
-      items: [{ symbol: "apple", x: 420, z: 0, size: 1 }, { symbol: "bear", x: 620, z: 0, size: 1 }, { symbol: "bricks", x: 820, z: 0, size: 1 }],
-      slots: [{ symbol: "apple", x: 1700, z: 0, type: "shelf" }, { symbol: "bear", x: 1300, z: 0, type: "shelf" }, { symbol: "bricks", x: 1500, z: 0, type: "shelf" }],
+      sort: "color",
+      items: [{ symbol: "apple", x: 420, z: 0, size: 1 }, { symbol: "bear", x: 620, z: 0, size: 1 }, { symbol: "apple", x: 820, z: 0, size: 1 }],
+      slots: [{ symbol: "apple", x: 1700, z: 0, type: "shelf" }, { symbol: "bear", x: 1300, z: 0, type: "shelf" }, { symbol: "apple", x: 1500, z: 0, type: "shelf" }],
       bonus: [{ x: 1050, z: 0 }, { x: 1250, z: 0 }]
     },
     {
@@ -231,8 +285,9 @@
       helpers: ["oiva"],
       intro: "v_oiva",
       sticker: "Oiva ja lamppu",
-      items: [{ symbol: "star", x: 420, z: 0, size: 1 }, { symbol: "apple", x: 620, z: 0, size: 1 }, { symbol: "bear", x: 820, z: 0, size: 1 }],
-      slots: [{ symbol: "apple", x: 1300, z: 0, type: "shelf" }, { symbol: "bear", x: 1500, z: 0, type: "shelf" }, { symbol: "star", x: 1700, z: 1, type: "shelf" }],
+      checks: [{ x: 970, z: 1 }],
+      items: [{ symbol: "star", x: 420, z: 0, size: 1 }],
+      slots: [{ symbol: "star", x: 1700, z: 1, type: "shelf" }],
       bonus: [{ x: 1050, z: 0 }, { x: 1700, z: 0 }]
     },
     {
@@ -244,6 +299,7 @@
       helpers: ["oiva"],
       intro: "v_same",
       sticker: "Tikkaat",
+      sort: "color",
       items: [{ symbol: "apple", x: 420, z: 0, size: 1 }, { symbol: "bricks", x: 420, z: 1, size: 1 }, { symbol: "star", x: 700, z: 0, size: 1 }],
       slots: [{ symbol: "apple", x: 1300, z: 0, type: "shelf" }, { symbol: "bricks", x: 1500, z: 1, type: "shelf" }, { symbol: "star", x: 1700, z: 2, type: "shelf" }],
       bonus: [{ x: 1e3, z: 1 }, { x: 1500, z: 0 }]
@@ -257,8 +313,9 @@
       helpers: ["oiva"],
       intro: "v_drive",
       sticker: "Pilvinalle",
-      items: [{ symbol: "bear", x: 400, z: 0, size: 1 }, { symbol: "apple", x: 640, z: 0, size: 1 }, { symbol: "star", x: 640, z: 1, size: 1 }, { symbol: "bricks", x: 880, z: 0, size: 1 }],
-      slots: [{ symbol: "bricks", x: 1120, z: 0, type: "shelf" }, { symbol: "apple", x: 1320, z: 1, type: "shelf" }, { symbol: "star", x: 1520, z: 0, type: "shelf" }, { symbol: "bear", x: 1720, z: 2, type: "shelf" }],
+      checks: [{ x: 610, z: 1 }, { x: 1410, z: 2 }, { x: 1020, z: 0 }],
+      items: [],
+      slots: [],
       bonus: [{ x: 1e3, z: 2 }, { x: 1520, z: 1 }]
     },
     {
@@ -270,6 +327,7 @@
       helpers: ["oiva"],
       intro: "v_up1",
       sticker: "Raitakaulaliina",
+      sort: "shape",
       items: [{ symbol: "apple", x: 380, z: 0, size: 1 }, { symbol: "star", x: 380, z: 1, size: 1 }, { symbol: "bear", x: 640, z: 0, size: 1 }, { symbol: "bricks", x: 640, z: 1, size: 1 }],
       slots: [{ symbol: "bear", x: 1120, z: 0, type: "shelf" }, { symbol: "apple", x: 1320, z: 1, type: "shelf" }, { symbol: "bricks", x: 1520, z: 2, type: "shelf" }, { symbol: "star", x: 1720, z: 2, type: "shelf" }],
       bonus: [{ x: 860, z: 1 }, { x: 1520, z: 0 }]
@@ -283,6 +341,8 @@
       helpers: ["siiri"],
       intro: "v_siiri",
       sticker: "Siirin omena",
+      order: [0, 1, [2, 3]],
+      replayOrder: [1, 0, [2, 3]],
       items: [{ symbol: "banana", x: 380, z: 0, size: 1, motion: "fruit" }, { symbol: "blueberry", x: 580, z: 0, size: 1, motion: "fruit" }, { symbol: "apple", x: 800, z: 0, size: 1 }, { symbol: "star", x: 800, z: 1, size: 1 }],
       slots: [{ symbol: "blueberry", x: 1120, z: 0, type: "shelf" }, { symbol: "banana", x: 1320, z: 1, type: "shelf" }, { symbol: "star", x: 1520, z: 2, type: "shelf" }, { symbol: "apple", x: 1720, z: 2, type: "shelf" }],
       bonus: [{ x: 960, z: 1 }, { x: 1520, z: 0 }]
@@ -296,6 +356,8 @@
       helpers: ["pomppu"],
       intro: "v_bouncy",
       sticker: "Pompun sukat",
+      order: [3, 2, 0, 1],
+      replayOrder: [2, 3, 1, 0],
       items: [{ symbol: "ball", x: 420, z: 0, size: 1, motion: "bounce", stops: [420, 560, 700, 560] }, { symbol: "apple", x: 940, z: 0, size: 1 }, { symbol: "bear", x: 940, z: 1, size: 1 }, { symbol: "star", x: 1160, z: 0, size: 1 }],
       slots: [{ symbol: "apple", x: 1360, z: 0, type: "shelf" }, { symbol: "star", x: 1560, z: 2, type: "shelf" }, { symbol: "bear", x: 1760, z: 1, type: "shelf" }, { symbol: "ball", x: 1560, z: 1, type: "shelf" }],
       bonus: [{ x: 1260, z: 0 }, { x: 1760, z: 2 }]
@@ -309,7 +371,7 @@
       helpers: ["siiri"],
       intro: "v_shh",
       sticker: "Unton y\xF6myssy",
-      items: [{ symbol: "bear", x: 460, z: 0, size: 1, motion: "unto" }, { symbol: "apple", x: 700, z: 0, size: 1 }, { symbol: "star", x: 700, z: 1, size: 1 }, { symbol: "bricks", x: 700, z: 2, size: 1 }],
+      items: [{ symbol: "bear", x: 460, z: 0, size: 1, motion: "unto", fragile: !0 }, { symbol: "apple", x: 700, z: 0, size: 1 }, { symbol: "star", x: 700, z: 1, size: 1 }, { symbol: "bricks", x: 700, z: 2, size: 1, stackHeight: 2 }],
       slots: [{ symbol: "apple", x: 1160, z: 0, type: "shelf" }, { symbol: "bricks", x: 1380, z: 1, type: "shelf" }, { symbol: "star", x: 1600, z: 2, type: "shelf" }, { symbol: "bear", x: 1820, z: 2, type: "shelf" }],
       bonus: [{ x: 940, z: 2 }, { x: 1380, z: 0 }]
     },
@@ -323,8 +385,9 @@
       intro: "v_gifts",
       sticker: "Rusettilahja",
       stackOrder: !0,
-      items: [{ symbol: "gift", x: 380, z: 0, size: 0 }, { symbol: "gift", x: 380, z: 1, size: 1 }, { symbol: "gift", x: 640, z: 0, size: 2 }, { symbol: "ball", x: 860, z: 0, size: 1 }],
-      slots: [{ symbol: "gift", x: 1300, z: 0, type: "shelf" }, { symbol: "gift", x: 1300, z: 1, type: "shelf" }, { symbol: "gift", x: 1300, z: 2, type: "shelf" }, { symbol: "ball", x: 1560, z: 0, type: "shelf" }],
+      sort: "size",
+      items: [{ symbol: "gift", x: 380, z: 1, size: 0 }, { symbol: "gift", x: 640, z: 0, size: 1 }, { symbol: "gift", x: 380, z: 0, size: 2 }, { symbol: "ball", x: 860, z: 0, size: 1 }],
+      slots: [{ symbol: "gift", x: 1300, z: 0, size: 2, type: "shelf" }, { symbol: "gift", x: 1300, z: 1, size: 1, type: "shelf" }, { symbol: "gift", x: 1300, z: 2, size: 0, type: "shelf" }, { symbol: "ball", x: 1560, z: 0, type: "shelf" }],
       bonus: [{ x: 1060, z: 1 }, { x: 1560, z: 2 }]
     },
     {
@@ -337,8 +400,10 @@
       intro: "v_rekku",
       sticker: "Rekku",
       dock: "load",
-      items: [{ symbol: "apple", x: 420, z: 0, size: 1 }, { symbol: "star", x: 640, z: 0, size: 1 }, { symbol: "bear", x: 640, z: 1, size: 1 }, { symbol: "bricks", x: 880, z: 0, size: 1 }],
-      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "star", x: 1680, z: 0, type: "truck" }, { symbol: "bear", x: 1480, z: 1, type: "truck" }, { symbol: "bricks", x: 1680, z: 1, type: "truck" }],
+      sort: "color",
+      stackOrder: !0,
+      items: [{ symbol: "apple", x: 420, z: 0, size: 1 }, { symbol: "bear", x: 640, z: 0, size: 1 }, { symbol: "bear", x: 640, z: 1, size: 1 }, { symbol: "gift", color: "red", x: 880, z: 0, size: 1, stackHeight: 2 }],
+      slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "bear", x: 1680, z: 0, type: "truck" }, { symbol: "bear", x: 1480, z: 1, type: "truck" }, { symbol: "gift", color: "red", x: 1680, z: 1, type: "truck" }],
       bonus: [{ x: 1100, z: 1 }, { x: 1100, z: 2 }]
     },
     {
@@ -351,8 +416,11 @@
       intro: "v_load",
       sticker: "Jamilan hattu",
       dock: "load",
-      items: [{ symbol: "star", x: 400, z: 0, size: 1 }, { symbol: "bear", x: 400, z: 1, size: 1 }, { symbol: "apple", x: 640, z: 1, size: 1 }, { symbol: "gift", x: 640, z: 2, size: 1 }],
-      slots: [{ symbol: "star", x: 1680, z: 0, type: "truck" }, { symbol: "bear", x: 1480, z: 0, type: "truck" }, { symbol: "apple", x: 1480, z: 1, type: "truck" }, { symbol: "gift", x: 1680, z: 1, type: "truck" }],
+      sort: "color",
+      order: [0, 1, 2, 3],
+      stackOrder: !0,
+      items: [{ symbol: "ball", color: "red", x: 400, z: 0, size: 1 }, { symbol: "bear", x: 400, z: 1, size: 1 }, { symbol: "apple", x: 640, z: 1, size: 1 }, { symbol: "gift", color: "red", x: 640, z: 2, size: 1 }],
+      slots: [{ symbol: "ball", color: "red", x: 1680, z: 0, type: "truck" }, { symbol: "bear", x: 1480, z: 0, type: "truck" }, { symbol: "apple", x: 1480, z: 1, type: "truck" }, { symbol: "gift", color: "red", x: 1680, z: 1, type: "truck" }],
       bonus: [{ x: 1e3, z: 1 }, { x: 1200, z: 2 }]
     },
     {
@@ -365,7 +433,9 @@
       intro: "v_unload",
       sticker: "Sateenkaari",
       dock: "unload",
-      items: [{ symbol: "bricks", x: 1480, z: 0, size: 1, type: "truck" }, { symbol: "banana", x: 1480, z: 1, size: 1, type: "truck" }, { symbol: "apple", x: 1680, z: 0, size: 1, type: "truck" }, { symbol: "star", x: 1680, z: 1, size: 1, type: "truck" }],
+      sort: "color",
+      order: [0, [1, 3], 2],
+      items: [{ symbol: "bricks", weight: "heavy", x: 1480, z: 0, size: 1, type: "truck" }, { symbol: "banana", x: 1480, z: 1, size: 1, type: "truck" }, { symbol: "apple", x: 1680, z: 0, size: 1, type: "truck" }, { symbol: "star", x: 1680, z: 1, size: 1, type: "truck" }],
       slots: [{ symbol: "bricks", x: 420, z: 0, type: "shelf" }, { symbol: "banana", x: 420, z: 1, type: "shelf" }, { symbol: "apple", x: 660, z: 2, type: "shelf" }, { symbol: "star", x: 660, z: 0, type: "shelf" }],
       bonus: [{ x: 900, z: 1 }, { x: 900, z: 2 }]
     },
@@ -380,7 +450,8 @@
       sticker: "H\xF6yrypilli",
       dock: "load",
       stackOrder: !0,
-      items: [{ symbol: "apple", x: 320, z: 0, size: 1 }, { symbol: "ball", x: 540, z: 0, size: 1 }, { symbol: "gift", x: 540, z: 1, size: 1 }, { symbol: "bear", x: 540, z: 2, size: 1 }],
+      order: [[0, 2], [1, 3]],
+      items: [{ symbol: "apple", x: 320, z: 0, size: 1 }, { symbol: "ball", x: 540, z: 0, size: 1 }, { symbol: "gift", x: 540, z: 1, size: 1, stackHeight: 2 }, { symbol: "bear", x: 540, z: 2, size: 1 }],
       slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "gift", x: 1480, z: 1, type: "truck" }, { symbol: "ball", x: 1680, z: 0, type: "truck" }, { symbol: "bear", x: 1680, z: 1, type: "truck" }],
       bonus: [{ x: 900, z: 2 }, { x: 1150, z: 1 }]
     },
@@ -394,8 +465,9 @@
       intro: "v_cake",
       sticker: "Kerroskakku",
       kitchen: !0,
-      items: [{ symbol: "banana", x: 360, z: 0, size: 1 }, { symbol: "blueberry", x: 520, z: 0, size: 1 }, { symbol: "apple", x: 680, z: 0, size: 1 }],
-      slots: [{ symbol: "banana", x: 1e3, z: 0, type: "table" }, { symbol: "blueberry", x: 1180, z: 0, type: "table" }, { symbol: "apple", x: 1360, z: 0, type: "table" }],
+      order: [2, 0, 3, 1],
+      items: [{ symbol: "banana", x: 360, z: 1, size: 1 }, { symbol: "blueberry", x: 620, z: 2, size: 1 }, { symbol: "apple", x: 620, z: 0, size: 1 }, { symbol: "apple", x: 360, z: 0, size: 1 }],
+      slots: [{ symbol: "banana", x: 1e3, z: 0, type: "table" }, { symbol: "blueberry", x: 1180, z: 0, type: "table" }, { symbol: "apple", x: 1360, z: 0, type: "table" }, { symbol: "apple", x: 1540, z: 0, type: "table" }],
       bonus: [{ x: 850, z: 0 }, { x: 1560, z: 1 }]
     },
     {
@@ -408,8 +480,9 @@
       intro: "v_shh",
       sticker: "Kuorsauskupla",
       stackOrder: !0,
-      items: [{ symbol: "gift", x: 440, z: 0, size: 1, motion: "unto" }, { symbol: "ball", x: 720, z: 0, size: 1 }, { symbol: "star", x: 720, z: 1, size: 1 }, { symbol: "apple", x: 720, z: 2, size: 1 }],
-      slots: [{ symbol: "gift", x: 1160, z: 0, type: "shelf" }, { symbol: "ball", x: 1420, z: 0, type: "shelf" }, { symbol: "star", x: 1420, z: 1, type: "shelf" }, { symbol: "apple", x: 1420, z: 2, type: "shelf" }],
+      order: [0, 1, 2, 3],
+      items: [{ symbol: "gift", x: 440, z: 1, size: 1, motion: "unto", fragile: !0 }, { symbol: "ball", x: 720, z: 0, size: 1, stackHeight: 2 }, { symbol: "star", x: 720, z: 1, size: 1 }, { symbol: "apple", x: 720, z: 2, size: 1 }],
+      slots: [{ symbol: "gift", x: 1160, z: 0, type: "shelf", fragile: !0 }, { symbol: "ball", x: 1420, z: 0, type: "shelf" }, { symbol: "star", x: 1420, z: 1, type: "shelf" }, { symbol: "apple", x: 1420, z: 2, type: "shelf" }],
       bonus: [{ x: 940, z: 1 }, { x: 1660, z: 0 }]
     },
     {
@@ -423,7 +496,8 @@
       sticker: "Y\xF6taivas",
       evening: !0,
       stackOrder: !0,
-      items: [{ symbol: "star", x: 400, z: 0, size: 1 }, { symbol: "bear", x: 400, z: 1, size: 1 }, { symbol: "apple", x: 400, z: 2, size: 1 }, { symbol: "gift", x: 700, z: 0, size: 1 }],
+      checks: [{ x: 1500, z: 2 }, { x: 1160, z: 0 }, { x: 1160, z: 1 }],
+      items: [{ symbol: "star", x: 400, z: 0, size: 1 }, { symbol: "bear", x: 400, z: 1, size: 1 }, { symbol: "apple", x: 400, z: 2, size: 1 }, { symbol: "gift", x: 700, z: 0, size: 1, stackHeight: 2 }],
       slots: [{ symbol: "star", x: 1160, z: 0, type: "shelf" }, { symbol: "bear", x: 1160, z: 1, type: "shelf" }, { symbol: "apple", x: 1160, z: 2, type: "shelf" }, { symbol: "gift", x: 1500, z: 2, type: "shelf" }],
       bonus: [{ x: 880, z: 1 }, { x: 1500, z: 0 }]
     },
@@ -438,7 +512,8 @@
       sticker: "Kaikki yst\xE4v\xE4t",
       dock: "load",
       stackOrder: !0,
-      items: [{ symbol: "ball", x: 360, z: 0, size: 1 }, { symbol: "apple", x: 360, z: 1, size: 1 }, { symbol: "gift", x: 360, z: 2, size: 1 }, { symbol: "bear", x: 700, z: 0, size: 1 }],
+      order: [2, 0, 1, 3],
+      items: [{ symbol: "ball", x: 360, z: 0, size: 1 }, { symbol: "apple", x: 360, z: 1, size: 1 }, { symbol: "gift", x: 360, z: 2, size: 1, fragile: !0 }, { symbol: "bear", x: 700, z: 2, size: 1, stackHeight: 2 }],
       slots: [{ symbol: "apple", x: 1480, z: 0, type: "truck" }, { symbol: "bear", x: 1480, z: 1, type: "truck" }, { symbol: "ball", x: 1680, z: 0, type: "truck" }, { symbol: "gift", x: 1680, z: 1, type: "truck" }],
       bonus: [{ x: 960, z: 1 }, { x: 1180, z: 2 }]
     }
@@ -455,6 +530,44 @@
     dock: "load",
     slots: [1100, 1480, 1680].reduce((list, x) => list.concat([0, 1, 2].filter((z) => x === 1100 || z < 2).map((z) => ({ x, z, type: x === 1100 ? "shelf" : "truck" }))), [])
   };
+
+  // src/game/balance.js
+  function sensitivity(g) {
+    let i = g.load;
+    return !i || g.data.id < 11 && !g.data.free ? 0 : (i.fragile ? 1 : i.weight === "heavy" ? 0.8 : i.symbol === "ball" ? 0.45 : 0.25) + 0.72 * ((i.stackHeight || 1) - 1);
+  }
+  function wobble(g) {
+    sensitivity(g) >= 0.75 && !g.wobble && (g.wobble = g.mini ? 24 : 48, g.shaken = !0, g.events.push("bounce"));
+  }
+  function reverse(g, dir) {
+    if (dir * g.v >= 0 || g.lock) return;
+    let risk = sensitivity(g) * Math.abs(g.v) / feel.speed * (1 + g.z * 0.45);
+    risk && (g.sway = Math.min(1.2, (g.sway || 0) + risk * (g.mini ? 0.48 : 1.04)), g.lean = Math.sign(g.v), g.sway >= 0.9 && wobble(g));
+  }
+  function speedLimit(g) {
+    let risk = sensitivity(g);
+    if (!risk) return feel.speed;
+    let ease = g.mini || g.auto && g.auto.gentle ? 1 + 0.24 * risk + 0.18 * g.z : g.cautious ? 1.75 : 1;
+    return feel.speed / ease;
+  }
+  function balance(g) {
+    let risk = sensitivity(g), speed = Math.abs(g.v) / feel.speed;
+    if (!risk) {
+      g.sway = g.lastSpeed = g.recover = g.wobble = 0, g.cautious = !1;
+      return;
+    }
+    let change = speed - (g.lastSpeed || 0);
+    if (g.lastSpeed = speed, g.recover) {
+      g.recover--, g.sway = g.recover / 32;
+      return;
+    }
+    speed > 0.05 && (g.lean = Math.sign(g.v) * (change > 0.01 ? -1 : 1)), !speed && !g.held && !g.auto && (g.cautious = !1);
+    let target = risk * (1 + 0.58 * g.z) * (speed * speed * 0.54 + Math.min(0.38, Math.abs(change) * 4)) * (g.mini ? 0.58 : 1), rate = target > g.sway ? 0.045 : g.mini ? 0.17 : 0.075;
+    g.sway = (g.sway || 0) + (target - (g.sway || 0)) * rate, g.sway >= 0.91 && (wobble(g), g.v = 0, g.recover = 32, g.cautious = !0);
+  }
+  function travelHeight(g, t) {
+    return t.lift || sensitivity(g) >= 0.75 && Math.abs(t.x - g.tip) > 380 ? 0 : t.z;
+  }
 
   // src/game/forks.js
   function action(z, up, loaded, match) {
@@ -520,6 +633,13 @@
       consider(centre - left - distance), consider(centre - left + distance);
     return home + (best - home) * slide;
   }
+  function perch(g, left, width, x) {
+    let racks = g.data.items.concat(g.slots).filter((s) => s.z && s.type !== "truck");
+    if (!racks.some((s) => Math.abs(s.x - left - x) < 151)) return null;
+    let high = racks.filter((s) => s.z === 2).map((s) => s.x - left), candidates = [x, 92, width - 92];
+    for (let cx of high) candidates.push(cx - 162, cx + 162);
+    return candidates.filter((cx) => cx >= 86 && cx <= width - 86 && high.every((h) => Math.abs(h - cx) >= 155) && (!g.data.dock || cx + left < 1300)).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
+  }
 
   // src/screens/delivery.js
   function finish(a, dt) {
@@ -543,18 +663,18 @@
         }
     }
     if (g.data.kitchen && (v.draw("shelf_b", 1870 - left, 564, 174, 90, 13, 256, 256), count)) {
-      let size = [0, 116, 146, 173][count];
-      v.draw("shelf_b", 1870 - left, 543 - size / 2, size, size, 13 + count, 256, 256);
+      let size = [0, 92, 116, 146, 173][count];
+      v.draw("shelf_b", 1870 - left, 543 - size / 2, size, size, 13 + Math.max(1, count - 1), 256, 256);
     }
     if (g.data.evening) {
       for (let i = 0; i < 3; i++) {
-        let s = g.slots[i];
-        for (let side of [-1, 1]) v.draw("shelf_b", s.x - left + side * 111, 180 + beat * 3, 80, 96, s.full ? 18 : 17, 256, 256);
+        let s = g.checks[i];
+        for (let side of [-1, 1]) v.draw("shelf_b", s.x - left + side * 111, 485 - s.z * 140 + beat * 3, 80, 96, s.full || g.slots[i].full ? 18 : 17, 256, 256);
       }
       v.draw("truck_parts", g.x - left + 215 * g.dir, 493, 310, 149, g.dir === 1 ? 33 : 34, 128, 128, 0, 0.72);
     }
-    let helper = g.data.helpers[0], wave = Math.min(1, Math.max(0, (age - 55) / 130)), position2 = g.data.id === 20 ? 1080 - 70 * smooth(wave) : g.data.id === 18 ? 745 : g.data.id === 15 ? 1270 : 888, x = guideX(a, Math.min(v.w - (g.data.id === 20 ? 66 : 85), Math.max(86, position2 - left))), y = 440, row = age || pose === 2 ? 2 : g.help >= 2 ? 1 : !still && g.ticks % 240 > 189 ? 3 : pose, frame = still ? 0 : Math.floor(g.ticks / 5) % 4;
-    return v.draw("truck_parts", x, y + 78, 124, 23, 0, 256, 256, 0, 0.32), helper === "lempi" && row === 3 && v.draw("truck_parts", x - 66, y + 44, 100, 62, 35, 128, 128, 0, 0.68), v.draw("char_" + helper, x, y + 3 * beat, 170, 170, guideFrame(row, frame, x, g.next, left), 256, 256), g.data.id === 20 && v.draw("char_jamila", 1270 + 37 * smooth(wave) - left, 435 + 3 * beat, 170, 170, 12 + frame, 256, 256), { offset, closed };
+    let helper = g.data.helpers[0], wave = Math.min(1, Math.max(0, (age - 55) / 130)), position2 = g.data.id === 20 ? 1080 - 70 * smooth(wave) : g.data.id === 18 ? 745 : g.data.id === 15 ? 1270 : 888, anchor = guideX(a, Math.min(v.w - (g.data.id === 20 ? 66 : 85), Math.max(86, position2 - left))), ledge = g.data.id >= 21 && perch(g, left, v.w, anchor), x = ledge || anchor, y = ledge ? 206 : 440, row = age || pose === 2 ? 2 : g.help >= 2 ? 1 : !still && g.ticks % 240 > 189 ? 3 : pose, frame = still ? 0 : Math.floor(g.ticks / 5) % 4;
+    return ledge ? v.draw("truck_parts", x, y + 61, 144, 30, 36, 128, 128) : v.draw("truck_parts", x, y + 78, 124, 23, 0, 256, 256, 0, 0.32), helper === "lempi" && row === 3 && v.draw("truck_parts", x - 66, y + 44, 100, 62, 35, 128, 128, 0, 0.68), v.draw("char_" + helper, x, y + 3 * beat, ledge ? 144 : 170, ledge ? 144 : 170, guideFrame(row, frame, x, g.next, left), 256, 256), g.data.id === 20 && v.draw("char_jamila", 1270 + 37 * smooth(wave) - left, 435 + 3 * beat, 170, 170, 12 + frame, 256, 256), { offset, closed };
   }
   function position(g, i, left, reduced) {
     return !g.data.dock || !onBed(g, i) ? i.x - left : g.departure && g.departure.age >= 224 || !g.arrived && arrivalTick(g) < 78 && !reduced ? null : i.x - left + dockOffset(g, reduced);
@@ -966,12 +1086,12 @@
       let now = ctx.currentTime;
       if (id.indexOf("h_") === 0) {
         this.horns.length === 2 && this.horns.shift().stop(), this.horns.push(source);
-        let balance = () => {
+        let balance2 = () => {
           for (let horn of this.horns) horn.level.gain.setTargetAtTime(1 / this.horns.length, ctx.currentTime, 4e-3);
         };
         source.level = gain, source.onended = () => {
-          this.horns = this.horns.filter((h) => h !== source), balance();
-        }, balance();
+          this.horns = this.horns.filter((h) => h !== source), balance2();
+        }, balance2();
       }
       return bus === "voice" && (this.line && delay && (this.line.level.gain.linearRampToValueAtTime(0, now + delay), this.line.stop(now + delay)), source.level = gain, this.line = source), source.start(now + delay), source;
     }
@@ -998,6 +1118,10 @@
   function unlocks(data) {
     let choices = paints.concat(horns, hats, lights.map((l) => l === "rainbow" ? "light:rainbow" : l));
     return choices.filter((k, i) => k !== "none" && data.stars.length >= unlockAt[i]).sort((a, b) => unlockAt[choices.indexOf(a)] - unlockAt[choices.indexOf(b)] || choices.indexOf(a) - choices.indexOf(b));
+  }
+  function collectBonus(g) {
+    for (let b of g.bonus)
+      b.got || b.z !== g.z || Math.abs(g.x - b.x) < 62 && (b.got = !0, b.tick = g.bonusTick = g.ticks, g.events.push("bonus"));
   }
 
   // src/core/save.js
@@ -1107,36 +1231,79 @@
     return listen(window, "resize", resize), listen(window, "orientationchange", resize), () => fingers.clear();
   }
 
-  // src/game/magnet.js
+  // src/game/objectives.js
+  var colors = {
+    apple: "red",
+    star: "yellow",
+    bear: "blue",
+    bricks: "green",
+    banana: "yellow",
+    blueberry: "blue",
+    ball: "red",
+    gift: "green",
+    cake: "red"
+  }, shapes = { apple: "round", ball: "round", star: "star", bricks: "square", gift: "square", bear: "heart" }, color = (i) => i.color || colors[i.symbol], shape = (i) => i.shape || shapes[i.symbol];
+  function prepareObjectives(g, replay) {
+    let d = g.data;
+    g.checks = (d.checks || []).map((c) => Object.assign({ check: !0 }, c));
+    let order = replay && d.replayOrder || d.order;
+    g.steps = order ? order.map((step) => [].concat(step).map((k) => g.slots[k])) : [g.slots], g.cards = [].concat(...g.steps);
+  }
+  function inspection(g) {
+    return g.checks.find((c) => !c.full);
+  }
+  function current(g) {
+    return g.steps.find((step) => step.some((s) => !s.full)) || [];
+  }
+  function matches(d, i, s) {
+    return d.sort === "color" ? !!color(i) && color(i) === color(s) : d.sort === "shape" ? !!shape(i) && shape(i) === shape(s) : d.sort === "colorShape" ? color(i) === color(s) && shape(i) === shape(s) : d.sort === "size" && s.symbol === "gift" ? i.symbol === "gift" && i.size === s.size : i.symbol === s.symbol && i.color === s.color;
+  }
+  function waiting(g, s) {
+    return !g.data.stackOrder || !s || !s.z || s.full ? !1 : g.slots.some((o) => o.x === s.x && o.z < s.z && !o.full);
+  }
+  function blocked(g, t) {
+    return !g.hasObstacle && !g.gates.length ? !1 : g.gates.some((k) => k.open < 1 && t.x >= k.x) || g.items.some((i) => i.obstacle && !i.home && i !== t && i !== g.load && (i.x === t.x || i.blocksX === t.x));
+  }
+  function fits(g, i, s) {
+    return !(!i || i.home || i.consumed || i.queued || s.full || inspection(g) || blocked(g, s) || !matches(g.data, i, s) || waiting(g, s) || !current(g).includes(s) || i.weight === "heavy" && s.z !== 0 || i.fragile && !s.fragile && (!s.z || g.slots.some((o) => o.x === s.x && o.z > s.z)));
+  }
   function covered(g, item) {
     return item.z >= 2 ? !1 : g.items.some((o) => o !== item && o !== g.load && !o.home && !o.queued && Math.abs(o.x - item.x) < 2 && o.z > item.z);
   }
-  function waiting(g, slot) {
-    if (!g.data.stackOrder || !slot || !slot.z || slot.full) return !1;
-    let below = g.slots.find((s) => s !== slot && s.x === slot.x && s.z === slot.z - 1);
-    return !!below && !below.full;
+  function ready(g, i) {
+    return current(g).some((s) => fits(g, i, s));
   }
+  function pickups(g) {
+    let check = inspection(g);
+    if (check) return [check];
+    let list = g.items.filter((i) => !i.home && !i.queued && !covered(g, i) && !blocked(g, i)), crate = list.find((i) => i.obstacle);
+    if (crate) return [crate];
+    if (g.data.free) return list;
+    let direct = list.filter((i) => ready(g, i)), movable = list.filter((i) => !direct.includes(i) && (!direct.length && i.belt || g.items.some((o) => o.x === i.x && o.z < i.z && !o.home && !o.queued && ready(g, o))));
+    return direct.concat(movable);
+  }
+  function satisfied(g) {
+    return !g.data.free && !inspection(g) && g.items.every((i) => i.home) && g.slots.every((s) => s.full) && g.combos.every((c) => c.complete) && g.switches.every((s) => s.pressed);
+  }
+
+  // src/game/magnet.js
   function targets(g) {
     if (!g.load) return pickups(g);
     if (g.data.free) return towerTargets(g);
-    let pads = g.switches.filter((s) => !s.pressed);
-    return pads.length ? pads : g.slots.filter((s) => canPlace(g, s) && fits(g, g.load, s) && !waiting(g, s));
-  }
-  function pickups(g) {
-    let list = g.items.filter((i) => !i.home && !i.queued && !covered(g, i) && !blocked(g, i)), crate = list.find((i) => i.obstacle);
-    if (crate) return [crate];
-    if (!g.data.stackOrder) return list;
-    let ready = list.filter((i) => g.slots.some((s) => fits(g, i, s) && !waiting(g, s)));
-    if (ready.length) return ready;
-    let blocking = list.filter((i) => g.items.some((o) => o !== i && !o.home && o !== g.load && Math.abs(o.x - i.x) < 2 && o.z < i.z));
-    return blocking.length ? blocking : list;
+    let pads = g.switches.filter((s) => canPlace(g, s));
+    return pads.length ? pads : g.slots.filter((s) => canPlace(g, s) && fits(g, g.load, s));
   }
   function parkSpot(g) {
-    let busy = g.items.filter((i) => i !== g.load && !i.consumed).map((i) => i.x).concat(g.slots.map((s) => s.x)), lo = feel.edge + feel.reach, hi = gateLimit(g) - feel.reach, candidates = [g.x, lo, hi], zones = noParking(g);
+    let busy = g.items.filter((i) => i !== g.load && !i.consumed).map((i) => i.x).concat(g.slots.map((s) => s.x)), lo = feel.edge + feel.reach, hi = gateLimit(g) - feel.reach, candidates = [g.x, lo, hi, feel.edge - feel.reach, gateLimit(g) + feel.reach], zones = noParking(g);
     for (let x of busy) candidates.push(x - 150, x + 150);
     for (let zone of zones) candidates.push(zone.left, zone.right);
-    let free = candidates.filter((x) => x >= lo && x <= hi && busy.every((b) => Math.abs(b - x) >= 150) && !zones.some((zone) => x > zone.left + 1e-7 && x < zone.right - 1e-7));
-    return free.sort((a, b) => Math.abs(a - g.x) - Math.abs(b - g.x)), { x: free.length ? free[0] : g.width / 2, z: 0, park: !0 };
+    let free = candidates.filter((x) => floorAllowed(g, x, zones) && busy.every((b) => Math.abs(b - x) >= 150));
+    if (!free.length) {
+      for (let x of busy) candidates.push(x - feel.clearance, x + feel.clearance);
+      free = candidates.filter((x) => floorAllowed(g, x, zones));
+    }
+    let cost = (x) => Math.abs(x - g.x) + (x < lo || x > hi ? g.width : 0);
+    return free.sort((a, b) => cost(a) - cost(b)), free.length ? { x: free[0], z: 0, park: !0 } : null;
   }
   function approachingLift(g, dir) {
     if (!g.data.lift || !g.load || g.platform || g.job || g.lock || g.auto && g.auto.drop) return null;
@@ -1151,7 +1318,7 @@
   }
   function nearby(g, dir, manual = !1) {
     let radius = g.help >= 3 ? feel.expanded : (g.load ? feel.delivery : feel.pickup) + (g.mini ? 18 : 0), best = null, nearest = 1 / 0, list = targets(g);
-    !list.length && g.load && !g.data.free && list.push(g.parking);
+    !list.length && g.load && !g.data.free && g.parking && list.push(g.parking);
     for (let t of list) {
       let gap = (t.x - g.tip) * dir;
       if (!manual && (gap < -1e-7 && !t.park || t === g.ignore)) continue;
@@ -1174,7 +1341,7 @@
     if (!t) return "right";
     if (g.platform) return "down";
     if (t.lift) return g.x > g.data.lift.x ? "left" : "right";
-    let z = t.z;
+    let z = travelHeight(g, t);
     return g.data.world > 1 && z !== g.z ? z > g.z ? "up" : "down" : approachDirection(g, destination(g, t)) < 0 ? "left" : "right";
   }
 
@@ -1193,33 +1360,29 @@
   }
   function noParking(g) {
     let d = g.data, zones = [], add = (left, right, kind) => zones.push({ left: left - half, right: right + half, kind });
-    hasTruck(g) && add(truck2.left, truck2.right, "truck");
+    add(-half, 0, "edge"), add(g.width, g.width + half, "edge"), hasTruck(g) && add(truck2.left, truck2.right, "truck");
     for (let s of g.slots || d.slots) s.type !== "truck" && add(s.x - 86, s.x + 86, "shelf");
     for (let i of d.items) i.z > 0 && i.type !== "truck" && add(i.x - 86, i.x + 86, "shelf");
-    d.conveyor && add(d.conveyor.from - 40, d.conveyor.to + 40, "machine");
-    for (let k of d.gates || []) (g.gates || []).some((o) => o.x === k.x && o.open >= 1) || add(k.x - 50, k.x + 50, "machine");
+    for (let c of d.checks || []) add(c.x - 86, c.x + 86, "shelf");
+    d.lift && add(d.lift.x - 125, d.lift.x + 125, "machine"), d.conveyor && add(d.conveyor.from - 40, d.conveyor.to + 40, "machine");
+    for (let k of d.gates || [])
+      add(k.x - 50, k.x + 50, "machine");
     for (let k of d.switches || []) add(k.x - 75, k.x + 75, "machine");
     return d.kitchen && add(1783, 1957, "machine"), zones;
   }
   function vehicleAt(g, x) {
     return overTruck(g, x);
   }
-  function canReturn(g, x) {
-    let i = g.load;
-    if (!i || vehicleAt(g, x)) return !1;
-    let index = g.items.indexOf(i), start = g.data.items[index];
-    return !!start && !start.belt && !start.z && start.x === x && !g.data.slots.some((s) => Math.abs(s.x - x) < 86);
-  }
   function floorAllowed(g, x, zones) {
-    return isFinite(x) ? canReturn(g, x) ? !0 : !(zones || noParking(g)).some((k) => x > k.left + 1e-7 && x < k.right - 1e-7) : !1;
+    return !isFinite(x) || x < feel.edge - feel.reach || x > g.width - feel.edge + feel.reach || g.gates.some((k) => k.open < 1 && x >= k.x) || g.items.some((i) => i !== g.load && !i.consumed && !i.queued && !i.z && Math.abs(i.x - x) < feel.clearance - 1e-7) || g.load && g.load.obstacle && Math.abs(g.load.blocksX - x) < feel.clearance || g.ball && !g.ball.resting && !g.ball.home && g.ball !== g.load && x > Math.min(...g.ball.stops) - feel.clearance && x < Math.max(...g.ball.stops) + feel.clearance ? !1 : !(zones || noParking(g)).some((k) => x > k.left + 1e-7 && x < k.right - 1e-7);
   }
   function towerBase(g, x, z) {
     if (!g.data.free || z < 1 || z > 2 || overTruck(g, x)) return null;
     let base = g.items.find((i) => i !== g.load && !i.consumed && !i.queued && i.x === x && i.z === z - 1);
-    return !base || base.slot && !base.slot.tower || g.items.some((i) => i !== g.load && !i.consumed && i.x === x && i.z >= z) ? null : floorAllowed(g, x) ? base : null;
+    return !base || base.slot && !base.slot.tower || g.items.some((i) => i !== g.load && !i.consumed && i.x === x && i.z >= z) || noParking(g).some((k) => x > k.left && x < k.right) ? null : base;
   }
   function canPlace(g, s) {
-    return !s || !g.load ? !1 : g.switches.includes(s) ? !s.pressed : g.slots.includes(s) ? !s.full && realSlot(s, hasTruck(g)) : s.tower ? !s.full && !!towerBase(g, s.x, s.z) : !1;
+    return !s || !g.load ? !1 : g.switches.includes(s) ? !s.pressed && !s.z && !overTruck(g, s.x) : g.slots.includes(s) ? !s.full && realSlot(s, hasTruck(g)) : s.tower ? !s.full && !!towerBase(g, s.x, s.z) : !1;
   }
   function refuseCue(g) {
     g.load.wiggle = g.ticks, g.refused = g.ticks, g.events.indexOf("wrong") < 0 && g.events.push("wrong");
@@ -1252,11 +1415,8 @@
     if (g.hasObstacle = g.items.some((i) => i.obstacle), g.mode = mode, g.mini = mode === "mini", g.wobble = g.platform = g.bump = 0, g.switches = (d.switches || []).map(copy), g.gates = (d.gates || []).map((s) => Object.assign({ open: 0 }, s)), g.patrols = (d.patrols || []).map((p) => Object.assign({ x: p.minX, dir: 1, wait: 0 }, p)), g.combos = (d.combos || []).map((c) => Object.assign({ count: 0 }, c)), d.conveyor) for (let i of g.items) i.belt && (i.queued = !0, i.x = d.conveyor.to, i.beltX = d.conveyor.from);
     d.free && (g.arrived = !0);
   }
-  function wobble(g) {
-    g.load && g.load.fragile && !g.wobble && (g.wobble = g.mini ? 24 : 48, g.shaken = !0, g.events.push("bounce"));
-  }
   function velocityTime(g, dir) {
-    return dir ? feel.accelerate * (g.load && g.load.weight === "heavy" ? 1.5 : 1) : g.data.ice ? g.mini ? 0.34 : 0.62 : feel.brake;
+    return dir ? feel.accelerate * (g.load && g.load.weight === "heavy" ? 1.5 : 1) : g.data.ice ? g.mini ? 0.34 : 0.62 : feel.brake * (g.load && g.load.weight === "heavy" ? 1.5 : 1);
   }
   function impact(g) {
     g.bump = 18, g.v = 0, g.events.push("pillow"), wobble(g);
@@ -1282,14 +1442,8 @@
       p.yielding = Math.max(0, Math.min(1, (p.yielding || 0) + (p.met || parked ? 1 : -1) / 25)), p.wait ? (p.wait--, g.auto && (g.v = 0)) : (p.x += p.dir * p.speed * (g.mini ? 0.65 : 1) / 60, (p.x >= p.maxX || p.x <= p.minX) && (p.x = p.dir > 0 ? p.maxX : p.minX, p.dir *= -1));
     }
   }
-  function blocked(g, t) {
-    return !g.hasObstacle && !g.gates.length ? !1 : g.gates.some((k) => k.open < 1 && t.x >= k.x) || g.items.some((i) => i.obstacle && !i.home && i !== t && i !== g.load && (i.x === t.x || i.blocksX === t.x));
-  }
-  function fits(g, i, s) {
-    return !(s.full || s.symbol !== i.symbol || blocked(g, s) || i.weight === "heavy" && s.z !== 0 || i.fragile && !s.fragile && (!s.z || g.slots.some((o) => o.x === s.x && o.z > s.z)));
-  }
   function finishDrop(g, s) {
-    if (!canPlace(g, s)) return !1;
+    if (!canPlace(g, s) || s.z !== g.z || Math.abs(g.tip - s.x) > 0.01 || s.lift && g.platform !== 140 * s.z || !g.data.free && !g.switches.includes(s) && !fits(g, g.load, s)) return !1;
     let i = g.load;
     if (i.x = s.x, i.z = s.z, g.data.free)
       i.slot = s, s.full = !0;
@@ -1298,12 +1452,19 @@
     else {
       i.home = s.full = !0, i.delivered = s.type;
       let combo = g.combos.find((c) => c.type === s.type && c.x === s.x);
-      combo && (i.consumed = !0, ++combo.count === combo.parts.length && (combo.complete = !0, g.events.push("bonus"), combo.result && g.items.push({ symbol: combo.result, x: s.x, z: 0, size: 1 })));
+      combo && (i.consumed = !0, ++combo.count === combo.parts.length && (combo.complete = !0, g.events.push("bonus"), combo.result && g.items.push({
+        symbol: combo.result,
+        x: s.x,
+        z: 0,
+        size: 1,
+        fragile: combo.result === "cake",
+        stackHeight: combo.result === "parcel" ? 2 : 1
+      })));
     }
     return !0;
   }
   function completed(g) {
-    g.done = !g.data.free && g.items.every((i) => i.home) && g.slots.every((s) => s.full), g.done && !g.mini && !g.shaken && g.items.some((i) => i.fragile) && (g.smoothBonus = !0, g.events.push("bonus")), g.events.push(g.done ? "done" : g.data.free ? "parked" : "home");
+    g.done = satisfied(g), g.done && !g.mini && !g.shaken && g.items.some((i) => i.fragile) && (g.smoothBonus = !0, g.events.push("bonus")), g.events.push(g.done ? "done" : g.data.free ? "parked" : "home");
   }
   function ride(g, to, target) {
     g.v = g.pause = 0, target && (g.held = 0), !to && g.lock && (g.ignore = g.lock), g.lock = g.auto = null, g.start("ride", 0.55 * Math.abs(to - g.z), target), g.job.to = to, g.events.push(to > g.z ? "raise" : "lower");
@@ -1313,7 +1474,7 @@
   }
   function liftButton(g, up) {
     let l = g.data.lift;
-    return !l || Math.abs(g.x - l.x) > 24 || g.job || g.lock && (!up || !g.load) || !g.platform && g.z ? !1 : up && g.z < 2 || !up && g.z > 0 ? (g.x = l.x, ride(g, g.z + (up ? 1 : -1)), !0) : !1;
+    return l && !g.platform && !g.load && g.next && g.next.z || !l || Math.abs(g.x - l.x) > 24 || g.job || g.lock && (!up || !g.load) || !g.platform && g.z ? !1 : up && g.z < 2 || !up && g.z > 0 ? (g.x = l.x, ride(g, g.z + (up ? 1 : -1)), !0) : !1;
   }
   function towerTargets(g) {
     let list = g.slots.filter((s) => !s.full && (!g.load || canPlace(g, s)));
@@ -1324,9 +1485,9 @@
 
   // src/game/special.js
   function randomPlay(data, random) {
-    let pool = symbols.slice(), items = data.items.map((pos) => {
+    let pool = symbols.slice(), items = data.items.map((pos, k) => {
       let symbol = pool.splice(Math.floor(random() * pool.length), 1)[0];
-      return Object.assign({ symbol, size: 1 }, pos);
+      return Object.assign({ symbol, size: 1, stackHeight: k === 2 ? 2 : 1 }, pos);
     });
     return Object.assign({}, data, { items });
   }
@@ -1350,13 +1511,8 @@
 
   // src/game/level.js
   var clamp = (x, lo, hi) => Math.max(lo, Math.min(x, hi)), approach = (x, to, step) => x + clamp(to - x, -step, step), copy2 = (o) => Object.assign({}, o), Level = class {
-    constructor(data, mode = "master") {
-      this.data = data, this.width = data.width, this.x = data.start, this.dir = data.dir, this.v = this.held = this.z = this.ticks = this.help = this.idle = this.pause = 0, this.items = data.items.map(copy2), this.slots = data.slots.filter((s) => realSlot(s, !!data.dock || data.slots.some((o) => o.type === "truck"))).map(copy2), this.load = this.lock = this.ignore = this.released = this.job = this.auto = null, this.done = !1, this.events = [], this.cat = this.items.find((i) => i.motion === "unto"), this.ball = this.items.find((i) => i.motion === "bounce"), this.wake = -300, this.bounceTick = 0, prepare(this, mode), this.bonus = (data.bonus || []).slice(0, this.mini ? 1 : 1 / 0).map((b) => Object.assign({ got: !1 }, b)), this.bonusTick = -1e3, this.progress();
-    }
-    // Bonus stars: drive past one with the forks at its height to collect it.
-    collectBonus() {
-      for (let b of this.bonus)
-        b.got || b.z !== this.z || Math.abs(this.x - b.x) < 62 && (b.got = !0, b.tick = this.bonusTick = this.ticks, this.events.push("bonus"));
+    constructor(data, mode = "master", replay = !1) {
+      this.data = data, this.width = data.width, this.x = data.start, this.dir = data.dir, this.v = this.held = this.z = this.ticks = this.help = this.idle = this.pause = 0, this.items = data.items.map(copy2), this.slots = data.slots.filter((s) => realSlot(s, !!data.dock || data.slots.some((o) => o.type === "truck"))).map(copy2), this.load = this.lock = this.ignore = this.released = this.job = this.auto = null, this.done = !1, this.events = [], this.cat = this.items.find((i) => i.motion === "unto"), this.ball = this.items.find((i) => i.motion === "bounce"), this.wake = -300, this.bounceTick = 0, prepare(this, mode), prepareObjectives(this, replay), this.bonus = (data.bonus || []).slice(0, this.mini ? 1 : 1 / 0).map((b) => Object.assign({ got: !1 }, b)), this.bonusTick = -1e3, this.progress();
     }
     get tip() {
       let a = this.job;
@@ -1378,7 +1534,7 @@
       let target = this.forkTarget;
       if (target) return target;
       if (this.auto && this.auto.target && !this.auto.drop && targets(this).includes(this.auto.target)) return this.auto.target;
-      let cost = (t) => Math.abs(t.x - this.tip) + Math.abs(t.z - this.z) * 140, list = targets(this).sort((a, b) => cost(a) - cost(b));
+      let cost = (t) => Math.abs(t.x - this.tip) + Math.abs(t.z - this.z) * 140 + (!this.load && !this.data.free && !ready(this, t) ? this.width : 0), list = targets(this).sort((a, b) => cost(a) - cost(b));
       return !list.length && this.load && !this.data.free ? this.parking : list[0] || this.items.find((i) => i.queued) || this.items.find((i) => !i.home) || this.job && this.job.delivered;
     }
     get parking() {
@@ -1409,11 +1565,11 @@
       this.gateBumped = !1, this.held = this.v = this.pause = 0, this.auto = null, this.job && this.job.kind === "snap" && (this.job = null), this.job && (this.job.fork = this.job.align = null);
     }
     drive(dir) {
-      dir !== this.held && (this.gateBumped = !1), dir * this.v < -(this.mini ? 245 : 190) && !this.lock && wobble(this), this.auto = null, dir ? this.released = null : this.held && this.ignore && nearby(this, this.dir, !0) === this.ignore && (this.released = this.ignore), this.held = dir, dir && this.dir !== dir && (this.pause = 0);
+      dir !== this.held && (this.gateBumped = !1), dir !== this.held && reverse(this, dir), this.auto = null, dir ? this.released = null : this.held && this.ignore && nearby(this, this.dir, !0) === this.ignore && (this.released = this.ignore), this.held = dir, dir && this.dir !== dir && (this.pause = 0);
     }
     go(x, target) {
       if (!this.done) {
-        if (this.held = 0, this.pause = 0, this.released = null, this.platform && !this.job && !this.lock) {
+        if (reverse(this, Math.sign(x - this.x)), this.held = 0, this.pause = 0, this.released = null, this.platform && !this.job && !this.lock) {
           ride(this, 0);
           return;
         }
@@ -1427,16 +1583,17 @@
           this.ignore = null;
           let snapping = this.job && this.job.kind === "snap" && this.job.target === target;
           this.lock === target || snapping ? (this.auto = null, this.v = 0) : this.auto = destination(this, target);
-        } else target && !this.load && !target.queued && !target.home && this.items.includes(target) ? this.rejectPickup(target) : (x = clamp(x, feel.edge, gateLimit(this)), this.auto = { x, dir: Math.sign(x - this.x) || this.dir });
+        } else target && this.load && this.slots.includes(target) ? (this.wrongSlot = target, this.events.push("wrong")) : target && !this.load && !target.queued && !target.home && this.items.includes(target) ? this.rejectPickup(target) : (x = clamp(x, feel.edge, gateLimit(this)), this.auto = { x, dir: Math.sign(x - this.x) || this.dir });
       }
     }
     magic() {
       if (!(this.data.free || this.help < 4 || this.done || this.job || this.auto)) {
-        if (this.events.push("magic"), this.stop(), this.forkTarget) this.fork(!this.load);
+        if (this.events.push("magic"), this.stop(), !this.load && this.gates.some((k) => k.open < 1) && this.switches.every((s) => s.pressed)) return this.start("wait", 0.6);
+        if (this.forkTarget) this.fork(!this.load);
         else if (this.platform) ride(this, 0);
         else if (this.next) {
-          let z = this.next.lift ? 0 : this.next.z;
-          z !== this.z ? this.fork(z > this.z) : this.go(this.next.x, this.next);
+          let z = travelHeight(this, this.next);
+          z !== this.z ? this.fork(z > this.z) : (this.go(this.next.x, this.next), this.auto && (this.auto.gentle = !0));
         }
       }
     }
@@ -1453,7 +1610,7 @@
         if (target) this.snap(target);
         else if (up) {
           let box3 = unreadyBox(this);
-          if (box3 && this.next.z <= this.z) return this.rejectPickup(box3);
+          if (box3 && this.next && this.next.z <= this.z) return this.rejectPickup(box3);
         }
       }
       if (this.job && (this.job.kind === "snap" || this.job.kind === "turn") && (this.job.fork = { up }), this.job || !up && this.load && !prepareDrop(this)) return;
@@ -1472,7 +1629,7 @@
       this.start(kind, feel.lift * (slow && slow.weight === "heavy" ? 1.25 : 1), this.lock);
     }
     snap(t) {
-      this.load && !t.park && !canPlace(this, t) || (this.v = 0, this.ignore = null, t.lift && !this.platform && (this.z || this.dir < 0) ? (this.dir < 0 ? this.start("turn", feel.turn) : this.start("lower", feel.lift), this.job.align = t) : this.start("snap", feel.snap, t), this.auto = null);
+      this.load && !t.park && (!canPlace(this, t) || !targets(this).includes(t)) || (this.v = 0, this.ignore = null, t.lift && !this.platform && (this.z || this.dir < 0) ? (this.dir < 0 ? this.start("turn", feel.turn) : this.start("lower", feel.lift), this.job.align = t) : this.start("snap", feel.snap, t), this.auto = null);
     }
     animate(dt) {
       let a = this.job;
@@ -1483,6 +1640,10 @@
             this.dir *= -1, this.ignore = null, a.align && this.snap(a.align), a.fork && this.fork(a.fork.up);
             break;
           case "snap":
+            if (a.target.check) {
+              !this.load && a.target === inspection(this) && this.z === a.target.z && (a.target.full = !0, this.held = this.pause = 0, this.events.push("chime"), completed(this), this.progress());
+              return;
+            }
             if (a.target.lift && !this.platform) {
               ride(this, a.target.z, a.target);
               return;
@@ -1506,7 +1667,7 @@
             this.load = this.lock = null, this.platform || completed(this), this.platform && (ride(this, 0), this.job.delivered = a.target), this.progress();
             break;
           case "floor":
-            if (!floorAllowed(this, this.tip) || this.platform) {
+            if (!floorAllowed(this, this.tip) || this.platform || this.z) {
               this.lock = null, refuseDrop(this);
               break;
             }
@@ -1520,12 +1681,12 @@
     tick() {
       if (this.done) return;
       let dt = 1 / 60;
-      if (this.ticks++, (this.data.conveyor || this.patrols.length || this.gates.length || this.bump || this.wobble) && machinery(this), this.collectBonus(), (this.ball || this.cat) && specials(this), this.assist(), this.previousX = this.x, this.job) {
+      if (this.ticks++, (this.data.conveyor || this.patrols.length || this.gates.length || this.bump || this.wobble) && machinery(this), balance(this), collectBonus(this), (this.ball || this.cat) && specials(this), this.assist(), this.previousX = this.x, this.job) {
         let moving = ["raise", "lower"].includes(this.job.kind) && !this.job.align;
         if (this.animate(dt), !moving) return;
       }
       let a = this.auto;
-      if (this.bump || a && this.patrols.some((p) => p.wait)) return;
+      if (this.recover || this.bump || a && this.patrols.some((p) => p.wait)) return;
       let dir = a ? approachDirection(this, a) : this.held;
       if (this.pause > 1e-8 && (!dir || dir === this.dir)) {
         this.pause -= dt;
@@ -1566,7 +1727,7 @@
         this.auto = null, this.v = 0, a.drop && this.fork(!1);
         return;
       }
-      let old = this.v, velocity = a ? Math.sign(a.x - this.x) * feel.speed : dir * feel.speed;
+      let old = this.v, velocity = (a ? Math.sign(a.x - this.x) : dir) * speedLimit(this);
       this.v = approach(this.v, velocity, feel.speed * dt / velocityTime(this, dir));
       let dx = this.v * dt, x = a ? approach(this.x, a.x, Math.abs(dx)) : this.x + dx;
       if (this.gates.length && x > gateLimit(this) && this.gates.some((k) => k.open < 1)) {
@@ -1578,13 +1739,13 @@
   };
 
   // src/core/scene-assets.js
-  function sceneAssets(name, data, paint) {
+  function sceneAssets(name, data, paint2) {
     let keys = scenes[name];
     if (name === "play" && data.world > 1) {
       let world = "w" + theme(data.world);
       keys = keys.filter((k) => k !== "char_hilma" && k !== "char_otso").map((k) => k.replace("_w1", "_" + world)).concat(data.helpers.map((h) => "char_" + h)), (data.world >= 4 || data.free) && (keys[keys.indexOf("shelf_a")] = "shelf_b"), data.id === 20 && (keys = keys.filter((k) => k !== "fg_w5")), data.evening && keys.push("bg_evening"), data.dock && keys.push("rekku"), data.world >= 3 && keys.push("cargo_b"), data.items.some((i) => i.motion === "unto") && keys.push("char_unto");
     }
-    return common.concat(keys.map((k) => k === "truck_sun" ? "truck_" + paint : k));
+    return common.concat(keys.map((k) => k === "truck_sun" ? "truck_" + paint2 : k));
   }
 
   // src/screens/layout.js
@@ -1654,6 +1815,10 @@
 
   // src/screens/expansion.js
   var art = { cake: 11, flower: 12, crate: 15, bow: 28, parcel: 29 }, stickers = [11, 26, 15, 23, 12, 22, 44, 21, 30, 29, 45, 47];
+  function paint(v, item, x, y, w, angle = 0) {
+    let k = { yellow: 48, red: 49, blue: 50, green: 51 }[color(item)];
+    v.draw("ui_b", x, y, w, w, k, 128, 128, angle);
+  }
   function prop(v, k, x, y, w, h = w, angle = 0, alpha = 1) {
     v.draw("props_exp", x, y, w, h, k, 128, 128, angle, alpha);
   }
@@ -1681,8 +1846,8 @@
   }
   function machines(a, badge2) {
     let g = a.game, v = a.view, left = a.camera, d = g.data, t = a.prefs.reduced ? 0 : g.ticks;
-    if (d.world === 11 && prop(v, 45, 715 - left, 247 + 5 * Math.sin(t / 30), 112), d.ice) for (let i = 0; i < 5; i++)
-      prop(v, 20, 208 + 404 * i - left, 572, 426, 108, 0, 0.76 + 0.14 * Math.sin(i + t / 18));
+    if (d.id === 32 && prop(v, 45, 715 - left, 247 + 5 * Math.sin(t / 30), 112), d.ice) for (let i = 0; i < 3; i++)
+      prop(v, 20, 344 + 680 * i - left, 572, 700, 108, 0, 0.76 + 0.14 * Math.sin(i + t / 18));
     if (d.lift) {
       let x = d.lift.x - left;
       prop(v, 14, x, 381, 172, 397), prop(v, 13, x, 577 - g.platform, 250, 57);
@@ -1690,14 +1855,14 @@
     for (let p of g.switches) prop(v, p.pressed ? 17 : 16, p.x - left, 560, 150, 76);
     for (let k of g.gates) prop(v, k.open === 1 ? 19 : 18, k.x - left, 435 - 214 * smooth(k.open), 104, 275 - 170 * k.open);
     if (d.conveyor) {
-      let b = d.conveyor, dx = (b.to - b.from) / 2, frame = g.beltRunning ? Math.floor(t / (g.mini ? 16 : 10)) % 2 : 0;
-      for (let i = 0; i < 3; i++) prop(v, 30 + frame, b.from + i * dx - left, 568, dx + 18, 56);
+      let b = d.conveyor, dx = (b.to - b.from + 80) / 2, frame = g.beltRunning ? Math.floor(t / (g.mini ? 16 : 10)) % 2 : 0;
+      for (let i = 0; i < 2; i++) prop(v, 30 + frame, b.from - 40 + (i + 0.5) * dx - left, 568, dx + 4, 56);
     }
     for (let c of g.combos) {
       let x = c.x - left;
-      if (prop(v, c.type === "packing" ? 27 : [24, 25, 43, 26][c.count], x, 508, 145), !c.complete) {
-        let orders = g.slots.filter((s) => s.type === c.type && !s.full);
-        orders.forEach((s, i) => badge2(v, s.symbol, x + (i - (orders.length - 1) / 2) * 54, 398 + 4 * Math.sin(t / 12), 51));
+      if (prop(v, c.type === "packing" ? 27 : [24, 25, 43, 26, 26][c.count], x, 508, 145), !c.complete) {
+        let orders2 = g.slots.filter((s) => s.type === c.type && !s.full);
+        orders2.slice(0, 2).forEach((s, i) => badge2(v, s.symbol, x + (i - (Math.min(2, orders2.length) - 1) / 2) * 54, 398 + 4 * Math.sin(t / 12), 51));
       }
     }
     for (let p of g.patrols) {
@@ -1708,7 +1873,18 @@
   }
   function customCargo(a, i, x, y, angle, scale) {
     let g = a.game, v = a.view;
-    return i === g.load && g.wobble && (a.prefs.reduced || (angle += 0.14 * Math.sin(g.ticks * 0.65)), prop(v, 10, x, y - 140, 94)), (i.fragile || i.weight === "heavy") && prop(v, i.fragile ? 9 : 8, x - 45, y - 97, 54), art[i.symbol] === void 0 ? !1 : (prop(v, art[i.symbol], x, y - 56 * scale, 128 * scale, 122 * scale, angle), !0);
+    if (((g.items.length < 5 || i === g.load || i === g.lock) && i.fragile || i.weight === "heavy") && prop(v, i.fragile ? 9 : 8, x - 45, y - 97, 54), art[i.symbol] === void 0) return !1;
+    let n = i.stackHeight || 1, h = n === 1 ? 122 : 130 / n;
+    for (let j = 0; j < n; j++) prop(
+      v,
+      art[i.symbol],
+      x - j * h * angle,
+      y - (j * 0.86 + 0.46) * h * scale,
+      (n === 1 ? 128 : h * 1.35) * scale,
+      h * scale,
+      angle
+    );
+    return i.color && paint(v, i, x + 38, y - 26, 48), !0;
   }
   function guidance(a, tx, x, y, offset, beat) {
     let index = offset ? offset > 0 ? 33 : 32 : tx > a.view.w - 50 ? 32 : tx < 50 ? 33 : 35;
@@ -1744,12 +1920,12 @@
     for (let off of d ? [-38, 86] : [-94, 0]) v.draw("truck_parts", x + off, 432, 77, 77, 5 + d, 256, 256);
     for (let b of a.buttons()) {
       if (b.id.indexOf("choice") !== 0) continue;
-      let i = Number(b.id.slice(6)), paint = i < 6, active = i >= 18 ? a.prefs.light === lights[i - 18] : i >= 12 ? a.prefs.hat === hats[i - 12] : paint ? a.prefs.paint === paints[i] : a.prefs.horn === horns[i - 6];
+      let i = Number(b.id.slice(6)), paint2 = i < 6, active = i >= 18 ? a.prefs.light === lights[i - 18] : i >= 12 ? a.prefs.hat === hats[i - 12] : paint2 ? a.prefs.paint === paints[i] : a.prefs.horn === horns[i - 6];
       active && v.draw("fx", b.x, b.y, 161, 161, 7, 128, 128, 0.1 * bounce);
       let hidden = unlockAt[i] > a.prefs.stars.length;
       choice(
         v,
-        hidden ? 14 : i >= 12 ? i + 4 : paint ? i : i + 2,
+        hidden ? 14 : i >= 12 ? i + 4 : paint2 ? i : i + 2,
         b.x,
         b.y,
         a.held.has(b.id) ? 110 : 126,
@@ -1766,7 +1942,7 @@
       else {
         if (a.sound.play("s_paint"), a.prefs.paint === paints[i]) return;
         a.busy = !0;
-        let load = (paint) => a.view.load(sceneAssets("garage", null, paint), a.urls);
+        let load = (paint2) => a.view.load(sceneAssets("garage", null, paint2), a.urls);
         if (await load(paints[i])) a.prefs.paint = paints[i];
         else if (!await load(a.prefs.paint))
           return a.scene = null, a.busy = !1, a.open("map");
@@ -1793,7 +1969,7 @@
     }, document.getElementById("back").onclick = () => a.open("map");
   }
 
-  // src/screens/warehouse.js
+  // src/screens/orders.js
   function shelf(v) {
     return v.cache && v.cache.shelf_b ? "shelf_b" : "shelf_a";
   }
@@ -1803,6 +1979,46 @@
     let i = symbols.indexOf(symbol);
     i < 4 ? v.draw("ui_b", x, y, size, size, i, 256, 256, angle) : v.draw(shelf(v), x, y, 2 * size, 2 * size, i + 3, 256, 256, angle);
   }
+  function picture(g, v, i, x, y, w, angle = 0) {
+    let sort = g.data.sort;
+    if (i.obstacle) badge(v, i.symbol, x, y, w, angle);
+    else if (i.check)
+      prop(v, 14, x, y, w * 0.84, w * 1.14), prop(v, 5, x, y + (1 - i.z) * w * 0.36, w * 0.54);
+    else if (sort === "color") paint(v, i, x, y, w, angle);
+    else if (sort === "size" && i.symbol === "gift") {
+      let size = w * (0.82 + 0.24 * i.size);
+      v.draw("cargo_b", x, y, size, size, 15 + 3 * i.size, 200, 200, angle);
+    } else {
+      if (sort === "shape") {
+        let k = { square: 3, heart: 2, round: 0, star: 4 }[shape(i)];
+        v.draw("ui_b", x, y, w, w, k, 256, 256, angle);
+      } else badge(v, i.symbol, x, y, w, angle);
+      i.color && paint(v, i, x + w * 0.35, y + w * 0.3, w * 0.59);
+    }
+  }
+  function guideSlot(g, target) {
+    return !target || target.check || g.load ? target : target.obstacle ? g.switches[0] : current(g).find((s) => !s.full && !waiting(g, s) && matches(g.data, target, s));
+  }
+  function showHelp(a) {
+    let g = a.game;
+    return g.mini || g.data.id === 1 || g.help > 0 || g.ticks - a.wrong < 60;
+  }
+  function orders(a) {
+    let v = a.view, g = a.game, check = inspection(g), obstacle = g.items.find((i) => i.obstacle && !i.home), list = obstacle ? [obstacle] : check || !g.cards.length ? g.checks : g.cards, step = Math.min(122, (v.w - 370) / list.length), active = obstacle ? [obstacle] : check ? [check] : current(g), wrong = g.ticks - a.wrong < 50, focus = guideSlot(g, g.next);
+    list.forEach((s, i) => {
+      let x = v.w / 2 + (i - (list.length - 1) / 2) * step, next = active.includes(s) && !waiting(g, s), lit = !s.full && next && (obstacle || check || g.data.order || showHelp(a) && focus === s), y = lit ? 59 : 77;
+      if (s.full && g.data.world > 1) {
+        v.draw("ui_b", x, 76, 66, 66, 4, 256, 256);
+        return;
+      }
+      let angle = lit && wrong && !a.prefs.reduced ? 0.14 * Math.sin(g.ticks * 0.52) : 0;
+      lit && list.length < 6 && v.draw("fx", x, y, 118, 112, 7, 128, 128);
+      let w = Math.min(lit ? 96 : 85, step - 6);
+      (lit || list.length < 5) && v.draw(shelf(v), x, y, w, w + 12, s.full ? 1 : 0, 256, 256, angle, next ? 1 : 0.64), picture(g, v, s, x, y - 3, Math.min(w * 0.8, lit ? 71 : next ? 62 : 50), angle), s.full && v.draw("ui_b", x + 29, 103, 48, 48, 4, 256, 256);
+    });
+  }
+
+  // src/screens/warehouse.js
   function warehouse(a, pose, pulse) {
     let g = a.game, v = a.view, t = g.ticks, left = a.camera, still = a.prefs.reduced, helper = g.data.helpers[0];
     if (g.data.world >= 4 || g.data.free) {
@@ -1815,26 +2031,27 @@
           continue;
         }
         let lit = g.lock === slot, jiggle = !still && slot === g.wrongSlot && t - a.wrong < 45 ? 0.12 * Math.sin(t * 0.5) : 0;
-        if (badge(
+        if (picture(
+          g,
           v,
-          slot.symbol,
+          slot,
           slot.x - left + truck3.offset + (lit ? 64 : 0),
           feel.heights[slot.z] - (lit ? 108 : 59),
           (lit ? 48 : 85) * (slot === g.next ? pulse : 1),
           jiggle
-        ), waiting(g, slot)) {
+        ), !g.data.order && waiting(g, slot)) {
           let below = g.slots.find((s) => s.x === slot.x && s.z === slot.z - 1);
           if (below && below.symbol) {
             let bx = slot.x - left + truck3.offset;
-            badge(v, below.symbol, bx - 70, feel.heights[slot.z] - 30, 40), v.draw("ui_b", bx - 70, feel.heights[slot.z] - 74, 26, 26, 10, 256, 256);
+            picture(g, v, below, bx - 70, feel.heights[slot.z] - 30, 40), v.draw("ui_b", bx - 70, feel.heights[slot.z] - 74, 26, 26, 10, 256, 256);
           }
         }
       }
     } else {
       let hop = g.ball && a.ballTaken != null ? Math.min(1, (t - a.ballTaken) / 60) : 0, position2 = g.data.id === 12 ? 1060 : g.ball ? 904 - 220 * smooth(hop) : 752, x = g.data.free ? 1140 - left : guideX(a, Math.min(v.w - 93, Math.max(92, position2 - left))), jump = helper === "pomppu" && !still ? Math.max(0, Math.sin(t * Math.PI / 60), Math.sin(hop * Math.PI)) : 0, trick = t % 360 >= 315 && !still, row = jump > 0 || trick ? 3 : pose;
       g.help >= 2 && (row = 1);
-      let frame = still ? 0 : Math.floor(t / 5) % 4, bob = still ? 0 : Math.sin(t / 12), owl = helper === "oiva", y = owl ? 271 : 455, size = owl ? 152 : 165;
-      owl ? v.draw("truck_parts", x, 327, 145, 32, 36, 128, 128) : v.draw("truck_parts", x, y + 69, 115, 21, 0, 256, 256, 0, 0.3), v.draw(
+      let frame = still ? 0 : Math.floor(t / 5) % 4, bob = still ? 0 : Math.sin(t / 12), owl = helper === "oiva", y = owl && g.next && g.next.check ? 245 + 48 * (2 - g.next.z) : owl ? 271 : 455, size = owl ? 152 : 165;
+      owl ? v.draw("truck_parts", x, y + 56, 145, 32, 36, 128, 128) : v.draw("truck_parts", x, y + 69, 115, 21, 0, 256, 256, 0, 0.3), v.draw(
         "char_" + helper,
         x,
         y - 64 * jump + 3 * bob,
@@ -1846,23 +2063,30 @@
         helper === "siiri" && pose === 2 && !still ? Math.min(1, (t - a.homeTick) / 48) * Math.PI * 2 : 0
       );
     }
-    let columns = [];
-    for (let s of g.data.slots.concat(g.data.items.filter((i) => i.z > 0))) {
+    g.data.world < 4 && g.next && g.next.park && prop(v, 34, g.next.x - left, 563, 155, 60);
+    let checking = inspection(g), columns = [];
+    for (let s of g.checks.concat(g.data.slots, g.data.items.filter((i) => i.z > 0))) {
       if (["truck", "basket", "packing"].includes(s.type) || columns.includes(s.x)) continue;
       columns.push(s.x);
-      let high = Math.max.apply(null, g.data.slots.concat(g.data.items).filter((k) => k.x === s.x).map((k) => k.z)), cx = s.x - left;
+      let high = Math.max.apply(null, g.checks.concat(g.data.slots, g.data.items).filter((k) => k.x === s.x).map((k) => k.z)), cx = s.x - left;
       g.items.length < 4 && v.draw("truck_parts", cx, 564, 180, 31, 0, 256, 256, 0, 0.35);
       for (let z = 0; z <= high; z++) {
         let base = feel.heights[z], slot = g.slots.find((k) => k.x === s.x && k.z === z);
-        if (slot && slot.type === "table" ? v.draw("shelf_b", cx, base + 9, 183, 64, 13, 256, 256) : v.draw(shelf(v), cx, base - 64, 181, 154, slot && slot.full ? 12 : 11, 256, 256), !slot) continue;
+        slot && slot.type === "table" ? v.draw("shelf_b", cx, base + 9, 183, 64, 13, 256, 256) : v.draw(shelf(v), cx, base - 64, 181, 154, slot && slot.full ? 12 : 11, 256, 256);
+        let lamp = g.checks.find((c) => c.x === s.x && c.z === z);
+        if (lamp && (checking || !slot)) {
+          lamp === checking && v.draw(shelf(v), cx, base - 64, 149, 149, 6, 256, 256), lamp.full ? v.draw("ui_b", cx, base - 64, 83, 83, 4, 256, 256) : prop(v, lamp === checking ? 5 : 6, cx, base - 64, lamp === checking ? 87 : 52);
+          continue;
+        }
+        if (!slot || checking || g.cards.length >= 5 && g.data.order && !current(g).includes(slot)) continue;
         let lit = g.lock === slot;
         lit && v.draw(shelf(v), cx, base - 58, 154, 154, 6, 256, 256);
         let mistaken = slot === g.wrongSlot && t - a.wrong < 45;
         if (slot.symbol && (!slot.full || mistaken)) {
           let scale = g.next === slot ? pulse : 1, jiggle = mistaken && !still ? 0.12 * Math.sin(t * 0.5) : 0, beside = lit || slot.full;
-          if (slot.type === "table" ? (v.draw(shelf(v), cx, base - 78, 92, 112, 0, 256, 256), badge(v, slot.symbol, cx, base - 84, 58 * scale, jiggle)) : badge(v, slot.symbol, cx + (beside ? 65 : 0), base - (beside ? 104 : 67), (beside ? 47 : 84) * scale, jiggle), waiting(g, slot)) {
+          if (slot.type === "table" ? (v.draw(shelf(v), cx, base - 78, 92, 112, 0, 256, 256), picture(g, v, slot, cx, base - 84, 58 * scale, jiggle)) : picture(g, v, slot, cx + (beside ? 65 : 0), base - (beside ? 104 : 67), (beside ? 47 : 84) * scale, jiggle), !g.data.order && waiting(g, slot)) {
             let below = g.slots.find((s2) => s2.x === slot.x && s2.z === slot.z - 1);
-            below && below.symbol && (badge(v, below.symbol, cx - 62, base - 30, 40), v.draw("ui_b", cx - 62, base - 72, 26, 26, 10, 256, 256));
+            below && below.symbol && (picture(g, v, below, cx - 62, base - 30, 40), v.draw("ui_b", cx - 62, base - 72, 26, 26, 10, 256, 256));
           }
         }
       }
@@ -1876,10 +2100,64 @@
     }
   }
   function cargo(a, item, x, y, pulse) {
-    let g = a.game, v = a.view, idx = symbols.indexOf(item.symbol), loaded = item === g.load, lit = item === g.lock, still = a.prefs.reduced, turning = loaded && g.job && g.job.kind === "turn", sway = turning ? g.dir > 0 ? 1 : 2 : 0, gift2 = item.symbol === "gift", scale = item === g.next ? pulse : 1, angle = 0, wiggle = g.ticks - item.wiggle;
-    if (!still && wiggle < 30 && (!loaded || g.refused === item.wiggle) && (angle = 0.11 * Math.sin(wiggle * Math.PI / 6) * (1 - wiggle / 30)), !still && gift2 && turning && (angle = -g.dir * 0.09 * Math.sin(Math.PI * g.job.t)), !still && item.motion === "fruit" && loaded && (angle = 0.07 * Math.sin(g.ticks / 5) * g.v / feel.speed), !loaded && !item.home && y === 560 && v.draw("truck_parts", x, y, 124, 22, 0, 256, 256, 0, 0.3), !still && item === g.ball && !loaded && !item.home && !item.resting && (y -= g.ballHeight || 0), lit && v.draw(shelf(v), x, y - 51, 158, 158, 6, 256, 256), customCargo(a, item, x, y, angle, scale)) return;
-    let frame = gift2 ? 15 + item.size * 3 + (item.home ? 1 : lit ? 2 : 0) : idx % 4 * 5 + (item.home ? 3 : lit ? 4 : sway), under = !loaded && !item.home && covered(g, item);
-    v.draw(idx < 4 ? "cargo_a" : "cargo_b", x, y - 54 * scale, 124 * scale, 114 * scale, frame, 200, 200, angle, under ? 0.62 : 1), item === g.cat && nap(a, item, x, y), !item.home && !g.data.free && (loaded || lit || g.items.length < 4) && badge(v, item.symbol, x + (loaded ? g.dir : 1) * 39, y - 26, 36);
+    let g = a.game, v = a.view, idx = symbols.indexOf(item.symbol), loaded = item === g.load, lit = item === g.lock, still = a.prefs.reduced, turning = loaded && g.job && g.job.kind === "turn", sway = turning && !still ? g.dir > 0 ? 1 : 2 : 0, gift2 = item.symbol === "gift", scale = showHelp(a) && item === g.next ? pulse : 1, angle = 0, wiggle = g.ticks - item.wiggle;
+    if (!still && wiggle < 30 && (!loaded || g.refused === item.wiggle) && (angle = 0.11 * Math.sin(wiggle * Math.PI / 6) * (1 - wiggle / 30)), !still && gift2 && turning && (angle = -g.dir * 0.09 * Math.sin(Math.PI * g.job.t)), !still && item.motion === "fruit" && loaded && (angle = 0.07 * Math.sin(g.ticks / 5) * g.v / feel.speed), g.items.length < 5 && !loaded && !item.home && y === 560 && v.draw("truck_parts", x, y, 124, 22, 0, 256, 256, 0, 0.3), !still && item === g.ball && !loaded && !item.home && !item.resting && (y -= g.ballHeight || 0), lit && v.draw(shelf(v), x, y - 51, 158, 158, 6, 256, 256), loaded && g.sway && (still || (angle += g.sway * (g.lean || 1) * 0.27), !g.recover && (g.sway > 0.55 || g.wobble) && prop(v, 10, x, y - 132, 94), g.recover && prop(v, 47, x, y - 137, 55)), customCargo(a, item, x, y, angle, scale)) return;
+    let frame = gift2 ? 15 + item.size * 3 + (item.home ? 1 : lit ? 2 : 0) : idx % 4 * 5 + (item.home ? 3 : lit ? 4 : sway), under = !loaded && !item.home && covered(g, item), n = item.stackHeight || 1, h = n === 1 ? 114 : 130 / n;
+    for (let j = 0; j < n; j++)
+      v.draw(
+        idx < 4 ? "cargo_a" : "cargo_b",
+        x - j * h * angle,
+        y - (j * 0.88 + 0.48) * h * scale,
+        (n === 1 ? 124 : h * 1.32) * scale,
+        h * scale,
+        frame,
+        200,
+        200,
+        angle,
+        under ? 0.62 : 1
+      );
+    item === g.cat && nap(a, item, x, y), g.data.sort === "colorShape" ? !item.home && item.color && paint(v, item, x + 39, y - 24, 48) : !item.home && !g.data.free && (g.data.sort || g.items.length < 5 && (loaded || lit || g.items.length < 4)) && picture(g, v, item, x + (loaded ? g.dir : 1) * 44, y - 24, g.data.sort ? 46 : 36);
+  }
+
+  // src/screens/music.js
+  function musicSpot(bounds, w, h, regions) {
+    let xs = [bounds.right - 165 - w, bounds.right - 5 - w, bounds.left + 5], ys = [bounds.top + 4];
+    for (let r of regions)
+      xs.push(r.left - 5 - w, r.right + 5), ys.push(r.bottom + 5);
+    for (let y of ys) for (let x of xs)
+      if (!(x < bounds.left || x + w > bounds.right || y < bounds.top || y + h > bounds.bottom) && !regions.some((r) => x + w + 5 > r.left && x - 5 < r.right && y + h + 5 > r.top && y - 5 < r.bottom))
+        return { x, y };
+    return null;
+  }
+  function placeMusic(a) {
+    if (typeof document == "undefined" || !document.getElementById) return;
+    let m = document.getElementById("eeg-music-btn");
+    if (!m || !a.scene) return;
+    let v = a.view, c = v.canvas.getBoundingClientRect(), bounds = document.getElementById("viewport").getBoundingClientRect(), box3 = m.getBoundingClientRect(), regions = [];
+    if (!v.portrait) {
+      let add = (x, y, w, h) => regions.push({
+        left: c.left + (x - w / 2 - 10) * v.scale,
+        right: c.left + (x + w / 2 + 10) * v.scale,
+        top: c.top + (y - h / 2 - 10) * v.scale,
+        bottom: c.top + (y + h / 2 + 10) * v.scale
+      });
+      for (let b of a.buttons()) add(b.x, b.y, b.w, b.h);
+      a.scene === "play" && !a.game.data.free && (add(v.w / 2, 68, v.w - 348, 136), add(v.w - 88, 80, 150, 155)), a.scene === "parent" && regions.push(document.getElementById("parent").getBoundingClientRect());
+    }
+    let pos = musicSpot(bounds, box3.width, box3.height, regions);
+    if (!pos) {
+      m.style.visibility = "hidden";
+      return;
+    }
+    if (Math.abs(box3.left - pos.x) > 0.25 || Math.abs(box3.top - pos.y) > 0.25) {
+      let css = window.getComputedStyle(m), right = (Number.parseFloat(css.right) || 0) + box3.left - pos.x, top = (Number.parseFloat(css.top) || 0) + pos.y - box3.top;
+      m.style.right = right + "px", m.style.top = top + "px";
+      let cfg = window.EEG_SOUNDTRACK;
+      cfg && (cfg.top = top, cfg.right = right);
+      let menu = document.getElementById("eeg-music-menu");
+      menu && (menu.style.top = top + box3.height + 6 + "px", menu.style.right = m.style.right);
+    }
+    m.dataset.tuutiPlaced || (m.dataset.tuutiPlaced = "1"), m.style.visibility !== "visible" && (m.style.visibility = "visible");
   }
 
   // src/screens/transition.js
@@ -1953,7 +2231,7 @@
         if (b.got) {
           let age = (t - g.bonusTick) / 40;
           if (b.tick === g.bonusTick && age >= 0 && age < 1 && Math.abs(x) < 2e3)
-            for (let i = 0; i < 3; i++) {
+            for (let i = 0; i < (g.items.length > 4 ? 1 : 3); i++) {
               let ang = i * Math.PI * 2 / 3;
               v.draw("fx", x + Math.cos(ang) * 70 * age, feel.heights[b.z] - 50 + Math.sin(ang) * 70 * age - (still ? 0 : 20 * age), 26, 26, i % 5, 128, 128, age * 3, 1 - age);
             }
@@ -1979,7 +2257,7 @@
       v.draw("bg_w" + theme(world) + "_" + i, tile * (i + 0.5) - left, 384, tile + 0.7, 768);
     }
     if (g.data.evening) {
-      let stars = g.slots.filter((slot) => slot.full).length, age = still ? 1 : Math.min(1, Math.max(0, (t - a.homeTick) / 36)), light = stars ? stars - 1 + smooth(age) : 0;
+      let stars = g.checks.filter((c) => c.full).length, age = still ? 1 : Math.min(1, Math.max(0, (t - a.homeTick) / 36)), light = stars === 3 && g.slots.some((s) => s.full) ? 3 : stars ? stars - 1 + smooth(age) : 0;
       v.draw("bg_evening", 1024 - left, 384, 2048, 768, 0, 2048, 768, 0, 1 - 0.06 * light);
     }
     let happy = t - a.homeTick < 84, pose = happy ? 2 : g.help >= 2 || t < 240 ? 1 : 0, otso;
@@ -2008,7 +2286,7 @@
         let x2 = slot.x - left, lit = slot === g.lock;
         v.draw("truck_parts", x2, 564, 191, 34, 0, 256, 256, 0, 0.31), v.draw("shelf_a", x2, 457, 194, 245, slot.full ? 1 : 0, 256, 256);
         let s = target === slot ? pulse : 1;
-        v.draw(
+        g.data.sort ? picture(g, v, slot, x2, slot.full ? 323 : 364, 82 * s, still || t - a.wrong >= 45 ? 0 : 0.09 * Math.sin(t * 0.5)) : v.draw(
           "shelf_a",
           x2,
           slot.full ? 323 : 364,
@@ -2021,9 +2299,9 @@
         ), lit && v.draw("shelf_a", x2, 485, 194, 194, 6, 256, 256);
       }
     } else warehouse(a, pose, pulse);
-    if (target && !a.confirm && !g.lock) {
-      let focus = g.load ? target : g.slots.find((s) => !s.full && s.symbol === target.symbol) || g.switches[0];
-      focus && v.draw("fx", focus.x - left, feel.heights[focus.z] - 59, 165 * pulse, 165 * pulse, 7, 128, 128, 0, 0.65), !g.load && !target.queued && v.draw("fx", target.x - left, feel.heights[target.z] - 56, 160 * pulse, 160 * pulse, 7, 128, 128, 0, 0.72);
+    if (target && !a.confirm && !g.lock && (showHelp(a) || target.check)) {
+      let focus = guideSlot(g, target);
+      focus && v.draw("fx", focus.x - left, feel.heights[focus.z] - 59, 165 * pulse, 165 * pulse, 7, 128, 128, 0, 0.65), !g.load && !target.check && !target.queued && v.draw("fx", target.x - left, feel.heights[target.z] - 56, 160 * pulse, 160 * pulse, 7, 128, 128, 0, 0.72);
     }
     let pickup = g.job && g.job.kind === "pick" ? g.job.target : null;
     for (let item of g.items) if (item !== g.load && item !== pickup && !item.consumed && (!item.queued || item.visible)) {
@@ -2032,7 +2310,7 @@
     }
     let x = g.x - left, d = g.dir === 1 ? 0 : 1, job = g.job, lift2 = liftPose(g);
     lift2 && v.ctx && (v.ctx.save(), v.ctx.translate(0, -lift2));
-    let idx = job && job.kind === "turn" ? 2 + Math.min(2, Math.floor((d ? 1 - job.t : job.t) * 3)) : d + (happy ? 5 : t % 239 >= 229 ? 7 : 0), dip = still ? 0 : Math.max(0, 1 - (t - a.stopTick) / 18) * 6;
+    let turn = job && job.kind === "turn", idx = g.recover || g.sway > 0.55 ? 7 + d : turn ? 2 + Math.min(2, Math.floor((d ? 1 - job.t : job.t) * 3)) : d + (happy ? 5 : t % 239 >= 229 ? 7 : 0), dip = still ? 0 : Math.max(0, 1 - (t - a.stopTick) / 18) * 6;
     v.draw("truck_parts", x, 564, 230, 41, 0, 256, 256, 0, 0.48);
     let rise = !lift2 && !still && v.turnFrame < 24 && !g.lock && !job;
     if (rise) {
@@ -2066,14 +2344,7 @@
     for (let dx of d ? [-26, 59] : [-65, 0]) v.draw("truck_parts", x + dx, 540, 53, 53, 5 + d, 256, 256);
     lift2 && v.ctx && v.ctx.restore();
     let length = d ? 234 : 126;
-    if (v.draw("truck_parts", g.tip - left - 4 * g.dir, g.height - 3, length, length / 6, 3 + d, 256, 256, d ? -0.16 : 0), (g.load || pickup) && cargo(a, g.load || pickup, g.tip - left, g.height, pulse), rise && v.ctx.restore(), bonusStars(a), smoothStar(a), g.data.id !== 20 && v.draw("fg_w" + theme(world), w / 2, 683, 1365, 170), g.data.free || g.items.filter((item) => !item.obstacle).forEach((item, i, orders) => {
-      let step = Math.min(132, (w - 342) / orders.length), cx = w / 2 + (i - (orders.length - 1) / 2) * step;
-      if (item.home && world !== 1) {
-        v.draw("ui_b", cx, 76, 72, 72, 4, 256, 256);
-        return;
-      }
-      v.draw(shelf(v), cx, 77, 85, 99, item.home ? 1 : 0, 256, 256), badge(v, item.symbol, cx, 73, 62), item.home && v.draw("ui_b", cx + 29, 103, 48, 48, 4, 256, 256);
-    }), target && (g.help >= 1 || g.load && !g.lock || t - a.wrong < 45)) {
+    if (v.draw("truck_parts", g.tip - left - 4 * g.dir, g.height - 3, length, length / 6, 3 + d, 256, 256, d ? -0.16 : 0), (g.load || pickup) && cargo(a, g.load || pickup, g.tip - left, g.height, pulse), rise && v.ctx.restore(), bonusStars(a), smoothStar(a), g.data.id !== 20 && v.draw("fg_w" + theme(world), w / 2, 683, 1365, 170), g.data.free || orders(a), target && (g.help >= 1 || g.load && !g.lock || t - a.wrong < 45)) {
       let platform = target.lift && !g.platform && g.x !== g.data.lift.x, tx = (platform ? g.data.lift.x : target.x) - left, offscreen = tx > w - 50 || tx < 50, stack = world > 1 && !platform && !offscreen && (target.z === 2 || g.slots.concat(g.items).some((s) => s.x === target.x && s.z > target.z)), offset = stack ? tx < w - 165 ? 126 : -126 : 0, arrowX = offset ? tx + offset : Math.min(w - 100, Math.max(95, tx)), arrowY = world === 1 ? Math.abs(arrowX - otso) < 120 ? 224 : 294 : offscreen ? 222 : platform ? 465 : feel.heights[target.z] - (stack ? 68 : 181);
       !g.load && Math.abs(tx - x) < 115 && target.z === 0 && badge(v, target.symbol, arrowX, arrowY - 75, 60), g.help >= 1 ? guidance(a, tx, arrowX, arrowY, offset, beat) : v.draw(
         "ui_b",
@@ -2089,7 +2360,7 @@
     }
     controls(a);
     let lesson = g.data.id === 5 && (a.intro || g.lock || g.load && g.z === 0);
-    if (target && !lesson && g.help >= 1 && !a.confirm && !g.done) {
+    if (target && !lesson && (g.help >= 1 || t - a.wrong < 55 || target.check) && !a.confirm && !g.done) {
       let b = a.buttons().find((b2) => b2.id === hintButton(g));
       v.draw("fx", b.x, b.y, 154, 154, 7, 128, 128);
     }
@@ -2097,7 +2368,7 @@
       let hint = lesson && a.intro ? t < 120 ? "up" : "down" : hintButton(g), b = a.buttons().find((b2) => b2.id === hint);
       v.draw("ui_b", b.x + 29, b.y - 44 + 9 * beat, 99, 99, 11, 256, 256);
     }
-    !a.closed && g.help < 1 && confetti(a, a.homeX - left, feel.heights[g.z] - 112, t - a.homeTick);
+    !a.closed && g.help < 1 && (!v.draws || v.draws <= 73) && confetti(a, a.homeX - left, feel.heights[g.z] - 112, t - a.homeTick);
   }
   function decal(v, i, x, y, size, angle = 0) {
     if (i >= 20) return prop(v, stickers[i - 20], x, y, size, size, angle);
@@ -2124,21 +2395,6 @@
       128,
       128
     ));
-  }
-  function placeMusic(a) {
-    if (typeof window == "undefined" || typeof document == "undefined" || !document.getElementById) return;
-    let cfg = window.EEG_SOUNDTRACK, m = document.getElementById("eeg-music-btn");
-    if (!cfg || !m) return;
-    let v = a.view, top = 4, right = 165;
-    if (a.scene === "garage" && !v.portrait) {
-      top = Math.max(4, Math.round(195 * v.scale));
-      let size = m.offsetWidth || 42, c = v.canvas.getBoundingClientRect();
-      right = Math.max(4, Math.round(window.innerWidth - c.right + 20 * v.scale)), right + size > window.innerWidth && (right = 4);
-    } else if (!a.scene) return;
-    if (cfg.top === top && cfg.right === right && m.dataset.tuutiPlaced) return;
-    cfg.top = top, cfg.right = right, m.dataset.tuutiPlaced = "1", m.style.top = "calc(" + top + "px + env(safe-area-inset-top, 0px))", m.style.right = "calc(" + right + "px + env(safe-area-inset-right, 0px))";
-    let menu = document.getElementById("eeg-music-menu");
-    menu && menu.style.display !== "none" && (menu.style.top = "calc(" + (top + (window.innerWidth < 420 || window.innerHeight < 380 ? 34 : 38) + 6) + "px + env(safe-area-inset-top, 0px))", menu.style.right = m.style.right);
   }
   function render(a) {
     placeMusic(a);
@@ -2251,7 +2507,7 @@
       }
     }
     enter(scene, data) {
-      this.sound.change(scene === "play" ? "m_w" + data.world : scene === "party" ? "m_w5" : "m_home", scene === "party"), this.scene = scene, scene === "map" && !this.prefs.all && !this.prefs.stars.some((id) => id >= 20) && (this.page = !1), this.frame = 0, this.breakTime = scene === "map" && data === "break", scene === "party" && (this.friend = null, this.sound.play("s_party"), this.sound.q.request("v_party", 3, !0)), scene === "garage" && (this.wardrobe = !1, this.preview = -100, this.faceLeft = !1, this.sound.q.request("v_garage", 2, !0)), scene === "play" && (this.game = new Level(data, this.prefs.mode), data.free || (this.page = data.id > 20), this.homeTick = this.honk = this.stopTick = this.wrong = -100, this.homeX = 0, this.camera = data.dock === "unload" ? Math.min(data.width - this.view.w, data.start - 140) : Math.max(0, data.start - this.view.w / 2), data.dock && !data.free && this.sound.play("s_rekku_drive"), this.ballTaken = null, this.hostSlide = 0, this.replay = this.prefs.stickers.includes(data.id), this.intro = !data.free, this.newChoice = -1, data.world === 1 && this.sound.play("s_skates"), data.world === 2 && this.sound.play("s_hoot"), this.sound.q.request(data.intro, data.world >= 4 ? 3 : 2, !0, data.id === 5 ? "v_up1" : data.id === 15 ? "v_left" : null)), scene === "parent" && parent(this), scene === "sticker" && (this.crowned = this.prefs.stars.length === 20 && !this.prefs.stickers.includes(this.game.data.id), this.stuck = this.prefs.stickers.includes(this.game.data.id), this.missTick = -100, this.stickTick = this.stuck ? 0 : -100, this.stuck || this.sound.q.request("v_sticker", 2, !1, "v_stick_it"), this.sound.play("s_fanfare"));
+      this.sound.change(scene === "play" ? "m_w" + data.world : scene === "party" ? "m_w5" : "m_home", scene === "party"), this.scene = scene, scene === "map" && !this.prefs.all && !this.prefs.stars.some((id) => id >= 20) && (this.page = !1), this.frame = 0, this.breakTime = scene === "map" && data === "break", scene === "party" && (this.friend = null, this.sound.play("s_party"), this.sound.q.request("v_party", 3, !0)), scene === "garage" && (this.wardrobe = !1, this.preview = -100, this.faceLeft = !1, this.sound.q.request("v_garage", 2, !0)), scene === "play" && (this.game = new Level(data, this.prefs.mode, this.prefs.stickers.includes(data.id)), data.free || (this.page = data.id > 20), this.homeTick = this.honk = this.stopTick = this.wrong = -100, this.homeX = 0, this.camera = data.dock === "unload" ? Math.min(data.width - this.view.w, data.start - 140) : Math.max(0, data.start - this.view.w / 2), data.dock && !data.free && this.sound.play("s_rekku_drive"), this.ballTaken = null, this.hostSlide = 0, this.replay = this.prefs.stickers.includes(data.id), this.intro = !data.free, this.newChoice = -1, data.world === 1 && this.sound.play("s_skates"), data.world === 2 && this.sound.play("s_hoot"), this.sound.q.request(data.intro, data.world >= 4 ? 3 : 2, !0, data.id === 5 ? "v_up1" : data.id === 15 ? "v_left" : null)), scene === "parent" && parent(this), scene === "sticker" && (this.crowned = this.prefs.stars.length === 20 && !this.prefs.stickers.includes(this.game.data.id), this.stuck = this.prefs.stickers.includes(this.game.data.id), this.missTick = -100, this.stickTick = this.stuck ? 0 : -100, this.stuck || this.sound.q.request("v_sticker", 2, !1, "v_stick_it"), this.sound.play("s_fanfare"));
     }
     field(p) {
       if (this.scene === "sticker" && !this.stuck) return { miss: !0 };
@@ -2345,7 +2601,7 @@
         g.ball === g.load && this.ballTaken == null && (this.ballTaken = g.ticks);
         let key2 = g.load.symbol, known = symbols.includes(key2);
         this.sound.play(known ? "s_" + key2 : key2 === "cake" ? "s_cake" : "s_pick");
-        let dest = g.next, z = dest.lift ? 0 : dest.z, move = z < g.z ? "v_down" : z > g.z ? "v_up1" : "v_carry";
+        let dest = g.next, z = dest ? travelHeight(g, dest) : 0, move = z < g.z ? "v_down" : z > g.z ? "v_up1" : "v_carry";
         q.request(known ? "v_" + key2 : move, 3, !0, g.data.free || !known ? null : move);
       }
       if (id === "bonus" && (this.sound.play("s_star_gain"), g.bonus.every((b) => b.got) && this.sound.play("s_fanfare")), id === "wrong" && (this.wrong = g.ticks, q.request("v_try", 2, !1, "v_same")), id === "hint2") {
@@ -2354,7 +2610,7 @@
       }
       if (id === "raise" || id === "lower") {
         for (let line of ["v_down", "v_up1", "v_up2"]) q.cancelFollowup(line);
-        id === "raise" && g.load && g.z === 0 && !g.next.lift && g.next.z === 2 && q.request("v_up2", 2);
+        id === "raise" && g.load && g.z === 0 && g.next && !g.next.lift && g.next.z === 2 && q.request("v_up2", 2);
       }
       if (id === "hint4" && q.request("v_magic", 4), id === "done" || id === "home") {
         this.homeTick = g.ticks, this.homeX = g.tip, this.sound.play("s_home_chime"), g.data.evening && this.sound.play("s_lantern"), g.data.kitchen && this.sound.play("s_cake");
@@ -2376,7 +2632,7 @@
       this.follow != null && !g.lock && !g.job && g.go(this.camera + this.follow), g.tick(), g.data.dock && !g.arrived && (this.prefs.reduced || arrivalTick(g) >= 96) && (g.arrived = !0, this.sound.play("s_ramp")), g.data.helpers.includes("pomppu") && !this.prefs.reduced && g.ticks % 120 === 60 && this.sound.play("s_frog_land"), g.help >= 2 || g.idle > 630 ? this.hostSlide = Math.min(1, (this.hostSlide || 0) + 1 / 90) : this.hostSlide = Math.max(0, (this.hostSlide || 0) - 1 / 90);
       let offset = g.data.kitchen ? Math.min(340, Math.max(0, (g.x - 750) * 0.85)) : 0, goal = Math.min(g.width - this.view.w, Math.max(0, g.x + offset - this.view.w / 2));
       if (this.intro) {
-        let t = g.ticks, xs = g.slots.map((s) => s.x), center = (Math.min(...xs) + Math.max(...xs)) / 2, destination2 = Math.min(g.width - this.view.w, Math.max(0, center - this.view.w / 2)), phase = this.prefs.reduced ? +(t >= 60 && t < 180) : Math.min(1, Math.max(0, (t - 24) / 75), Math.max(0, (240 - t) / 75));
+        let t = g.ticks, xs = (g.slots.length ? g.slots : g.checks).map((s) => s.x), center = (Math.min(...xs) + Math.max(...xs)) / 2, destination2 = Math.min(g.width - this.view.w, Math.max(0, center - this.view.w / 2)), phase = this.prefs.reduced ? +(t >= 60 && t < 180) : Math.min(1, Math.max(0, (t - 24) / 75), Math.max(0, (240 - t) / 75));
         if (this.camera = goal + (destination2 - goal) * phase * phase * (3 - 2 * phase), g.data.dock === "unload" && !this.prefs.reduced) {
           let u = Math.max(0, Math.min(1, (t - 112) / 53)), back = Math.max(0, Math.min(1, (t - 195) / 45)), arrival = Math.min(g.width - this.view.w, g.data.start - 140);
           this.camera = arrival * (1 - u * u * (3 - 2 * u)) + goal * back * back * (3 - 2 * back);
