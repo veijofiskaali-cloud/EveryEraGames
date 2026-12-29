@@ -4,3 +4,4 @@ canvas{display:block;-webkit-tap-highlight-color:transparent}
 #parent{position:absolute;left:8%;top:5%;right:8%;bottom:5%;overflow:auto;background:#fff4dc;color:#4a2c3a;font:20px/1.5 sans-serif;padding:20px}
 label,button{display:block;margin:10px;font:inherit}
 input{margin-left:20px}
+select{font:inherit}

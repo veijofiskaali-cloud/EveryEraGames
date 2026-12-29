@@ -1,2 +1,0 @@
-/* Soundtrack selection for tuuti-trukki. */
-window.EEG_SOUNDTRACK = {"game": "tuuti-trukki", "base": "../soundtrack/", "tracks": [{"id": "fs381973", "name": "Music box lullaby", "file": "fs381973.mp3"}, {"id": "fs771838", "name": "Warm Hug", "file": "fs771838.mp3"}, {"id": "fs653157", "name": "Happy Winter Loop Music", "file": "fs653157.mp3"}, {"id": "fs859607", "name": "Sleepy Upright Piano Seamless Loop", "file": "fs859607.mp3"}, {"id": "fs369405", "name": "Music Box - J. Brahms - Opus 39 - Waltz no 3", "file": "fs369405.mp3"}], "gameLabel": "Game music"};
