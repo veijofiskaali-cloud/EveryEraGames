@@ -1,8 +1,9 @@
-const version = "cotr-7ad300bde530adcd56f374ddbfb462b9da3fd5ca89311870f8ced262a7431955";
+const version = "cotr-9c1db1710e2eaedf0a6944c697e561e63d65ec5b25f90a02aa3ef85b558edb2a";
 const files = [
   "./",
   "index.html",
   "game.js",
+  "space.js",
   "shell.css",
   "assets/fonts/inter.woff",
   "assets/fonts/exo-2.woff",
@@ -108,9 +109,9 @@ for (const file of files.slice()) {
 files.push("assets/audio/intro_master.mp3");
 const address = (path) => new URL(path, self.registration.scope).href;
 const urls = files.map(address);
-// The page, its script and its styles belong to one release. They enter the
+// The page, its scripts and its styles belong to one release. They enter the
 // cache together at installation and never one by one.
-const shell = files.slice(0, 4);
+const shell = files.slice(0, 5);
 // Past the HTTP cache, which may still hold the previous release.
 const fresh = (url) => new Request(url, { cache: "reload" });
 const storage = () => caches.open(version).catch(() => null);
