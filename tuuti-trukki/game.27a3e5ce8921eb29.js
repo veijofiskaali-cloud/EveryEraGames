@@ -14,90 +14,13 @@
     };
   }
 
-  // src/game/tasks.js
-  function prepareTasks(g, replay) {
-    let d = g.data;
-    g.checks = (d.checks || []).filter((c) => !c.master || !g.mini).map((c) => Object.assign({ check: !0, kind: "inspect" }, c));
-    let rescue2 = g.checks.find((c) => c.kind === "rescue");
-    if (rescue2) {
-      if (replay) for (let c of g.checks) ["brace", "repair", "rescue", "descend"].includes(c.kind) && (c.x -= 190);
-      g.cat = { x: rescue2.x, z: 2 };
-    }
-    if (d.doors) {
-      let door = d.doors[Number(replay)];
-      Object.assign(g.slots.find((s) => s.symbol === "parcel"), door);
-    }
-    let wheels = g.checks.filter((c) => c.kind === "service");
-    if (wheels.length) {
-      if (replay) for (let c of wheels)
-        c.size = 3 - c.size, c.x = c.size === 1 ? 540 : 1030;
-      g.wheels = [540, 1030].map((x, i) => ({ kind: "service", check: !0, x, z: 0, size: i + 1 }));
-    }
-    let search2 = g.checks.filter((c) => c.kind === "search");
-    if (search2.length && replay && (search2[1].find = search2[2].find, search2[2].find = 1), d.beltControl && (!g.mini || d.id === 32))
-      for (let [n, i] of g.items.filter((i2) => i2.belt).entries()) {
-        if (g.mini && ![0, 1, 6].includes(n)) continue;
-        i.manual = !0;
-        let route = d.beltControl === "route", high = route && (d.upperLane ? d.upperLane.includes(i.symbol) : g.combos.some((c2) => c2.parts.includes(i.symbol))), c = { check: !0, kind: route ? "route" : "stop", x: d.conveyor.to, z: high ? 2 : 1, part: i };
-        g.checks.push(c);
-      }
-    for (let c of g.checks) (c.kind === "key" || c.kind === "route") && (c.other = { check: !0, kind: c.kind, x: c.x, z: 3 - c.z, symbol: c.kind === "key" ? "star" : void 0 });
-    g.wet = d.spill ? 1 : 0;
+  // src/game/feedback.js
+  function mistake(g, reason, target) {
+    let last = g.mistake, repeat = last && last.reason === reason && last.target === target;
+    g.mistake = { reason, target, tick: g.ticks }, repeat && (g.help = Math.max(3, g.help), g.idle = Math.max(1080, g.idle)), g.events.includes("wrong") || g.events.push("wrong");
   }
-  function inspection(g) {
-    let c = g.checks.find((s) => !s.full && (!s.after || g.slots.filter((k) => k.full).length >= s.after));
-    if (c && !(c.afterSwitch && g.switches.some((s) => !s.pressed)) && !(c.part && (g.load || g.items.some((i) => i.obstacle && !i.home) || g.items.find((i) => i.belt) !== c.part)))
-      return c;
-  }
-  function workTargets(g, c) {
-    return c.kind === "search" ? g.checks.filter((k) => k.kind === "search" && !k.full) : [c];
-  }
-  function otherStops(g, c) {
-    return c ? c.kind === "service" ? g.wheels.filter((s) => s.size !== c.size) : c.other ? [c.other] : [] : [];
-  }
-  function beginWork(g, c) {
-    let next = inspection(g);
-    if (g.load || !next || c.z !== g.z) return;
-    if (g.held = g.v = g.pause = 0, !workTargets(g, next).includes(c)) {
-      g.ignore = c, g.events.push("wrong"), c.kind === "route" && (next.part.beltX = g.data.conveyor.from, next.part.visible = !0, g.start("loop", 0.75, next));
-      return;
-    }
-    let duration = { charge: 2, service: 1.35, rescue: 1.1, nest: 0.85, repair: 0.85, wash: 0.75, water: 0.9, search: 0.65 };
-    if (duration[c.kind]) g.start("work", duration[c.kind], c);
-    else return finishWork(g, c);
-  }
-  function finishWork(g, c) {
-    let next = inspection(g);
-    if (g.load || !next || !workTargets(g, next).includes(c) || g.z !== c.z || Math.abs(c.x - g.tip) > 0.01) return !1;
-    if (c.full = !0, c.finishedAt = g.ticks, c.kind === "charge" && (g.charged = !0), c.kind === "rescue" && (g.passenger = !0), c.kind === "nest" && (g.passenger = !1, g.cat.home = !0), c.kind === "sweep" && (g.sweeping = !0), c.kind === "dry" && (g.sweeping = !1, g.wet = 0), c.kind === "search" && c.find === 1) {
-      for (let k of g.checks) k.kind === "search" && (k.full = !0);
-      g.found = !0;
-    }
-    return c.part && (c.part.z = c.kind === "route" && c.z === 2 ? 1 : 0, c.part.routed = !0), c.link && (g.gates.find((k) => k.link === c.link).unlocked = !0), g.events.push("chime"), !0;
-  }
-
-  // src/game/traffic.js
-  function slippery(g) {
-    return g.wet > 0 && Math.abs(g.x - g.data.spill) < 155 * g.wet;
-  }
-  function mustLower(g, t) {
-    let x = g.data.tunnel;
-    return g.passenger || g.sweeping || x && (g.x - x) * (t.x - x) < 0;
-  }
-  function traffic(g) {
-    let c = g.data.crossing;
-    if (c) {
-      let gap = Math.abs(g.x - c.x);
-      gap > 400 && (g.crossing = null), !g.crossing && gap < 370 && (g.crossing = { age: 0 }, g.events.push("chime")), g.crossing && g.crossing.age++;
-    }
-    g.sweeping && !g.z && (g.wet = Math.min(g.wet, Math.max(0.06, (g.tip - g.data.spill + 160) / 320))), slippery(g) && Math.abs(g.v) > 235 && !g.slide && !g.mini && !g.auto && (g.slide = 30, g.events.push("pillow")), g.slide && g.slide--;
-  }
-  function roadSpeed(g) {
-    return g.passenger ? 118 : g.sweeping ? 135 : g.slide ? 0 : g.mini && slippery(g) ? 148 : g.data.tunnel && Math.abs(g.x - g.data.tunnel) < 200 && g.load ? 145 : g.crossing && g.crossing.age < 110 && g.mini ? 125 : 260;
-  }
-  function stopped(g, x) {
-    let c = g.data.crossing, t = g.data.tunnel, entering = (at, gap) => Math.abs(x - at) < gap && Math.abs(x - at) < Math.abs(g.x - at);
-    return c && g.crossing && g.crossing.age < 110 && entering(c.x, 225) ? (g.v = 0, !0) : g.z && (g.passenger || g.sweeping || t && (entering(t, 65) || g.lowDoor && entering(t, 72))) ? (g.lowDoor || g.events.push("wrong"), g.lowDoor = !0, g.auto = null, g.v = 0, !0) : ((!g.z || x !== g.x) && (g.lowDoor = !1), !1);
+  function voiceHint(g, button) {
+    return g.forkTarget ? g.load ? "v_lower" : "v_lift" : button === "down" ? "v_down" : button === "up" ? g.z ? "v_up2" : "v_up1" : g.load ? "v_carry" : g.next && (g.next.check || g.next.queued) ? "v_same" : "v_drive";
   }
 
   // src/data/jobs.js
@@ -105,22 +28,208 @@
   function rescue(x, bed) {
     return [stop("rescue", x, 2), stop("descend", x), stop("nest", bed)];
   }
-  var wash = [
+  function group(name, list) {
+    return list.map((c) => Object.assign(c, { group: name }));
+  }
+  var wash = group("wash", [
     stop("wash", 1490),
     stop("wash", 1820),
     stop("wash", 1820, 1),
     stop("wash", 1510, 1),
     stop("wash", 1510, 2),
     stop("wash", 1760, 2)
-  ], lights = [lamp(1500, 2), lamp(1160, 0), lamp(1160, 1)], garage = [
-    charge(350),
+  ]), escapeRoute = [charge(470)].concat(group("support", [
+    brace(910),
+    repair(910, 1),
+    repair(910, 2),
+    brace(600),
+    repair(600, 2),
+    repair(600, 1)
+  ]), [
+    lamp(600, 0),
+    gateKey(1120, 2, 1, "apple"),
+    lamp(1450, 1),
+    lamp(1450, 2),
+    stop("test", 1710),
+    lamp(600, 2)
+  ], rescue(910, 1710)), lights = [charge(440), brace(660), repair(660, 1)];
+  function lightRounds(mini, replay) {
+    let patterns = mini ? [[0, 2], [1, 0], [2, 0, 1], [0, 2, 1]] : [[0, 2, 1], [2, 0, 1], [1, 0, 2, 0], [0, 2, 1, 2]], list = [];
+    return patterns.forEach((levels2, n) => {
+      let x = [660, 1280, 970, 1590][n];
+      (n === 2 || n === 3 || mini && n === 1) && list.push(brace(x), repair(x, 2)), replay && levels2.reverse(), levels2.forEach((z, i) => list.push(stop(i === levels2.length - 1 ? "inspect" : "light", x, z, { round: n + 1, beat: i })));
+    }), list.concat(stop("start", 1280, 1));
+  }
+  var garage = [
+    stop("diagnose", 770, 1, { fault: "charge" }),
+    charge(430),
     stop("service", 540, 0, { size: 1 }),
+    stop("fit", 770),
+    stop("test", 980),
+    lamp(1620, 2),
+    lamp(1830, 1),
+    stop("test", 1580),
+    stop("test", 980),
+    stop("diagnose", 430, 2),
+    stop("test", 770),
+    stop("diagnose", 770, 2, { fault: "tyre" }),
     stop("service", 1030, 0, { size: 2, master: !0 }),
-    stop("test", 1600, 1),
-    stop("test", 760, 2),
-    stop("test", 1840),
-    lamp(1840, 2)
-  ], search = [stop("search", 390, 2, { find: 57 }), stop("search", 970, 1, { find: 1 }), stop("search", 570, 0, { find: 59 })], water = [stop("water", 420), stop("water", 910, 1), stop("water", 670, 2)], doors = [{ x: 1650, friend: "siiri" }, { x: 1850, friend: "oiva" }];
+    stop("fit", 770, 0, { master: !0 }),
+    stop("test", 980),
+    lamp(1830, 2),
+    lamp(1620, 1),
+    stop("test", 980),
+    stop("diagnose", 430, 2),
+    stop("test", 770),
+    stop("start", 770, 2)
+  ], search = [stop("search", 390, 2, { find: 57 }), stop("search", 970, 1, { find: 1 }), stop("search", 570, 0, { find: 59 })], water = group("garden", [stop("water", 420), stop("water", 910, 1), stop("water", 670, 1)]), doors = [{ x: 1650, friend: "siiri" }, { x: 1850, friend: "oiva" }];
+
+  // src/game/tasks.js
+  function prepareTasks(g, replay) {
+    let d = g.data;
+    g.replay = replay;
+    let rounds = d.evening ? lightRounds(g.mini, replay) : [];
+    if (g.checks = (d.checks || []).concat(rounds).filter((c) => !c.master || !g.mini).map((c) => Object.assign({ check: !0, kind: "inspect" }, c)), replay) {
+      let select = (kind) => g.checks.filter((c) => c.kind === kind);
+      if (d.id === 7) for (let c of select("repair")) c.z = 3 - c.z;
+      if (d.id === 13) for (let c of select("wash")) c.x = 3310 - c.x;
+      if (d.id === 18 || d.id === 26 || d.finale) {
+        let key2 = select("key")[0];
+        key2.symbol = "bear", key2.z = 3 - key2.z;
+      }
+      if (d.finale) {
+        select("repair")[0].z = 1, select("brace")[0].z = 0;
+        let first = g.items[1];
+        g.items[1] = g.items[3], g.items[3] = first;
+      }
+      if (d.id === 22) {
+        let holes = select("search");
+        holes[1].find = holes[2].find, holes[2].find = 1;
+      }
+      if (d.id === 25 && (select("water")[1].z = 2, select("water")[2].z = 0), d.id === 29 && (g.items[3].symbol = "bear"), d.id === 31) for (let i of g.items.concat(g.slots)) i.obstacle || (i.symbol = i.symbol === "ball" ? "gift" : "ball", i.color = i.symbol === "ball" ? "red" : "blue");
+    }
+    let rescue2 = g.checks.find((c) => c.kind === "rescue");
+    if (rescue2) {
+      if (replay) for (let c of g.checks) (c.x === 910 || d.id === 11 && c.kind !== "nest") && (c.x += d.id === 11 ? -190 : -80);
+      g.cat = { x: rescue2.x, z: 2 };
+    }
+    d.doors && g.combos.forEach((combo, j) => {
+      let door = d.doors[replay ? 1 - j : j];
+      combo.friend = door.friend, Object.assign(g.slots[j], door);
+    });
+    let wheels = g.checks.filter((c) => c.kind === "service");
+    if (wheels.length) {
+      if (replay) for (let c of wheels)
+        c.size = 3 - c.size, c.x = c.size === 1 ? 540 : 1030;
+      g.wheels = [540, 1030].map((x, i) => ({ kind: "service", check: !0, x, z: 0, size: i + 1 })), g.checks.filter((c) => c.kind === "fit").forEach((c, j) => c.size = wheels[j].size);
+    }
+    for (let [n, i] of g.items.filter((i2) => i2.belt).entries()) {
+      let route = d.beltControl === "route", table = d.doors && g.combos[[1, 0, 0, 1][n]], high = table ? table === g.combos[0] : d.upperLane ? d.upperLane.includes(i.symbol) : g.combos.some((c2) => c2.parts.includes(i.symbol));
+      if (table && (i.table = table.x), !d.beltControl || !route && (n % 2 || g.mini && n === 0) || route && g.mini && n % 3 !== 0 && !(d.doors && n === 2) && !(d.counted && n % 3 === 2)) continue;
+      i.manual = !0;
+      let c = { check: !0, kind: route ? "route" : "stop", x: d.conveyor.to, z: route && high ? 2 : 1, part: i };
+      table && (c.friend = table.friend), g.checks.push(c);
+    }
+    for (let c of g.checks) (c.kind === "key" || c.kind === "route") && (c.other = stopChoice(c, { symbol: c.kind === "key" ? "star" : void 0 }), c.friend && (c.other.friend = g.combos.find((k) => k.friend !== c.friend).friend));
+    for (let c of g.checks)
+      c.fault && (c.other = stopChoice(c, { fault: c.fault === "charge" ? "tyre" : "charge" })), d.finale && c.kind === "repair" && (c.other = stopChoice(c, {}));
+    g.wet = d.spill ? 1 : 0;
+  }
+  function stopChoice(c, extra) {
+    return Object.assign({ check: !0, kind: c.kind, x: c.x, z: 3 - c.z }, extra);
+  }
+  function inspection(g) {
+    let delivered, due = (n) => (delivered === void 0 && (delivered = g.slots.reduce((sum, k) => sum + (k.full ? 1 : 0), 0)), delivered >= n), c = g.checks.find((s) => !s.full && (!s.optional || g.sweeping) && (!s.after || due(s.after)));
+    if (!(!c || c.afterSwitch && g.switches.some((s) => !s.pressed)) && !(c.part && (g.load || g.items.some((i) => i.obstacle && !i.home) || g.items.find((i) => i.belt) !== c.part)))
+      return c;
+  }
+  function optionalSweep(g) {
+    return !g.load && !g.sweeping && g.wet && g.checks.find((c) => c.optional && !c.full && c.kind === "sweep");
+  }
+  function workTargets(g, c) {
+    return c.kind === "search" ? g.checks.filter((k) => k.kind === "search" && !k.full) : c.group ? g.checks.filter((k) => k.group === c.group && !k.full && (k.kind !== "repair" || !g.checks.some((b) => b.kind === "brace" && b.x === k.x && !b.full))) : [c];
+  }
+  function otherStops(g, c) {
+    return c ? c.kind === "service" ? g.wheels.filter((s) => s.size !== c.size) : c.round ? (c.others || (c.others = [0, 1, 2].filter((z) => z !== c.z).map((z) => ({ kind: "light", x: c.x, z, check: !0, round: c.round }))), c.others) : c.other ? [c.other] : [] : [];
+  }
+  function showSequence(g, c) {
+    g.stop();
+    let beats = g.checks.filter((s) => s.round === c.round);
+    g.start("show", beats.length * 0.68, beats[0]);
+  }
+  function flashing(g) {
+    let a = g.job;
+    if (!a || a.kind !== "show") return;
+    let index = Math.floor(a.age / 0.68);
+    return g.checks.find((c) => c.round === a.target.round && c.beat === index);
+  }
+  function wrongWork(g, c) {
+    let next = inspection(g);
+    if (mistake(g, c.round ? "light" : c.kind, c), c.round) return showSequence(g, c);
+    c.kind === "route" && next && next.part && (next.part.beltX = g.data.conveyor.from, next.part.visible = !0, g.stop(), g.start("loop", 0.75, next));
+  }
+  function allowed(g, c) {
+    let next = inspection(g);
+    return !g.load && g.z === c.z && (next ? workTargets(g, next).includes(c) : optionalSweep(g) === c);
+  }
+  function beginWork(g, c) {
+    if (!allowed(g, c)) return;
+    g.held = g.v = g.pause = 0;
+    let duration = { charge: 2, service: 0.8, fit: 1.35, diagnose: 1, test: 0.65, rescue: 1.1, nest: 0.85, repair: 0.85, wash: 0.75, water: 0.9, search: 0.65 };
+    if (duration[c.kind]) g.start("work", duration[c.kind], c);
+    else return finishWork(g, c);
+  }
+  function finishWork(g, c) {
+    if (!allowed(g, c) || Math.abs(c.x - g.tip) > 0.01) return !1;
+    if (c.full = !0, c.finishedAt = g.ticks, c.kind === "charge" && (g.charged = !0), c.kind === "rescue" && (g.passenger = !0), c.kind === "nest" && (g.passenger = !1, g.cat.home = !0), c.kind === "sweep" && (g.sweeping = !0), c.kind === "dry" && (g.sweeping = !1, g.wet = 0), c.kind === "search" && c.find === 1) {
+      for (let k of g.checks) k.kind === "search" && (k.full = !0);
+      g.found = !0, g.foundAt = g.ticks;
+    }
+    c.part && (c.part.z = c.kind === "route" && c.z === 2 ? 1 : 0, c.part.routed = !0), c.link && (g.gates.find((k) => k.link === c.link).unlocked = !0);
+    let next = inspection(g);
+    return next && next.round && next.beat === 0 && showSequence(g, next), g.events.push("chime"), !0;
+  }
+
+  // src/game/traffic.js
+  function wetArea(g) {
+    let left = g.data.spill - 160;
+    return { left, right: left + 320 * g.wet };
+  }
+  function slippery(g) {
+    if (!g.wet) return !1;
+    let area = wetArea(g);
+    return g.x >= area.left && g.x < area.right;
+  }
+  function mustLower(g, t) {
+    let x = g.data.tunnel;
+    return g.passenger || g.sweeping || x && (g.x - x) * (t.x - x) < 0;
+  }
+  function laneBusy(g, x) {
+    let lane = g.data.crossing;
+    return !!(lane && lane.lane && g.crossing && g.crossing.age < 110 && Math.abs(x - lane.x) < 225);
+  }
+  function traffic(g) {
+    let c = g.data.crossing;
+    if (c) {
+      let gap = Math.abs(g.x - c.x);
+      (gap > 400 || c.lane && g.crossing && g.crossing.inside && gap > 330) && (g.crossing = null), !g.crossing && gap < (c.lane ? 330 : 370) && (g.crossing = { age: gap < 225 ? 110 : 0 }, g.crossing.age || g.events.push("chime")), g.crossing && (g.crossing.age++, c.lane && gap < 225 && (g.crossing.inside = !0));
+    }
+    g.sweeping && !g.z && (g.wet = Math.min(g.wet, Math.max(0.06, (g.tip - g.data.spill + 160) / 320))), slippery(g) && Math.abs(g.v) > 235 && !g.slide && !g.mini && (g.slide = 30, g.events.push("pillow")), g.slide && g.slide--;
+  }
+  function roadSpeed(g) {
+    if (g.passenger) return 118;
+    if (g.sweeping) return 135;
+    if (g.slide) return 0;
+    if (g.wet && (g.auto || g.mini)) {
+      let area = wetArea(g);
+      if (g.x > area.left - 90 && g.x < area.right + 90) return g.mini ? 148 : 158;
+    }
+    return g.data.tunnel && Math.abs(g.x - g.data.tunnel) < 200 && g.load ? 145 : g.crossing && g.crossing.age < 110 && g.mini ? 125 : 260;
+  }
+  function stopped(g, x) {
+    let c = g.data.crossing, t = g.data.tunnel, entering = (at, gap) => Math.abs(x - at) < gap && Math.abs(x - at) < Math.abs(g.x - at);
+    return laneBusy(g, x) || c && !c.lane && g.crossing && g.crossing.age < 110 && entering(c.x, 225) ? (g.v = 0, !0) : g.z && ((g.passenger || g.sweeping) && x !== g.x || t && (entering(t, 65) || g.lowDoor && entering(t, 72))) ? (g.lowDoor || mistake(g, g.passenger || g.sweeping ? "height" : "door"), g.lowDoor = !0, g.auto = null, g.v = 0, !0) : ((!g.z || x !== g.x) && (g.lowDoor = !1), !1);
+  }
 
   // src/data/expansion.js
   var departments = [
@@ -138,7 +247,7 @@
     switches: [{ id: 1, x: 840, z: 0 }],
     gates: [{ x: 1020, link: 1 }, { x: 1380, link: 2 }],
     checks: [Object.assign(gateKey(1170, 1, 2, "apple"), { afterSwitch: !0 })]
-  }, shortBelt = { from: 310, to: 540, speed: 122 }, gift = { type: "packing", x: 1100, parts: ["gift", "bow"], result: "parcel" };
+  }, shortBelt = { from: 310, to: 540, speed: 122 }, choice = (x, z, type) => Object.assign(bay("bear", x, z, type), { accept: ["bear", "flower"], fragile: !0 }), gift = { type: "packing", x: 1100, parts: ["gift", "bow"], result: "parcel" };
   function task(id, sticker2, intro, items, slots, opts) {
     let world = 6 + Math.floor((id - 21) / 2), data = Object.assign({
       id,
@@ -165,7 +274,7 @@
       "v_same",
       [heavy(420), box("cake", 420, 2, { fragile: !0 }), heavy(900), pot(900, void 0, 1)],
       [bay("bricks", 1480), bay("cake", 1480, 1), bay("bricks", 1700), bay("flower", 1700, 2)],
-      { bonus: [{ x: 685, z: 1 }, { x: 1340, z: 2 }], checks: [brace(1480), repair(1480, 1)], racks: [420], tunnel: 1160, order: [[0, 2], [1, 3]], stackOrder: !0 }
+      { bonus: [{ x: 685, z: 1 }, { x: 1340, z: 2 }], checks: [brace(1480), repair(1480, 1), stop("inspect", 1700, 2, { after: 2 })], racks: [420], tunnel: 1160, order: [[0, 2], [1, 3]], stackOrder: !0 }
     ),
     task(
       22,
@@ -176,27 +285,33 @@
       {
         bonus: [{ x: 565, z: 1 }, { x: 1425, z: 0 }],
         variant: !0,
-        checks: search,
+        checks: search.concat(stop("start", 1260, 2, { after: 4 }), stop("inspect", 1590, 1, { after: 4 })),
         order: [1, 2, 3, 4, 0],
         combos: [{ type: "basket", x: 1260, parts: ["apple", "banana", "apple", "blueberry"], result: "cake" }]
       }
     ),
-    task(23, "Lelulaatikko", "v_drive", [], [], { variant: !0, checks: garage, tunnel: 1270, crossing: { x: 1270, kind: "train" } }),
+    task(23, "Lelulaatikko", "v_same", [], [], {
+      bonus: [{ x: 560, z: 2 }, { x: 1380, z: 0 }],
+      variant: !0,
+      checks: garage,
+      tunnel: 1270,
+      crossing: { x: 1190, kind: "train" }
+    }),
     task(
       24,
       "Pikkujuna",
       "v_drive",
       [block(410, 600), pile("bear", 600, 0, 3), box("ball", 600, 1), box("star", 600, 2), pile("gift", 920, 2)],
       [bay("bear", 1480), bay("ball", 1480, 1), bay("star", 1480, 2), bay("gift", 1700, 2)],
-      { bonus: [{ x: 790, z: 1 }, { x: 1370, z: 0 }], stackOrder: !0, order: [0, 1, 3, 2], crossing: { x: 1190, kind: "train" }, tunnel: 1190 }
+      { bonus: [{ x: 790, z: 1 }, { x: 1390, z: 2 }], stackOrder: !0, order: [0, 1, 3, 2], crossing: { x: 1110, kind: "train", lane: !0 }, tunnel: 1140 }
     ),
     task(
       25,
       "Kukkahissi",
-      "v_up1",
+      "v_same",
       [pot(420, "red"), pot(670, "blue"), pot(670, "yellow", 1), pot(910, "blue", 2), pot(910, "red", 1)],
       [garden(1480, 1, "red"), garden(1480, 2, "blue"), garden(1720, 2, "yellow"), garden(1720, 1, "blue"), garden(1720, 0, "red")],
-      { bonus: [{ x: 1100, z: 1 }, { x: 1350, z: 0 }], sort: "color", checks: water, order: [0, 4, 1, 3, 2], lift, stackOrder: !0 }
+      { bonus: [{ x: 1100, z: 1 }, { x: 1350, z: 0 }], sort: "color", variant: !0, checks: water.concat(stop("inspect", 1480, 2, { after: 2 }), stop("test", 670, 0, { after: 2 }), stop("inspect", 1720, 2, { after: 4 }), stop("start", 910, 1, { after: 4 })), order: [[0, 4], 3, 2, 1], lift, stackOrder: !0 }
     ),
     task(
       26,
@@ -204,7 +319,7 @@
       "v_drive",
       [block(460, 620), pot(620, "red"), pot(320, "blue"), pot(620, "blue", 2), pot(320, "red", 1), pot(620, "red", 1)],
       [garden(1500, 1, "red"), garden(1710, 2, "blue"), garden(1500, 2, "blue"), garden(1710, 1, "red"), garden(1500, 0, "red")],
-      Object.assign({ sort: "color", order: [4, [0, 3], [1, 2]], stackOrder: !0, patrols: patrol("cart", 110) }, gate)
+      Object.assign({ sort: "color", variant: !0, order: [4, [0, 3], [1, 2]], stackOrder: !0, patrols: patrol("cart", 110) }, gate)
     ),
     task(
       27,
@@ -212,7 +327,7 @@
       "v_up2",
       [box("banana", 390), box("blueberry", 570), box("apple", 570, 1), pile("gift", 850, 1), box("star", 850, 2)],
       [bay("banana", 1480, 1), bay("blueberry", 1480, 2), bay("apple", 1710), bay("gift", 1710, 1), bay("star", 1710, 2)],
-      { bonus: [{ x: 1090, z: 1 }, { x: 1560, z: 0 }], spill: 1090, checks: [stop("sweep", 1250, 0, { after: 1 }), stop("dry", 930, 0, { after: 1 })], lift, stackOrder: !0, order: [0, 1, 2, 3, 4] }
+      { bonus: [{ x: 1090, z: 1 }, { x: 1560, z: 0 }], spill: 1090, checks: [stop("sweep", 1250, 0, { after: 1 }), stop("dry", 930, 0, { after: 1 }), stop("test", 1250, 0, { after: 2 }), stop("inspect", 1710, 2, { after: 3 }), stop("test", 930, 0, { after: 3 }), stop("start", 930, 2, { after: 4 })], lift, stackOrder: !0, order: [0, 1, 2, 3, 4] }
     ),
     task(
       28,
@@ -220,39 +335,56 @@
       "v_same",
       [heavy(390), tint(cake(580), "red"), tint(box("cake", 390, 1, { fragile: !0 }), "blue"), heavy(770), pile("blueberry", 770, 1), box("banana", 580, 1)],
       [bay("bricks", 1480), tint(bay("cake", 1480, 2), "red"), tint(bay("cake", 1700, 2), "blue"), bay("bricks", 1700), bay("blueberry", 1700, 1), bay("banana", 1480, 1)],
-      { bonus: [{ x: 950, z: 2 }, { x: 1300, z: 0 }], spill: 1100, tunnel: 1100, stackOrder: !0, order: [[0, 3], 4, 5, 1, 2], patrols: patrol("robo", 125) }
+      { bonus: [{ x: 950, z: 2 }, { x: 1330, z: 1 }], spill: 1100, variant: !0, tunnel: 1100, checks: [stop("sweep", 1260, 0, { optional: !0 }), stop("dry", 940, 0, { optional: !0 }), stop("inspect", 1480, 2, { after: 4 }), stop("start", 1700, 2, { after: 5 }), stop("inspect", 1480, 2, { after: 6 })], stackOrder: !0, order: [[0, 3], 4, 5, 1, 2], patrols: patrol("robo", 125) }
     ),
     task(
       29,
       "Rullataika",
       "v_rekku",
-      [parcel("star"), Object.assign(parcel("bear"), { weight: "heavy", stackHeight: 3 }), parcel("bear"), parcel("apple"), parcel("gift"), parcel("ball"), parcel("banana")],
-      [truck("bear", 1480, 0), truck("star", 1680, 0), truck("apple", 1480, 1), truck("gift", 1680, 1), bay("banana", 1120, 1), bay("ball", 1120, 2), Object.assign(bay("bear", 1120), { weight: "heavy" })],
-      { dock: "load", departureGoal: 150, conveyor, beltControl: "stop", capacity: 4, stackOrder: !0, order: [[0, 6], 1, 3, 2, 4, 5] }
+      [
+        parcel("star"),
+        Object.assign(parcel("bear"), { weight: "heavy", stackHeight: 3 }),
+        parcel("bear"),
+        parcel("flower"),
+        parcel("apple"),
+        parcel("flower")
+      ],
+      [
+        choice(1480, 0, "truck"),
+        choice(1680, 0, "truck"),
+        truck("apple", 1480, 1),
+        truck("star", 1680, 1),
+        choice(1120, 0, "shelf"),
+        choice(1120, 1, "shelf")
+      ],
+      {
+        dock: "load",
+        variant: !0,
+        bonus: [{ x: 760, z: 2 }, { x: 1290, z: 1 }],
+        departureGoal: 150,
+        conveyor,
+        beltControl: "stop",
+        capacity: 6,
+        stackOrder: !0,
+        order: [[0, 1, 4, 5], [2, 3]],
+        checks: [stop("inspect", 1120, 2, { after: 2 }), stop("test", 850, 0, { after: 2 }), stop("start", 850, 2, { after: 4 }), stop("inspect", 1120, 2, { after: 6 }), stop("start", 850, 0, { after: 6 })]
+      }
     ),
     task(
       30,
       "Lahjapaja",
       "v_gifts",
-      [
-        parcel("star"),
-        Object.assign(parcel("bricks"), { weight: "heavy" }),
-        parcel("gift"),
-        parcel("bow"),
-        parcel("ball"),
-        parcel("bear"),
-        parcel("apple")
-      ],
-      [bay("bricks", 1020), bay("parcel", 1650), bay("star", 1220), bay("ball", 1220, 1), bay("bear", 1020, 2), bay("apple", 1020, 1)],
+      [parcel("star"), parcel("apple"), parcel("bow"), parcel("bow")],
+      [bay("parcel", 1650), bay("parcel", 1850)],
       {
         doors,
         variant: !0,
         helpers: ["aatos", "siiri", "oiva"],
         conveyor: shortBelt,
         beltControl: "route",
-        combos: [Object.assign({}, gift, { x: 1450 })],
-        stackOrder: !0,
-        order: [0, 6, 7, 2, 3, 5, 4, 1]
+        combos: [Object.assign({}, gift, { x: 1040, parts: ["apple", "bow"] }), Object.assign({}, gift, { x: 1320, parts: ["star", "bow"] })],
+        checks: [charge(740), brace(1040), repair(1040, 1), brace(1320, 1), repair(1320, 2), stop("start", 1040, 2, { after: 2 }), stop("start", 1320, 2, { after: 4 }), stop("inspect", 740, 2, { after: 5 }), stop("start", 1320, 0, { after: 5 }), stop("start", 1480, 1, { after: 6 })],
+        order: [2, 3, 4, 5, [0, 1]]
       }
     ),
     task(
@@ -263,28 +395,40 @@
         block(450, 540),
         tint(parcel("gift"), "blue"),
         tint(parcel("ball"), "red"),
-        tint(parcel("gift"), "red"),
-        tint(parcel("ball"), "blue"),
-        parcel("star"),
-        parcel("bear")
+        tint(parcel("ball"), "red"),
+        tint(parcel("gift"), "blue"),
+        tint(parcel("gift"), "blue"),
+        tint(parcel("ball"), "red")
       ],
       [
-        tint(bay("gift", 1480), "red"),
-        tint(bay("ball", 1480, 1), "red"),
-        tint(bay("ball", 1680), "blue"),
-        tint(bay("gift", 1680, 1), "blue"),
-        bay("star", 1480, 2),
-        bay("bear", 1680, 2)
+        tint(bay("ball", 1510), "red"),
+        tint(bay("ball", 1510, 1), "red"),
+        tint(bay("gift", 1510, 2), "blue"),
+        tint(bay("gift", 1740), "blue"),
+        tint(bay("gift", 1740, 1), "blue"),
+        tint(bay("ball", 1740, 2), "red")
       ],
-      Object.assign({
-        conveyor: shortBelt,
-        beltControl: "route",
-        upperLane: ["gift", "star"],
-        crossing: { kind: "truck", x: 700 },
-        stackOrder: !0,
-        sort: "colorShape",
-        order: [[0, 2], [1, 3], [4, 5]]
-      }, gate, { checks: [Object.assign(gateKey(1180, 2, 2, "bear"), { afterSwitch: !0 }), stop("start", 1180, 2, { after: 4 })] })
+      Object.assign(
+        {
+          variant: !0,
+          counted: !0,
+          conveyor: shortBelt,
+          beltControl: "route",
+          upperLane: ["gift"],
+          crossing: { kind: "truck", x: 760, lane: !0 },
+          sort: "colorShape",
+          order: [[0, 1, 2], [3, 4, 5]]
+        },
+        gate,
+        { checks: [
+          Object.assign(gateKey(1180, 2, 2, "bear"), { afterSwitch: !0 }),
+          stop("start", 1180, 2, { after: 3 }),
+          stop("brace", 1180, 0, { after: 3 }),
+          stop("repair", 1180, 1, { after: 3 }),
+          stop("start", 540, 2, { after: 3 }),
+          stop("inspect", 1180, 1, { after: 6 })
+        ] }
+      )
     ),
     task(
       32,
@@ -294,27 +438,38 @@
         block(450, 540),
         parcel("bear"),
         parcel("star"),
+        Object.assign(heavy(310), { belt: !0, stackHeight: 2 }),
         parcel("ball"),
         parcel("apple"),
         parcel("gift"),
         parcel("bow"),
-        Object.assign(heavy(310), { belt: !0, stackHeight: 2 }),
         Object.assign(cake(310), { belt: !0, stackHeight: 2 })
       ],
       [truck("bricks", 1480, 0), truck("cake", 1480, 1), truck("parcel", 1680, 0), truck("bear", 1680, 1)],
       {
         dock: "load",
+        variant: !0,
         departureGoal: 240,
         capacity: 6,
-        checks: [charge(890), stop("start", 1100, 2, { after: 5 })],
+        finale: !0,
+        bonus: [{ x: 640, z: 2 }, { x: 1220, z: 0 }],
+        checks: [
+          charge(890),
+          brace(890, 1),
+          repair(890, 2),
+          Object.assign(gateKey(1100, 1, 2, "apple"), { afterSwitch: !0 }),
+          stop("start", 470, 2, { afterSwitch: !0 }),
+          stop("start", 1100, 2, { after: 5 }),
+          stop("inspect", 1100, 1, { after: 9 })
+        ],
         beltControl: "route",
         lift,
         conveyor: { from: 310, to: 470, speed: 122 },
         stackOrder: !0,
-        combos: [Object.assign({}, gift, { parts: ["ball", "star", "apple", "gift", "bow"] })],
-        order: [4, [5, 6], 7, 8, 0, 2, 3, 1],
+        combos: [Object.assign({}, gift, { parts: ["star", "ball", "apple", "gift", "bow"] })],
+        order: [4, [5, 6], 7, 8, [0, 2], [3, 1]],
         switches: [{ id: 1, x: 890, z: 0 }],
-        gates: [gate.gates[0]]
+        gates: [gate.gates[0], { x: 1220, link: 2 }]
       }
     )
   ];
@@ -388,6 +543,7 @@
       intro: "v_drive",
       sticker: "Tiilitorni",
       sort: "color",
+      counted: !0,
       items: [{ symbol: "apple", x: 420, z: 0, size: 1 }, { symbol: "bear", x: 620, z: 0, size: 1 }, { symbol: "apple", x: 820, z: 0, size: 1 }],
       slots: [{ symbol: "apple", x: 1700, z: 0, type: "shelf" }, { symbol: "bear", x: 1300, z: 0, type: "shelf" }, { symbol: "apple", x: 1500, z: 0, type: "shelf" }],
       bonus: [{ x: 1050, z: 0 }, { x: 1250, z: 0 }]
@@ -427,9 +583,10 @@
       start: 200,
       dir: 1,
       helpers: ["oiva"],
-      intro: "v_drive",
+      intro: "v_same",
       sticker: "Pilvinalle",
-      checks: [charge(460), brace(1020), repair(1020, 1), repair(1020, 2), lamp(1020, 0), lamp(1560, 2)],
+      variant: !0,
+      checks: [charge(460)].concat(group("support", [brace(1020), repair(1020, 1), brace(1560), repair(1560, 2)]), [lamp(1020, 0), lamp(1560, 2)]),
       items: [],
       slots: [],
       bonus: [{ x: 685, z: 0 }, { x: 1280, z: 1 }]
@@ -521,6 +678,7 @@
       sticker: "Rekku",
       dock: "wash",
       checks: wash,
+      variant: !0,
       items: [],
       slots: [],
       bonus: [{ x: 910, z: 1 }, { x: 1210, z: 2 }]
@@ -584,11 +742,12 @@
       intro: "v_cake",
       sticker: "Kerroskakku",
       kitchen: !0,
-      checks: [charge(1870), stop("start", 1870, 2, { after: 4 })],
+      checks: [charge(820), stop("start", 1870, 2, { after: 4 })],
       order: [2, 0, 3, 1],
+      replayOrder: [1, 3, 0, 2],
       items: [{ symbol: "banana", x: 360, z: 1, size: 1 }, { symbol: "blueberry", x: 620, z: 1, size: 1 }, { symbol: "apple", x: 620, z: 0, size: 1 }, { symbol: "apple", x: 360, z: 0, size: 1 }],
       slots: [{ symbol: "banana", x: 1e3, z: 0, type: "table" }, { symbol: "blueberry", x: 1180, z: 0, type: "table" }, { symbol: "apple", x: 1360, z: 0, type: "table" }, { symbol: "apple", x: 1540, z: 0, type: "table" }],
-      bonus: [{ x: 850, z: 0 }, { x: 1560, z: 1 }]
+      bonus: [{ x: 850, z: 2 }, { x: 1560, z: 1 }]
     },
     {
       id: 18,
@@ -601,7 +760,7 @@
       sticker: "Kuorsauskupla",
       variant: !0,
       gates: [{ x: 1230, link: 1 }],
-      checks: [charge(390), brace(910), repair(910, 1), repair(910, 2)].concat(rescue(910, 1710).map((c) => c.kind === "descend" ? Object.assign(c, { link: 1 }) : c)),
+      checks: escapeRoute,
       items: [],
       slots: [],
       bonus: [{ x: 565, z: 2 }, { x: 1470, z: 0 }]
@@ -616,7 +775,8 @@
       intro: "v_lights",
       sticker: "Y\xF6taivas",
       evening: !0,
-      checks: [charge(440), brace(1160), repair(1160, 1), brace(1500, 1), repair(1500, 2)].concat(lights, [brace(650), repair(650, 1), lamp(650, 2), stop("start", 1760)]),
+      variant: !0,
+      checks: lights,
       items: [],
       slots: [],
       bonus: [{ x: 880, z: 1 }, { x: 1750, z: 2 }]
@@ -745,14 +905,14 @@
   function prepareObjectives(g, replay) {
     let d = g.data;
     prepareTasks(g, replay);
-    let order = replay && d.replayOrder || d.order;
+    let order = d.counted && !g.mini ? null : replay && d.replayOrder || d.order;
     g.steps = order ? order.map((step) => [].concat(step).map((k) => g.slots[k])) : [g.slots], g.cards = [].concat(...g.steps);
   }
   function current(g) {
     return g.steps.find((step) => step.some((s) => !s.full)) || [];
   }
   function matches(d, i, s) {
-    return d.sort === "color" ? !!color(i) && color(i) === color(s) : d.sort === "shape" ? !!shape(i) && shape(i) === shape(s) : d.sort === "colorShape" ? color(i) === color(s) && shape(i) === shape(s) : d.sort === "size" && s.symbol === "gift" ? i.symbol === "gift" && i.size === s.size : i.symbol === s.symbol && i.color === s.color;
+    return s.accept ? s.accept.includes(i.symbol) : s.friend ? s.friend === i.friend && i.symbol === s.symbol : i.table && i.table !== s.x ? !1 : d.sort === "color" ? !!color(i) && color(i) === color(s) : d.sort === "shape" ? !!shape(i) && shape(i) === shape(s) : d.sort === "colorShape" ? color(i) === color(s) && shape(i) === shape(s) : d.sort === "size" && s.symbol === "gift" ? i.symbol === "gift" && i.size === s.size : i.symbol === s.symbol && i.color === s.color;
   }
   function waiting(g, s) {
     return !g.data.stackOrder || !s || !s.z || s.full ? !1 : g.slots.some((o) => o.x === s.x && o.z < s.z && !o.full);
@@ -766,13 +926,30 @@
   function cargoWeight(g) {
     return g.items.reduce((weight, i) => weight + (i.delivered === "truck" ? mass(i) : 0), 0);
   }
+  function compatible(g, i, s) {
+    return !matches(g.data, i, s) || s.weight && s.weight !== i.weight || i.weight === "heavy" && s.z !== 0 ? !1 : !i.fragile || s.fragile || s.z && !g.slots.some((o) => o.x === s.x && o.z > s.z);
+  }
   function withinCapacity(g, i, s) {
-    if (!g.data.capacity || s.type !== "truck") return !0;
-    let rest = g.slots.filter((o) => o !== s && o.type === "truck" && !o.full).length;
-    return cargoWeight(g) + mass(i) + rest <= g.data.capacity;
+    if (!g.data.capacity || s.type !== "truck" && !s.accept) return !0;
+    let room = g.data.capacity - cargoWeight(g) - (s.type === "truck" ? mass(i) : 0), rest = g.slots.filter((o) => o !== s && !o.full && (o.type === "truck" || o.accept)), pool = g.items.filter((o) => o !== i && !o.home);
+    for (let combo of g.combos) combo.complete || pool.push({ symbol: combo.result });
+    let used = [];
+    function possible(n, left) {
+      if (left < 0) return !1;
+      if (n === rest.length) return !0;
+      let bay2 = rest[n];
+      for (let item of pool) if (!used.includes(item) && compatible(g, item, bay2)) {
+        if (used.push(item), possible(n + 1, left - (bay2.type === "truck" ? mass(item) : 0))) return !0;
+        used.pop();
+      }
+      return !1;
+    }
+    return possible(0, room);
   }
   function fits(g, i, s) {
-    return !(!i || i.home || i.consumed || i.queued || s.full || inspection(g) || blocked(g, s) || !matches(g.data, i, s) || waiting(g, s) || !current(g).includes(s) || !withinCapacity(g, i, s) || s.weight && s.weight !== i.weight || i.weight === "heavy" && s.z !== 0 || i.fragile && !s.fragile && (!s.z || g.slots.some((o) => o.x === s.x && o.z > s.z)));
+    if (!i || i.home || i.consumed || i.queued || s.full || blocked(g, s) || !compatible(g, i, s)) return !1;
+    let c = inspection(g);
+    return c && c.kind !== "water" || i.symbol === "flower" && g.checks.some((k) => k.kind === "water" && !k.full && k.x === i.x && k.z === i.z) || waiting(g, s) || !current(g).includes(s) ? !1 : withinCapacity(g, i, s);
   }
   function covered(g, item) {
     return item.z >= 2 || g.data.racks && g.data.racks.includes(item.x) ? !1 : g.items.some((o) => o !== item && o !== g.load && !o.home && !o.queued && Math.abs(o.x - item.x) < 2 && o.z > item.z);
@@ -782,15 +959,15 @@
   }
   function pickups(g) {
     let check = inspection(g);
-    if (check) return workTargets(g, check);
-    let list = g.items.filter((i) => !i.home && !i.queued && !covered(g, i) && !blocked(g, i)), crate = list.find((i) => i.obstacle);
+    if (check && check.kind !== "water") return workTargets(g, check);
+    let list = g.items.filter((i) => !(check && check.kind === "water" && g.checks.some((c) => c.kind === "water" && !c.full && i.x === c.x && i.z === c.z)) && !i.home && !i.queued && !covered(g, i) && !blocked(g, i)), crate = list.find((i) => i.obstacle);
     if (crate) return [crate];
     if (g.data.free) return list;
-    let direct = list.filter((i) => ready(g, i)), movable = list.filter((i) => !direct.includes(i) && (!direct.length && i.belt || g.items.some((o) => o.x === i.x && o.z < i.z && !o.home && !o.queued && ready(g, o))));
-    return direct.concat(movable);
+    let direct = list.filter((i) => ready(g, i)), movable = list.filter((i) => !direct.includes(i) && (!direct.length && i.belt || g.items.some((o) => o.x === i.x && o.z < i.z && !o.home && !o.queued && ready(g, o)))), extra = check ? workTargets(g, check) : [], sweep = optionalSweep(g);
+    return sweep && extra.push(sweep), direct.concat(movable, extra);
   }
   function satisfied(g) {
-    return !g.data.free && g.checks.every((c) => c.full) && g.items.every((i) => i.home) && g.slots.every((s) => s.full) && g.combos.every((c) => c.complete) && g.switches.every((s) => s.pressed);
+    return !g.data.free && !g.sweeping && g.checks.every((c) => c.full || c.optional) && g.items.every((i) => i.home) && g.slots.every((s) => s.full) && g.combos.every((c) => c.complete) && g.switches.every((s) => s.pressed);
   }
 
   // src/screens/guide.js
@@ -819,15 +996,22 @@
       consider(centre - left - distance), consider(centre - left + distance);
     return home + (best - home) * slide;
   }
-  function perch(g, left, width, x) {
+  function perch(g, left, width, x, nearWork) {
     let racks = g.data.items.concat(g.slots, g.checks.filter((c) => c.kind === "repair" || c.kind === "inspect")).filter((s) => s.z && s.type !== "truck");
-    if (!racks.some((s) => Math.abs(s.x - left - x) < 151)) return null;
-    let high = racks.filter((s) => s.z === 2).map((s) => s.x - left), candidates = [x, 92, width - 92];
+    if (!nearWork && !racks.some((s) => Math.abs(s.x - left - x) < 151)) return null;
+    let high = racks.filter((s) => s.z === 2).map((s) => s.x - left);
+    g.next && g.next.z === 2 && high.push(g.next.x - left);
+    for (let star of g.bonus) !star.got && star.z === 2 && high.push(star.x - left);
+    let candidates = [x, 92, width - 92];
     for (let cx of high) candidates.push(cx - 162, cx + 162);
     return candidates.filter((cx) => cx >= 86 && cx <= width - 86 && high.every((h) => Math.abs(h - cx) >= 155) && (!g.data.dock || cx + left < 1300)).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
   }
 
   // src/screens/delivery.js
+  function schedule(g) {
+    let limit = g.data.departureGoal * 60;
+    return g.elapsed >= limit ? 2 : g.elapsed >= limit * 0.7 ? 1 : 0;
+  }
   function finish(a, dt) {
     let g = a.game;
     if (g.ticks++, !g.data.dock) {
@@ -841,9 +1025,20 @@
     let g = a.game, v = a.view, left = a.camera, still = a.prefs.reduced, count = g.items.filter((i) => i.home).length, age = g.departure ? g.departure.age : 0, closed = age >= 224 || !g.arrived && arrivalTick(g) < 78 && !still, offset = dockOffset(g, still), beat = still ? 0 : Math.sin(g.ticks / 12);
     if (g.data.dock) {
       let x2 = 1670 - left + offset, bob = still ? 0 : beat * (offset ? 4 : 1.5);
-      if (v.draw("truck_parts", x2, 599, 575, 36, 0, 256, 256, 0, 0.4), v.draw("rekku", x2, 407 + bob, 590, 398, closed || g.data.dock === "wash" && !g.done ? 1 : 0, 1024, 512), !closed && g.data.capacity) {
-        let size = g.data.capacity, loaded = cargoWeight(g);
-        for (let j = 0; j < size; j++) v.draw("props_exp", x2 - 100 + (j - (size - 1) / 2) * 41, 189, 42, 42, 8, 128, 128, 0, j < loaded ? 1 : 0.4);
+      if (v.draw("truck_parts", x2, 599, 575, 36, 0, 256, 256, 0, 0.4), v.draw("rekku", x2, 407 + bob, 590, 398, closed || g.data.dock === "wash" && !g.done ? 1 : 0, 1024, 512), !closed && g.data.capacity && (!g.stage || g.stage === 3)) {
+        let size = g.data.capacity, loaded = cargoWeight(g), extra = g.load ? mass(g.load) : 0, scale = g.mistake && g.mistake.reason === "capacity" && g.ticks - g.mistake.tick < 70 ? 50 + beat * 6 : 40;
+        for (let j = 0; j < size; j++) v.draw(
+          "props_exp",
+          x2 - 100 + (j - (size - 1) / 2) * 42,
+          189,
+          scale,
+          scale,
+          8,
+          128,
+          128,
+          0,
+          j < loaded ? 1 : j < loaded + extra ? 0.7 : 0.26
+        );
       }
       if (!closed && g.data.dock === "load")
         for (let slot of g.slots) {
@@ -856,15 +1051,14 @@
       let size = [0, 92, 116, 146, 173][g.done ? count : Math.min(count, 3)];
       v.draw("shelf_b", 1870 - left, 543 - size / 2, size, size, 13 + Math.max(1, count - 1), 256, 256);
     }
-    if (g.data.evening) {
-      for (let i = 0; i < 3; i++) {
-        let s = g.checks.filter((c) => c.kind === "inspect")[i];
-        for (let side of [-1, 1]) v.draw("shelf_b", s.x - left + side * 111, 485 - s.z * 140 + beat * 3, 80, 96, s.full ? 18 : 17, 256, 256);
-      }
-      v.draw("truck_parts", g.x - left + 215 * g.dir, 493, 310, 149, g.dir === 1 ? 33 : 34, 128, 128, 0, 0.72);
-    }
-    let helper = g.data.helpers[0], wave = Math.min(1, Math.max(0, (age - 55) / 130)), position2 = g.data.id === 19 ? 905 : g.data.id === 32 ? 700 : g.data.id === 20 ? 1080 - 70 * smooth(wave) : g.data.id === 18 ? 745 : g.data.id === 15 ? 1270 : 888, anchor = guideX(a, Math.min(v.w - (g.data.id === 20 ? 66 : 85), Math.max(86, position2 - left))), ledge = (g.data.evening || g.data.id >= 21) && perch(g, left, v.w, anchor), x = ledge || anchor, y = ledge ? 206 : 440, waiting2 = g.data.departureGoal && !g.mini && g.ticks > 60 * g.data.departureGoal, row = age || pose === 2 ? 2 : waiting2 || g.help >= 2 ? 1 : !still && g.ticks % 240 > 189 ? 3 : pose, frame = still ? 0 : Math.floor(g.ticks / 5) % 4;
-    return ledge ? v.draw("truck_parts", x, y + 61, 144, 30, 36, 128, 128) : v.draw("truck_parts", x, y + 78, 124, 23, 0, 256, 256, 0, 0.32), helper === "lempi" && row === 3 && v.draw("truck_parts", x - 66, y + 44, 100, 62, 35, 128, 128, 0, 0.68), v.draw("char_" + helper, x, y + 3 * beat, ledge ? 144 : 170, ledge ? 144 : 170, guideFrame(row, frame, x, g.next, left), 256, 256), g.data.id === 20 && v.draw("char_jamila", 1270 + 37 * smooth(wave) - left, 435 + 3 * beat, 170, 170, 12 + frame, 256, 256), g.found && v.draw("props_exp", x, y - 68, 86, 86, 1, 128, 128), { offset, closed };
+    g.data.evening && v.draw("truck_parts", g.x - left + 215 * g.dir, 493, 310, 149, g.dir === 1 ? 33 : 34, 128, 128, 0, 0.72);
+    let helper = g.data.helpers[0], wave = Math.min(1, Math.max(0, (age - 55) / 130)), position2 = g.data.id === 19 ? 905 : g.data.id === 32 ? 700 : g.data.id === 20 ? 1080 - 70 * smooth(wave) : g.data.id === 18 ? 745 : g.data.id === 15 ? 1270 : 888, anchor = guideX(a, Math.min(v.w - (g.data.id === 20 ? 66 : 85), Math.max(86, position2 - left))), nearWork = g.next && Math.abs(g.next.x - left - anchor) < 155 || g.switches.some((s) => Math.abs(s.x - left - anchor) < 155), ledge = (g.data.evening || g.data.id >= 21) && perch(g, left, v.w, anchor, nearWork), x = ledge || anchor, y = ledge ? 206 : 440;
+    a.guide = { x, y };
+    let waiting2 = schedule(g);
+    if (g.data.departureGoal && !age)
+      for (let i = 0; i < 3; i++) v.draw("props_exp", v.w / 2 - 318 + i * 30, 60, 28, 28, 5, 128, 128, 0, i >= waiting2 ? 1 : 0.24);
+    let row = age || pose === 2 ? 2 : waiting2 || g.help >= 2 ? 1 : !still && g.ticks % 240 > 189 ? 3 : pose, frame = still ? 0 : Math.floor(g.ticks / 5) % 4;
+    return ledge ? v.draw("truck_parts", x, y + 61, 144, 30, 36, 128, 128) : v.draw("truck_parts", x, y + 78, 124, 23, 0, 256, 256, 0, 0.32), helper === "lempi" && row === 3 && v.draw("truck_parts", x - 66, y + 44, 100, 62, 35, 128, 128, 0, 0.68), v.draw("char_" + helper, x, y + 3 * beat, ledge ? 144 : 170, ledge ? 144 : 170, guideFrame(row, frame, x, g.next, left), 256, 256), g.data.id === 20 && v.draw("char_jamila", 1270 + 37 * smooth(wave) - left, 435 + 3 * beat, 170, 170, 12 + frame, 256, 256), g.found && g.ticks - g.foundAt >= 60 && v.draw("props_exp", x, y - 68, 86, 86, 1, 128, 128), { offset, closed };
   }
   function position(g, i, left, reduced) {
     return !g.data.dock || !onBed(g, i) ? i.x - left : g.departure && g.departure.age >= 224 || !g.arrived && arrivalTick(g) < 78 && !reduced ? null : i.x - left + dockOffset(g, reduced);
@@ -1172,7 +1366,7 @@
       let extra = world === 10 ? ["v_gifts"] : world === 6 ? ["v_cake"] : [];
       return linesFor(world >= 10 ? 4 : 3).concat(extra);
     }
-    return voices.filter((id) => !groups.some((group) => group.includes(id)) || groups[world].includes(id));
+    return voices.filter((id) => !groups.some((group2) => group2.includes(id)) || groups[world].includes(id));
   }
   var specialist = [
     ["skates", "hoot", "frog_land", "snore", "paint", "rekku_horn", "rekku_drive", "ramp", "lantern", "cake", "party"],
@@ -1204,7 +1398,7 @@
         "floor",
         "try_other",
         "hint"
-      ].includes(name) || world === 5 && ["bricks", "sticker_slap"].includes(name) || world > 0 && world !== 5 && name === "sticker_slap" || world < 3 && world > 0 && ["banana", "ball", "blueberry", "gift"].includes(name) ? !1 : !specialist.some((group) => group.includes(name)) || specialist[world].includes(name);
+      ].includes(name) || world === 5 && ["bricks", "sticker_slap"].includes(name) || world > 0 && world !== 5 && name === "sticker_slap" || world < 3 && world > 0 && ["banana", "ball", "blueberry", "gift"].includes(name) ? !1 : !specialist.some((group2) => group2.includes(name)) || specialist[world].includes(name);
     });
   }
   var Sound = class {
@@ -1299,8 +1493,8 @@
 
   // src/game/rewards.js
   function award(data, id, sticker2) {
-    let group = sticker2 ? data.stickers : data.stars;
-    return group.includes(id) || sticker2 && !data.stars.includes(id) ? !1 : (group.push(id), !0);
+    let group2 = sticker2 ? data.stickers : data.stars;
+    return group2.includes(id) || sticker2 && !data.stars.includes(id) ? !1 : (group2.push(id), !0);
   }
   function unlocked(data, id) {
     return id === 1 || data.all || data.stars.includes(id) || data.stars.includes(id - 1);
@@ -1317,7 +1511,7 @@
   // src/core/save.js
   var key = "tuuti-v1";
   function fresh() {
-    return { version: 1, hat: "none", light: "none", mode: "mini", smooth: [], paint: "sun", horn: "tuut", stars: [], stickers: [], all: !1, reduced: !1, music: 0.7, voice: 1, sfx: 0.8 };
+    return { version: 1, hat: "none", light: "none", mode: "mini", smooth: [], alternate: [], onTime: [], paint: "sun", horn: "tuut", stars: [], stickers: [], all: !1, reduced: !1, music: 0.7, voice: 1, sfx: 0.8 };
   }
   function read(getStorage) {
     let out = fresh();
@@ -1327,9 +1521,10 @@
       for (let k of ["all", "reduced"]) typeof data[k] == "boolean" && (out[k] = data[k]);
       for (let k of ["music", "voice", "sfx"])
         Number.isFinite(data[k]) && (out[k] = Math.max(0, Math.min(1, data[k])));
-      for (let k of ["stars", "stickers", "smooth"])
+      for (let k of ["stars", "stickers", "smooth", "alternate", "onTime"])
         Array.isArray(data[k]) && (out[k] = data[k].filter((v, i, list) => Number.isInteger(v) && v > 0 && v <= 32 && list.indexOf(v) === i && (k === "stars" || out.stars.includes(v))));
-      data.mode === "master" && (out.mode = "master");
+      let f = data.finale;
+      f && [2, 3].includes(f.stage) && typeof f.replay == "boolean" && Number.isSafeInteger(f.elapsed) && f.elapsed >= 0 && (out.finale = { stage: f.stage, replay: f.replay, elapsed: f.elapsed, shaken: !!f.shaken }), data.mode === "master" && (out.mode = "master");
       let open = unlocks(out);
       hats.includes(data.hat) && open.includes(data.hat) ? out.hat = data.hat : data.hat === void 0 && open.includes("crown") && (out.hat = "crown"), lights2.includes(data.light) && open.includes(data.light === "rainbow" ? "light:rainbow" : data.light) && (out.light = data.light), paints.includes(data.paint) && open.includes(data.paint) && (out.paint = data.paint), horns.includes(data.horn) && open.includes(data.horn) && (out.horn = data.horn);
     } catch (e) {
@@ -1368,11 +1563,11 @@
         app2.sound.unlock(), app2.sound.play("s_tap"), app2.spark = { x: p.x, y: p.y, start: app2.frame }, app2.playing() && app2.skipIntro();
         return;
       }
-      let group = ["left", "right", "field", "magic"].includes(kind) ? "move" : ["up", "down"].includes(kind) ? "fork" : kind;
+      let group2 = ["left", "right", "field", "magic"].includes(kind) ? "move" : ["up", "down"].includes(kind) ? "fork" : kind;
       if (fingers.size && !app2.playing()) return;
-      if (group === "move") supersede();
-      else for (let f2 of fingers.values()) if (f2.group === group) return;
-      let f = { group, kind, b, p, time: app2.frame };
+      if (group2 === "move") supersede();
+      else for (let f2 of fingers.values()) if (f2.group === group2) return;
+      let f = { group: group2, kind, b, p, time: app2.frame };
       fingers.set(id, f), app2.sound.unlock(), app2.press(f);
     }
     function move2(id, e) {
@@ -1421,6 +1616,33 @@
     return listen(window, "resize", resize), listen(window, "orientationchange", resize), () => fingers.clear();
   }
 
+  // src/game/finale.js
+  function stage(g) {
+    if (!g.data.finale) return 0;
+    let starts = g.checks.filter((c) => c.kind === "start");
+    return starts[1].full ? 3 : starts[0].full ? 2 : 1;
+  }
+  function checkpoint(g) {
+    let now = stage(g);
+    now > g.stage && (g.stage = now, g.events.push("checkpoint"));
+  }
+  function resume(g, save2) {
+    if (g.stage = stage(g), !g.stage || !save2 || save2.replay !== g.replay || ![2, 3].includes(save2.stage)) return;
+    g.stage = save2.stage, g.elapsed = save2.elapsed, g.shaken = save2.shaken, g.charged = !0;
+    for (let gate2 of g.gates)
+      gate2.open = 1, gate2.unlocked = !0;
+    let pad = g.switches[0];
+    pad.pressed = !0, Object.assign(g.items[0], { x: pad.x, home: !0 });
+    for (let c of g.checks)
+      c.part ? c.full = g.stage === 3 && c.part.symbol !== "cake" : (!c.after || g.stage === 3 && c.kind === "start") && (c.full = !0);
+    if (g.stage === 2) return;
+    let combo = g.combos[0];
+    combo.complete = !0, combo.count = combo.parts.length;
+    for (let s of g.slots) s.type === "packing" && (s.full = !0);
+    for (let i of g.items) i.belt && i.symbol !== "cake" && (i.queued = i.belt = !1, i.symbol === "bear" || i.symbol === "bricks" ? i.x = i.symbol === "bear" ? 150 : 660 : Object.assign(i, { home: !0, consumed: !0, delivered: "packing", x: combo.x }));
+    g.items.push({ symbol: "parcel", size: 1, x: combo.x, z: 0, stackHeight: 2 });
+  }
+
   // src/game/magnet.js
   function targets(g) {
     if (!g.load) return pickups(g);
@@ -1452,17 +1674,19 @@
     return g.items.find((i) => !i.home && !i.queued && i !== g.ignore && i.z === g.z && Math.abs(i.x - g.tip) <= radius && !covered(g, i) && !targets(g).includes(i));
   }
   function nearby(g, dir, manual = !1) {
-    let radius = g.help >= 3 ? feel.expanded : (g.load ? feel.delivery : feel.pickup) + (g.mini ? 18 : 0), best = null, nearest = 1 / 0, list = targets(g);
-    if (!manual && !g.load && g.checks.length && (g.held || g.auto)) {
-      let c = inspection(g);
-      c && list.push(...otherStops(g, c).filter((k) => g.auto ? g.auto.target === k : Math.abs(g.tip - k.x) < 20));
+    let radius = g.help >= 3 ? feel.expanded : (g.load ? feel.delivery : feel.pickup) + (g.mini ? 18 : 0), best = null, nearest = 1 / 0;
+    if (!manual && !g.data.free) {
+      let tip = g.tip, inReach = (t) => Math.abs(t.x - tip) <= radius;
+      if (!g.load && !g.items.some((i) => !i.home && !i.queued && inReach(i)) && !g.checks.some((c) => !c.full && inReach(c)) || g.load && !g.slots.some(inReach) && !g.switches.some(inReach) && g.park && g.park.load === g.load && g.park.spot && Math.abs(g.park.spot.x - tip) > feel.reach) return null;
     }
+    let list = targets(g);
     !list.length && g.load && !g.data.free && g.parking && list.push(g.parking);
     for (let t of list) {
+      if (t.check && !g.started && !manual || t.optional && t.kind === "sweep" && !manual && (!g.auto || g.auto.target !== t) && (!g.mini || g.skipSweep)) continue;
       let gap = (t.x - g.tip) * dir;
       if (!manual && (gap < -1e-7 && !t.park || t === g.ignore)) continue;
       let distance = Math.abs(gap), limit = t.park ? feel.reach : manual && t === g.released ? feel.expanded : radius;
-      t.lift && (dir !== 1 || !g.platform && g.z) || t.z !== g.z && !(t.lift && !g.z) || distance > limit || distance >= nearest || t.x - dir * feel.reach < feel.edge || t.x - dir * feel.reach > gateLimit(g) || (nearest = distance, best = t);
+      t.lift && (dir !== 1 || !g.platform && g.z) || t.z !== g.z && !(t.lift && !g.z) || distance > limit || distance >= nearest || laneBusy(g, t.x - dir * feel.reach) || t.x - dir * feel.reach < feel.edge || t.x - dir * feel.reach > gateLimit(g) || (nearest = distance, best = t);
     }
     return best;
   }
@@ -1504,7 +1728,11 @@
     for (let i of d.items) i.z > 0 && i.type !== "truck" && add(i.x - 86, i.x + 86, "shelf");
     for (let c of g.checks) c.part || add(c.x - 86, c.x + 86, "service");
     for (let c of (d.doors || []).concat(g.wheels || [])) add(c.x - 80, c.x + 80, "station");
-    d.crossing && add(d.crossing.x - 65, d.crossing.x + 65, "crossing"), d.tunnel && add(d.tunnel - 50, d.tunnel + 50, "door"), d.spill && add(d.spill - 160, d.spill + 160, "spill"), d.lift && add(d.lift.x - 125, d.lift.x + 125, "machine"), d.conveyor && add(d.conveyor.from - 40, d.conveyor.to + 40, "machine");
+    if (d.crossing) {
+      let span = d.crossing.lane ? 180 : 65;
+      add(d.crossing.x - span, d.crossing.x + span, "crossing");
+    }
+    d.tunnel && add(d.tunnel - 50, d.tunnel + 50, "door"), d.spill && add(d.spill - 160, d.spill + 160, "spill"), d.lift && add(d.lift.x - 125, d.lift.x + 125, "machine"), d.conveyor && add(d.conveyor.from - 40, d.conveyor.to + 40, "machine");
     for (let k of d.gates || [])
       add(k.x - 50, k.x + 50, "machine");
     for (let k of d.switches || []) add(k.x - 75, k.x + 75, "machine");
@@ -1525,7 +1753,7 @@
     return !s || !g.load ? !1 : g.switches.includes(s) ? !s.pressed && !s.z && !overTruck(g, s.x) : g.slots.includes(s) ? !s.full && realSlot(s, hasTruck(g)) : s.tower ? !s.full && !!towerBase(g, s.x, s.z) : !1;
   }
   function refuseCue(g) {
-    g.load.wiggle = g.ticks, g.refused = g.ticks, g.events.indexOf("wrong") < 0 && g.events.push("wrong");
+    g.load.wiggle = g.ticks, g.refused = g.ticks, g.events.includes("wrong") || mistake(g, "floor");
   }
   function refuseDrop(g) {
     g.auto = null, g.v = g.pause = 0, g.wrongSlot = null, refuseCue(g);
@@ -1553,7 +1781,9 @@
   function prepare(g, mode) {
     let d = g.data;
     if (g.hasObstacle = g.items.some((i) => i.obstacle), g.mode = mode, g.mini = mode === "mini", g.wobble = g.platform = g.bump = 0, g.switches = (d.switches || []).map(copy), g.gates = (d.gates || []).map((s) => Object.assign({ open: 0 }, s)), g.patrols = (d.patrols || []).map((p) => Object.assign({ x: p.minX, dir: 1, wait: 0 }, p)), g.combos = (d.combos || []).map((c) => Object.assign({ count: 0 }, c)), d.conveyor) for (let i of g.items) i.belt && (i.queued = !0, i.x = d.conveyor.to, i.beltX = d.conveyor.from);
-    d.free && (g.arrived = !0);
+    d.free && (g.arrived = !0, d.layout === 1 && g.slots.filter((s) => s.type === "truck" && !s.z).forEach((s, j) => {
+      Object.assign(g.items[j + 2], { x: s.x, slot: s }), s.full = !0;
+    }), d.layout === 2 && Object.assign(g.items[1], { x: g.items[0].x, z: 1 }));
   }
   function velocityTime(g, dir) {
     return dir ? feel.accelerate * (g.load && g.load.weight === "heavy" ? 1.5 : 1) : slippery(g) ? g.mini ? 0.34 : 0.62 : feel.brake * (g.load && g.load.weight === "heavy" ? 1.5 : 1);
@@ -1572,7 +1802,7 @@
       (gate2.unlocked || g.switches.some((s) => s.id === gate2.link && s.pressed)) && (gate2.open = Math.min(1, gate2.open + 1 / 36));
     let belt = g.data.conveyor;
     if (belt) {
-      let i = g.items.find((o) => o.belt), enabled = !!i && i.queued && !g.items.some((o) => o.obstacle && !o.home), manual = i && i.manual;
+      let i = g.items.find((o) => o.belt), enabled = !!i && i.queued && g.stage !== 1 && !(g.stage === 2 && i.symbol === "cake") && !g.items.some((o) => o.obstacle && !o.home), manual = i && i.manual;
       g.beltRunning = enabled && (!manual || i.routed || g.data.beltControl !== "route" && i.beltX < belt.to), enabled && manual && (i.visible = !0), enabled && manual && !i.routed && g.data.beltControl !== "route" && i.beltX >= belt.to && (i.beltX = belt.from), enabled && g.job && g.job.kind === "loop" && (i.beltX = belt.from + (belt.to - belt.from) * g.job.t), g.beltRunning && (i.visible = !0, i.beltX = Math.min(belt.to, i.beltX + belt.speed * (g.mini ? 0.72 : 1) / 60), i.beltX === belt.to && (!manual || i.routed) && (i.queued = !1));
     }
     for (let p of g.patrols) {
@@ -1590,21 +1820,22 @@
     else if (g.switches.includes(s))
       s.pressed = !0, i.home = !!i.obstacle, g.events.push("chime");
     else {
-      i.home = s.full = !0, i.delivered = s.type;
+      i.home = s.full = !0, i.delivered = s.type, s.accept && (s.symbol = i.symbol);
       let combo = g.combos.find((c) => c.type === s.type && c.x === s.x);
       combo && (i.consumed = !0, ++combo.count === combo.parts.length && (combo.complete = !0, g.events.push("bonus"), combo.result && g.items.push({
         symbol: combo.result,
         x: s.x,
         z: 0,
         size: 1,
+        friend: combo.friend,
         fragile: combo.result === "cake",
         stackHeight: combo.result === "parcel" ? 2 : 1
       })));
     }
     return !0;
   }
-  function completed(g) {
-    g.done = satisfied(g), g.done && g.data.departureGoal && !g.mini && (g.early = g.ticks <= 60 * g.data.departureGoal), g.done && !g.mini && !g.shaken && g.items.some((i) => i.fragile) && (g.smoothBonus = !0, g.events.push("bonus")), g.events.push(g.done ? "done" : g.data.free ? "parked" : "home");
+  function completed(g, work) {
+    g.stage && checkpoint(g), g.done = satisfied(g), g.done && g.data.departureGoal && !g.mini && (g.early = g.elapsed <= 60 * g.data.departureGoal), g.done && !g.mini && !g.shaken && g.items.some((i) => i.fragile) && (g.smoothBonus = !0, g.events.push("bonus")), !(work && !g.done && !["inspect", "fit", "rescue", "start", "charge"].includes(work.kind) && !g.found) && g.events.push(g.done ? "done" : g.data.free ? "parked" : "home");
   }
   function ride(g, to, target) {
     g.v = g.pause = 0, target && (g.held = 0), !to && g.lock && (g.ignore = g.lock), g.lock = g.auto = null, g.start("ride", 0.55 * Math.abs(to - g.z), target), g.job.to = to, g.events.push(to > g.z ? "raise" : "lower");
@@ -1624,12 +1855,12 @@
   }
 
   // src/game/special.js
-  function randomPlay(data, random) {
+  function randomPlay(data, random, layout = 0) {
     let pool = symbols.slice(), items = data.items.map((pos, k) => {
       let symbol = pool.splice(Math.floor(random() * pool.length), 1)[0];
       return Object.assign({ symbol, size: 1, stackHeight: k === 2 ? 2 : 1 }, pos);
     });
-    return Object.assign({}, data, { items });
+    return Object.assign({}, data, { items, layout });
   }
   function wakeCat(g) {
     !g.cat || g.cat.home || (g.wake = g.ticks, g.events.push("yawn"));
@@ -1708,8 +1939,8 @@
 
   // src/game/level.js
   var clamp2 = (x, lo, hi) => Math.max(lo, Math.min(x, hi)), copy2 = (o) => Object.assign({}, o), Level = class {
-    constructor(data, mode = "master", replay = !1) {
-      this.data = data, this.width = data.width, this.x = data.start, this.dir = data.dir, this.v = this.held = this.z = this.ticks = this.help = this.idle = this.pause = 0, this.items = data.items.map(copy2), this.slots = data.slots.filter((s) => realSlot(s, !!data.dock || data.slots.some((o) => o.type === "truck"))).map(copy2), this.load = this.lock = this.ignore = this.released = this.job = this.auto = null, this.done = !1, this.events = [], this.cat = this.items.find((i) => i.motion === "unto"), this.ball = this.items.find((i) => i.motion === "bounce"), this.wake = -300, this.bounceTick = 0, prepare(this, mode), prepareObjectives(this, replay), this.bonus = (data.bonus || []).slice(0, this.mini ? 1 : 1 / 0).map((b) => Object.assign({ got: !1 }, b)), this.bonusTick = -1e3, this.progress();
+    constructor(data, mode = "master", replay = !1, save2 = null) {
+      data.id === 28 && replay && (data = Object.assign({}, data, { spill: 1070, checks: data.checks.map((c) => c.optional ? Object.assign({}, c, { x: c.x - 30 }) : c) })), this.data = data, this.elapsed = 0, this.started = !1, this.width = data.width, this.x = data.start, this.dir = data.dir, this.v = this.held = this.z = this.ticks = this.help = this.idle = this.pause = 0, this.items = data.items.map(copy2), this.slots = data.slots.filter((s) => realSlot(s, !!data.dock || data.slots.some((o) => o.type === "truck"))).map(copy2), this.load = this.lock = this.ignore = this.released = this.job = this.auto = null, this.done = !1, this.events = [], this.cat = this.items.find((i) => i.motion === "unto"), this.ball = this.items.find((i) => i.motion === "bounce"), this.wake = -300, this.bounceTick = 0, prepare(this, mode), prepareObjectives(this, replay), this.bonus = (data.bonus || []).slice(0, this.mini ? 1 : 1 / 0).map((b) => Object.assign({ got: !1 }, b)), this.bonusTick = -1e3, resume(this, save2), this.progress();
     }
     get tip() {
       let a = this.job;
@@ -1731,7 +1962,7 @@
       let target = this.forkTarget;
       if (target) return target;
       if (this.auto && this.auto.target && !this.auto.drop && targets(this).includes(this.auto.target)) return this.auto.target;
-      let cost = (t) => Math.abs(t.x - this.tip) + Math.abs(t.z - this.z) * 140 + (!this.load && !this.data.free && !ready(this, t) ? this.width : 0), list = targets(this).sort((a, b) => cost(a) - cost(b));
+      let cost = (t) => t.optional ? this.mini && !this.skipSweep ? -1 : 3 * this.width : Math.abs(t.x - this.tip) + Math.abs(t.z - this.z) * 140 + (!t.check && !this.load && !this.data.free && !ready(this, t) ? this.width : 0), list = targets(this).sort((a, b) => cost(a) - cost(b));
       return !list.length && this.load && !this.data.free ? this.parking : list[0] || this.items.find((i) => i.queued) || this.items.find((i) => !i.home) || this.job && this.job.delivered;
     }
     get parking() {
@@ -1762,10 +1993,11 @@
       this.gateBumped = !1, this.held = this.v = this.pause = 0, this.auto = null, this.job && this.job.kind === "snap" && (this.job = null), this.job && (this.job.fork = this.job.align = null);
     }
     drive(dir) {
-      dir !== this.held && (this.gateBumped = !1), dir !== this.held && reverse(this, dir), this.auto = null, dir ? this.released = null : this.held && this.ignore && nearby(this, this.dir, !0) === this.ignore && (this.released = this.ignore), this.held = dir, dir && this.dir !== dir && (this.pause = 0);
+      dir && (this.started = !0), dir !== this.held && (this.gateBumped = !1), dir !== this.held && reverse(this, dir), this.auto = null, dir ? this.released = null : this.held && this.ignore && nearby(this, this.dir, !0) === this.ignore && (this.released = this.ignore), this.held = dir, dir && this.dir !== dir && (this.pause = 0);
     }
     go(x, target) {
-      if (!(this.done || this.job && this.job.kind === "work")) {
+      if (!(this.done || this.job && ["work", "show", "loop"].includes(this.job.kind))) {
+        if (this.started = !0, target && target.check && !this.job && !this.load && !targets(this).includes(target) && otherStops(this, inspection(this)).some((c) => c.x === target.x && c.z === target.z)) return wrongWork(this, target);
         if (reverse(this, Math.sign(x - this.x)), this.held = 0, this.pause = 0, this.released = null, this.platform && !this.job && !this.lock) {
           ride(this, 0);
           return;
@@ -1775,12 +2007,12 @@
           this.auto = destination(this, target), this.ignore = null;
           return;
         }
-        if (target && (target.queued && target === this.next || targets(this).includes(target) || target.check && otherStops(this, inspection(this)).includes(target))) {
+        if (target && (target.queued && target === this.next || targets(this).includes(target))) {
           if (this.auto && this.auto.target === target) return;
           this.ignore = null;
           let snapping = this.job && this.job.kind === "snap" && this.job.target === target;
           this.lock === target || snapping ? (this.auto = null, this.v = 0) : this.auto = destination(this, target);
-        } else target && this.load && this.slots.includes(target) ? (this.wrongSlot = target, this.events.push("wrong")) : target && !this.load && !target.queued && !target.home && this.items.includes(target) ? this.rejectPickup(target) : (x = clamp2(x, feel.edge, gateLimit(this)), this.auto = { x, dir: Math.sign(x - this.x) || this.dir });
+        } else target && this.load && this.slots.includes(target) ? this.rejectSlot(target) : target && !this.load && !target.queued && !target.home && this.items.includes(target) ? this.rejectPickup(target) : (x = clamp2(x, feel.edge, gateLimit(this)), this.auto = { x, dir: Math.sign(x - this.x) || this.dir });
       }
     }
     magic() {
@@ -1797,15 +2029,24 @@
     start(kind, duration, target) {
       this.released = null, this.job = { kind, t: 0, age: 0, duration, from: this.x, target }, this.events.push(kind);
     }
+    rejectSlot(s) {
+      this.wrongSlot = s;
+      let reason = s.friend ? "friend" : waiting(this, s) ? "base" : withinCapacity(this, this.load, s) ? s.z !== this.z ? "height" : "match" : "capacity";
+      mistake(this, reason, s);
+    }
     rejectPickup(box3) {
-      box3.wiggle = this.ticks, this.wrongSlot = null, this.events.push("wrong");
+      box3.wiggle = this.ticks, this.wrongSlot = null;
+      let top = covered(this, box3) && this.items.find((i) => i.x === box3.x && i.z > box3.z && !covered(this, i) && !i.home);
+      top && (top.wiggle = this.ticks), mistake(this, top ? "covered" : "match", box3);
     }
     fork(up) {
-      if (this.done || liftButton(this, up)) return;
-      if (up && !this.job && (this.passenger || this.sweeping)) {
-        this.events.push("wrong");
-        return;
+      if (this.started = !0, this.done) return;
+      if (!this.job && !this.load && !up && !this.z) {
+        let cloth2 = targets(this).find((c) => c.optional && Math.abs(c.x - this.tip) <= 80);
+        if (cloth2) return this.snap(cloth2);
       }
+      if (liftButton(this, up)) return;
+      if (up && !this.job && (this.passenger || this.sweeping)) return mistake(this, "height");
       if (this.data.world === 1 && (up = !this.load), !this.job && !this.lock && up === !this.load) {
         let target = nearby(this, this.dir, !0);
         if (target) this.snap(target);
@@ -1822,7 +2063,7 @@
       }
       if (kind === "lower" && this.load && lowerCue(this), !up && this.load && !this.lock) {
         let wrong = this.slots.find((s) => s.z === this.z && Math.abs(s.x - this.tip) <= 80 && (s.full || !this.data.free && !fits(this, this.load, s) || waiting(this, s)));
-        wrong && (this.wrongSlot = wrong, this.events.push("wrong"), this.load.weight === "heavy" && this.z && (this.events.push("bounce"), this.bump = 18));
+        wrong && (this.rejectSlot(wrong), this.load.weight === "heavy" && this.z && (this.events.push("bounce"), this.bump = 18));
       }
       if ((kind === "raise" || kind === "lower") && (this.lock = this.ignore = null, this.pause = 0), kind === "floor" && !prepareFloor(this)) return;
       ["pick", "place", "floor"].includes(kind) && (this.auto = null, this.v = this.pause = 0);
@@ -1838,14 +2079,14 @@
       if (a.kind === "snap" && (this.x = a.from + (a.target.x - this.dir * feel.reach - a.from) * smooth(a.t)), !(a.t < 1))
         switch (this.job = null, (a.kind === "raise" || a.kind === "lower") && this.data.world > 1 && this.next && (this.next.z - this.z) * (a.kind === "raise" ? 1 : -1) > 0 && this.progress(), a.kind) {
           case "work":
-            finishWork(this, a.target) && (completed(this), this.progress());
+            finishWork(this, a.target) && (completed(this, a.target), this.progress());
             break;
           case "turn":
             this.dir *= -1, this.ignore = null, a.align && this.snap(a.align), a.fork && this.fork(a.fork.up);
             break;
           case "snap":
             if (a.target.check) {
-              beginWork(this, a.target) && (completed(this), this.progress());
+              beginWork(this, a.target) && (completed(this, a.target), this.progress());
               return;
             }
             if (a.target.lift && !this.platform) {
@@ -1861,7 +2102,7 @@
             this.z--, a.align && this.snap(a.align);
             break;
           case "pick":
-            this.load = a.target, this.load.belt = !1, this.park = null, this.load.type === "truck" && (this.load.collected = !0), this.load.slot && (this.load.slot.full = !1, this.load.slot = null), this.lock = null, this.events.push("loaded"), this.progress();
+            this.data.spill && this.wet && (this.skipSweep = !0), this.load = a.target, this.load.belt = !1, this.park = null, this.load.type === "truck" && (this.load.collected = !0), this.load.slot && (this.load.slot.full = !1, this.load.slot = null), this.lock = null, this.events.push("loaded"), this.progress();
             break;
           case "place":
             if (!finishDrop(this, a.target)) {
@@ -1885,7 +2126,7 @@
     tick() {
       if (this.done) return;
       let dt = 1 / 60;
-      if (this.ticks++, (this.data.conveyor || this.patrols.length || this.gates.length || this.bump || this.wobble) && machinery(this), traffic(this), balance(this), collectBonus(this), (this.ball || this.cat) && specials(this), this.assist(), this.previousX = this.x, this.job) {
+      if (this.ticks++, this.started && this.elapsed++, (this.data.conveyor || this.patrols.length || this.gates.length || this.bump || this.wobble) && machinery(this), traffic(this), balance(this), collectBonus(this), (this.ball || this.cat) && specials(this), this.assist(), this.previousX = this.x, this.job) {
         let moving = ["raise", "lower"].includes(this.job.kind) && !this.job.align;
         if (this.animate(dt), !moving) return;
       }
@@ -1900,20 +2141,27 @@
       let world = "w" + theme(data.world);
       keys = keys.filter((k) => k !== "char_hilma" && k !== "char_otso").map((k) => k.replace("_w1", "_" + world)).concat(data.helpers.map((h) => "char_" + h)), (data.world >= 4 || data.free) && (keys[keys.indexOf("shelf_a")] = "shelf_b"), data.id === 20 && (keys = keys.filter((k) => k !== "fg_w5")), data.evening && keys.push("bg_evening"), data.dock && keys.push("rekku"), data.world >= 3 && keys.push("cargo_b"), (data.checks && data.checks.some((c) => c.kind === "rescue") || data.items.some((i) => i.motion === "unto")) && keys.push("char_unto");
     }
-    return common.concat(keys.map((k) => k === "truck_sun" ? "truck_" + paint2 : k));
+    return name === "play" && data.id === 31 && keys.push(paint2 === "sea" ? "truck_forest" : "truck_sea"), common.concat(keys.map((k) => k === "truck_sun" ? "truck_" + paint2 : k));
   }
 
   // src/screens/workshop.js
-  var base = (c) => feel.heights[c.z], progress = (g, c) => c.full ? 1 : g.job && g.job.kind === "work" && g.job.target === c ? g.job.t : 0, effect = (v, k, x, y, w) => v.draw("fx", x, y, w, w, k, 128, 128), wheel = (v, x, y, w) => v.draw("truck_parts", x, y, w, w, 5, 256, 256), cloth = (v, x, y, w, angle) => v.draw("fx", x, y, w, w, 2, 128, 128, angle), cat = (v, x, y, w) => v.draw("ui_b", x, y, w, w, 61, 128, 128), gear = (v, x, y, w, angle) => v.draw("ui_b", x, y, w, w, 8, 256, 256, angle);
+  var base = (c) => feel.heights[c.z], progress = (g, c) => c.full ? 1 : g.job && g.job.kind === "work" && g.job.target === c ? g.job.t : 0, effect = (v, k, x, y, w) => v.draw("fx", x, y, w, w, k, 128, 128), wheel = (v, x, y, w) => v.draw("truck_parts", x, y, w, w, 5, 256, 256), cloth = (v, x, y, w, angle) => v.draw("fx", x, y, w, w, 2, 128, 128, angle), cat = (v, x, y, w) => v.draw("char_unto", x, y, w, w, 0, 256, 256), gear = (v, x, y, w, angle) => v.draw("ui_b", x, y, w, w, 8, 256, 256, angle);
   function workIcon(v, c, x, y, w) {
     switch (c.kind) {
+      case "light":
       case "inspect":
-        return prop(v, 5, x, y, w);
+        return c.round ? v.draw("shelf_b", x, y, w, w, 18, 256, 256) : prop(v, 5, x, y, w);
+      case "fixed":
+        return v.draw(v.cache && v.cache.shelf_b ? "shelf_b" : "shelf_a", x, y, w, w, 12, 256, 256);
       case "brace":
       case "repair":
-        return gear(v, x, y, w);
+        return v.draw(v.cache && v.cache.shelf_b ? "shelf_b" : "shelf_a", x, y, w, w, 11, 256, 256, 0.19), gear(v, x, y, w * 0.55);
       case "charge":
-        return prop(v, 30, x, y + w * 0.16, w, w * 0.65), prop(v, 5, x, y - w * 0.24, w * 0.62);
+        return prop(v, 13, x, y + w * 0.17, w * 0.84), prop(v, 5, x, y - w * 0.24, w * 0.62);
+      case "diagnose":
+        return c.fault === "charge" ? workIcon(v, { kind: "charge" }, x, y, w) : c.fault === "tyre" ? wheel(v, x, y, w) : gear(v, x, y, w);
+      case "fit":
+        return gear(v, x, y, w);
       case "service":
         return wheel(v, x, y, w * (c.size === 1 ? 0.7 : 1));
       case "wash":
@@ -1921,9 +2169,11 @@
       case "dry":
         return cloth(v, x, y, w * 0.9, 0), effect(v, 6, x + w * 0.24, y - w * 0.18, w * 0.53);
       case "rescue":
-      case "nest":
+        return cat(v, x, y, w);
       case "descend":
-        return prop(v, 24, x, y + w * 0.16, w, w * 0.9), cat(v, x, y - w * 0.16, w * 0.74);
+        return prop(v, 24, x, y, w);
+      case "nest":
+        return prop(v, 24, x, y + w * 0.05, w), cat(v, x, y - w * 0.16, w * 0.74);
       case "water":
         return prop(v, 12, x, y, w), effect(v, 6, x + w * 0.28, y - w * 0.26, w * 0.48);
       case "search":
@@ -1931,9 +2181,9 @@
       case "key":
         return v.draw("ui_b", x, y, w, w, { apple: 0, bear: 2, star: 1 }[c.symbol], 256, 256);
       case "belt":
-        return prop(v, 30, x, y, w, w * 0.6);
+        return prop(v, 30, x, y, w);
       case "route":
-        return prop(v, c.z === 2 ? 28 : 15, x, y, w);
+        return c.friend ? v.draw("char_" + c.friend, x, y, w, w, 0, 256, 256) : prop(v, c.z === 2 ? 28 : 15, x, y, w);
       case "stop":
       case "start":
         return prop(v, 16, x, y, w);
@@ -1946,50 +2196,51 @@
     return c ? 0.18 * (1 - smooth(progress(g, c))) : 0;
   }
   function stations(a) {
-    let g = a.game, v = a.view, left = a.camera, active = inspection(g), t = a.prefs.reduced ? 0 : g.ticks;
+    let g = a.game, v = a.view, left = a.camera, active = inspection(g), t = a.prefs.reduced ? 0 : g.ticks, openStops = active ? workTargets(g, active) : [];
     for (let c of g.checks) {
       let x = c.x - left, y = base(c) - 60, u = progress(g, c);
-      if (c.kind === "charge" && (!c.full || !g.data.kitchen && !g.data.conveyor)) {
-        prop(v, 13, x, 554, 192, 48), prop(v, 30, x, 478, 156, 112);
-        for (let j = 0; j < 3; j++) prop(v, 5, x + (j - 1) * 49, 429, 49, 49, 0, u * 3 >= j + 1 ? 1 : 0.23);
-        v.draw("ui_b", x, 364, 96, 96, 55, 128, 128);
+      if (c.kind === "charge" && (!c.full || g.data.id === 7)) {
+        prop(v, 13, x, 506, 158);
+        for (let j = 0; j < 3; j++) prop(v, 5, x + (j - 1) * 46, 433, 51, 51, 0, u * 3 >= j + 1 ? 1 : 0.32);
       }
-      c.kind === "repair" && !c.full && !g.checks.some((k) => k.x === c.x && k.z === c.z && k.kind === "rescue") && gear(v, x, y, 75, u * 4), c.kind === "brace" && c === active && prop(v, 13, x, base(c) - 5, 151, 45), c.kind === "wash" && g.arrived && !g.departure && (c.full ? effect(v, 0, x, y, 42) : (v.draw("fx", x, y, 138 - 95 * u, 97 - 60 * u, 5, 128, 128), effect(v, 6, x + 34, y - 23, 57), effect(v, 6, x - 27, y, 78))), c.kind === "test" && active && ["test", "inspect"].includes(active.kind) && (prop(v, c.full ? 17 : 34, x, base(c) - 7, 135, 55), c.full || prop(v, 5, x, y, 61)), c.kind === "search" && !g.found && (c.full ? c.find === 1 ? prop(v, 1, x, y, 110) : v.draw("ui_b", x, y, 96, 96, c.find, 128, 128) : v.draw("ui_b", x, y, 107, 107, 62, 128, 128)), c.kind === "start" && (active === c || c.full) && prop(v, c.full ? 17 : 16, x, y, 135, 96);
+      if (c.kind === "brace" && openStops.includes(c) && v.draw("fx", x, base(c) - 8, 158, 158, 12, 128, 128), c.fault && c === active)
+        for (let choice3 of [c, c.other]) workIcon(v, choice3, x, base(choice3) - 60, 99);
+      else (c.kind === "diagnose" || c.kind === "fit") && c === active && (prop(v, 13, x, base(c) - 51, 140), gear(v, x, y - 50, 81, u * 2));
+      c.kind === "wash" && g.arrived && !g.departure && (c.full ? effect(v, 0, x, y, 42) : (v.draw("fx", x, y, 138 - 95 * u, 97 - 60 * u, 5, 128, 128), effect(v, 6, x + 34, y - 23, 57), effect(v, 6, x - 27, y, 78))), c.kind === "test" && c === active && (prop(v, 34, x, base(c) - 19, 121), prop(v, 5, x, y - 50, 65)), c.kind === "search" && (!g.found || c.find === 1 && g.ticks - g.foundAt < 100) && (c.find === 1 ? prop(v, 1, x, y - (c.full ? 0 : 26), c.full ? 110 : 96) : v.draw("ui_b", x, y - 25, 89, 89, c.find, 128, 128), c.full || v.draw("ui_b", x, y + 12, 109, 109, 62, 128, 128)), c.kind === "start" && active === c && prop(v, 16, x, y, 119), c.kind === "inspect" && active === c && g.slots.some((s) => s.full && s.x === c.x && s.z === c.z) && prop(v, 5, x - 59, y - 38, 56);
     }
-    if (active && active.kind === "service") {
+    if (active && active.kind === "service")
       for (let c of g.wheels) {
         let size = c.size === 1 ? 73 : 109;
-        prop(v, 13, c.x - left, 560, 162, 63), wheel(v, c.x - left, 546 - size / 2, size);
+        v.draw("fx", c.x - left, 555, 137, 137, 12, 128, 128), wheel(v, c.x - left, 546 - size / 2, size);
       }
-      let u = progress(g, active);
-      u && prop(v, 13, g.x - left, 565 - 16 * Math.sin(u * Math.PI), 236, 59);
-    }
-    if (active && ["route", "stop", "key"].includes(active.kind)) {
-      prop(v, 14, active.x - left, 356, 126, 361);
+    if (active && ["route", "stop", "key"].includes(active.kind))
       for (let c of [active].concat(otherStops(g, active))) {
         let x = c.x - left, y = base(c) - 61;
-        c.kind !== "stop" && prop(v, 16, x, y + 32, 117, 60), workIcon(v, c, x, y - 10, 74);
+        c.kind !== "stop" && prop(v, 16, x, y + 34, 80), g.data.counted && c.kind === "route" ? v.draw("shelf_b", x, y - 12, 127, 127, c.z === 2 ? 10 : 9, 256, 256) : workIcon(v, c, x, y - 10, 83);
       }
-    }
     if (g.data.doors) for (let d of g.data.doors) {
       let s = g.slots.find((k) => k.friend === d.friend), open = s && s.full, x = d.x - left;
-      for (let i = 0; i < 2; i++) v.draw("door", x + (i ? 1 : -1) * (open ? 70 : 42), 430, open ? 26 : 85, 265, i, 512, 1024);
-      v.draw("char_" + d.friend, x, open ? 380 : 320, 145, 145, (open ? 8 : 0) + Math.floor(t / 8) % 4, 256, 256), open || prop(v, d.friend === "siiri" ? 12 : 5, x, 476, 71);
+      if (!open) for (let i = 0; i < 2; i++) v.draw("door", x + (i ? 1 : -1) * 46, 466, 92, 184, i, 512, 1024);
+      let wrong = g.mistake && g.mistake.reason === "friend" && g.ticks - g.mistake.tick < 100 && g.load && g.load.friend !== d.friend;
+      if (v.draw("char_" + d.friend, x, open ? 338 : 320, 145, 145, wrong ? g.next.x < d.x ? 4 : 6 : (open ? 8 : 0) + Math.floor(t / 8) % 4, 256, 256), !open) {
+        let gift2 = g.combos.find((k) => k.friend === d.friend);
+        v.draw("ui_b", x, 452, 65, 65, gift2.parts[0] === "apple" ? 0 : 1, 256, 256), prop(v, 28, x, 500, 67);
+      }
     }
   }
   function attachments(a) {
-    let g = a.game, v = a.view, c = inspection(g), t = a.prefs.reduced ? 0 : g.ticks, x = g.tip - a.camera, y = g.height, u = c ? progress(g, c) : 0;
-    if (c && c.kind === "service" && u) {
+    let g = a.game, v = a.view, c = g.job && g.job.kind === "work" ? g.job.target : inspection(g), t = a.prefs.reduced ? 0 : g.ticks, x = g.tip - a.camera, y = g.height, u = c ? progress(g, c) : 0;
+    if (c && c.kind === "fit") {
       let to = g.x - a.camera - g.dir * (c.size === 1 ? 65 : 0);
       wheel(v, x + (to - x) * smooth(u), 530 - 60 * Math.sin(u * Math.PI), 85 - 32 * u);
     }
     if (c && ["wash", "sweep", "dry"].includes(c.kind) && (cloth(v, x, y - (c.kind === "wash" ? 48 : 18), 93, 0.45 + Math.sin(t / 4) * 0.26), u || g.sweeping))
       for (let j = 0; j < 3; j++) effect(v, 6, x + j * 27 - 25, y - 38 - (t + j * 18) % 58, 35);
-    if (c && c.kind === "water" && (prop(v, 46, x, y - 90, 85, 85, 1.36), u))
+    if (c && c.kind === "water" && u)
       for (let j = 0; j < 4; j++) effect(v, 6, x + j * 17 - 22, y - 83 + (j * 13 + t) % 64, 23);
     if (!g.cat) return;
     let bed = g.checks.find((k) => k.kind === "nest").x - a.camera, boarding = c && c.kind === "rescue", landing = c && c.kind === "nest", jump = boarding || landing ? u : 0, home = g.cat.home, px = home ? bed : g.passenger ? x : g.cat.x - a.camera, py = home ? 505 : g.passenger ? y - 80 : 232, age = g.ticks - (home ? a.homeTick : g.wake), row = home ? age < 68 ? 3 : 0 : age < 55 ? 1 : age < 144 ? 2 : g.passenger || jump ? 1 : 0;
-    v.draw("ui_b", bed, 538, 168, 62, 7, 256, 256), (boarding || g.passenger) && prop(v, 24, x, y - 39, 144, 106);
+    prop(v, 24, bed, 493, 164), home || v.draw("char_unto", bed, 477, 116, 116, 0, 256, 256, 0, 0.53), (boarding || g.passenger) && prop(v, 24, x, y - 55, 144);
     let lift2 = a.prefs.reduced ? 0 : Math.sin(Math.PI * jump) * 55;
     v.draw("char_unto", px, py - lift2 + (boarding ? -32 * u : landing ? 25 * u : 0), 137, 137, row * 4 + Math.floor(t / 6) % 4, 256, 256), row || effect(v, 6, px + 58, py - 28 - t % 80 / 3, 29);
   }
@@ -1998,26 +2249,38 @@
   function road(a) {
     let g = a.game, v = a.view, d = g.data, left = a.camera;
     if (g.wet) {
-      let x2 = d.spill - left - 155 * (1 - g.wet);
-      v.draw("truck_parts", x2, 565, 365 * g.wet, 91, 35, 128, 128), v.draw("fx", x2, 570, 318 * g.wet, 62, 5, 128, 128), v.draw("fx", x2 + 71 * g.wet, 553, 41, 41, 6, 128, 128);
+      let area = wetArea(g), width = area.right - area.left, size = Math.min(145, width);
+      for (let f of [0, 0.5, 1]) {
+        let x2 = area.left - left + size / 2 + f * (width - size);
+        prop(v, 20, x2, 566 + (f === 0.5 ? 6 : 0), size);
+      }
+      let edge = area.right - left;
+      if (v.draw("fx", edge - size * 0.73, 561, 22, 22, 6, 128, 128), v.draw("fx", edge - size * 0.27, 548, 30, 30, 6, 128, 128), d.id === 28 && !g.sweeping && !g.load) {
+        let c2 = g.checks.find((s) => s.kind === "sweep");
+        workIcon(v, c2, c2.x - left, 510, 77);
+      }
     }
     if (d.tunnel) {
       let x2 = d.tunnel - left;
-      prop(v, 14, x2, 421, 220, 319, 0, 0.7), prop(v, 13, x2, 312, 258, 84), prop(v, 35, x2, 245, 80);
+      v.draw("fx", x2, 352, 246, 246, 12, 128, 128), prop(v, 35, x2, 278, g.lowDoor ? 97 : 70);
     }
     for (let k of g.gates) {
       let key2 = g.checks.find((c2) => c2.link === k.link && c2.kind === "key");
-      key2 && k.open < 1 && workIcon(v, key2, k.x - left, 269, 75);
+      key2 && k.open < 1 && workIcon(v, key2, k.x - left, 337, 75);
     }
     let c = d.crossing;
     if (!c) return;
-    let x = c.x - left, age = g.crossing ? g.crossing.age : 0, red = age < 110, u = Math.min(1, Math.max(0, (age - 20) / 80));
-    if (red ? prop(v, 18, x, 425, 119, 164) : d.tunnel || prop(v, 32, x, 245, 80, 74, 0, 1), prop(v, red ? 16 : 17, x, 338, 95, 74), red && (prop(v, 34, x - 225, 563, 142, 54), prop(v, 34, x + 225, 563, 142, 54)), age > 0 && age < 110) {
-      let y = 355 + 229 * smooth(u), scale = 0.54 + u * 0.44, alpha = Math.min(1, age / 12, (110 - age) / 18);
+    let x = c.x - left, age = g.crossing ? g.crossing.age : 0, red = age < 110, u = Math.min(1, Math.max(0, (age - 10) / 90));
+    if (c.lane)
+      for (let side of [-1, 1])
+        prop(v, 34, x + side * 225, 556, 105), prop(v, red ? 16 : 17, x + side * 225, 442, 76);
+    else prop(v, red ? 16 : 17, x, 428, 95);
+    if (age > 0 && red) {
+      let y = c.lane ? 475 : 355 + 190 * smooth(u), cx = c.lane ? x + 120 - 240 * smooth(u) : x, alpha = Math.min(1, age / 12, (110 - age) / 18);
       if (c.kind === "truck") {
-        v.draw("truck_" + (a.prefs.paint || "sun"), x, y, 173 * scale, 146 * scale, 1, 340, 300, 0, alpha), v.draw("truck_parts", x - 66 * scale, y, 27 * scale, 141 * scale, 2, 256, 256, 0, alpha), v.draw("truck_parts", x - 98 * scale, y + 62 * scale, 89 * scale, 15 * scale, 3, 256, 256, 0, alpha);
-        for (let dx of [-20, 46]) v.draw("truck_parts", x + dx * scale, y + 55 * scale, 42 * scale, 42 * scale, 6, 256, 256, 0, alpha);
-      } else prop(v, 23, x, y, 169 * scale, 169 * scale, 0, alpha);
+        v.draw("truck_" + (a.prefs.paint === "sea" ? "forest" : "sea"), cx, y, 161, 142, 1, 340, 300, 0, alpha), v.draw("truck_parts", cx - 65, y, 26, 130, 2, 256, 256, 0, alpha), v.draw("truck_parts", cx - 96, y + 54, 85, 15, 3, 256, 256, 0, alpha);
+        for (let dx of [-20, 46]) v.draw("truck_parts", cx + dx, y + 50, 40, 40, 6, 256, 256, 0, alpha);
+      } else prop(v, 23, cx, y, 149, 149, 0, alpha);
     }
   }
 
@@ -2119,22 +2382,23 @@
   }
   function machines(a, badge2) {
     let g = a.game, v = a.view, left = a.camera, d = g.data, t = a.prefs.reduced ? 0 : g.ticks;
-    if (d.id === 32 && prop(v, 45, 715 - left, 247 + 5 * Math.sin(t / 30), 112), road(a), d.lift) {
+    if (g.stage === 3 && a.prefs.stars && a.prefs.stars.includes(25) && prop(v, 12, 890 - left, 208, 92), road(a), d.lift) {
       let x = d.lift.x - left;
-      prop(v, 14, x, 381, 172, 397), g.next && g.next.lift && prop(v, 34, x, 564 - g.platform, 264, 95), prop(v, 13, x, 577 - g.platform, 250, 57);
+      for (let y of [312, 478]) prop(v, 14, x, y, 181);
+      g.next && g.next.lift && prop(v, 34, x, 564 - g.platform, 264, 95), v.draw("fx", x, 563 - g.platform, 226, 226, 12, 128, 128);
     }
     for (let p of g.switches) prop(v, p.pressed ? 17 : 16, p.x - left, 560, 150, 76);
-    for (let k of g.gates) prop(v, k.open === 1 ? 19 : 18, k.x - left, 435 - 214 * smooth(k.open), 104, 275 - 170 * k.open);
-    if (d.conveyor) {
+    for (let k of g.gates) prop(v, k.open === 1 ? 19 : 18, k.x - left, 484 - 272 * smooth(k.open), 146 - 48 * k.open);
+    if (d.conveyor && (g.stage !== 3 || g.items.some((i) => i.belt))) {
       let b = d.conveyor, dx = (b.to - b.from + 80) / 2, frame = g.beltRunning ? Math.floor(t / (g.mini ? 16 : 10)) % 2 : 0;
-      for (let i = 0; i < 2; i++) prop(v, 30 + frame, b.from - 40 + (i + 0.5) * dx - left, 568, dx + 4, 56);
+      for (let i = 0; i < 2; i++) prop(v, 30 + frame, b.from - 40 + (i + 0.5) * dx - left, 562, dx + 4, dx + 4);
     }
     for (let c of g.combos) {
+      if (g.stage === 1 || c.complete || g.checks.some((k) => k.x === c.x && k.kind === "repair" && !k.full)) continue;
       let x = c.x - left;
-      if (prop(v, c.type === "packing" ? 27 : [24, 25, 43, 26, 26][c.count], x, 508, 145), !c.complete) {
-        let orders2 = g.slots.filter((s) => s.type === c.type && !s.full);
-        orders2.slice(0, 2).forEach((s, i) => badge2(v, s.symbol, x + (i - (Math.min(2, orders2.length) - 1) / 2) * 54, 398 + 4 * Math.sin(t / 12), 51));
-      }
+      c.friend && v.draw("char_" + c.friend, x, 310, 108, 108, 0, 256, 256), prop(v, c.type === "packing" ? 27 : [24, 25, 43, 26, 26][c.count], x, 508, 145);
+      let orders2 = g.slots.filter((s) => s.type === c.type && s.x === c.x && !s.full).slice(0, 2);
+      orders2.forEach((s, i) => badge2(v, s.symbol, x + (i - (orders2.length - 1) / 2) * 60, 408 + 4 * Math.sin(t / 12), 55));
     }
     for (let p of g.patrols) {
       let x = p.x - left, y = 530 - 113 * smooth(p.yielding || 0);
@@ -2151,11 +2415,11 @@
       art[i.symbol],
       x - j * h * angle,
       y - (j * 0.86 + 0.46) * h * scale,
-      (n === 1 ? 128 : h * 1.35) * scale,
+      (n === 1 ? 128 : h) * scale,
       h * scale,
       angle
     );
-    return i.color && paint(v, i, x + 38, y - 26, 48), !0;
+    return i.friend && !i.home && v.draw("char_" + i.friend, x + 42, y - 69, 77, 77, 0, 256, 256), i.color && paint(v, i, x + 38, y - 26, 48), !0;
   }
   function guidance(a, tx, x, y, offset, beat) {
     let index = offset ? offset > 0 ? 33 : 32 : tx > a.view.w - 50 ? 32 : tx < 50 ? 33 : 35;
@@ -2176,11 +2440,11 @@
   }
   function liftPose(g) {
     let j = g.job;
-    return j && j.kind === "work" && j.target.kind === "service" ? Math.sin(Math.PI * j.t) * 22 : g.platform + (g.bump ? Math.sin(g.bump * Math.PI / 18) * 9 : 0);
+    return j && j.kind === "work" && j.target.kind === "fit" ? Math.sin(Math.PI * j.t) * 22 : g.platform + (g.bump ? Math.sin(g.bump * Math.PI / 18) * 9 : 0);
   }
 
   // src/screens/garage.js
-  function choice(v, index, x, y, w, angle = 0) {
+  function choice2(v, index, x, y, w, angle = 0) {
     if (index >= 16) return prop(v, [41, 0, 1, 2, 3, 4, 41, 5, 6, 7][index - 16], x, y, w, w, angle);
     v.draw("ui_b", x, y, w, w, 48 + index, 128, 128, angle);
   }
@@ -2195,14 +2459,14 @@
       let i = Number(b.id.slice(6)), paint2 = i < 6, active = i >= 18 ? a.prefs.light === lights2[i - 18] : i >= 12 ? a.prefs.hat === hats[i - 12] : paint2 ? a.prefs.paint === paints[i] : a.prefs.horn === horns[i - 6];
       active && v.draw("fx", b.x, b.y, 161, 161, 7, 128, 128, 0.1 * bounce);
       let hidden = unlockAt[i] > a.prefs.stars.length;
-      choice(
+      choice2(
         v,
         hidden ? 14 : i >= 12 ? i + 4 : paint2 ? i : i + 2,
         b.x,
         b.y,
         a.held.has(b.id) ? 110 : 126,
         elapsed < 42 && a.chosen === i ? 0.12 * bounce : 0
-      ), active && choice(v, 15, b.x + 49, b.y + 38, 54);
+      ), active && choice2(v, 15, b.x + 49, b.y + 38, 54);
     }
   }
   async function choose(a, i) {
@@ -2253,7 +2517,10 @@
   }
   function picture(g, v, i, x, y, w, angle = 0) {
     let sort = g.data.sort;
-    if (i.obstacle) badge(v, i.symbol, x, y, w, angle);
+    if (i.accept)
+      badge(v, "bear", x - w * 0.25, y, w * 0.65), badge(v, "flower", x + w * 0.28, y, w * 0.65);
+    else if (i.obstacle) badge(v, i.symbol, x, y, w, angle);
+    else if (i.part && i.kind === "route") prop(v, 30, x, y, w);
     else if (i.check) workIcon(v, i, x, y, w);
     else if (sort === "color") paint(v, i, x, y, w, angle);
     else if (sort === "size" && i.symbol === "gift") {
@@ -2272,30 +2539,61 @@
   }
   function showHelp(a) {
     let g = a.game;
-    return g.mini || g.data.id === 1 || g.help > 0 || g.ticks - a.wrong < 60;
+    return g.mini || g.data.departureGoal && g.elapsed >= g.data.departureGoal * 60 || g.data.id === 1 || g.help > 0 || g.ticks - a.wrong < 60;
   }
   function preview(g) {
     let t = g.next;
     if (!t || g.done) return [];
+    let active = g.load || t, destination2 = guideSlot(g, t), pending = g.cards.filter((s) => !s.full);
     if (t.queued) return [{ kind: "belt", check: !0 }, t];
-    let active = g.load || t, destination2 = guideSlot(g, t), park = t.park || !g.load && !t.check && !destination2 && !t.obstacle && !t.queued, list = [active];
-    if (park ? list.push({ park: !0 }) : destination2 && destination2.friend ? list.push({ portrait: destination2.friend }) : active.part ? list.push(active.part) : active.kind === "descend" ? list.push({ kind: "nest", check: !0 }) : active.obstacle && g.switches.length && list.push({ kind: "start", check: !0 }), active.check && !active.part && !g.cat) {
-      let future = g.checks.filter((c) => !c.full && c !== active && c.kind !== active.kind && !c.after);
-      future.length && list.push(future[0]);
+    if (t.park || !g.load && !t.check && !destination2 && !t.obstacle) {
+      let below = g.items.find((i) => i !== active && !i.home && !i.queued && i.x === active.x && i.z < active.z);
+      return [active, { park: !0 }, below || pending[0]].filter(Boolean);
     }
-    let pending = g.cards.filter((s) => !s.full && s !== destination2);
-    return pending.length && list.push(pending[0]), pending.length > 1 && list.push(pending[pending.length - 1]), list.slice(0, 3);
+    if (active.part) {
+      let list = [active, active.part];
+      return active.friend ? list.push({ portrait: active.friend }) : g.stage === 2 && list.push(active.z === 2 ? { symbol: "parcel" } : { park: !0 }), list;
+    }
+    if (active.obstacle) return [active, g.switches.length ? { kind: "start", check: !0 } : { park: !0 }];
+    if (active.check) {
+      if (active.kind === "charge") return [active, { kind: "inspect", check: !0 }];
+      if (active.kind === "brace" || active.kind === "repair") return [active, { kind: "fixed", check: !0 }];
+      if (active.kind === "rescue" || active.kind === "descend") return [active, { kind: "nest", check: !0 }];
+      if (active.kind === "service" || active.fault === "tyre") {
+        let fit = g.checks.find((c) => c.kind === "fit" && !c.full);
+        if (fit) return [active, fit];
+      }
+      return active.kind === "water" ? [active, g.items.find((i) => i.x === t.x && i.z === t.z)].filter(Boolean) : [active];
+    }
+    if (destination2 && destination2.friend) return [active, { portrait: destination2.friend }];
+    let combo = destination2 && g.combos.find((c) => c.x === destination2.x);
+    if (combo && combo.friend) return [active, { portrait: combo.friend }, { symbol: combo.result }];
+    if (combo || g.data.kitchen) {
+      let recipe = pending.filter((s) => s !== destination2 && (g.data.kitchen || s.x === destination2.x));
+      return [active, recipe[0] || { symbol: combo ? combo.result : "cake" }];
+    }
+    return g.data.counted && g.data.id === 4 ? [active].concat(pending.filter((s) => s !== destination2)) : [active];
   }
   function orders(a) {
     let v = a.view, g = a.game, list = preview(g), wrong = g.ticks - a.wrong < 50;
     if (g.done) return v.draw("ui_b", v.w / 2, 69, 105, 105, 5, 256, 256);
-    list.forEach((s, i) => {
+    g.stage && [8, 29, 8].forEach((frame, j) => {
+      let x = v.w / 2 + 197 + j * 54, size = j === g.stage - 1 ? 58 : 42;
+      j ? prop(v, frame, x, 65, size, size, 0, j < g.stage ? 1 : 0.42) : v.draw("ui_b", x, 65, size, size, 8, 256, 256, 0, 1);
+    }), list.forEach((s, i) => {
       let x = v.w / 2 + (i - (list.length - 1) / 2) * 112, y = i ? 75 : 66, angle = !i && wrong && !a.prefs.reduced ? 0.14 * Math.sin(g.ticks * 0.52) : 0, w = i === 0 ? 105 : i === 1 ? 80 : 63;
-      if (s.park) return prop(v, 34, x, y, 97, 64);
-      if (s.portrait) return v.draw("char_" + s.portrait, x, y, 112, 112, wrong ? 4 : 0, 256, 256);
-      if (v.draw(shelf(v), x, y, w, w + 9, 0, 256, 256, angle, i ? 0.81 : 1), picture(g, v, s, x, y - 3, w * 0.73, angle), s.weight === "heavy" && prop(v, 8, x + 29, y + 26, 37), !i && g.data.world > 1) {
-        let target = g.next;
-        target && !target.park && (prop(v, 14, x - 66, y, 39, 90), prop(v, 5, x - 66, y + 27 * (1 - target.z), 32));
+      if (s.park) return prop(v, 34, x, y, 93);
+      if (s.portrait) return v.draw("char_" + s.portrait, x, y, 104, 104, wrong ? 4 : 0, 256, 256);
+      if (v.draw(shelf(v), x, y, w, w, 0, 256, 256, angle, i ? 0.81 : 1), picture(g, v, s, x, y - 3, w * 0.73, angle), g.data.id === 29 && g.items.includes(s)) {
+        let units = mass(s);
+        for (let j = 0; j < units; j++) prop(v, 8, x + (j - (units - 1) / 2) * 30, 111, 32);
+      } else s.weight === "heavy" && prop(v, 8, x + 29, y + 26, 37);
+      if (!i && g.data.world > 1) {
+        let target = flashing(g) || g.next;
+        if (target && !target.park && (!(target.round || target.other) || flashing(g) || showHelp(a))) {
+          let z = g.lock ? g.z : travelHeight(g, target);
+          prop(v, 14, x - 92, y, 73), prop(v, 5, x - 92, y + 24 * (1 - z), 30);
+        }
       }
     });
   }
@@ -2306,7 +2604,7 @@
     if (g.data.world >= 4 || g.data.free) {
       machines(a, badge);
       let truck3 = celebration(a, pose);
-      if (!truck3.closed) for (let slot of g.slots) {
+      if (!truck3.closed && (!g.stage || g.stage === 3)) for (let slot of g.slots) {
         if (slot.type !== "truck" || slot.full) continue;
         if (g.data.free) {
           v.draw("ui_b", slot.x - left, feel.heights[slot.z] - 62, 102, 102, 7, 256, 256, 0, 0.7);
@@ -2346,21 +2644,27 @@
       );
     }
     g.data.world < 4 && g.next && g.next.park && prop(v, 34, g.next.x - left, 563, 155, 60);
-    let checking = inspection(g), columns = [], racks = g.checks.filter((c) => ["inspect", "repair", "rescue", "search"].includes(c.kind)), sources = g.data.items.filter((i) => i.z > 0 && (g.data.racks && g.data.racks.includes(i.x) || !g.data.items.some((o) => o.x === i.x && o.z === i.z - 1))), furniture = racks.concat(g.slots.filter((s) => !s.friend), sources);
+    let checking = inspection(g), columns = [], racks = g.checks.filter((c) => ["inspect", "repair", "rescue", "search"].includes(c.kind) && (!c.after || checking === c || g.slots.some((s) => s.x === c.x)) && (!g.data.doors || !c.full) && (!g.stage || g.stage === 1 || checking === c)), sources = g.data.items.filter((i) => i.z > 0 && (g.data.racks && g.data.racks.includes(i.x) || !g.data.items.some((o) => o.x === i.x && o.z === i.z - 1))), furniture = racks.concat(g.slots.filter((s) => !s.friend), sources);
     for (let s of furniture) {
       if (["truck", "basket", "packing"].includes(s.type) || columns.includes(s.x)) continue;
       columns.push(s.x);
-      let high = Math.max.apply(null, furniture.filter((k) => k.x === s.x).map((k) => k.z)), cx = s.x - left;
+      let high = g.data.evening || g.stage === 1 && s.kind === "repair" ? 2 : Math.max.apply(null, furniture.filter((k) => k.x === s.x).map((k) => k.z)), cx = s.x - left;
       g.items.length < 4 && v.draw("truck_parts", cx, 564, 180, 31, 0, 256, 256, 0, 0.35);
       for (let z = 0; z <= high; z++) {
         let base2 = feel.heights[z], slot = g.slots.find((k) => k.x === s.x && k.z === z);
-        slot && slot.type === "table" ? v.draw("shelf_b", cx, base2 + 9, 183, 64, 13, 256, 256) : v.draw(shelf(v), cx, base2 - 64, 181, 154, slot && slot.full ? 12 : 11, 256, 256, rackTilt(g, s.x, z));
-        let lamp2 = g.checks.find((c) => c.kind === "inspect" && c.x === s.x && c.z === z);
-        if (lamp2 && (checking || !slot)) {
+        if (slot && slot.type === "table" ? v.draw("shelf_b", cx, base2 + 9, 183, 64, 13, 256, 256) : v.draw(shelf(v), cx, base2 - 64, 181, 154, slot && slot.full ? 12 : 11, 256, 256, rackTilt(g, s.x, z)), g.data.evening) {
+          if (checking && checking.round && checking.x === s.x) {
+            let beat = flashing(g), lit2 = beat ? beat.z === z : showHelp(a) && checking.z === z;
+            prop(v, 5, cx, base2 - 64, lit2 ? 95 : 69, lit2 ? 95 : 69, 0, lit2 ? 1 : 0.45);
+          }
+          continue;
+        }
+        let lamp2 = g.checks.find((c) => c.kind === "inspect" && c.x === s.x && c.z === z && (!c.after || c === checking));
+        if (lamp2 && (lamp2 === checking || !slot && !lamp2.after)) {
           lamp2 === checking && v.draw(shelf(v), cx, base2 - 64, 149, 149, 6, 256, 256), lamp2.full ? prop(v, 17, cx, base2 - 64, 93, 61) : prop(v, lamp2 === checking ? 5 : 6, cx, base2 - 64, lamp2 === checking ? 87 : 52);
           continue;
         }
-        if (!slot || checking || g.cards.length >= 5 && g.data.order && !current(g).includes(slot)) continue;
+        if (!slot || checking && checking.kind !== "water" && !g.data.counted || g.cards.length >= 5 && g.data.order && !current(g).includes(slot)) continue;
         let lit = g.lock === slot;
         lit && v.draw(shelf(v), cx, base2 - 58, 154, 154, 6, 256, 256);
         let mistaken = slot === g.wrongSlot && t - a.wrong < 45;
@@ -2373,6 +2677,10 @@
           }
         }
       }
+    }
+    if (g.data.evening) for (let s of g.checks.filter((c) => c.kind === "inspect")) {
+      let y = 157 + (still ? 0 : 3 * Math.sin(t / 12));
+      for (let dx of [-42, 42]) v.draw("shelf_b", s.x - left + dx, y, 64, 64, s.full ? 18 : 17, 256, 256);
     }
     stations(a);
   }
@@ -2399,7 +2707,7 @@
         idx < 4 ? "cargo_a" : "cargo_b",
         x - j * h * angle,
         y - (j * 0.88 + 0.48) * h * scale,
-        (n === 1 ? 124 : h * 1.32) * scale,
+        (n === 1 ? 124 : h) * scale,
         h * scale,
         frame,
         200,
@@ -2407,7 +2715,7 @@
         angle,
         under ? 0.62 : 1
       );
-    item === g.cat && nap(a, item, x, y), g.data.sort === "colorShape" ? !item.home && item.color && paint(v, item, x + 39, y - 24, 48) : !item.home && !g.data.free && (g.data.sort || g.items.length < 5 && (loaded || lit || g.items.length < 4)) && picture(g, v, item, x + (loaded ? g.dir : 1) * 44, y - 24, g.data.sort ? 46 : 36);
+    n >= 3 && !item.home && badge(v, item.symbol, x + 35, y - 109, 61), item === g.cat && nap(a, item, x, y), g.data.sort === "colorShape" ? !item.home && item.color && paint(v, item, x + 39, y - 24, 48) : !item.home && !g.data.free && (g.data.sort || g.items.length < 5 && (loaded || lit || g.items.length < 4)) && picture(g, v, item, x + (loaded ? g.dir : 1) * 44, y - 24, g.data.sort ? 46 : 36);
   }
 
   // src/screens/music.js
@@ -2487,7 +2795,7 @@
     for (let b of a.buttons()) {
       let down = a.held.has(b.id);
       if (extraButton(a, b, down), b.id === "garage" || b.id === "free")
-        choice(v, b.id === "garage" ? 6 : 7, b.x, b.y, down ? 110 : 124);
+        choice2(v, b.id === "garage" ? 6 : 7, b.x, b.y, down ? 110 : 124);
       else if (b.id === "gear" || b.id === "album")
         v.draw(
           "ui_b",
@@ -2548,8 +2856,8 @@
       v.draw("bg_w" + theme(world) + "_" + i, tile * (i + 0.5) - left, 384, tile + 0.7, 768);
     }
     if (g.data.evening) {
-      let stars = g.checks.filter((c) => c.kind === "inspect" && c.full).length, age = still ? 1 : Math.min(1, Math.max(0, (t - a.homeTick) / 36)), light = stars >= 4 ? 3 : stars ? stars - 1 + smooth(age) : 0;
-      v.draw("bg_evening", 1024 - left, 384, 2048, 768, 0, 2048, 768, 0, 1 - 0.06 * light);
+      let lamps = g.checks.filter((c) => c.kind === "inspect"), stars = lamps.filter((c) => c.full).length, age = still ? 1 : Math.min(1, Math.max(0, (t - a.homeTick) / 36)), light = stars ? (stars - 1 + smooth(age)) / lamps.length : 0;
+      v.draw("bg_evening", 1024 - left, 384, 2048, 768, 0, 2048, 768, 0, 1 - 0.2 * light);
     }
     let happy = t - a.homeTick < 84, pose = happy ? 2 : g.help >= 2 || t < 240 ? 1 : 0, otso;
     if (world === 1) {
@@ -2590,9 +2898,9 @@
         ), lit && v.draw("shelf_a", x2, 485, 194, 194, 6, 256, 256);
       }
     } else warehouse(a, pose, pulse);
-    let autoCue = target && target.check && (showHelp(a) || !["key", "service", "route", "search"].includes(target.kind));
-    if (target && !a.confirm && !g.lock && (showHelp(a) || autoCue)) {
-      let focus = guideSlot(g, target);
+    let memory = flashing(g), autoCue = target && target.check && !memory && (showHelp(a) || !target.round && !target.other && !["key", "service", "route", "search", "water"].includes(target.kind));
+    if (target && !memory && !a.confirm && !g.lock && (showHelp(a) || autoCue)) {
+      let error = g.mistake, focus = error && error.reason === "base" && t - error.tick < 60 && g.slots.find((s) => !s.full && s.x === error.target.x && s.z < error.target.z) || guideSlot(g, target);
       focus && v.draw("fx", focus.x - left, feel.heights[focus.z] - 59, 165 * pulse, 165 * pulse, 7, 128, 128, 0, 0.65), !g.load && !target.check && !target.queued && v.draw("fx", target.x - left, feel.heights[target.z] - 56, 160 * pulse, 160 * pulse, 7, 128, 128, 0, 0.72);
     }
     let pickup = g.job && g.job.kind === "pick" ? g.job.target : null;
@@ -2633,16 +2941,16 @@
       256,
       0.17 * trick * g.dir
     ), d && body(), outfit(a, x, 370 + dip, g.dir, 1);
-    let tyre = target && target.kind === "service" ? target.size : 0;
+    let fault = g.wheels && g.checks.find((c) => c.kind === "fit" && !c.full), tyre = fault && fault.size;
     for (let [i, dx] of (d ? [-26, 59] : [-65, 0]).entries()) {
       let flat = tyre === (d ? 2 - i : i + 1);
       v.draw("truck_parts", x + dx, flat ? 548 : 540, 53, flat ? 36 : 53, 5 + d, 256, 256);
     }
     lift2 && v.ctx && v.ctx.restore();
     let length = d ? 234 : 126;
-    if (v.draw("truck_parts", g.tip - left - 4 * g.dir, g.height - 3, length, length / 6, 3 + d, 256, 256, d ? -0.16 : 0), g.checks.length && attachments(a), (g.load || pickup) && cargo(a, g.load || pickup, g.tip - left, g.height, pulse), rise && v.ctx.restore(), bonusStars(a), smoothStar(a), g.data.id !== 20 && v.draw("fg_w" + theme(world), w / 2, 683, 1365, 170), g.data.free || orders(a), target && (autoCue || g.mini && world > 1 || g.help >= 1 || g.load && !g.lock || t - a.wrong < 45)) {
+    if (v.draw("truck_parts", g.tip - left - 4 * g.dir, g.height - 3, length, length / 6, 3 + d, 256, 256, d ? -0.16 : 0), g.checks.length && attachments(a), (g.load || pickup) && cargo(a, g.load || pickup, g.tip - left, g.height, pulse), rise && v.ctx.restore(), bonusStars(a), smoothStar(a), g.data.id !== 20 && v.draw("fg_w" + theme(world), w / 2, 683, 1365, 170), g.data.free || orders(a), target && !memory && (autoCue || showHelp(a) && world > 1 || g.help >= 1 || g.load && !g.lock || t - a.wrong < 45)) {
       let platform = target.lift && !g.platform && g.x !== g.data.lift.x, tx = (platform ? g.data.lift.x : target.x) - left, offscreen = tx > w - 50 || tx < 50, stack = world > 1 && !platform && !offscreen && (target.z === 2 || g.slots.concat(g.items).some((s) => s.x === target.x && s.z > target.z)), offset = stack || !offscreen && target.kind === "charge" ? tx < w - 165 ? 126 : -126 : 0, arrowX = offset ? tx + offset : Math.min(w - 100, Math.max(95, tx)), arrowY = world === 1 ? Math.abs(arrowX - otso) < 120 ? 224 : 294 : offscreen ? 222 : platform ? 465 : feel.heights[target.z] - (stack ? 68 : 181);
-      !g.load && !target.check && !target.queued && Math.abs(tx - x) < 115 && target.z === 0 && badge(v, target.symbol, arrowX, arrowY - 75, 60), g.help >= 1 ? guidance(a, tx, arrowX, arrowY, offset, beat) : v.draw(
+      a.guide && world >= 4 && Math.abs(arrowX - a.guide.x) < 108 && Math.abs(arrowY - a.guide.y) < 120 && (arrowY = a.guide.y < 300 ? 333 : 292), !g.load && !target.check && !target.queued && Math.abs(tx - x) < 115 && target.z === 0 && badge(v, target.symbol, arrowX, arrowY - 75, 60), g.help >= 1 ? guidance(a, tx, arrowX, arrowY, offset, beat) : v.draw(
         "ui_b",
         arrowX,
         arrowY + 5 * beat,
@@ -2656,11 +2964,11 @@
     }
     controls(a);
     let lesson = g.data.id === 5 && (a.intro || g.lock || g.load && g.z === 0);
-    if (target && !lesson && (g.mini && world > 1 || g.help >= 1 || t - a.wrong < 55 || autoCue) && !a.confirm && !g.done) {
+    if (target && !memory && !lesson && (g.mini && world > 1 || g.help >= 1 || t - a.wrong < 55 || autoCue) && !a.confirm && !g.done) {
       let b = a.buttons().find((b2) => b2.id === hintButton(g));
       v.draw("fx", b.x, b.y, 154, 154, 7, 128, 128);
     }
-    if ((g.help >= 3 || lesson) && !a.confirm && !g.done) {
+    if (!memory && (g.help >= 3 || lesson) && !a.confirm && !g.done) {
       let hint = lesson && a.intro ? t < 120 ? "up" : "down" : hintButton(g), b = a.buttons().find((b2) => b2.id === hint);
       v.draw("ui_b", b.x + 29, b.y - 44 + 9 * beat, 99, 99, 11, 256, 256);
     }
@@ -2676,7 +2984,7 @@
     if (v.draw("truck_parts", aatos.x, aatos.y + 114, 181, 31, 0, 256, 256, 0, 0.4), v.draw("char_aatos", aatos.x, aatos.y, aatos.w, aatos.h, k, 256, 256), v.draw("ui_b", frame.x, frame.y, frame.w, frame.h, 7, 256, 256), !a.stuck && !a.dragSticker && v.draw("ui_b", v.w / 2 - 76, 354, 54, 54, 10, 256, 256, Math.PI / 2), decal(v, a.game.data.id - 1, p.x, p.y - 12 * bump, size, a.stuck ? 0 : angle), prompt && v.draw("ui_b", loose.x + 9, loose.y - 124 + 10 * wave, 106, 106, 11, 256, 256), a.stuck && a.crowned) v.draw("truck_parts", v.w / 2, 179, 128, 110, 32, 128, 128);
     else if (a.stuck && a.newChoice >= 0) {
       let k2 = a.newChoice;
-      choice(v, k2 >= 12 ? k2 + 4 : k2 < 6 ? k2 : k2 + 2, v.w / 2, 179, 128);
+      choice2(v, k2 >= 12 ? k2 + 4 : k2 < 6 ? k2 : k2 + 2, v.w / 2, 179, 128);
     }
     confetti(a, frame.x, frame.y - 20, t - a.stickTick);
   }
@@ -2722,7 +3030,7 @@
         a.page && mapSigns(v);
         for (let i = a.page ? 20 : 0; i < (a.page ? 32 : 20); i++) {
           let b = mapBox(w, i), done = a.prefs.stars.includes(i + 1), open = i < levels.length && unlocked(a.prefs, i + 1), active = open && !done, jump = active && !a.prefs.reduced ? 10 * Math.abs(Math.sin(a.frame / 20)) : 0;
-          active && v.draw("fx", b.x, b.y - jump, 160, 160, 7, 128, 128), v.draw("ui_b", b.x, b.y - jump, 108, 108, open ? 5 : 6, 256, 256), a.prefs.smooth && a.prefs.smooth.includes(i + 1) && prop(v, 47, b.x + 39, b.y - 40, 39), a.prefs.stickers.includes(i + 1) && i < levels.length && decal(v, i, b.x, b.y, 82);
+          active && v.draw("fx", b.x, b.y - jump, 160, 160, 7, 128, 128), v.draw("ui_b", b.x, b.y - jump, 108, 108, open ? 5 : 6, 256, 256), a.prefs.onTime && a.prefs.onTime.includes(i + 1) && prop(v, 5, b.x - 39, b.y - 40, 39), a.prefs.smooth && a.prefs.smooth.includes(i + 1) && prop(v, 47, b.x + 39, b.y - 40, 39), a.prefs.stickers.includes(i + 1) && i < levels.length && decal(v, i, b.x, b.y, 82);
         }
       }
       if (a.scene === "album")
@@ -2803,7 +3111,11 @@
       }
     }
     enter(scene, data) {
-      this.sound.change(scene === "play" ? "m_w" + data.world : scene === "party" ? "m_w5" : "m_home", scene === "party"), this.scene = scene, scene === "map" && !this.prefs.all && !this.prefs.stars.some((id) => id >= 20) && (this.page = !1), this.frame = 0, this.breakTime = scene === "map" && data === "break", scene === "party" && (this.friend = null, this.sound.play("s_party"), this.sound.q.request("v_party", 3, !0)), scene === "garage" && (this.wardrobe = !1, this.preview = -100, this.faceLeft = !1, this.sound.q.request("v_garage", 2, !0)), scene === "play" && (this.game = new Level(data, this.prefs.mode, this.prefs.stickers.includes(data.id)), data.free || (this.page = data.id > 20), this.homeTick = this.honk = this.stopTick = this.wrong = -100, this.homeX = 0, this.camera = data.dock === "unload" ? Math.min(data.width - this.view.w, data.start - 140) : Math.max(0, data.start - this.view.w / 2), data.dock && !data.free && this.sound.play("s_rekku_drive"), this.ballTaken = null, this.hostSlide = 0, this.replay = this.prefs.stickers.includes(data.id), this.intro = !data.free, this.newChoice = -1, data.world === 1 && this.sound.play("s_skates"), data.world === 2 && this.sound.play("s_hoot"), this.sound.q.request(data.intro, data.world >= 4 ? 3 : 2, !0, data.id === 5 ? "v_up1" : data.id === 15 ? "v_left" : null)), scene === "parent" && parent(this), scene === "sticker" && (this.crowned = this.prefs.stars.length === 20 && !this.prefs.stickers.includes(this.game.data.id), this.stuck = this.prefs.stickers.includes(this.game.data.id), this.missTick = -100, this.stickTick = this.stuck ? 0 : -100, this.stuck || this.sound.q.request("v_sticker", 2, !1, "v_stick_it"), this.sound.play("s_fanfare"));
+      if (this.sound.change(scene === "play" ? "m_w" + data.world : scene === "party" ? "m_w5" : "m_home", scene === "party"), this.scene = scene, scene === "map" && !this.prefs.all && !this.prefs.stars.some((id) => id >= 20) && (this.page = !1), this.frame = 0, this.breakTime = scene === "map" && data === "break", scene === "party" && (this.friend = null, this.sound.play("s_party"), this.sound.q.request("v_party", 3, !0)), scene === "garage" && (this.wardrobe = !1, this.preview = -100, this.faceLeft = !1, this.sound.q.request("v_garage", 2, !0)), scene === "play") {
+        let checkpoint2 = data.finale && this.prefs.finale, variant = checkpoint2 ? checkpoint2.replay : this.prefs.stickers.includes(data.id) && !this.prefs.alternate.includes(data.id);
+        this.game = new Level(data, this.prefs.mode, variant, checkpoint2), data.free || (this.page = data.id > 20), this.homeTick = this.honk = this.stopTick = this.wrong = -100, this.homeX = 0, this.camera = data.dock === "unload" ? Math.min(data.width - this.view.w, data.start - 140) : Math.max(0, data.start - this.view.w / 2), data.dock && !data.free && this.sound.play("s_rekku_drive"), this.ballTaken = null, this.hostSlide = 0, this.replay = this.prefs.stickers.includes(data.id), this.intro = !data.free, this.newChoice = -1, data.world === 1 && this.sound.play("s_skates"), data.world === 2 && this.sound.play("s_hoot"), this.sound.q.request(data.intro, data.world >= 4 ? 3 : 2, !0, data.id === 5 ? "v_up1" : data.id === 15 ? "v_left" : null);
+      }
+      scene === "parent" && parent(this), scene === "sticker" && (this.crowned = this.prefs.stars.length === 20 && !this.prefs.stickers.includes(this.game.data.id), this.stuck = this.prefs.stickers.includes(this.game.data.id), this.missTick = -100, this.stickTick = this.stuck ? 0 : -100, this.stuck || this.sound.q.request("v_sticker", 2, !1, "v_stick_it"), this.sound.play("s_fanfare"));
     }
     field(p) {
       if (this.scene === "sticker" && !this.stuck) return { miss: !0 };
@@ -2814,9 +3126,9 @@
         let slot = g.slots.includes(i) || i.park || i.tower || g.switches.includes(i), base2 = feel.heights[i.z], extent = slot ? g.data.world === 1 ? 240 : 138 : i.motion === "unto" ? 162 : 125, center = i.queued && i.visible ? i.beltX : i.x;
         return (Math.abs(center - x) < 65 || Math.abs(i.x - x) < (slot ? 92 : 65)) && y >= base2 - extent && y <= base2 + (g.data.world === 1 ? 17 : 2);
       }), onTruck = Math.abs(x - g.x) < 115 && y > 352 - g.platform && y < 590 - g.platform, aimed = target && Math.abs(x - target.x) < 24 && Math.abs(y - (505 - target.z * 140)) < 22;
-      if (g.load && g.data.doors && y > 230 && g.data.doors.some((d) => Math.abs(x - d.x) < 90) && !onTruck) {
+      if (g.load && g.data.doors && y > 230 && y < 566 && g.data.doors.some((d) => Math.abs(x - d.x) < 90) && !onTruck) {
         let friend = list.find((s) => s.friend && Math.abs(x - s.x) < 90);
-        return friend ? { target: friend, x } : (g.events.push("wrong"), null);
+        return friend ? { target: friend, x } : (g.rejectSlot(g.slots.find((s) => s.friend && Math.abs(x - s.x) < 90)), null);
       }
       return onTruck && !aimed ? { truck: !0, offset: g.x - x } : target || y >= 440 ? { target, x } : null;
     }
@@ -2859,8 +3171,8 @@
         else if (id === "page") this.page = !this.page;
         else if (id === "wardrobe") this.wardrobe = !this.wardrobe;
         else if (id === "shuffle")
-          this.cancel(), this.enter("play", randomPlay(freePlay, Math.random));
-        else if (this.scene === "sticker" && [20, 32].includes(g.data.id) && this.stuck && (id === "play" || id === "home")) this.open("party");
+          this.cancel(), this.enter("play", randomPlay(freePlay, Math.random, (g.data.layout + 1) % 3));
+        else if (this.scene === "sticker" && g.data.id === 32 && this.stuck && (id === "play" || id === "home")) this.open("party");
         else if (id === "home")
           this.scene === "play" && !this.confirm ? (this.cancel(), this.confirm = !0) : this.open("map");
         else if (id === "resume") this.confirm = !1;
@@ -2897,7 +3209,7 @@
     }
     event(id) {
       let g = this.game, q = this.sound.q;
-      if (titles[id] && this.sound.play(titles[id]), id === "stop" && (this.stopTick = g.ticks), id === "wait" && q.request("v_wait", 2), id === "yawn" && q.request("v_yawn", 3, !0), id === "magnet" && !g.data.free && q.request(g.load ? "v_lower" : "v_lift", 2), (id === "floor" || id === "place") && q.cancelFollowup("v_carry"), id === "loaded") {
+      if (titles[id] && this.sound.play(titles[id]), id === "checkpoint" && (this.prefs.finale = { stage: g.stage, replay: g.replay, elapsed: g.elapsed, shaken: !!g.shaken }, this.store()), id === "stop" && (this.stopTick = g.ticks), id === "wait" && q.request("v_wait", 2), id === "yawn" && q.request("v_yawn", 3, !0), id === "magnet" && !g.data.free && q.request(g.load ? "v_lower" : "v_lift", 2), (id === "floor" || id === "place") && q.cancelFollowup("v_carry"), id === "loaded") {
         g.ball === g.load && this.ballTaken == null && (this.ballTaken = g.ticks);
         let key2 = g.load.symbol, known = symbols.includes(key2);
         this.sound.play(known ? "s_" + key2 : key2 === "cake" ? "s_cake" : "s_pick");
@@ -2906,21 +3218,21 @@
       }
       if (id === "bonus" && (this.sound.play("s_star_gain"), g.bonus.every((b) => b.got) && this.sound.play("s_fanfare")), id === "wrong") {
         this.wrong = g.ticks;
-        let hint = hintButton(g), cue = hint === "down" ? "v_down" : hint === "up" ? "v_up1" : "v_drive";
+        let hint = hintButton(g), cue = voiceHint(g, hint);
         q.request("v_try", 2, !1, g.data.world === 1 ? "v_same" : cue);
       }
       if (id === "hint2") {
         let hint = hintButton(g);
-        q.request(g.forkTarget ? g.load ? "v_lower" : "v_lift" : hint === "down" ? "v_down" : hint === "up" ? g.z ? "v_up2" : "v_up1" : g.load ? "v_carry" : "v_drive", 3);
+        q.request(voiceHint(g, hint), 3);
       }
       if (id === "raise" || id === "lower") {
         for (let line of ["v_down", "v_up1", "v_up2"]) q.cancelFollowup(line);
-        id === "raise" && g.load && g.z === 0 && g.next && !g.next.lift && g.next.z === 2 && q.request("v_up2", 2);
+        id === "raise" && g.load && g.z === 0 && g.next && travelHeight(g, g.next) === 2 && q.request("v_up2", 2);
       }
       if (id === "hint4" && q.request("v_magic", 4), id === "done" || id === "home") {
-        this.homeTick = g.ticks, this.homeX = g.tip, this.sound.play("s_home_chime"), g.data.evening && this.sound.play("s_lantern"), g.data.kitchen && this.sound.play("s_cake");
-        let oneLeft = !inspection(g) && g.items.filter((i) => !i.home).length === 1;
-        q.request(id === "done" ? "v_done" : q.nextPraise(), 3, !0, oneLeft ? "v_one_more" : null), id === "done" && (g.smoothBonus && !this.prefs.smooth.includes(g.data.id) && this.prefs.smooth.push(g.data.id), award(this.prefs, g.data.id) && (this.sound.play("s_star_gain"), this.newChoice = unlockAt.indexOf(this.prefs.stars.length)), this.store(), this.finished = this.frame, this.finalCamera = this.camera);
+        this.homeTick = g.ticks, this.homeX = g.tip, this.sound.play("s_home_chime"), g.data.evening && this.sound.play("s_lantern"), g.data.kitchen && g.done && this.sound.play("s_cake");
+        let oneLeft = id !== "done" && !inspection(g) && g.items.filter((i) => !i.home).length === 1;
+        q.request(id === "done" ? "v_done" : q.nextPraise(), 3, !0, oneLeft ? "v_one_more" : null), id === "done" && (g.stage && delete this.prefs.finale, g.early && !this.prefs.onTime.includes(g.data.id) && this.prefs.onTime.push(g.data.id), this.prefs.alternate = this.prefs.alternate.filter((id2) => id2 !== g.data.id), g.replay && this.prefs.alternate.push(g.data.id), g.smoothBonus && !this.prefs.smooth.includes(g.data.id) && this.prefs.smooth.push(g.data.id), award(this.prefs, g.data.id) && (this.sound.play("s_star_gain"), this.newChoice = unlockAt.indexOf(this.prefs.stars.length)), this.store(), this.finished = this.frame, this.finalCamera = this.camera);
       }
     }
     tick() {
