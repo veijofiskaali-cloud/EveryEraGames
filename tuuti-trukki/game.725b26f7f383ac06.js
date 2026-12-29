@@ -453,17 +453,18 @@
     free: !0,
     items: [{ x: 380, z: 0 }, { x: 564, z: 0 }, { x: 748, z: 0 }, { x: 932, z: 0 }],
     dock: "load",
-    slots: [1100, 1480, 1680].reduce((list, x) => list.concat([0, 1, 2].map((z) => ({ x, z, type: x === 1100 ? "shelf" : "truck" }))), [])
+    slots: [1100, 1480, 1680].reduce((list, x) => list.concat([0, 1, 2].filter((z) => x === 1100 || z < 2).map((z) => ({ x, z, type: x === 1100 ? "shelf" : "truck" }))), [])
   };
 
   // src/game/forks.js
   function action(z, up, loaded, match) {
     return up && !loaded && match ? "pick" : !up && loaded && match ? "place" : !up && loaded && !z ? "floor" : up ? z < 2 ? "raise" : "bounce" : z ? "lower" : "bounce";
   }
-  function floorX(x, width, others) {
+  function floorX(x, width, others, zones) {
     let d = feel.clearance, lo = feel.edge - feel.reach, hi = width - lo, candidates = [x, lo, hi];
     for (let item of others) candidates.push(item.x - d, item.x + d);
-    return candidates.filter((p) => p >= lo && p <= hi && others.every((item) => Math.abs(p - item.x) >= d - 1e-7)).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
+    for (let zone of zones || []) candidates.push(zone.left, zone.right);
+    return candidates.filter((p) => p >= lo && p <= hi && (!zones || zones.allowed(p)) && others.every((item) => Math.abs(p - item.x) >= d - 1e-7)).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
   }
   function smooth(t) {
     return t * t * (3 - 2 * t);
@@ -1106,79 +1107,6 @@
     return listen(window, "resize", resize), listen(window, "orientationchange", resize), () => fingers.clear();
   }
 
-  // src/game/mechanics.js
-  var copy = (o) => Object.assign({}, o);
-  function prepare(g, mode) {
-    let d = g.data;
-    if (g.hasObstacle = g.items.some((i) => i.obstacle), g.mode = mode, g.mini = mode === "mini", g.wobble = g.platform = g.bump = 0, g.switches = (d.switches || []).map(copy), g.gates = (d.gates || []).map((s) => Object.assign({ open: 0 }, s)), g.patrols = (d.patrols || []).map((p) => Object.assign({ x: p.minX, dir: 1, wait: 0 }, p)), g.combos = (d.combos || []).map((c) => Object.assign({ count: 0 }, c)), d.conveyor) for (let i of g.items) i.belt && (i.queued = !0, i.x = d.conveyor.to, i.beltX = d.conveyor.from);
-    d.free && (g.arrived = !0);
-  }
-  function wobble(g) {
-    g.load && g.load.fragile && !g.wobble && (g.wobble = g.mini ? 24 : 48, g.shaken = !0, g.events.push("bounce"));
-  }
-  function velocityTime(g, dir) {
-    return dir ? feel.accelerate * (g.load && g.load.weight === "heavy" ? 1.5 : 1) : g.data.ice ? g.mini ? 0.34 : 0.62 : feel.brake;
-  }
-  function impact(g) {
-    g.bump = 18, g.v = 0, g.events.push("pillow"), wobble(g);
-  }
-  function gateLimit(g) {
-    if (!g.gates.length) return g.width - feel.edge;
-    let closed = g.gates.find((k) => k.open < 1);
-    return closed ? closed.x - 110 : g.width - feel.edge;
-  }
-  function machinery(g) {
-    g.wobble && g.wobble--, g.bump && g.bump--;
-    for (let gate2 of g.gates)
-      g.switches.some((s) => s.id === gate2.link && s.pressed) && (gate2.open = Math.min(1, gate2.open + 1 / 36));
-    let belt = g.data.conveyor;
-    if (belt) {
-      let i = g.items.find((o) => o.belt);
-      g.beltRunning = !!i && i.queued && !g.items.some((o) => o.obstacle && !o.home), g.beltRunning && (i.visible = !0, i.beltX = Math.min(belt.to, i.beltX + belt.speed * (g.mini ? 0.72 : 1) / 60), i.beltX === belt.to && (i.queued = !1));
-    }
-    for (let p of g.patrols) {
-      let gap = Math.abs(g.x - p.x);
-      gap > 360 && (p.met = !1), !p.met && gap <= 320 && (p.met = !0, p.wait = 26, g.events.push("chime")), p.yielding = Math.max(0, Math.min(1, (p.yielding || 0) + (p.met ? 1 : -1) / 25)), p.wait ? (p.wait--, g.auto && (g.v = 0)) : (p.x += p.dir * p.speed * (g.mini ? 0.65 : 1) / 60, (p.x >= p.maxX || p.x <= p.minX) && (p.x = p.dir > 0 ? p.maxX : p.minX, p.dir *= -1));
-    }
-  }
-  function blocked(g, t) {
-    return !g.hasObstacle && !g.gates.length ? !1 : g.gates.some((k) => k.open < 1 && t.x >= k.x) || g.items.some((i) => i.obstacle && !i.home && i !== t && i !== g.load && (i.x === t.x || i.blocksX === t.x));
-  }
-  function fits(g, i, s) {
-    return !(s.full || s.symbol !== i.symbol || blocked(g, s) || i.weight === "heavy" && s.z !== 0 || i.fragile && !s.fragile && (!s.z || g.slots.some((o) => o.x === s.x && o.z > s.z)));
-  }
-  function finishDrop(g, s) {
-    let i = g.load;
-    if (i.x = s.x, i.z = s.z, g.data.free)
-      i.slot = s, s.full = !0;
-    else if (g.switches.includes(s))
-      s.pressed = !0, i.home = !!i.obstacle, g.events.push("chime");
-    else {
-      i.home = s.full = !0, i.delivered = s.type;
-      let combo = g.combos.find((c) => c.type === s.type && c.x === s.x);
-      combo && (i.consumed = !0, ++combo.count === combo.parts.length && (combo.complete = !0, g.events.push("bonus"), combo.result && g.items.push({ symbol: combo.result, x: s.x, z: 0, size: 1 })));
-    }
-  }
-  function completed(g) {
-    g.done = !g.data.free && g.items.every((i) => i.home) && g.slots.every((s) => s.full), g.done && !g.mini && !g.shaken && g.items.some((i) => i.fragile) && (g.smoothBonus = !0, g.events.push("bonus")), g.events.push(g.done ? "done" : g.data.free ? "parked" : "home");
-  }
-  function ride(g, to, target) {
-    g.v = g.pause = 0, target && (g.held = 0), !to && g.lock && (g.ignore = g.lock), g.lock = g.auto = null, g.start("ride", 0.55 * Math.abs(to - g.z), target), g.job.to = to, g.events.push(to > g.z ? "raise" : "lower");
-  }
-  function rideTick(g, a) {
-    g.platform = 140 * (g.z + (a.to - g.z) * smooth(a.t)), !(a.t < 1) && (g.z = a.to, a.delivered && completed(g), g.job = null, a.target ? g.snap(a.target) : g.progress());
-  }
-  function liftButton(g, up) {
-    let l = g.data.lift;
-    return !l || Math.abs(g.x - l.x) > 24 || g.job || g.lock && (!up || !g.load) || !g.platform && g.z ? !1 : up && g.z < 2 || !up && g.z > 0 ? (g.x = l.x, ride(g, g.z + (up ? 1 : -1)), !0) : !1;
-  }
-  function towerTargets(g) {
-    let list = g.slots.filter((s) => !s.full);
-    for (let i of g.items)
-      i === g.load || i.z >= 2 || i.slot && !i.slot.tower || g.items.some((o) => o !== g.load && o.x === i.x && o.z > i.z) || ((!i.above || i.above.x !== i.x || i.above.z !== i.z + 1) && (i.above = { x: i.x, z: i.z + 1, tower: !0 }), list.push(i.above));
-    return list;
-  }
-
   // src/game/magnet.js
   function covered(g, item) {
     return item.z >= 2 ? !1 : g.items.some((o) => o !== item && o !== g.load && !o.home && !o.queued && Math.abs(o.x - item.x) < 2 && o.z > item.z);
@@ -1192,7 +1120,7 @@
     if (!g.load) return pickups(g);
     if (g.data.free) return towerTargets(g);
     let pads = g.switches.filter((s) => !s.pressed);
-    return pads.length ? pads : g.slots.filter((s) => fits(g, g.load, s) && !waiting(g, s));
+    return pads.length ? pads : g.slots.filter((s) => canPlace(g, s) && fits(g, g.load, s) && !waiting(g, s));
   }
   function pickups(g) {
     let list = g.items.filter((i) => !i.home && !i.queued && !covered(g, i) && !blocked(g, i)), crate = list.find((i) => i.obstacle);
@@ -1204,9 +1132,10 @@
     return blocking.length ? blocking : list;
   }
   function parkSpot(g) {
-    let busy = g.items.filter((i) => i !== g.load && !i.consumed).map((i) => i.x).concat(g.slots.map((s) => s.x)), lo = feel.edge + feel.reach, hi = gateLimit(g) - feel.reach, candidates = [g.x, lo, hi];
+    let busy = g.items.filter((i) => i !== g.load && !i.consumed).map((i) => i.x).concat(g.slots.map((s) => s.x)), lo = feel.edge + feel.reach, hi = gateLimit(g) - feel.reach, candidates = [g.x, lo, hi], zones = noParking(g);
     for (let x of busy) candidates.push(x - 150, x + 150);
-    let free = candidates.filter((x) => x >= lo && x <= hi && busy.every((b) => Math.abs(b - x) >= 150));
+    for (let zone of zones) candidates.push(zone.left, zone.right);
+    let free = candidates.filter((x) => x >= lo && x <= hi && busy.every((b) => Math.abs(b - x) >= 150) && !zones.some((zone) => x > zone.left + 1e-7 && x < zone.right - 1e-7));
     return free.sort((a, b) => Math.abs(a - g.x) - Math.abs(b - g.x)), { x: free.length ? free[0] : g.width / 2, z: 0, park: !0 };
   }
   function approachingLift(g, dir) {
@@ -1249,6 +1178,150 @@
     return g.data.world > 1 && z !== g.z ? z > g.z ? "up" : "down" : approachDirection(g, destination(g, t)) < 0 ? "left" : "right";
   }
 
+  // src/game/placement.js
+  var truck2 = { left: 1382, right: 1957, columns: [1480, 1680], rows: [0, 1] }, half = 62;
+  function hasTruck(g) {
+    return !!g.data.dock || g.data.slots.some((s) => s.type === "truck");
+  }
+  function overTruck(g, x) {
+    return hasTruck(g) && x + half > truck2.left + 1e-7 && x - half < truck2.right - 1e-7;
+  }
+  function realSlot(s, dock) {
+    if (!s || [0, 1, 2].indexOf(s.z) < 0) return !1;
+    let truckLevel = !!dock;
+    return s.type === "truck" ? truck2.columns.indexOf(s.x) >= 0 && truck2.rows.indexOf(s.z) >= 0 : truckLevel && s.x + half > truck2.left && s.x - half < truck2.right ? !1 : s.type === "shelf" ? !0 : ["table", "basket", "packing"].indexOf(s.type) >= 0 ? s.z === 0 : !1;
+  }
+  function noParking(g) {
+    let d = g.data, zones = [], add = (left, right, kind) => zones.push({ left: left - half, right: right + half, kind });
+    hasTruck(g) && add(truck2.left, truck2.right, "truck");
+    for (let s of g.slots || d.slots) s.type !== "truck" && add(s.x - 86, s.x + 86, "shelf");
+    for (let i of d.items) i.z > 0 && i.type !== "truck" && add(i.x - 86, i.x + 86, "shelf");
+    d.conveyor && add(d.conveyor.from - 40, d.conveyor.to + 40, "machine");
+    for (let k of d.gates || []) (g.gates || []).some((o) => o.x === k.x && o.open >= 1) || add(k.x - 50, k.x + 50, "machine");
+    for (let k of d.switches || []) add(k.x - 75, k.x + 75, "machine");
+    return d.kitchen && add(1783, 1957, "machine"), zones;
+  }
+  function vehicleAt(g, x) {
+    return overTruck(g, x);
+  }
+  function canReturn(g, x) {
+    let i = g.load;
+    if (!i || vehicleAt(g, x)) return !1;
+    let index = g.items.indexOf(i), start = g.data.items[index];
+    return !!start && !start.belt && !start.z && start.x === x && !g.data.slots.some((s) => Math.abs(s.x - x) < 86);
+  }
+  function floorAllowed(g, x, zones) {
+    return isFinite(x) ? canReturn(g, x) ? !0 : !(zones || noParking(g)).some((k) => x > k.left + 1e-7 && x < k.right - 1e-7) : !1;
+  }
+  function towerBase(g, x, z) {
+    if (!g.data.free || z < 1 || z > 2 || overTruck(g, x)) return null;
+    let base = g.items.find((i) => i !== g.load && !i.consumed && !i.queued && i.x === x && i.z === z - 1);
+    return !base || base.slot && !base.slot.tower || g.items.some((i) => i !== g.load && !i.consumed && i.x === x && i.z >= z) ? null : floorAllowed(g, x) ? base : null;
+  }
+  function canPlace(g, s) {
+    return !s || !g.load ? !1 : g.switches.includes(s) ? !s.pressed : g.slots.includes(s) ? !s.full && realSlot(s, hasTruck(g)) : s.tower ? !s.full && !!towerBase(g, s.x, s.z) : !1;
+  }
+  function refuseCue(g) {
+    g.load.wiggle = g.ticks, g.refused = g.ticks, g.events.indexOf("wrong") < 0 && g.events.push("wrong");
+  }
+  function refuseDrop(g) {
+    g.auto = null, g.v = g.pause = 0, g.wrongSlot = null, refuseCue(g);
+  }
+  function prepareDrop(g) {
+    return g.lock && !g.lock.park && !canPlace(g, g.lock) ? (g.lock = null, refuseDrop(g), !1) : (g.lock && g.lock.park && !floorAllowed(g, g.tip) && (g.lock = null), !0);
+  }
+  function lowerCue(g) {
+    overTruck(g, g.tip) && (g.z === 2 || g.tip > 1770) && refuseCue(g);
+  }
+  function prepareFloor(g) {
+    let blockers = g.items.filter((i) => i !== g.load && !i.consumed && i.z === 0);
+    g.load.obstacle && g.load.blocksX != null && blockers.push({ x: g.load.blocksX });
+    for (let s of g.slots) !s.full && !s.z && !g.data.free && s.symbol !== g.load.symbol && blockers.push(s);
+    if (vehicleAt(g, g.tip) || g.platform)
+      return refuseDrop(g), !1;
+    let zones = noParking(g);
+    zones.allowed = (p) => floorAllowed(g, p, zones);
+    let x = floorX(g.tip, g.width, blockers, zones);
+    return x === void 0 || g.gates.some((k) => k.open < 1 && x >= k.x) ? (refuseDrop(g), !1) : Math.abs(x - g.tip) > 0.01 ? (g.stop(), g.auto = destination(g, { x, z: 0 }), g.auto.drop = !0, !1) : !0;
+  }
+
+  // src/game/mechanics.js
+  var copy = (o) => Object.assign({}, o);
+  function prepare(g, mode) {
+    let d = g.data;
+    if (g.hasObstacle = g.items.some((i) => i.obstacle), g.mode = mode, g.mini = mode === "mini", g.wobble = g.platform = g.bump = 0, g.switches = (d.switches || []).map(copy), g.gates = (d.gates || []).map((s) => Object.assign({ open: 0 }, s)), g.patrols = (d.patrols || []).map((p) => Object.assign({ x: p.minX, dir: 1, wait: 0 }, p)), g.combos = (d.combos || []).map((c) => Object.assign({ count: 0 }, c)), d.conveyor) for (let i of g.items) i.belt && (i.queued = !0, i.x = d.conveyor.to, i.beltX = d.conveyor.from);
+    d.free && (g.arrived = !0);
+  }
+  function wobble(g) {
+    g.load && g.load.fragile && !g.wobble && (g.wobble = g.mini ? 24 : 48, g.shaken = !0, g.events.push("bounce"));
+  }
+  function velocityTime(g, dir) {
+    return dir ? feel.accelerate * (g.load && g.load.weight === "heavy" ? 1.5 : 1) : g.data.ice ? g.mini ? 0.34 : 0.62 : feel.brake;
+  }
+  function impact(g) {
+    g.bump = 18, g.v = 0, g.events.push("pillow"), wobble(g);
+  }
+  function gateLimit(g) {
+    if (!g.gates.length) return g.width - feel.edge;
+    let closed = g.gates.find((k) => k.open < 1);
+    return closed ? closed.x - 110 : g.width - feel.edge;
+  }
+  function machinery(g) {
+    g.wobble && g.wobble--, g.bump && g.bump--;
+    for (let gate2 of g.gates)
+      g.switches.some((s) => s.id === gate2.link && s.pressed) && (gate2.open = Math.min(1, gate2.open + 1 / 36));
+    let belt = g.data.conveyor;
+    if (belt) {
+      let i = g.items.find((o) => o.belt);
+      g.beltRunning = !!i && i.queued && !g.items.some((o) => o.obstacle && !o.home), g.beltRunning && (i.visible = !0, i.beltX = Math.min(belt.to, i.beltX + belt.speed * (g.mini ? 0.72 : 1) / 60), i.beltX === belt.to && (i.queued = !1));
+    }
+    for (let p of g.patrols) {
+      let gap = Math.abs(g.x - p.x);
+      gap > 360 && (p.met = !1), !p.met && gap <= 320 && (p.met = !0, p.wait = 26, g.events.push("chime"));
+      let parked = g.items.some((i) => i !== g.load && !i.consumed && !i.queued && i.z === 0 && Math.abs(i.x - p.x) < 230);
+      p.yielding = Math.max(0, Math.min(1, (p.yielding || 0) + (p.met || parked ? 1 : -1) / 25)), p.wait ? (p.wait--, g.auto && (g.v = 0)) : (p.x += p.dir * p.speed * (g.mini ? 0.65 : 1) / 60, (p.x >= p.maxX || p.x <= p.minX) && (p.x = p.dir > 0 ? p.maxX : p.minX, p.dir *= -1));
+    }
+  }
+  function blocked(g, t) {
+    return !g.hasObstacle && !g.gates.length ? !1 : g.gates.some((k) => k.open < 1 && t.x >= k.x) || g.items.some((i) => i.obstacle && !i.home && i !== t && i !== g.load && (i.x === t.x || i.blocksX === t.x));
+  }
+  function fits(g, i, s) {
+    return !(s.full || s.symbol !== i.symbol || blocked(g, s) || i.weight === "heavy" && s.z !== 0 || i.fragile && !s.fragile && (!s.z || g.slots.some((o) => o.x === s.x && o.z > s.z)));
+  }
+  function finishDrop(g, s) {
+    if (!canPlace(g, s)) return !1;
+    let i = g.load;
+    if (i.x = s.x, i.z = s.z, g.data.free)
+      i.slot = s, s.full = !0;
+    else if (g.switches.includes(s))
+      s.pressed = !0, i.home = !!i.obstacle, g.events.push("chime");
+    else {
+      i.home = s.full = !0, i.delivered = s.type;
+      let combo = g.combos.find((c) => c.type === s.type && c.x === s.x);
+      combo && (i.consumed = !0, ++combo.count === combo.parts.length && (combo.complete = !0, g.events.push("bonus"), combo.result && g.items.push({ symbol: combo.result, x: s.x, z: 0, size: 1 })));
+    }
+    return !0;
+  }
+  function completed(g) {
+    g.done = !g.data.free && g.items.every((i) => i.home) && g.slots.every((s) => s.full), g.done && !g.mini && !g.shaken && g.items.some((i) => i.fragile) && (g.smoothBonus = !0, g.events.push("bonus")), g.events.push(g.done ? "done" : g.data.free ? "parked" : "home");
+  }
+  function ride(g, to, target) {
+    g.v = g.pause = 0, target && (g.held = 0), !to && g.lock && (g.ignore = g.lock), g.lock = g.auto = null, g.start("ride", 0.55 * Math.abs(to - g.z), target), g.job.to = to, g.events.push(to > g.z ? "raise" : "lower");
+  }
+  function rideTick(g, a) {
+    g.platform = 140 * (g.z + (a.to - g.z) * smooth(a.t)), !(a.t < 1) && (g.z = a.to, a.delivered && completed(g), g.job = null, a.target ? g.snap(a.target) : g.progress());
+  }
+  function liftButton(g, up) {
+    let l = g.data.lift;
+    return !l || Math.abs(g.x - l.x) > 24 || g.job || g.lock && (!up || !g.load) || !g.platform && g.z ? !1 : up && g.z < 2 || !up && g.z > 0 ? (g.x = l.x, ride(g, g.z + (up ? 1 : -1)), !0) : !1;
+  }
+  function towerTargets(g) {
+    let list = g.slots.filter((s) => !s.full && (!g.load || canPlace(g, s)));
+    for (let i of g.items)
+      i === g.load || i.z >= 2 || i.slot && !i.slot.tower || g.items.some((o) => o !== g.load && o.x === i.x && o.z > i.z) || towerBase(g, i.x, i.z + 1) === i && ((!i.above || i.above.x !== i.x || i.above.z !== i.z + 1) && (i.above = { x: i.x, z: i.z + 1, tower: !0 }), list.push(i.above));
+    return list;
+  }
+
   // src/game/special.js
   function randomPlay(data, random) {
     let pool = symbols.slice(), items = data.items.map((pos) => {
@@ -1278,7 +1351,7 @@
   // src/game/level.js
   var clamp = (x, lo, hi) => Math.max(lo, Math.min(x, hi)), approach = (x, to, step) => x + clamp(to - x, -step, step), copy2 = (o) => Object.assign({}, o), Level = class {
     constructor(data, mode = "master") {
-      this.data = data, this.width = data.width, this.x = data.start, this.dir = data.dir, this.v = this.held = this.z = this.ticks = this.help = this.idle = this.pause = 0, this.items = data.items.map(copy2), this.slots = data.slots.map(copy2), this.load = this.lock = this.ignore = this.released = this.job = this.auto = null, this.done = !1, this.events = [], this.cat = this.items.find((i) => i.motion === "unto"), this.ball = this.items.find((i) => i.motion === "bounce"), this.wake = -300, this.bounceTick = 0, prepare(this, mode), this.bonus = (data.bonus || []).slice(0, this.mini ? 1 : 1 / 0).map((b) => Object.assign({ got: !1 }, b)), this.bonusTick = -1e3, this.progress();
+      this.data = data, this.width = data.width, this.x = data.start, this.dir = data.dir, this.v = this.held = this.z = this.ticks = this.help = this.idle = this.pause = 0, this.items = data.items.map(copy2), this.slots = data.slots.filter((s) => realSlot(s, !!data.dock || data.slots.some((o) => o.type === "truck"))).map(copy2), this.load = this.lock = this.ignore = this.released = this.job = this.auto = null, this.done = !1, this.events = [], this.cat = this.items.find((i) => i.motion === "unto"), this.ball = this.items.find((i) => i.motion === "bounce"), this.wake = -300, this.bounceTick = 0, prepare(this, mode), this.bonus = (data.bonus || []).slice(0, this.mini ? 1 : 1 / 0).map((b) => Object.assign({ got: !1 }, b)), this.bonusTick = -1e3, this.progress();
     }
     // Bonus stars: drive past one with the forks at its height to collect it.
     collectBonus() {
@@ -1383,36 +1456,23 @@
           if (box3 && this.next.z <= this.z) return this.rejectPickup(box3);
         }
       }
-      if (this.job && (this.job.kind === "snap" || this.job.kind === "turn") && (this.job.fork = { up }), this.job) return;
+      if (this.job && (this.job.kind === "snap" || this.job.kind === "turn") && (this.job.fork = { up }), this.job || !up && this.load && !prepareDrop(this)) return;
       let kind = action(this.z, up, !!this.load, !!this.lock && !this.lock.park);
       if (kind === "bounce") {
         this.events.push(kind);
         return;
       }
-      if (!up && this.load && !this.lock) {
+      if (kind === "lower" && this.load && lowerCue(this), !up && this.load && !this.lock) {
         let wrong = this.slots.find((s) => s.z === this.z && Math.abs(s.x - this.tip) <= 80 && (s.full || !this.data.free && !fits(this, this.load, s) || waiting(this, s)));
         wrong && (this.wrongSlot = wrong, this.events.push("wrong"), this.load.weight === "heavy" && this.z && (this.events.push("bounce"), this.bump = 18));
       }
-      if ((kind === "raise" || kind === "lower") && (this.lock = this.ignore = null, this.pause = 0), kind === "floor") {
-        let blockers = this.items.filter((i) => i !== this.load && !i.consumed && i.z === 0);
-        this.load.obstacle && this.load.blocksX != null && blockers.push({ x: this.load.blocksX });
-        for (let s of this.slots) !s.full && !s.z && !this.data.free && s.symbol !== this.load.symbol && blockers.push(s);
-        let x = floorX(this.tip, this.width, blockers);
-        if (x === void 0 || this.gates.some((k) => k.open < 1 && x >= k.x)) {
-          this.events.push("bounce");
-          return;
-        }
-        if (Math.abs(x - this.tip) > 0.01) {
-          this.stop(), this.auto = destination(this, { x, z: 0 }), this.auto.drop = !0;
-          return;
-        }
-      }
+      if ((kind === "raise" || kind === "lower") && (this.lock = this.ignore = null, this.pause = 0), kind === "floor" && !prepareFloor(this)) return;
       ["pick", "place", "floor"].includes(kind) && (this.auto = null, this.v = this.pause = 0);
       let slow = this.load || this.lock;
       this.start(kind, feel.lift * (slow && slow.weight === "heavy" ? 1.25 : 1), this.lock);
     }
     snap(t) {
-      this.v = 0, this.ignore = null, t.lift && !this.platform && (this.z || this.dir < 0) ? (this.dir < 0 ? this.start("turn", feel.turn) : this.start("lower", feel.lift), this.job.align = t) : this.start("snap", feel.snap, t), this.auto = null;
+      this.load && !t.park && !canPlace(this, t) || (this.v = 0, this.ignore = null, t.lift && !this.platform && (this.z || this.dir < 0) ? (this.dir < 0 ? this.start("turn", feel.turn) : this.start("lower", feel.lift), this.job.align = t) : this.start("snap", feel.snap, t), this.auto = null);
     }
     animate(dt) {
       let a = this.job;
@@ -1439,9 +1499,17 @@
             this.load = a.target, this.load.belt = !1, this.park = null, this.load.type === "truck" && (this.load.collected = !0), this.load.slot && (this.load.slot.full = !1, this.load.slot = null), this.lock = null, this.events.push("loaded"), this.progress();
             break;
           case "place":
-            finishDrop(this, a.target), this.load = this.lock = null, this.platform || completed(this), this.platform && (ride(this, 0), this.job.delivered = a.target), this.progress();
+            if (!finishDrop(this, a.target)) {
+              this.lock = null, refuseDrop(this);
+              break;
+            }
+            this.load = this.lock = null, this.platform || completed(this), this.platform && (ride(this, 0), this.job.delivered = a.target), this.progress();
             break;
           case "floor":
+            if (!floorAllowed(this, this.tip) || this.platform) {
+              this.lock = null, refuseDrop(this);
+              break;
+            }
             if (this.load.x = this.tip, this.load.z = 0, this.load.obstacle && !this.switches.some((s) => !s.pressed)) {
               this.load.home = !0, this.load = this.lock = null, completed(this), this.progress();
               break;
@@ -1739,8 +1807,8 @@
     let g = a.game, v = a.view, t = g.ticks, left = a.camera, still = a.prefs.reduced, helper = g.data.helpers[0];
     if (g.data.world >= 4 || g.data.free) {
       machines(a, badge);
-      let truck2 = celebration(a, pose);
-      if (!truck2.closed) for (let slot of g.slots) {
+      let truck3 = celebration(a, pose);
+      if (!truck3.closed) for (let slot of g.slots) {
         if (slot.type !== "truck" || slot.full) continue;
         if (g.data.free) {
           v.draw("ui_b", slot.x - left, feel.heights[slot.z] - 62, 102, 102, 7, 256, 256, 0, 0.7);
@@ -1750,14 +1818,14 @@
         if (badge(
           v,
           slot.symbol,
-          slot.x - left + truck2.offset + (lit ? 64 : 0),
+          slot.x - left + truck3.offset + (lit ? 64 : 0),
           feel.heights[slot.z] - (lit ? 108 : 59),
           (lit ? 48 : 85) * (slot === g.next ? pulse : 1),
           jiggle
         ), waiting(g, slot)) {
           let below = g.slots.find((s) => s.x === slot.x && s.z === slot.z - 1);
           if (below && below.symbol) {
-            let bx = slot.x - left + truck2.offset;
+            let bx = slot.x - left + truck3.offset;
             badge(v, below.symbol, bx - 70, feel.heights[slot.z] - 30, 40), v.draw("ui_b", bx - 70, feel.heights[slot.z] - 74, 26, 26, 10, 256, 256);
           }
         }
@@ -1809,7 +1877,7 @@
   }
   function cargo(a, item, x, y, pulse) {
     let g = a.game, v = a.view, idx = symbols.indexOf(item.symbol), loaded = item === g.load, lit = item === g.lock, still = a.prefs.reduced, turning = loaded && g.job && g.job.kind === "turn", sway = turning ? g.dir > 0 ? 1 : 2 : 0, gift2 = item.symbol === "gift", scale = item === g.next ? pulse : 1, angle = 0, wiggle = g.ticks - item.wiggle;
-    if (!still && !loaded && wiggle < 30 && (angle = 0.11 * Math.sin(wiggle * Math.PI / 6) * (1 - wiggle / 30)), !still && gift2 && turning && (angle = -g.dir * 0.09 * Math.sin(Math.PI * g.job.t)), !still && item.motion === "fruit" && loaded && (angle = 0.07 * Math.sin(g.ticks / 5) * g.v / feel.speed), !loaded && !item.home && y === 560 && v.draw("truck_parts", x, y, 124, 22, 0, 256, 256, 0, 0.3), !still && item === g.ball && !loaded && !item.home && !item.resting && (y -= g.ballHeight || 0), lit && v.draw(shelf(v), x, y - 51, 158, 158, 6, 256, 256), customCargo(a, item, x, y, angle, scale)) return;
+    if (!still && wiggle < 30 && (!loaded || g.refused === item.wiggle) && (angle = 0.11 * Math.sin(wiggle * Math.PI / 6) * (1 - wiggle / 30)), !still && gift2 && turning && (angle = -g.dir * 0.09 * Math.sin(Math.PI * g.job.t)), !still && item.motion === "fruit" && loaded && (angle = 0.07 * Math.sin(g.ticks / 5) * g.v / feel.speed), !loaded && !item.home && y === 560 && v.draw("truck_parts", x, y, 124, 22, 0, 256, 256, 0, 0.3), !still && item === g.ball && !loaded && !item.home && !item.resting && (y -= g.ballHeight || 0), lit && v.draw(shelf(v), x, y - 51, 158, 158, 6, 256, 256), customCargo(a, item, x, y, angle, scale)) return;
     let frame = gift2 ? 15 + item.size * 3 + (item.home ? 1 : lit ? 2 : 0) : idx % 4 * 5 + (item.home ? 3 : lit ? 4 : sway), under = !loaded && !item.home && covered(g, item);
     v.draw(idx < 4 ? "cargo_a" : "cargo_b", x, y - 54 * scale, 124 * scale, 114 * scale, frame, 200, 200, angle, under ? 0.62 : 1), item === g.cat && nap(a, item, x, y), !item.home && !g.data.free && (loaded || lit || g.items.length < 4) && badge(v, item.symbol, x + (loaded ? g.dir : 1) * 39, y - 26, 36);
   }
@@ -1820,8 +1888,8 @@
       v.draw("scene_rotate", 384, 512, 768, 1024);
       return;
     }
-    let half = v.w / 2, x = half * (closed - 0.5);
-    v.draw("door", x, 384, half + 1, 768, 0, 512, 1024), v.draw("door", v.w - x, 384, half + 1, 768, 1, 512, 1024);
+    let half2 = v.w / 2, x = half2 * (closed - 0.5);
+    v.draw("door", x, 384, half2 + 1, 768, 0, 512, 1024), v.draw("door", v.w - x, 384, half2 + 1, 768, 1, 512, 1024);
   }
   function animateDoors(app2, closing, render2) {
     let wake2 = closing && app2.scene === "title", hold = wake2 ? 460 : 0, duration = app2.prefs.reduced ? 0 : 210;
