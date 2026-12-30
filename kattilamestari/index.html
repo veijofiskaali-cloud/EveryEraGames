@@ -5787,6 +5787,8 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 <style id="phone-fit">
 /* The shared music button scrolls with the page, in space reserved in the header, instead of floating over controls. */
 #eeg-music-btn { position: absolute !important; z-index: 5 !important; }
+/* The toast is sticky (not centred with left: 50%), so it must not be shifted by -50%. */
+#notice.visible { -webkit-transform: none; transform: none; }
 #header { padding-right: calc(58px + env(safe-area-inset-right, 0px)); }
 @media (max-width: 600px), (max-height: 500px) and (max-width: 950px) {
   #ipad-badge { display: none !important; }
@@ -5825,6 +5827,27 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #header .header-actions { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .v3-hero { grid-template-columns: minmax(0, 1fr); }
   .recipe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px), (max-height: 500px) and (max-width: 950px) {
+  #header { padding-top: 4px; padding-bottom: 5px; }
+  #header .brand { margin-bottom: 3px; }
+  #header .brand small { display: none; }
+  #header .header-actions button { min-height: 34px; padding: 2px 4px; }
+  #steps ol { padding-top: 3px; padding-bottom: 3px; }
+  .session-strip { font-size: .68rem; }
+  #main { padding-top: 8px; }
+  .page-title { margin-bottom: 8px; }
+  .page-title h1 { font-size: 1.4rem; line-height: 1.15; margin: 2px 0 4px; }
+  .page-title p { margin: 2px 0; line-height: 1.35; }
+  .cook-topline { gap: 5px; margin-bottom: 8px; }
+  .cook-topline button { -webkit-flex: 1 1 40%; flex: 1 1 40%; min-height: 36px; margin: 0; padding: 4px 6px; font-size: .8rem; }
+  .guide-note { padding: 8px 12px; margin: 6px 0; }
+  .guide-note p { margin: 3px 0 0; line-height: 1.35; }
+  .white-panel { padding: 12px; }
+  .white-panel h2 { margin: 0 0 8px; font-size: 1.15rem; }
+  .workstations { gap: 8px; }
+  .workstations button { min-height: 40px; }
+  #notice, #notice.visible { left: 8px; right: 8px; width: auto; max-width: none; -webkit-transform: none; transform: none; pointer-events: none; }
 }
 </style>
 </head>
