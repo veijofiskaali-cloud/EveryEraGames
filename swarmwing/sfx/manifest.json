@@ -1,0 +1,609 @@
+{
+  "version": 1,
+  "format": "mp3",
+  "sampleRate": 44100,
+  "channels": 2,
+  "basePath": "./sfx/",
+  "effects": {
+    "shoot_pulse": {
+      "files": [
+        "shoot_pulse_1.mp3",
+        "shoot_pulse_2.mp3",
+        "shoot_pulse_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.25,
+      "gap": 0.07,
+      "priority": 0
+    },
+    "shoot_spread": {
+      "files": [
+        "shoot_spread_1.mp3",
+        "shoot_spread_2.mp3",
+        "shoot_spread_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.25,
+      "gap": 0.09,
+      "priority": 0
+    },
+    "shoot_laser": {
+      "files": [
+        "shoot_laser_1.mp3",
+        "shoot_laser_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.25,
+      "gap": 0.08,
+      "priority": 0
+    },
+    "shoot_arc": {
+      "files": [
+        "shoot_arc_1.mp3",
+        "shoot_arc_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.25,
+      "gap": 0.12,
+      "priority": 0
+    },
+    "shoot_drone": {
+      "files": [
+        "shoot_drone_1.mp3",
+        "shoot_drone_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.15,
+      "gap": 0.16,
+      "priority": 0
+    },
+    "venom_hiss": {
+      "files": [
+        "venom_hiss_1.mp3",
+        "venom_hiss_2.mp3",
+        "venom_hiss_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "gap": 0.25
+    },
+    "enemy_spit": {
+      "files": [
+        "enemy_spit_1.mp3",
+        "enemy_spit_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.25
+    },
+    "enemy_laser": {
+      "files": [
+        "enemy_laser_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43
+    },
+    "buzz_small_loop": {
+      "files": [
+        "buzz_small_loop_1.mp3"
+      ],
+      "loop": true,
+      "volume": 0.5,
+      "duration": 3.55,
+      "padding": 0.1,
+      "encoderDelay": 0.02505668934240363
+    },
+    "buzz_heavy_loop": {
+      "files": [
+        "buzz_heavy_loop_1.mp3"
+      ],
+      "loop": true,
+      "volume": 0.5,
+      "duration": 3.55,
+      "padding": 0.1,
+      "encoderDelay": 0.02505668934240363
+    },
+    "swarm_chitter": {
+      "files": [
+        "swarm_chitter_1.mp3",
+        "swarm_chitter_2.mp3",
+        "swarm_chitter_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.25,
+      "gap": 1.2
+    },
+    "slime_splat": {
+      "files": [
+        "slime_splat_1.mp3",
+        "slime_splat_2.mp3",
+        "slime_splat_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.17,
+      "gap": 0.09,
+      "priority": 0
+    },
+    "slime_squelch": {
+      "files": [
+        "slime_squelch_1.mp3",
+        "slime_squelch_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43
+    },
+    "chitin_crack": {
+      "files": [
+        "chitin_crack_1.mp3",
+        "chitin_crack_2.mp3",
+        "chitin_crack_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "gap": 0.08
+    },
+    "shell_clang": {
+      "files": [
+        "shell_clang_1.mp3",
+        "shell_clang_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.17,
+      "gap": 0.1,
+      "priority": 0
+    },
+    "death_small": {
+      "files": [
+        "death_small_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.32,
+      "gap": 0.06
+    },
+    "death_medium": {
+      "files": [
+        "death_medium_1.mp3",
+        "death_medium_2.mp3",
+        "death_medium_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.32,
+      "gap": 0.08
+    },
+    "death_large": {
+      "files": [
+        "death_large_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "gap": 0.14
+    },
+    "web_tear": {
+      "files": [
+        "web_tear_1.mp3",
+        "web_tear_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43
+    },
+    "shield_hit": {
+      "files": [
+        "shield_hit_1.mp3",
+        "shield_hit_2.mp3",
+        "shield_hit_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "gap": 0.08
+    },
+    "shield_down": {
+      "files": [
+        "shield_down_1.mp3",
+        "shield_down_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "priority": 3
+    },
+    "shield_recharge": {
+      "files": [
+        "shield_recharge_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "gap": 2.5
+    },
+    "hull_hit": {
+      "files": [
+        "hull_hit_1.mp3",
+        "hull_hit_2.mp3",
+        "hull_hit_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "priority": 3
+    },
+    "hull_alarm": {
+      "files": [
+        "hull_alarm_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "gap": 1.5,
+      "fixed": true,
+      "priority": 3
+    },
+    "player_death": {
+      "files": [
+        "player_death_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.62,
+      "priority": 3
+    },
+    "drone_launch": {
+      "files": [
+        "drone_launch_1.mp3",
+        "drone_launch_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43
+    },
+    "drone_destroyed": {
+      "files": [
+        "drone_destroyed_1.mp3",
+        "drone_destroyed_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43
+    },
+    "drone_sacrifice": {
+      "files": [
+        "drone_sacrifice_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43
+    },
+    "bomb": {
+      "files": [
+        "bomb_1.mp3",
+        "bomb_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.62,
+      "priority": 3
+    },
+    "pickup_money": {
+      "files": [
+        "pickup_money_1.mp3",
+        "pickup_money_2.mp3",
+        "pickup_money_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.27,
+      "gap": 0.07,
+      "fixed": true
+    },
+    "pickup_scrap": {
+      "files": [
+        "pickup_scrap_1.mp3",
+        "pickup_scrap_2.mp3",
+        "pickup_scrap_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.27,
+      "gap": 0.08,
+      "fixed": true
+    },
+    "pickup_resource": {
+      "files": [
+        "pickup_resource_1.mp3",
+        "pickup_resource_2.mp3",
+        "pickup_resource_3.mp3"
+      ],
+      "loop": false,
+      "volume": 0.27,
+      "gap": 0.08,
+      "fixed": true
+    },
+    "pickup_treasure": {
+      "files": [
+        "pickup_treasure_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.27,
+      "fixed": true
+    },
+    "powerup": {
+      "files": [
+        "powerup_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "fixed": true
+    },
+    "repair": {
+      "files": [
+        "repair_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "fixed": true
+    },
+    "harvest": {
+      "files": [
+        "harvest_1.mp3",
+        "harvest_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.27,
+      "gap": 0.35,
+      "priority": 0
+    },
+    "boss_roar": {
+      "files": [
+        "boss_roar_1.mp3",
+        "boss_roar_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.62,
+      "gap": 0.8,
+      "priority": 3
+    },
+    "boss_shield_break": {
+      "files": [
+        "boss_shield_break_1.mp3",
+        "boss_shield_break_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.62,
+      "priority": 3
+    },
+    "slam": {
+      "files": [
+        "slam_1.mp3",
+        "slam_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43
+    },
+    "hive_heartbeat_loop": {
+      "files": [
+        "hive_heartbeat_loop_1.mp3"
+      ],
+      "loop": true,
+      "volume": 0.5,
+      "duration": 3.55,
+      "padding": 0.1,
+      "encoderDelay": 0.02505668934240363
+    },
+    "hive_pulse": {
+      "files": [
+        "hive_pulse_1.mp3",
+        "hive_pulse_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "gap": 2.0
+    },
+    "warning_directional": {
+      "files": [
+        "warning_directional_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "gap": 0.85,
+      "fixed": true,
+      "priority": 3
+    },
+    "turret_charge": {
+      "files": [
+        "turret_charge_1.mp3",
+        "turret_charge_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.43,
+      "gap": 0.7
+    },
+    "ui_menu": {
+      "files": [
+        "ui_menu_1.mp3",
+        "ui_menu_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.28,
+      "gap": 0.04,
+      "fixed": true
+    },
+    "ui_select": {
+      "files": [
+        "ui_select_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.28,
+      "fixed": true
+    },
+    "ui_back": {
+      "files": [
+        "ui_back_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.28,
+      "fixed": true
+    },
+    "ui_buy": {
+      "files": [
+        "ui_buy_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.28,
+      "fixed": true
+    },
+    "ui_stance": {
+      "files": [
+        "ui_stance_1.mp3",
+        "ui_stance_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.28,
+      "fixed": true
+    },
+    "ui_map": {
+      "files": [
+        "ui_map_1.mp3",
+        "ui_map_2.mp3"
+      ],
+      "loop": false,
+      "volume": 0.28,
+      "fixed": true
+    },
+    "ui_locked": {
+      "files": [
+        "ui_locked_1.mp3"
+      ],
+      "loop": false,
+      "volume": 0.28,
+      "fixed": true
+    },
+    "ambient_biohive_loop": {
+      "files": [
+        "ambient_biohive_loop_1.mp3"
+      ],
+      "loop": true,
+      "volume": 0.55,
+      "duration": 6.300022675736962,
+      "padding": 0.1,
+      "encoderDelay": 0.02505668934240363
+    },
+    "ambient_furnace_loop": {
+      "files": [
+        "ambient_furnace_loop_1.mp3"
+      ],
+      "loop": true,
+      "volume": 0.55,
+      "duration": 6.300022675736962,
+      "padding": 0.1,
+      "encoderDelay": 0.02505668934240363
+    },
+    "ambient_crystal_loop": {
+      "files": [
+        "ambient_crystal_loop_1.mp3"
+      ],
+      "loop": true,
+      "volume": 0.55,
+      "duration": 6.300022675736962,
+      "padding": 0.1,
+      "encoderDelay": 0.02505668934240363
+    },
+    "ambient_frost_loop": {
+      "files": [
+        "ambient_frost_loop_1.mp3"
+      ],
+      "loop": true,
+      "volume": 0.55,
+      "duration": 6.300022675736962,
+      "padding": 0.1,
+      "encoderDelay": 0.02505668934240363
+    }
+  },
+  "aliases": {
+    "shoot": "shoot_pulse",
+    "shootLaser": "shoot_laser",
+    "shootSpread": "shoot_spread",
+    "shootArc": "shoot_arc",
+    "shootVenom": "venom_hiss",
+    "droneShot": "shoot_drone",
+    "droneShoot": "shoot_drone",
+    "hit": "slime_splat",
+    "clang": "shell_clang",
+    "boom": "death_small",
+    "boomBig": "death_medium",
+    "bossRoar": "boss_roar",
+    "bossShieldBreak": "boss_shield_break",
+    "pickup": "pickup_resource",
+    "ship": "pickup_treasure",
+    "gem": "pickup_money",
+    "power": "powerup",
+    "money": "pickup_money",
+    "scrap": "pickup_scrap",
+    "resource": "pickup_resource",
+    "treasure": "pickup_treasure",
+    "playerHit": "hull_hit",
+    "playerDie": "player_death",
+    "charge": "turret_charge",
+    "laser": "enemy_laser",
+    "alert": "warning_directional",
+    "spit": "enemy_spit",
+    "mode": "ui_stance",
+    "deny": "ui_locked",
+    "break": "shield_down",
+    "absorb": "shield_hit",
+    "shieldHit": "shield_hit",
+    "shieldBreak": "shield_down",
+    "hullHit": "hull_hit",
+    "lowHull": "hull_alarm",
+    "uiMove": "ui_menu",
+    "uiOk": "ui_select",
+    "uiBack": "ui_back",
+    "buy": "ui_buy",
+    "mapSelect": "ui_map",
+    "locked": "ui_locked",
+    "droneLaunch": "drone_launch",
+    "droneLost": "drone_destroyed",
+    "droneDestroyed": "drone_destroyed",
+    "sacrifice": "drone_sacrifice",
+    "droneSacrifice": "drone_sacrifice"
+  },
+  "preload": [
+    "ui_menu",
+    "ui_select",
+    "ui_back",
+    "shoot_pulse",
+    "shoot_drone",
+    "death_small",
+    "death_medium",
+    "shield_hit",
+    "shoot_spread",
+    "shoot_laser",
+    "shoot_arc",
+    "venom_hiss",
+    "enemy_spit",
+    "enemy_laser",
+    "swarm_chitter",
+    "slime_splat",
+    "slime_squelch",
+    "chitin_crack",
+    "shell_clang",
+    "death_large",
+    "web_tear",
+    "shield_down",
+    "shield_recharge",
+    "hull_hit",
+    "hull_alarm",
+    "player_death",
+    "drone_launch",
+    "drone_destroyed",
+    "drone_sacrifice",
+    "bomb",
+    "pickup_money",
+    "pickup_scrap",
+    "pickup_resource",
+    "pickup_treasure",
+    "powerup",
+    "repair",
+    "harvest",
+    "boss_roar",
+    "boss_shield_break",
+    "slam",
+    "hive_pulse",
+    "warning_directional",
+    "turret_charge",
+    "ui_buy",
+    "ui_stance",
+    "ui_map",
+    "ui_locked"
+  ],
+  "unavailable": [
+    "cocoon_burst",
+    "boss_death"
+  ]
+}
