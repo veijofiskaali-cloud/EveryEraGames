@@ -2411,7 +2411,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   } catch (e) {
   }
   if (!data.submitted || typeof data.submitted !== "object" || Array.isArray(data.submitted)) data.submitted = {};
-  let page = "home", experiment = "free", notice = "Valitse aine ja aloita koe.", toastTimer, massValue = "30";
+  let page = "home", experiment = "free", notice = "Valitse aine ja aloita koe.", toastTimer, massValue = "30", stepShown = false;
   function keepScroll(el) {
     if (!el) return;
     var x = window.pageXOffset, y = window.pageYOffset;
@@ -2450,6 +2450,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       keepScroll($("#main-content"));
     }
     page = p;
+    stepShown = false;
     for (const id of ["home", "missions", "lab", "journal"]) $("#screen-" + id).hidden = id !== p;
     document.querySelectorAll("[data-page]").forEach((b) => {
       b.classList.toggle("active", b.dataset.page === p);
@@ -2468,6 +2469,12 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     const labels = { water: "Vesi", saltSolid: "Kiinteä suola", saltDissolved: "Liuennut suola", sand: "Hiekka" };
     const rows = Object.entries(obj).filter(([k, v]) => labels[k] && v > 1e-8);
     return rows.length ? rows.map(([k, v]) => `<li>${labels[k]} <strong>${fmt(v)}</strong></li>`).join("") : "<li>Tyhjä</li>";
+  }
+  function reasonOptions(id) {
+    const right = id === "M05" ? "Suola liukeni ja jäi liuokseen." : "Liuennut suola kulkee veden mukana suodattimen läpi.";
+    const list = ['<option value="wrong">Liuennut suola katoaa kokonaan.</option>', '<option value="wrong">Suola muuttuu hiekaksi.</option>'];
+    list.splice(id === "M05" ? 1 : 2, 0, '<option value="right">' + right + "</option>");
+    return list.join("");
   }
   function lab() {
     const s = state();
@@ -2501,8 +2508,14 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       } else guidance = "Katso tehtävän tavoite ja vertaa sitä astioiden sisältöihin. Tarvittaessa voit aloittaa kokeen alusta.";
     } else if (t && check.complete && !completed) guidance = "Koe on valmis. Vastaa vielä alla olevaan kysymykseen ja palauta tehtävä.";
     else if (completed) guidance = "Tehtävä on suoritettu. Voit jatkaa kokeilua tai valita toisen tehtävän.";
+    const askFirst = !!(t && !check.complete && !needsReset && !stepShown);
+    if (askFirst) {
+      guidance = "Kokeile ensin itse. Jos jäät jumiin, pyydä Ainolta seuraava askel.";
+      next = "";
+    }
+    const askButton = askFirst ? '<button class="secondary-btn reset-inline" type="button" data-show-step>Näytä seuraava askel</button>' : "";
     const steps = t ? `<ol class="step-list">${check.progress.map((p, i) => `<li class="step-item ${p.done ? "is-done" : i === check.progress.findIndex((x) => !x.done) ? "is-current" : ""}"><span>${esc(p.text)}</span></li>`).join("")}</ol>` : "";
-    const guide = `<section class="instruction-strip" aria-label="Tehtävän ohje"><div class="instruction-card"><div class="instruction-top"><div><div class="eyebrow">${t ? "TEHTÄVÄN TAVOITE" : "VAPAA KOKEILU"}</div><h2>${t ? esc(t.title) : "Tutki omalla tavallasi"}</h2><p>${t ? esc(t.goal) : "Valitse aineita ja katso, miten ne jakautuvat kokeen eri vaiheissa."}</p></div>${t ? `<details class="inline-hint"><summary>Vihje Ainolta</summary><p>${esc(t.hint)}</p></details>` : ""}</div>${steps}<div class="next-step" role="status"><strong>${t ? "Seuraavaksi" : "Kokeile näin"}</strong><span>${esc(guidance)}</span>${needsReset ? '<button class="secondary-btn reset-inline" data-reset>Aloita koe alusta</button>' : ""}</div></div></section>`;
+    const guide = `<section class="instruction-strip" aria-label="Tehtävän ohje"><div class="instruction-card"><div class="instruction-top"><div><div class="eyebrow">${t ? "TEHTÄVÄN TAVOITE" : "VAPAA KOKEILU"}</div><h2>${t ? esc(t.title) : "Tutki omalla tavallasi"}</h2><p>${t ? esc(t.goal) : "Valitse aineita ja katso, miten ne jakautuvat kokeen eri vaiheissa."}</p></div>${t ? `<details class="inline-hint"><summary>Vihje Ainolta</summary><p>${esc(t.hint)}</p></details>` : ""}</div>${steps}<div class="next-step" role="status"><strong>${t ? "Seuraavaksi" : "Kokeile näin"}</strong><span>${esc(guidance)}</span>${needsReset ? '<button class="secondary-btn reset-inline" data-reset>Aloita koe alusta</button>' : ""}${askButton}</div></div></section>`;
     const saltDots = "<i></i><i></i><i></i><i></i><i></i>";
     const selection = Number.isFinite(Number(massValue)) ? esc(massValue) : "30";
     $("#screen-lab").innerHTML = `<div class="page-header lab-header"><div><div class="eyebrow">${current}</div><h1>Koepöytä</h1><p>Katso ensin tavoite ja etene omassa tahdissasi.</p></div><div class="toolbar"><button class="secondary-btn" data-reset>↺ Aloita koe alusta</button><button class="secondary-btn" data-free>Vapaa laboratorio</button></div></div>${t ? `<div class="dialogue compact-dialogue"><div class="avatar" aria-hidden="true">👨🏻‍🔬</div><div><strong>Professori</strong><p>“${esc(t.professor)}”</p></div></div>` : ""}${guide}
@@ -2513,10 +2526,10 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
  <figure class="station station-collection"><div class="station-art"><div class="flask"><div class="flask-liquid" style="--liquid-level:${cLiquid}%"></div><div class="flask-solid" style="--salt-opacity:${c.saltSolid > 0 ? 1 : 0}">${saltDots}</div></div></div><figcaption class="station-info"><strong>3. Keräysastia</strong><ul>${contentRows(c)}</ul></figcaption></figure>
  </div><div class="environment-note">Vesi ympäristössä: <strong>${fmt(s.environment.water)}</strong> · ${ev.massBalance ? "Aineen kokonaistasapaino täsmää" : "Tarkista aineiden tase"}</div></div>
  <div class="bench-notice" role="status" aria-live="polite"><strong>Havainto</strong><span>${esc(notice)}</span></div>
- <div class="action-zone"><div><div class="eyebrow">TEE KOEVAIHE</div><h3>Valitse toiminto</h3><p class="action-guidance"><strong>${t ? "Seuraavaksi:" : "Kokeile näin:"}</strong> ${esc(guidance)}</p></div><div class="action-row"><button class="action-btn ${next === "stir" ? "is-next" : ""}" data-action="stir"><span aria-hidden="true">⟳</span> Sekoita<small>Liuota suolaa veteen</small></button><button class="action-btn ${next === "filter" ? "is-next" : ""}" data-action="filter"><span aria-hidden="true">▽</span> Suodata<small>Erota kiinteät aineet</small></button><button class="action-btn ${next === "evaporate" ? "is-next" : ""}" data-action="evaporate"><span aria-hidden="true">♨</span> Haihduta<small>Poista vettä</small></button></div></div>
+ <div class="action-zone"><div><div class="eyebrow">TEE KOEVAIHE</div><h3>Valitse toiminto</h3>${askFirst ? "" : `<p class="action-guidance"><strong>${t ? "Seuraavaksi:" : "Kokeile näin:"}</strong> ${esc(guidance)}</p>`}</div><div class="action-row"><button class="action-btn ${next === "stir" ? "is-next" : ""}" data-action="stir"><span aria-hidden="true">⟳</span> Sekoita<small>Liuota suolaa veteen</small></button><button class="action-btn ${next === "filter" ? "is-next" : ""}" data-action="filter"><span aria-hidden="true">▽</span> Suodata<small>Erota kiinteät aineet</small></button><button class="action-btn ${next === "evaporate" ? "is-next" : ""}" data-action="evaporate"><span aria-hidden="true">♨</span> Haihduta<small>Poista vettä</small></button></div></div>
  </section>
  <aside class="panel material-zone"><div class="eyebrow">AINEKAAPPI</div><h2>Lisää ainetta</h2><p>Valitse määrä ja paina aineen nappia. Aine menee koeastiaan.</p><div class="amount-row"><label for="mass-input">Määrä grammoina</label><input id="mass-input" type="number" value="${selection}" min="0.01" max="1000" step="0.01" inputmode="decimal" aria-describedby="mass-help"><small id="mass-help">g · sallittu määrä 0,01–1000 g</small></div><div class="material-list"><button class="material-btn ${next === "water" ? "is-next" : ""}" data-add="water"><span class="symbol">H₂O</span><span><strong>Vesi</strong><small>Lisää koeastiaan</small></span></button><button class="material-btn" data-add="salt"><span class="symbol">NaCl</span><span><strong>Ruokasuola</strong><small>Lisää koeastiaan</small></span></button><button class="material-btn" data-add="sand"><span class="symbol">SiO₂</span><span><strong>Kvartsihiekka</strong><small>Lisää koeastiaan</small></span></button></div><p class="model-note">Tässä kokeessa on käytössä veden, suolan ja hiekan yksinkertaistettu malli.</p><details><summary>Mitä hiukkasille tapahtuu?</summary><p>Suola voi liueta veteen. Liuennut suola kulkee liuoksen mukana suodattimen läpi. Haihdutuksessa vesi poistuu höyrynä ja suola jää astiaan.</p></details></aside></div>
- ${t ? `<section class="panel task-result"><div class="eyebrow">TEHTÄVÄN PALAUTUS</div><h2>Perustele havaintosi</h2><p>${esc(check.message)}</p>${check.complete && !completed ? `<label for="reason">${t.id === "M05" ? "Mitä suolalle tapahtui vedessä?" : "Miksi suodatus ei yksin ota liuennutta suolaa talteen?"}</label><select id="reason"><option value="">Valitse perustelu</option><option value="right">${t.id === "M05" ? "Suola liukeni ja jäi liuokseen." : "Liuennut suola kulkee veden mukana suodattimen läpi."}</option><option value="wrong">Liuennut suola katoaa kokonaan.</option><option value="wrong">Suola muuttuu hiekaksi.</option></select><div class="action-row"><button class="primary-btn" data-finish>Palauta tehtävä</button></div>` : completed ? '<p class="status-pill">Tehtävä suoritettu</p>' : "<p>Vastaus avautuu, kun kokeen vaiheet ovat valmiit.</p>"}</section>` : ""}`;
+ ${t ? `<section class="panel task-result"><div class="eyebrow">TEHTÄVÄN PALAUTUS</div><h2>Perustele havaintosi</h2><p>${esc(check.complete && !completed ? "Koe on valmis. Katso astioiden sisältöjä ja valitse perustelu." : check.message)}</p>${check.complete && !completed ? `<label for="reason">${t.id === "M05" ? "Mitä suolalle tapahtui vedessä?" : "Miksi suodatus ei yksin ota liuennutta suolaa talteen?"}</label><select id="reason"><option value="">Valitse perustelu</option>${reasonOptions(t.id)}</select><div class="action-row"><button class="primary-btn" data-finish>Palauta tehtävä</button></div>` : completed ? '<p class="status-pill">Tehtävä suoritettu</p>' : "<p>Vastaus avautuu, kun kokeen vaiheet ovat valmiit.</p>"}</section>` : ""}`;
   }
   function journal() {
     const last = [...data.notes].reverse();
@@ -2584,6 +2597,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       massValue = input.value;
       const key = b.dataset.add;
       const r = C.add(state(), key, input.value);
+      stepShown = false;
       notice = r.message;
       if (r.ok) {
         setState(r.state);
@@ -2597,6 +2611,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (b.dataset.action) {
       const key = b.dataset.action;
       const r = C.act(state(), key);
+      stepShown = false;
       notice = r.message;
       if (r.ok) {
         setState(r.state);
@@ -2612,7 +2627,13 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       setState(C.createState(experiment === "free" ? "free" : "mission"));
       if (experiment !== "free") data.submitted[experiment] = false;
       notice = "Koe palautettiin alkuun.";
+      stepShown = false;
       save();
+      lab();
+      return;
+    }
+    if (b.hasAttribute("data-show-step")) {
+      stepShown = true;
       lab();
       return;
     }

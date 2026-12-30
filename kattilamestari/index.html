@@ -6692,6 +6692,10 @@ const __workbook = '<!doctype html><html lang="fi"><head><meta charset="utf-8"><
       render(true);
       window.scrollTo({ top: 0, behavior: "instant" });
     }
+    function detailsKey(d, i) {
+      const box = d.closest("article"), sum = d.querySelector("summary");
+      return s.step + "|" + i + "|" + (box ? box.querySelector("h3").textContent : "") + "|" + (sum ? sum.textContent : "");
+    }
     function render(focus = false) {
       var _a, _b, _c;
       const active = document.activeElement, focusAction = (_a = active == null ? void 0 : active.dataset) == null ? void 0 : _a.action, focusData = (_b = active == null ? void 0 : active.dataset) == null ? void 0 : _b.id, focusId = active == null ? void 0 : active.id, focusForm = (_c = active == null ? void 0 : active.closest("form")) == null ? void 0 : _c.id;
@@ -6700,11 +6704,16 @@ const __workbook = '<!doctype html><html lang="fi"><head><meta charset="utf-8"><
       $("#header").innerHTML = `<div class="brand">${icon("pot", 31)}<div>Kattilamestari<small>MITTAA. SUUNNITTELE. KOKKAA.</small></div></div><div class="header-actions">${btn("Mittataulukko", "measures", "", "quiet")}${btn("Välinekirja", "tools-book", "", "quiet")}${btn("Opettajan asetukset", "teacher", "", "secondary")}${btn("Lukuapu", "access", "", "quiet")}${btn("Tallennus", "save-menu", "", "quiet")}${btn("Uusi oppilas", "new-student", "", "quiet")}</div>`;
       const paths = { measure: [0, 2, 5], shop: [0, 1, 5], cook: [0, 3, 4, 5], full: [0, 1, 2, 3, 4, 5] }, path = paths[s.settings.goal] || [0, 6, 5];
       $("#steps").innerHTML = `<ol>${path.map((stage, i) => `<li class="${s.step === stage ? "active" : ""}" ${s.step === stage ? 'aria-current="step"' : ""}><span>${i + 1}</span><b>${stage === 6 ? "Tehtävä" : STEPS[stage]}</b></li>`).join("")}</ol><div class="session-strip"><span>${OPTIONS.goal[s.settings.goal]} · ${OPTIONS.mode[s.mode]} · ${s.settings.minutes} min oppituntivaraus</span><span>${s.settings.storage === "school" ? "Koululaite, tallennus tämän välilehden ajaksi" : "Oma laite"}${s.step > 0 ? " · " + (dirty() ? "Tallentamattomia muutoksia" : "Tallennettu") : ""}</span></div>`;
+      const openDetails = [];
+      $("#main").querySelectorAll("details").forEach((d, i) => {
+        if (d.open) openDetails.push(detailsKey(d, i));
+      });
       $("#main").innerHTML = [intro, shop, measure, toolsView, cookView, results, lessonView][s.step]();
       if (s.settings.pair && s.step > 0) $("#main").insertAdjacentHTML("afterbegin", `<div class="pair-role">Pariroolit: ${[2, 4, 6].includes(s.step) ? "B käyttää peliä, A tarkistaa ja perustelee" : "A käyttää peliä, B tarkistaa ja perustelee"}. Vaihtakaa seuraavassa vaiheessa.</div>`);
       $("#notice").textContent = ui.message;
       $("#notice").className = ui.message ? "visible " + (ui.error ? "error" : "") : "";
-      if (!s.settings.simple) $("#main").querySelectorAll("details").forEach((d) => d.open = true);
+      /* Details (recipe, storage cards) open only when the player taps them; keep those open across re-renders. */
+      $("#main").querySelectorAll("details").forEach((d, i) => d.open = openDetails.indexOf(detailsKey(d, i)) >= 0);
       if (focus) keepScroll($("#main"));
       else {
         const replacement = focusAction ? document.querySelector(`[data-action="${CSS.escape(focusAction)}"][data-id="${CSS.escape(focusData || "")}"]`) : focusId ? document.getElementById(focusId) : focusForm ? document.querySelector(`#${CSS.escape(focusForm)} button[type=submit]`) : null;
