@@ -240,11 +240,12 @@ textarea{width:100%;min-height:90px;font:16px var(--teksti);padding:8px;border:2
   .labview{grid-template:"goal ctl" auto "vessels ctl" minmax(0,1fr)/minmax(0,1fr) 290px}
   .ctl{justify-content:flex-end;gap:6px}
   .goal .hahmo{display:none}.goal p{font-size:15px;line-height:1.25}
-  /* astiat riveinä, jotta sisältöteksti mahtuu kokonaan */
-  .vessels{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:max-content;align-content:safe end;gap:3px;overflow-y:auto;overscroll-behavior:contain}
-  .vessel{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:8px;align-content:center;justify-items:start;text-align:left;min-height:48px}
-  .vessel .pic{grid-row:1/span 2;width:48px;height:48px;align-self:center}
-  .vessel .inside{height:auto;display:block;text-align:left}
+  /* astiat vierekkäin: pitkä sisältöteksti saa leveämmän sarakkeen, kuva loput korkeudesta */
+  .vessels{grid-template-columns:repeat(3,minmax(80px,auto));grid-template-rows:none;grid-auto-rows:minmax(min-content,1fr);overflow-y:auto;overscroll-behavior:contain}
+  .vessel{justify-content:flex-start;overflow:visible}
+  .vessel .pic{flex:1 0 80px;position:relative}
+  .vessel .pic svg{position:absolute;inset:0}
+  .vessel .inside{height:auto;display:block}
   .reagents button{min-height:52px}.reagents svg{width:20px;height:24px}
   .sheet.amount{height:100%}
   .cover{display:grid;grid-template:"cast title" auto "cast buttons" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -257,9 +258,9 @@ textarea{width:100%;min-height:90px;font:16px var(--teksti);padding:8px;border:2
 }
 /* matala ruutu: lähtöaineet ja tuotteet vierekkäin, jotta viisikin ainetta mahtuu */
 @media (orientation:landscape) and (max-height:599px),(orientation:portrait) and (max-height:600px){
-  .reaction{flex-direction:row;align-items:center;gap:2px}
+  .reaction{flex-direction:row;align-items:center;gap:4px}
   .eqside{flex:1 1 0;gap:3px}
-  .arrow{width:20px}.arrow::before{left:1px;right:2px}.arrow::after{right:3px}
+  .arrow{width:20px}.arrow::before{left:3px;right:2px}.arrow::after{right:3px}
   .species{flex-wrap:wrap;justify-content:center;column-gap:3px;row-gap:0;padding:0 2px 3px;min-height:0}
   .species .side{display:none}
   .species .f{flex:0 0 100%;text-align:center;font-size:17px;line-height:19px}

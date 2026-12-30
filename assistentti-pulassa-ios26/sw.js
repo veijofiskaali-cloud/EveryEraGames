@@ -1,6 +1,6 @@
 // Sovellusrunko välimuistiin; kuunneltu musiikki tallentuu erikseen ja palvellaan Range-pyyntöihin.
 // VERSION on sovellustiedostojen tiiviste: päivitä komennolla node tests/stamp-sw.mjs
-const VERSION = '4a912fa23031';
+const VERSION = 'ccf90b15cf82';
 const SHELL = 'assistentti-shell-' + VERSION, MUSIC = 'assistentti-music-v1';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'chemistry.js', 'data.js', 'questions.js', 'art.js', 'state.js', 'audio.js', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png'];
 // cache: 'reload' ohittaa selaimen HTTP-välimuistin, ettei vanhoja ja uusia moduuleja sekoitu.
