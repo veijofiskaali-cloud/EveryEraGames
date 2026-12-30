@@ -1,0 +1,315 @@
+:root{
+  --paperi:#F2ECDC; --muste:#1C2830; --vihko:#24476B; --pullo:#2E6650; --etiketti:#D9A441; --lakmus:#B23A2E; --lasi:#BCD3D2; --valko:#FBF8EE;
+  --sat:env(safe-area-inset-top,0px); --sar:env(safe-area-inset-right,0px); --sab:env(safe-area-inset-bottom,0px); --sal:env(safe-area-inset-left,0px);
+  --otsikko:"American Typewriter",Rockwell,"Roboto Slab",Georgia,serif;
+  --teksti:"Avenir Next",Avenir,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --paperipinta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M0 .5H80M0 20.5H80M0 40.5H80M0 60.5H80M.5 0V80M20.5 0V80M40.5 0V80M60.5 0V80' stroke='%23BCD3D2' stroke-width='1' fill='none'/%3E%3Cpath d='M7 9l3 1M33 31l1 3M62 12l3-1M49 55l2 2M14 66l3-1M71 47l1 3M28 74l2-1M55 28h2M9 38h2' stroke='%23c9bd9d' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--paperi)}
+body{font:17px/1.35 var(--teksti);color:var(--muste);touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-variant-numeric:tabular-nums}
+#app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template:"top" auto "view" minmax(0,1fr) "tabs" auto/minmax(0,1fr);background:var(--paperi) var(--paperipinta)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h1,h2,h3,.lab,.kirjain{font-family:var(--otsikko)} .num{font-family:var(--teksti)}
+h1{font-size:30px;line-height:1.1} h2{font-size:20px;line-height:1.2} h3{font-size:17px}
+small{font-size:15px}
+sub{font-size:max(.72em,15px);line-height:0;vertical-align:-.22em;position:static} sup{font-size:max(.72em,15px);line-height:0}
+.kaava{white-space:nowrap;font-weight:600}
+svg.art{display:block;max-width:100%;max-height:100%;overflow:visible}
+svg text{font-family:var(--teksti)} svg text.lab,svg text.kirjain{font-family:var(--otsikko)}
+.icon{width:24px;height:24px;flex:none}
+
+/* painikkeet: paperia, 4 px kulma, väri sivussa ääriviivasta */
+button{font:inherit;color:var(--muste);background:var(--valko);border:2px solid var(--muste);border-radius:4px;min-width:44px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:2px 2px 0 var(--muste);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;line-height:1.2;padding:2px 8px}
+button:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--muste)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--lakmus);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+button.pri{background:var(--vihko);color:var(--paperi);font-weight:700;min-height:52px}
+button.gold{background:var(--etiketti);font-weight:700}
+button.flat{box-shadow:none;border-color:transparent;background:transparent;color:inherit}
+a{color:var(--vihko)}
+
+#top{grid-area:top;display:flex;align-items:center;gap:6px;background:var(--vihko);color:var(--paperi);border-bottom:3px solid var(--muste);padding:max(2px,var(--sat)) max(8px,var(--sar)) 2px max(8px,var(--sal));min-height:48px;position:relative;z-index:2}
+#top h1{flex:1;min-width:0;font-size:16px;line-height:1.1;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;hyphens:auto}
+#top button{width:44px;padding:0;flex:none;background:transparent;color:var(--paperi);border-color:var(--paperi);box-shadow:none}
+#top .total{display:flex;align-items:center;gap:2px;font-weight:700;font-size:15px;flex:none}
+#top .total .icon{width:20px;height:20px}
+#top .logo{width:36px;height:40px;flex:none}
+#top .gear{display:none}
+@media (min-width:430px){#top .gear{display:inline-flex}}
+
+#tabs{grid-area:tabs;display:flex;gap:4px;border-top:3px solid var(--muste);background:var(--valko);padding:4px max(8px,var(--sar)) max(4px,var(--sab)) max(8px,var(--sal))}
+#tabs button{flex:1;flex-direction:column;gap:0;font-size:15px;min-height:52px;box-shadow:none;border-color:transparent;background:transparent;padding:0}
+#tabs button[aria-current]{background:var(--etiketti);border-color:var(--muste)}
+#app.intask #tabs{display:none}
+#app.intask #view{padding-bottom:max(8px,var(--sab))}
+
+#view{grid-area:view;min-height:0;position:relative;overflow:hidden;padding:8px max(12px,var(--sar)) 8px max(12px,var(--sal));outline:none}
+.page{height:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+.scroll{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0;flex:1;padding:2px 4px 8px 2px}
+.card{background:var(--valko);border:2px solid var(--muste);box-shadow:3px 3px 0 var(--lasi);padding:10px 12px}
+.label{background:var(--etiketti);border:2px solid var(--muste);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);padding:2px 12px;font-family:var(--otsikko);display:inline-block}
+.row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0}
+.hahmo{width:64px;height:74px;flex:none}
+
+/* kansi */
+.cover{justify-content:space-between;text-align:center;align-items:center}
+.cover .title{background:var(--vihko);color:var(--paperi);border:3px solid var(--muste);box-shadow:6px 6px 0 var(--etiketti);padding:14px 22px;margin-top:4px;max-width:520px;width:calc(100% - 8px)}
+.cover .title h1{font-size:clamp(30px,8vw,48px)}
+.cover .cast{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;width:100%;gap:2vw;border-bottom:8px solid var(--muste);overflow:hidden}
+.cover .cast>svg{height:100%;width:auto;max-width:36%;max-height:420px}
+.cover .cast>.mid{width:22%;max-height:45%}
+.cover .buttons{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px}
+
+/* hyllyt */
+.shelves{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-content:start}
+.shelf{display:block;width:100%;text-align:left;padding:8px 10px 0;box-shadow:3px 3px 0 var(--muste)}
+.shelf .row h2{font-size:17px}
+.shelf .jars{display:flex;justify-content:space-around;align-items:flex-end;border-bottom:7px solid var(--muste);margin-top:4px;height:52px}
+.shelf .jars>span{display:flex;flex-direction:column;align-items:center}
+.shelf .jars svg.purkki{width:36px;height:43px}
+.shelf .stars .icon,.task-row .stars .icon{width:13px;height:13px}
+.stars{display:inline-flex;gap:1px;min-height:13px}
+.task-row{width:100%;text-align:left;justify-content:flex-start;min-height:64px;margin-bottom:10px;padding:6px 10px}
+.task-row svg.purkki{width:40px;height:48px;flex:none}
+.tag{font-size:15px;color:var(--pullo);font-weight:700}
+
+/* tehtävänäkymä */
+.task{height:100%;max-width:1366px;margin:0 auto;display:grid;gap:6px;grid-template:"q" auto "scene" minmax(0,1fr) "strip" auto "bench" auto/minmax(0,1fr)}
+.task>.strip{grid-area:strip}
+.qcard{grid-area:q;display:flex;gap:8px;align-items:flex-start;min-height:0;padding:6px 10px}
+.qcard .hahmo{width:48px;height:56px}
+.qcard .say{font-size:15px;color:var(--vihko);font-style:italic;line-height:1.25}
+.qcard .ask{line-height:1.3}
+.qcard .yhtalo{font-size:16px}
+.qcard [data-act=skip]{display:flex;margin:10px 0 0 auto}
+.dots{display:flex;gap:4px;justify-content:flex-end;margin-bottom:6px}
+.dots i{width:9px;height:9px;border:2px solid var(--muste);border-radius:50%} .dots i.done{background:var(--pullo)} .dots i.now{background:var(--etiketti)}
+.scene{grid-area:scene;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden}
+.scene>div{height:100%;min-width:0;display:flex;align-items:center;justify-content:center}
+.scene svg.art{height:100%;width:100%}
+.scene .s-main{flex:1 1 0}.scene .s-model{flex:1.5 1 0}.scene .big{display:none}
+.scene .leima{position:absolute;width:60%;height:auto;max-width:240px;left:20%;top:30%}
+.bench{grid-area:bench;position:relative;display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
+.strip{display:flex;gap:5px}
+.tile{flex:1;flex-direction:column;gap:0;padding:0 2px;min-height:48px;min-width:44px;font-size:15px;line-height:1.1;background:var(--valko);box-shadow:inset 0 0 0 2px var(--lasi),2px 2px 0 var(--muste)}
+.tile b{font-family:var(--otsikko);font-size:17px}
+.answer{display:flex;gap:6px;align-items:stretch}
+.field{flex:1;min-width:0;height:50px;border:2px solid var(--muste);background:var(--valko);display:flex;align-items:center;justify-content:flex-end;overflow:hidden;white-space:nowrap;font-size:26px;padding:0 10px;box-shadow:inset 3px 3px 0 var(--lasi);direction:rtl}
+.field bdi{direction:ltr} .field .ph{font-size:17px;color:#5b666d}
+.unit{align-self:center;font-weight:700;min-width:44px;text-align:center}
+.units{display:flex;gap:4px} .units button{font-size:15px;padding:0 4px}
+button[aria-pressed=true]{background:var(--etiketti)}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:47px;gap:5px}
+.keypad button{font-size:24px;min-height:0;padding:0}
+.keypad .op{background:var(--lasi)}
+.keypad .kC{display:none}
+.actions{display:flex;gap:10px}
+.actions .pri{flex:1.6}.actions button{flex:1;min-height:50px}
+
+/* tasapainotus */
+.bal{grid-template:"q" auto "scene" minmax(0,1fr) "tally" auto "bench" auto/minmax(0,1fr)}
+.species{display:flex;align-items:center;gap:8px;background:var(--valko);border:2px solid var(--muste);padding:1px 6px;min-height:50px}
+.species .f{flex:1;font-size:19px} .species .k{width:30px;text-align:center;font-size:26px;font-weight:700;color:var(--vihko)}
+.species button{width:52px;height:44px;font-size:26px;box-shadow:1px 1px 0 var(--muste)}
+.species .side{font-size:15px;width:74px;color:var(--pullo);font-weight:700}
+.reaction,.eqside{display:flex;flex-direction:column;gap:6px;min-width:0}
+.arrow{height:16px;position:relative;flex:none}
+.arrow::before{content:"";position:absolute;left:10%;right:10%;top:6.5px;border-top:3px solid var(--muste)}
+.arrow::after{content:"";position:absolute;right:10%;top:3.5px;width:9px;height:9px;border-top:3px solid var(--muste);border-right:3px solid var(--muste);transform:rotate(45deg)}
+.tally{grid-area:tally;border-collapse:collapse;width:100%;background:var(--valko);border:2px solid var(--muste);table-layout:fixed;text-align:center;font-size:15px}
+.tally th,.tally td{border:1px solid var(--lasi);padding:0;height:24px}
+.tally th:first-child{width:70px;text-align:left;padding-left:6px}
+.tally svg{display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:2px}
+.eq{font-size:16px;text-align:center}
+
+/* sivu, joka liukuu näppäimistön päälle */
+.sheet{position:absolute;inset:0;z-index:5;background:var(--valko);border:3px solid var(--muste);display:flex;flex-direction:column;gap:8px;padding:10px;animation:up .2s ease-out}
+.sheet.global{left:max(8px,var(--sal));right:max(8px,var(--sar));top:8px;bottom:8px;max-width:620px;margin:0 auto}
+.bench>.sheet.global{left:0;right:0;top:0;bottom:0}
+.sheet>header{display:flex;align-items:center;gap:8px}.sheet>header h2{flex:1;min-width:0;font-size:18px}
+.sheet .body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.sheet .foot{display:flex;gap:10px;flex-wrap:wrap}.sheet .foot button{flex:1;min-height:48px}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.backdrop{position:absolute;inset:0;z-index:4;background:rgba(28,40,48,.35)}
+.work{background:var(--valko) repeating-linear-gradient(to bottom,transparent 0 27px,var(--lasi) 27px 28px);background-attachment:local;line-height:28px;padding:0 4px;user-select:text;-webkit-user-select:text}
+.note{border-left:5px solid var(--lakmus);padding:6px 10px;background:var(--paperi)}
+.note.good{border-color:var(--pullo)}
+.list button{width:100%;justify-content:flex-start;text-align:left;margin-bottom:8px;min-height:48px;box-shadow:none}
+.list button .who{display:block;font-size:15px}
+.credits{font-size:15px;line-height:1.4} .credits li{margin:0 0 10px 18px}
+.credits a{display:inline-block;min-height:44px;min-width:44px;padding:11px 6px}
+.check{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:15px;list-style:none}
+.check li::before{content:"";display:inline-block;width:11px;height:11px;border:2px solid var(--muste);margin-right:5px}
+.check li.ok::before{background:var(--pullo)} .check li.ok{color:var(--pullo);font-weight:700}
+
+/* koepöytä */
+.labview{height:100%;max-width:1200px;margin:0 auto;display:grid;gap:8px;grid-template:"goal" auto "vessels" minmax(0,1fr) "ctl" auto/minmax(0,1fr)}
+.goal{grid-area:goal;display:flex;gap:8px;min-height:0;padding:6px 10px}
+.goal .hahmo{width:46px;height:54px}.goal p{line-height:1.3;font-size:16px}
+.coach{border-color:var(--lakmus);box-shadow:3px 3px 0 var(--lakmus)}
+.pointed{outline:4px dashed var(--lakmus)!important;outline-offset:2px;position:relative}
+.vessels{grid-area:vessels;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:6px;min-height:0;border-bottom:7px solid var(--muste)}
+.vessel{flex-direction:column;justify-content:flex-end;gap:0;border:0;background:transparent;box-shadow:none;min-height:0;min-width:0;padding:0;overflow:hidden}
+.vessel .pic{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.vessel .pic svg{width:100%;height:100%}
+.vessel b{font-size:15px;font-family:var(--otsikko)}
+.vessel .inside{font-size:15px;line-height:1.15;height:4.6em;flex:none;text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}
+.ctl{grid-area:ctl;position:relative;display:flex;flex-direction:column;gap:8px;min-width:0}
+.reagents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.reagents button{flex-direction:column;gap:0;padding:2px;min-height:58px;font-size:15px;line-height:1.05;overflow:hidden}
+.reagents svg{width:32px;height:35px;flex:none}
+.ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ops button{font-size:16px;padding:0 2px}
+.tools{display:flex;gap:8px}.tools button{flex:1;font-size:16px}
+.amount .keypad{grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(44px,1fr);flex:1;min-height:0}
+.sheet.amount{top:auto;height:min(380px,100%)}
+.labwrap{position:relative;height:100%}
+
+/* harjoittelu ja vihko */
+.opts{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts button{min-height:48px;font-size:15px;flex-direction:column;gap:0;text-align:center}
+.seg{display:flex;gap:6px}.seg button{flex:1;font-size:15px;padding:0 2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:6px 0 14px}
+.cards button{flex-direction:column;padding:4px 2px;min-height:104px;box-shadow:none;border-color:var(--lasi);background:var(--valko)}
+.cards svg{width:52px;height:62px;flex:none}
+.cards{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))!important}
+.cards span{font-size:15px;line-height:1.1;overflow-wrap:anywhere;hyphens:auto}
+.cardview{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cardview .pic{height:clamp(120px,28dvh,300px);flex:1;min-width:140px;display:flex;justify-content:center}
+.cardview .pic svg{width:100%;height:100%}
+.cardview .haz{width:56px;text-align:center;font-size:15px}.cardview .haz svg{width:52px;height:52px}
+textarea{width:100%;min-height:90px;font:16px var(--teksti);padding:8px;border:2px solid var(--muste);border-radius:0;background:var(--valko);color:var(--muste);resize:none}
+.table{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.table button{flex-direction:column;gap:0;min-height:74px;font-size:15px;line-height:1.1;box-shadow:inset 0 0 0 3px var(--lasi)}
+.table b{font-family:var(--otsikko);font-size:22px}
+.ptable{display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:auto}
+.ptable button{flex-direction:column;gap:0;min-height:48px;font-size:15px;line-height:1.05;padding:0;box-shadow:inset 0 0 0 2px var(--lasi)}
+.ptable b{font-family:var(--otsikko)}
+
+/* pystypuhelin, matala ikkuna */
+@media (orientation:portrait) and (max-height:600px){
+  .keypad{grid-auto-rows:44px;gap:4px}
+  .task:not(.bal) .scene.hasstrip{display:none}
+  .task.hasstrip{grid-template-rows:auto 0 auto auto}
+  .qcard .say,.qcard .hahmo{display:none}
+  .species{min-height:46px}.bench{gap:4px}
+  .bal{grid-template:"q" auto "tally" auto "bench" auto/minmax(0,1fr);align-content:space-between}
+  .bal .scene{display:none}
+  .goal .hahmo{display:none}.goal p{font-size:15px}
+  .vessel .inside{height:2.3em;-webkit-line-clamp:2}
+  .reagents svg{display:none}.reagents button{min-height:46px}
+  .labview{gap:5px}.ctl{gap:5px}
+}
+@media (orientation:portrait) and (max-height:700px){
+  .qcard .hahmo{width:40px;height:46px}
+  .task.long .qcard .hahmo,.task.long .qcard .say{display:none}
+}
+
+/* kisko vasemmalle: vaaka-asento ja iPad */
+@media (orientation:landscape),(min-width:700px){
+  #app{grid-template:"top top" auto "tabs view" minmax(0,1fr)/auto minmax(0,1fr)}
+  #app.intask{grid-template:"top top" auto "view view" minmax(0,1fr)/auto minmax(0,1fr)}
+  #tabs{flex-direction:column;border-top:0;border-right:3px solid var(--muste);width:calc(84px + var(--sal));padding:8px 4px max(8px,var(--sab)) max(4px,var(--sal))}
+  #tabs button{flex:0 0 60px}
+  .shelves{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* vaakapuhelin */
+@media (orientation:landscape) and (max-height:599px){
+  #top{min-height:45px;padding-top:max(0px,var(--sat));padding-bottom:0}
+  #view{padding-top:6px;padding-bottom:6px}
+  #app.intask #view{padding-bottom:max(6px,var(--sab))}
+  #tabs{padding-top:4px;gap:2px;width:calc(78px + var(--sal))}
+  #tabs button{flex:1 1 0;min-height:44px}
+  .task{grid-template:"q bench" auto "scene bench" minmax(0,1fr) "strip bench" auto/minmax(0,1fr) 308px;column-gap:10px}
+  .task>.strip{grid-area:strip}
+  .task.bal{grid-template:"q bench" auto "scene bench" minmax(0,1fr) "tally bench" auto/minmax(0,1fr) 308px;column-gap:10px}
+  .qcard{overflow:auto}.qcard .hahmo{width:38px;height:44px}
+  .task.long .qcard .hahmo,.qcard .say{display:none}
+  .bench{justify-content:flex-end}
+  .keypad{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:44px;gap:4px;grid-template-areas:"k7 k8 k9 div comma del" "k4 k5 k6 mul k0 add" "k1 k2 k3 sub kC kC"}
+  .keypad .k7{grid-area:k7}.keypad .k8{grid-area:k8}.keypad .k9{grid-area:k9}.keypad .div{grid-area:div}.keypad .comma{grid-area:comma}.keypad .del{grid-area:del}
+  .keypad .k4{grid-area:k4}.keypad .k5{grid-area:k5}.keypad .k6{grid-area:k6}.keypad .mul{grid-area:mul}.keypad .k0{grid-area:k0}.keypad .add{grid-area:add}
+  .keypad .k1{grid-area:k1}.keypad .k2{grid-area:k2}.keypad .k3{grid-area:k3}.keypad .sub{grid-area:sub}.keypad .kC{grid-area:kC;display:flex}
+  .field{height:44px}
+  .actions button{min-height:44px}
+  .species{min-height:46px;padding:0 6px}.bench{gap:4px}
+  .species .side{display:none}
+  .tally th,.tally td{height:21px}
+  .labview{grid-template:"goal ctl" auto "vessels ctl" minmax(0,1fr)/minmax(0,1fr) 290px}
+  .ctl{justify-content:flex-end;gap:6px}
+  .goal .hahmo{display:none}.goal p{font-size:15px;line-height:1.25}
+  /* astiat riveinä, jotta sisältöteksti mahtuu kokonaan */
+  .vessels{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:max-content;align-content:safe end;gap:3px;overflow-y:auto;overscroll-behavior:contain}
+  .vessel{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:8px;align-content:center;justify-items:start;text-align:left;min-height:48px}
+  .vessel .pic{grid-row:1/span 2;width:48px;height:48px;align-self:center}
+  .vessel .inside{height:auto;display:block;text-align:left}
+  .reagents button{min-height:52px}.reagents svg{width:20px;height:24px}
+  .sheet.amount{height:100%}
+  .cover{display:grid;grid-template:"cast title" auto "cast buttons" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .cover .cast{grid-area:cast;height:100%}.cover .title{grid-area:title}.cover .buttons{grid-area:buttons;justify-self:center;align-self:center}
+  .cover .title h1{font-size:28px}
+}
+@media (orientation:landscape) and (max-height:340px){
+  .cover .title{padding:8px 12px}.cover .title p{font-size:15px;line-height:1.2}.cover .title h1{font-size:22px}.cover .buttons{gap:6px}
+  .bench{gap:3px}.keypad{gap:3px}.species{min-height:44px;border-width:1px}.field{height:44px}.tile{min-height:44px}
+}
+/* matala ruutu: lähtöaineet ja tuotteet vierekkäin, jotta viisikin ainetta mahtuu */
+@media (orientation:landscape) and (max-height:599px),(orientation:portrait) and (max-height:600px){
+  .reaction{flex-direction:row;align-items:center;gap:2px}
+  .eqside{flex:1 1 0;gap:3px}
+  .arrow{width:20px}.arrow::before{left:1px;right:2px}.arrow::after{right:3px}
+  .species{flex-wrap:wrap;justify-content:center;column-gap:3px;row-gap:0;padding:0 2px 3px;min-height:0}
+  .species .side{display:none}
+  .species .f{flex:0 0 100%;text-align:center;font-size:17px;line-height:19px}
+  .species button{width:44px;height:44px}
+  .species .k{width:28px}
+  .tally th:first-child{width:58px}
+}
+@media (orientation:portrait) and (max-height:600px){
+  .eq{display:none}.dots{margin-bottom:3px}
+  /* matalat painikkeet (yhä vähintään 44 px), jotta kuvalle jää tilaa */
+  .field{height:44px}.actions button{min-height:44px}
+}
+/* viiden aineen yhtälö: kertoimet näkyvät jo riveillä */
+@media (orientation:portrait) and (max-height:700px){ .task.many .eq{display:none} }
+.lefty .task{direction:rtl}.lefty .task>*{direction:ltr}
+
+/* iPad */
+@media (min-width:700px) and (min-height:600px){
+  body{font-size:19px}
+  #view{padding:14px max(20px,var(--sar)) 14px max(20px,var(--sal))}
+  .hahmo,.goal .hahmo{width:92px;height:107px}
+  .qcard{padding:12px 16px}.qcard .hahmo{width:84px;height:98px}.qcard .say{font-size:17px}.qcard .ask{font-size:22px}
+  .scene .s-main,.scene .s-model{max-height:520px}
+  .scene .big{display:flex;flex:.8 1 0;align-self:flex-end;height:80%;max-height:300px}
+  .keypad{grid-auto-rows:64px;gap:8px}.keypad button{font-size:28px}
+  .field{height:60px;font-size:30px}.actions button{min-height:60px}
+  .species{min-height:62px}.species .f{font-size:24px}.species button{height:50px;width:62px}
+  .tally th,.tally td{height:30px}
+  .reagents button{min-height:80px}.reagents svg{width:36px;height:43px}.ops button{min-height:56px}
+  /* iso koeastia kahden rivin korkuisena, suodatus ja magneetti sen vieressä */
+  .vessels{max-height:100%;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+  .vessel[data-v=beaker]{grid-row:span 2}.vessel .pic svg{max-height:600px}
+  .shelf .jars{height:76px}.shelf .jars svg.purkki{width:44px;height:53px}
+}
+@media (min-width:700px) and (orientation:portrait) and (min-height:900px){
+  .task{grid-template:"scene scene" 42% "q bench" auto "notes bench" minmax(0,1fr)/minmax(0,1fr) 360px;column-gap:16px}
+  .task>.strip{grid-area:notes;align-self:start;flex-wrap:wrap}
+  .task>.strip .tile{flex:0 0 78px;min-height:70px}
+  .bal{grid-template:"q" auto "scene" minmax(0,1fr) "tally" auto "bench" auto/minmax(0,1fr)}
+  .labview{grid-template:"goal" auto "vessels" minmax(0,1fr) "ctl" auto/minmax(0,1fr)}
+  .reagents{grid-template-columns:repeat(7,minmax(0,1fr))}.ops{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (min-width:1000px) and (orientation:landscape) and (min-height:600px){
+  .task,.task.bal{grid-template:"q bench" auto "scene bench" minmax(0,1fr) "tally bench" auto/minmax(0,1fr) 380px;column-gap:20px}
+  .bench{justify-content:flex-end}
+  .task>.strip{grid-area:tally}
+  .task .ptable{display:grid}
+  .scene .s-main,.scene .s-model{max-height:460px}
+  .labview{grid-template:"goal ctl" auto "vessels ctl" minmax(0,1fr)/minmax(0,1fr) 380px;column-gap:20px}
+  .ctl{justify-content:flex-end}
+  .shelves{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
