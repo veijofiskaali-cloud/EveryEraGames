@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="fi">
-<head><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Assistentti pulassa"><meta name="format-detection" content="telephone=no"><title>Assistentti pulassa | Kemian laboratorio — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script src="soundtrack-config.js"></script><script src="../soundtrack/switcher.js"></script><script>window.__ipadAR = [];
+<html lang="fi" translate="no" class="notranslate">
+<head><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Assistentti pulassa"><meta name="format-detection" content="telephone=no"><title>Assistentti pulassa | Kemian laboratorio — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script src="soundtrack-config.js"></script><script src="../soundtrack/switcher.js"></script><script>window.__ipadAR = [];
 (function() {
   var w = window, d = document;
   try {
@@ -2412,6 +2412,12 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
   if (!data.submitted || typeof data.submitted !== "object" || Array.isArray(data.submitted)) data.submitted = {};
   let page = "home", experiment = "free", notice = "Valitse aine ja aloita koe.", toastTimer, massValue = "30";
+  function keepScroll(el) {
+    if (!el) return;
+    var x = window.pageXOffset, y = window.pageYOffset;
+    el.focus({ preventScroll: true });
+    if (window.pageXOffset !== x || window.pageYOffset !== y) window.scrollTo(x, y);
+  }
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
@@ -2441,7 +2447,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   function nav(p) {
     if (page !== p) {
       window.scrollTo(0, 0);
-      $("#main-content").focus({ preventScroll: true });
+      keepScroll($("#main-content"));
     }
     page = p;
     for (const id of ["home", "missions", "lab", "journal"]) $("#screen-" + id).hidden = id !== p;
@@ -2540,7 +2546,6 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     nav("lab");
   }
   document.addEventListener("click", (e) => {
-    var _a, _b;
     const b = e.target.closest("button,[data-nav]");
     if (!b) return;
     if (b.id === "help-button") {
@@ -2586,7 +2591,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         save();
       }
       lab();
-      (_a = document.querySelector('[data-add="' + key + '"]')) == null ? void 0 : _a.focus({ preventScroll: true });
+      keepScroll(document.querySelector('[data-add="' + key + '"]'));
       return;
     }
     if (b.dataset.action) {
@@ -2599,7 +2604,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         save();
       }
       lab();
-      (_b = document.querySelector('[data-action="' + key + '"]')) == null ? void 0 : _b.focus({ preventScroll: true });
+      keepScroll(document.querySelector('[data-action="' + key + '"]'));
       return;
     }
     if (b.hasAttribute("data-reset")) {
@@ -2645,46 +2650,18 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 })();
 </script>
 <script id="ipad-rotation-fix">
-/* iPad rotation fix: reset zoom/scroll and relayout after iOS Safari settles the new viewport. */
+/* Keeps --vh current after rotation / Safari toolbar changes. Must never scroll the page:
+   iOS fires resize while the user is scrolling (toolbar collapses) and when the keyboard opens. */
 (function () {
   var w = window, d = document;
   if (w.__ipadRotationFix) { return; }
   w.__ipadRotationFix = true;
-  var pending = false;
   function setVh() {
     var h = w.innerHeight || d.documentElement.clientHeight || 0;
-    if (h > 0 && d.documentElement.style && d.documentElement.style.setProperty) {
-      // Keep a page's own --vh convention: Surveywake stores the full height in px.
-      var unit = (h * 0.01) + 'px';
-      if (w.__ipadRotationFixPxVh) { unit = h + 'px'; }
-      d.documentElement.style.setProperty('--vh', unit);
-    }
+    if (h > 0) d.documentElement.style.setProperty('--vh', (h * 0.01) + 'px');
   }
-  function relayout() {
-    try { w.scrollTo(0, 0); } catch (e) {}
-    setVh();
-    pending = true;
-    try {
-      var ev;
-      if (typeof w.Event === 'function') {
-        try { ev = new w.Event('resize'); } catch (e2) { ev = null; }
-      }
-      if (!ev) { ev = d.createEvent('Event'); ev.initEvent('resize', true, true); }
-      w.dispatchEvent(ev);
-    } catch (e3) {}
-    setTimeout(function () { pending = false; }, 0);
-  }
-  function schedule() {
-    relayout();
-    setTimeout(relayout, 120);
-    setTimeout(relayout, 350);
-  }
-  function onResize() {
-    if (pending) { return; }
-    schedule();
-  }
-  w.addEventListener('orientationchange', schedule, false);
-  w.addEventListener('resize', onResize, false);
+  w.addEventListener('orientationchange', function () { setTimeout(setVh, 120); setTimeout(setVh, 350); }, false);
+  w.addEventListener('resize', setVh, false);
   setVh();
 })();
 </script>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi"><head><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kattilamestari · Mittaa, osta ja kokkaa"><meta name="format-detection" content="telephone=no"><title>Kattilamestari · Mittaa, osta ja kokkaa — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script src="soundtrack-config.js"></script><script src="../soundtrack/switcher.js"></script><script>window.__ipadAR = [[".recipe-picture .dish-art", 1.9], [".dish-photo", 1.45], [".hero-dish .dish-photo", 1.3], [".recipe-picture .dish-photo", 1.55], [".completed-dish .dish-photo", 1], [".hero-dish .dish-photo", 1.6], [".recipe-picture .dish-photo", 1.25], [".hero-dish .dish-photo", 1.6]];
+<html lang="fi" translate="no" class="notranslate"><head><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kattilamestari · Mittaa, osta ja kokkaa"><meta name="format-detection" content="telephone=no"><title>Kattilamestari · Mittaa, osta ja kokkaa — iPad touch edition</title><style>html{-webkit-text-size-adjust:100%}body{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}button,a,input,select,label,summary,[role=button]{touch-action:manipulation}</style><script src="soundtrack-config.js"></script><script src="../soundtrack/switcher.js"></script><script>window.__ipadAR = [[".recipe-picture .dish-art", 1.9], [".dish-photo", 1.45], [".hero-dish .dish-photo", 1.3], [".recipe-picture .dish-photo", 1.55], [".completed-dish .dish-photo", 1], [".hero-dish .dish-photo", 1.6], [".recipe-picture .dish-photo", 1.25], [".hero-dish .dish-photo", 1.6]];
 (function() {
   var w = window, d = document;
   try {
@@ -6646,6 +6646,16 @@ const __workbook = '<!doctype html><html lang="fi"><head><meta charset="utf-8"><
       return null;
     }
     saved = readSave();
+    function keepScroll(el) {
+      if (!el) return;
+      var x = window.pageXOffset, y = window.pageYOffset;
+      el.focus({ preventScroll: true });
+      if (window.pageXOffset !== x || window.pageYOffset !== y) window.scrollTo(x, y);
+    }
+    function focusAmount() {
+      /* On phones, focusing the field would pop up the keyboard and move the page. */
+      if (Math.min(screen.width, screen.height) >= 600) keepScroll($("#amount"));
+    }
     function dirty() {
       return s.step > 0 && serialized() !== baseline;
     }
@@ -6664,7 +6674,7 @@ const __workbook = '<!doctype html><html lang="fi"><head><meta charset="utf-8"><
     }
     function close() {
       $("#dialog").close();
-      lastFocus == null ? void 0 : lastFocus.focus();
+      keepScroll(lastFocus);
     }
     function resetUI() {
       var _a;
@@ -6683,7 +6693,7 @@ const __workbook = '<!doctype html><html lang="fi"><head><meta charset="utf-8"><
       window.scrollTo({ top: 0, behavior: "instant" });
     }
     function render(focus = false) {
-      var _a, _b, _c, _d;
+      var _a, _b, _c;
       const active = document.activeElement, focusAction = (_a = active == null ? void 0 : active.dataset) == null ? void 0 : _a.action, focusData = (_b = active == null ? void 0 : active.dataset) == null ? void 0 : _b.id, focusId = active == null ? void 0 : active.id, focusForm = (_c = active == null ? void 0 : active.closest("form")) == null ? void 0 : _c.id;
       document.documentElement.classList.toggle("large-type", s.settings.large);
       document.body.classList.toggle("short-copy", s.settings.simple);
@@ -6695,11 +6705,11 @@ const __workbook = '<!doctype html><html lang="fi"><head><meta charset="utf-8"><
       $("#notice").textContent = ui.message;
       $("#notice").className = ui.message ? "visible " + (ui.error ? "error" : "") : "";
       if (!s.settings.simple) $("#main").querySelectorAll("details").forEach((d) => d.open = true);
-      if (focus) $("#main").focus();
+      if (focus) keepScroll($("#main"));
       else {
         const replacement = focusAction ? document.querySelector(`[data-action="${CSS.escape(focusAction)}"][data-id="${CSS.escape(focusData || "")}"]`) : focusId ? document.getElementById(focusId) : focusForm ? document.querySelector(`#${CSS.escape(focusForm)} button[type=submit]`) : null;
-        if (replacement && !replacement.disabled) replacement.focus({ preventScroll: true });
-        else if (focusAction === "next-ingredient") (_d = $("#amount")) == null ? void 0 : _d.focus({ preventScroll: true });
+        if (replacement && !replacement.disabled) { if (replacement.id !== "amount") keepScroll(replacement); else focusAmount(); }
+        else if (focusAction === "next-ingredient") focusAmount();
       }
     }
     function settingsForm() {
@@ -7002,7 +7012,7 @@ const __workbook = '<!doctype html><html lang="fi"><head><meta charset="utf-8"><
         ui.amount = "";
         delete s.measured[ing()[s.measureIndex].id];
         render();
-        $("#amount").focus();
+        focusAmount();
         return;
       }
       if (a === "measure-hint") {
@@ -7253,52 +7263,24 @@ const __workbook = '<!doctype html><html lang="fi"><head><meta charset="utf-8"><
         e.returnValue = "";
       }
     });
-    $("#dialog").addEventListener("close", () => lastFocus == null ? void 0 : lastFocus.focus());
+    $("#dialog").addEventListener("close", () => keepScroll(lastFocus));
     render();
     return {};
   })();
 })();
 </script><script id="ipad-rotation-fix">
-/* iPad rotation fix: reset zoom/scroll and relayout after iOS Safari settles the new viewport. */
+/* Keeps --vh current after rotation / Safari toolbar changes. Must never scroll the page:
+   iOS fires resize while the user is scrolling (toolbar collapses) and when the keyboard opens. */
 (function () {
   var w = window, d = document;
   if (w.__ipadRotationFix) { return; }
   w.__ipadRotationFix = true;
-  var pending = false;
   function setVh() {
     var h = w.innerHeight || d.documentElement.clientHeight || 0;
-    if (h > 0 && d.documentElement.style && d.documentElement.style.setProperty) {
-      // Keep a page's own --vh convention: Surveywake stores the full height in px.
-      var unit = (h * 0.01) + 'px';
-      if (w.__ipadRotationFixPxVh) { unit = h + 'px'; }
-      d.documentElement.style.setProperty('--vh', unit);
-    }
+    if (h > 0) d.documentElement.style.setProperty('--vh', (h * 0.01) + 'px');
   }
-  function relayout() {
-    try { w.scrollTo(0, 0); } catch (e) {}
-    setVh();
-    pending = true;
-    try {
-      var ev;
-      if (typeof w.Event === 'function') {
-        try { ev = new w.Event('resize'); } catch (e2) { ev = null; }
-      }
-      if (!ev) { ev = d.createEvent('Event'); ev.initEvent('resize', true, true); }
-      w.dispatchEvent(ev);
-    } catch (e3) {}
-    setTimeout(function () { pending = false; }, 0);
-  }
-  function schedule() {
-    relayout();
-    setTimeout(relayout, 120);
-    setTimeout(relayout, 350);
-  }
-  function onResize() {
-    if (pending) { return; }
-    schedule();
-  }
-  w.addEventListener('orientationchange', schedule, false);
-  w.addEventListener('resize', onResize, false);
+  w.addEventListener('orientationchange', function () { setTimeout(setVh, 120); setTimeout(setVh, 350); }, false);
+  w.addEventListener('resize', setVh, false);
   setVh();
 })();
 </script>
