@@ -7096,6 +7096,7 @@ const __workbook = '<!doctype html><html lang="fi"><head><meta charset="utf-8"><
       if (a && ["close", "recipe-help", "measures"].indexOf(a) < 0) {
         ui.measureHint = "";
         ui.cookHint = false;
+        document.querySelectorAll(".hint-box, .guide-note").forEach((x) => x.remove());
       }
       if (a === "measure-hint") {
         hint(s, "measure-" + ing()[s.measureIndex].id);
