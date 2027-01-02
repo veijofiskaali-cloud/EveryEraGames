@@ -1,9 +1,10 @@
-const version = "cotr-596714f4e6ede75e304ea433934c40910d5c2f8de4e3db915796d9aaa92cdeae";
+const version = "cotr-dfb57e0d00d613a2cd6e24c4992d136433cf836934dbb0e511a33b41bc5c37d7";
 const files = [
   "./",
   "index.html",
   "game.js",
   "space.js",
+  "ledger.js",
   "shell.css",
   "assets/fonts/inter.woff",
   "assets/fonts/exo-2.woff",
@@ -14,6 +15,7 @@ const files = [
   "data/intro_captions_en.json",
   "data/frontier_notes.json",
   "data/perks.json",
+  "data/codex.json",
   "data/companion_quests_24.json",
   "data/lounge.json",
   "assets/video/intro_en.vtt",
@@ -111,7 +113,7 @@ const address = (path) => new URL(path, self.registration.scope).href;
 const urls = files.map(address);
 // The page, its scripts and its styles belong to one release. They enter the
 // cache together at installation and never one by one.
-const shell = files.slice(0, 5);
+const shell = files.slice(0, 6);
 // Past the HTTP cache, which may still hold the previous release.
 const fresh = (url) => new Request(url, { cache: "reload" });
 const storage = () => caches.open(version).catch(() => null);
