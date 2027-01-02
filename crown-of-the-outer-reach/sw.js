@@ -1,4 +1,4 @@
-const version = "cotr-f816693a9e8163dc0e89e4695d59e91f3f0c1b31c5360ad8037cca1cc7a4416c";
+const version = "cotr-596714f4e6ede75e304ea433934c40910d5c2f8de4e3db915796d9aaa92cdeae";
 const files = [
   "./",
   "index.html",
