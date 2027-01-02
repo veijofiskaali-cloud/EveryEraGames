@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Second Cup — The Night Parish</title>
+  <link rel="stylesheet" href="./app.css?v=8">
+  <script defer src="./app.js?v=8"></script>
+</head>
+<body translate="no" class="notranslate">
+  <main>
+    <header>
+      <span>The Night Parish</span>
+      <button id="size" type="button" aria-pressed="false">Larger text</button>
+      <button id="music" type="button" aria-label="Soundtrack" aria-controls="soundtrack" aria-expanded="false">♪</button>
+    </header>
+    <section id="soundtrack" hidden>
+      <h2>Soundtrack</h2>
+      <p id="trackStatus" role="status"></p>
+      <div id="tracks"></div>
+    </section>
+    <section id="damage" hidden>
+      <h2>Unreadable save</h2>
+      <p id="unreadable">Neither copy of The Second Cup can be read. You can keep playing in memory or start again.</p>
+      <button id="reset">Review reset</button>
+      <div id="resetReview" hidden>
+        <p>Both damaged copies will be erased. The story will start again at Kaarin’s table.</p>
+        <button id="keep">Cancel</button>
+        <button id="erase">Erase damaged saves and restart The Second Cup</button>
+      </div>
+    </section>
+    <section id="display" hidden>
+      <h2>Display</h2>
+      <button id="low" aria-pressed="true">Low memory</button>
+      <button id="still" aria-pressed="false">Reduce motion</button>
+      <button id="effects" aria-pressed="true">Light and frost</button>
+      <h2>Painting trial · Sauna threshold</h2>
+      <button id="september" aria-pressed="false">September</button>
+      <button id="winter" aria-pressed="true">Winter</button>
+      <button id="table" aria-pressed="false">Dialogue only</button>
+    </section>
+    <div id="scene" class="scene" aria-hidden="true"></div>
+    <p id="artCredit">Winter painting: Akseli Gallen-Kallela, Kalela on a Winter Night (1896). Public domain. <a href="https://commons.wikimedia.org/wiki/File:Akseli_Gallen-Kallela_-_Kalela_on_a_Winter_Night.jpg">Wikimedia Commons</a>.</p>
+    <article>
+      <p class="setting">Riverbanks · Night 8 · After dusk</p>
+      <h1>The Second Cup</h1>
+      <div id="story" aria-live="polite"></div>
+      <div id="answers"></div>
+      <section id="proposal" aria-label="Review your choice" hidden></section>
+    </article>
+    <aside id="recovery" hidden>
+      <p role="alert">Your progress is only in memory. Copy the save code below before leaving this page.</p>
+      <label for="snapshot">Test only · D2 diagnostic JSON</label>
+      <textarea id="snapshot" rows="7" readonly spellcheck="false"></textarea>
+    </aside>
+    <footer>
+      <p id="bodyState"></p>
+      <button id="transfer" aria-controls="codes" aria-expanded="false">Save or restore</button>
+      <button id="settings" aria-controls="display" aria-expanded="false">Display</button>
+    </footer>
+    <section id="codes" hidden>
+      <h2>Test only · The Second Cup</h2>
+      <label for="code">Your save code</label>
+      <textarea id="code" rows="3" readonly spellcheck="false"></textarea>
+      <button id="copy">Copy full code</button>
+      <button id="sections" aria-controls="pieces" aria-expanded="false">Numbered sections</button>
+      <p id="copyStatus" role="status"></p>
+      <div id="pieces" hidden></div>
+      <label for="incoming">Paste a full code or its sections, one per line in any order.</label>
+      <textarea id="incoming" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <button id="preview">Review saved game</button>
+      <p id="notice" role="status"></p>
+      <div id="replacement" hidden>
+        <p id="summary"></p>
+        <button id="decline">Cancel</button>
+        <button id="replace">Replace my place in The Second Cup</button>
+      </div>
+    </section>
+    <noscript>Turn on JavaScript to speak to Kaarin.</noscript>
+  </main>
+</body>
+</html>

@@ -1,0 +1,100 @@
+html {
+  -webkit-text-size-adjust: 100%;
+  font-size: 18px;
+  background: #161d1e;
+  color: #f3ead6;
+}
+
+html.large { font-size: 23px; }
+body { margin: 0; font: 1rem/1.5 Georgia, "Times New Roman", serif; }
+main { max-width: 680px; padding: 0 24px 48px; margin: auto; }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid #53605d;
+}
+header span, .setting, .speaker, h2 {
+  font: bold .76rem/1.5 Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+header span, .speaker, h2 { color: #efbf82; }
+.setting { margin: 32px 0 6px; color: #b2c7c6; letter-spacing: .07em; }
+h1 { margin: 0 0 26px; font-size: 2.4rem; line-height: 1.15; font-weight: normal; }
+.speaker, h2 { margin: 0 0 6px; }
+.line { font-size: 1.3rem; line-height: 1.45; margin: 0 0 28px; max-width: 29em; }
+button {
+  -webkit-appearance: none;
+  min-height: 48px;
+  padding: 10px 16px;
+  color: inherit;
+  font: inherit;
+  background: #232e2e;
+  border: 1px solid #71807a;
+  border-radius: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:focus, textarea:focus { outline: 3px solid #fad399; outline-offset: 3px; }
+h2:focus, .line:focus { outline: 2px solid #b2c7c6; outline-offset: 3px; }
+button:disabled { opacity: .7; cursor: default; }
+button[aria-pressed="true"], button:active { background: #394440; border-color: #efbf82; }
+#size { font: .82rem/1.35 Arial, sans-serif; padding: 6px 12px; margin-left: 12px; }
+#answers button { display: block; width: 100%; margin: 10px 0; text-align: left; }
+#c_comfort { font-style: italic; color: #c3d9d6; }
+#proposal, aside {
+  margin-top: 20px;
+  padding: 18px 20px 10px;
+  background: #292a23;
+  border-top: 2px solid #d5ab73;
+}
+#proposal p, aside p { margin: 4px 0 14px; }
+.details, aside { font: .9rem/1.5 Arial, sans-serif; color: #d7dfd9; }
+#proposal button { margin: 0 10px 10px 0; }
+#confirm { background: #edc58e; color: #25201c; border-color: #edc58e; font-weight: bold; }
+textarea { box-sizing: border-box; width: 100%; margin: 10px 0; font-size: 16px; }
+@media (max-width: 480px), (max-height: 700px) {
+  main { padding: 0 16px 30px; }
+  header { padding: 8px 0; }
+  .setting { margin-top: 18px; }
+  h1 { font-size: 1.95rem; margin-bottom: 18px; }
+  .line { font-size: 1.12rem; margin-bottom: 20px; }
+  #proposal { padding: 14px 12px 4px; }
+}
+
+[hidden] { display: none !important; }
+header span { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+#size { flex: 0 1 auto; }
+#music { flex: 0 0 48px; margin-left: 10px; padding: 0; font-size: 24px; }
+footer, #display, #codes, #soundtrack, #damage {
+  border-top: 1px solid #53605d;
+  margin-top: 22px;
+  padding-top: 14px;
+}
+footer, #display, #codes, #soundtrack, #damage { font: .9rem/1.5 Arial, sans-serif; }
+footer button, section button { max-width: 100%; margin: 4px 6px 6px 0; }
+#display h2 { margin-top: 12px; }
+#bodyState { margin: 0 0 10px; color: #b2c7c6; }
+#codes label { display: block; margin-top: 14px; }
+#codes textarea { padding: 8px; color: #eef4ed; background: #101718; border: 1px solid #71807a; }
+#pieces { max-height: 48vh; overflow-y: auto; padding: 6px; -webkit-overflow-scrolling: touch; }
+#erase, #replace { border-color: #efbf82; }
+.scene { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: hidden; }
+.scene.painted {
+  position: relative;
+  height: 0;
+  padding-bottom: 75%;
+  margin-top: 16px;
+  z-index: 0;
+  pointer-events: auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.scene img, .scene canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.scene.painted.portrait { padding-bottom: 0; max-width: 440px; margin-left: auto; margin-right: auto; }
+@media (orientation: landscape) { .scene.painted.portrait { max-width: 340px; } }
+.scene.painted { background: #161d1e; }
+#artCredit { font: .85rem/1.5 Arial, sans-serif; color: #b2c7c6; margin: 16px 0 0; }
+#artCredit a { color: #efbf82; }
