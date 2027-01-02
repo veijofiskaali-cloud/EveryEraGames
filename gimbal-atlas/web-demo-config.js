@@ -9,9 +9,8 @@
   'use strict';
   window.GIMBAL_ATLAS_CONFIG = {
     WEB_DEMO: true,
-    // Placeholder until the App Store address is known. While unchanged, the store button is hidden.
-    // Replace with the real https://apps.apple.com/... link to show the button.
-    APP_STORE_URL: '#app-store-tbd',
+    APP_STORE_URL: 'https://apps.apple.com/app/gimbal-atlas/id6854082513',
+    ITCH_URL: 'https://llorakh.itch.io/gimbal-atlas',
     // Highest world playable in the web demo.
     WEB_DEMO_FREE_WORLDS: 1
   };

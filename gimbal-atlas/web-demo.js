@@ -15,7 +15,10 @@
   var FREE_WORLDS = parseInt(CFG.WEB_DEMO_FREE_WORLDS, 10) || 1;
   var STORE_URL = typeof CFG.APP_STORE_URL === 'string' ? CFG.APP_STORE_URL : '';
   var STORE_PLACEHOLDER = !/^https?:\/\//i.test(STORE_URL);
-  var LOCK_TEXT = STORE_PLACEHOLDER ? 'Full game coming soon to the App Store' : 'Full game on the App Store';
+  var ITCH_URL = typeof CFG.ITCH_URL === 'string' ? CFG.ITCH_URL : '';
+  var HAS_ITCH = /^https?:\/\//i.test(ITCH_URL);
+  var LOCK_TEXT = HAS_ITCH && !STORE_PLACEHOLDER ? 'Get the full game on the App Store or itch.io' :
+    (STORE_PLACEHOLDER ? 'Full game coming soon to the App Store' : 'Full game on the App Store');
 
   function worldOf(groupId) {
     var id = String(groupId || '');
@@ -99,17 +102,18 @@
     return b;
   }
 
-  function storeLink(label) {
+  function storeLink(label, url, id) {
+    var target = url || STORE_URL;
     var a = document.createElement('a');
     a.className = 'ga-web-btn ga-primary';
-    a.id = 'ga-web-store-link';
+    a.id = id || 'ga-web-store-link';
     a.appendChild(document.createTextNode(label));
     var placeholder = STORE_PLACEHOLDER;
     if (placeholder) {
       a.style.display = 'none';
       a.hidden = true;
     } else {
-      a.setAttribute('href', STORE_URL);
+      a.setAttribute('href', target);
       a.setAttribute('target', '_blank');
       a.setAttribute('rel', 'noopener noreferrer');
     }
@@ -125,8 +129,8 @@
       // Inside the itch.io iframe a normal navigation would be trapped; open a new tab instead.
       if (e.preventDefault) e.preventDefault();
       var w = null;
-      try { w = W.open(STORE_URL, '_blank'); } catch (err) { w = null; }
-      if (!w) { try { (W.top || W).location.href = STORE_URL; } catch (err2) { W.location.href = STORE_URL; } }
+      try { w = W.open(target, '_blank'); } catch (err) { w = null; }
+      if (!w) { try { (W.top || W).location.href = target; } catch (err2) { W.location.href = target; } }
     }
     a.addEventListener('touchend', fire, false);
     a.addEventListener('click', fire, false);
@@ -147,7 +151,7 @@
     lock.style.cssText = 'font-size:40px;line-height:1;margin:0 0 4px;';
     lock.appendChild(document.createTextNode('\uD83D\uDD12'));
     var h = document.createElement('h2');
-    h.appendChild(document.createTextNode(LOCK_TEXT));
+    h.appendChild(document.createTextNode(HAS_ITCH && !STORE_PLACEHOLDER ? 'Get the full game' : LOCK_TEXT));
     var p1 = document.createElement('p');
     p1.id = 'ga-web-lock-what';
     var p2 = document.createElement('p');
@@ -156,9 +160,10 @@
     note.className = 'ga-note';
     var btns = document.createElement('div');
     btns.className = 'ga-web-btns';
-    var link = storeLink(LOCK_TEXT);
+    var link = storeLink(HAS_ITCH ? 'App Store (iOS 15+)' : LOCK_TEXT);
     var back = button('Back to World 1', '', function () { hide(); goWorld1(); });
     btns.appendChild(link);
+    if (HAS_ITCH) btns.appendChild(storeLink('itch.io (iOS 12 / older iPads)', ITCH_URL, 'ga-web-itch-link'));
     btns.appendChild(back);
     card.appendChild(lock); card.appendChild(h); card.appendChild(p1); card.appendChild(p2); card.appendChild(note); card.appendChild(btns);
     overlay.appendChild(card);
